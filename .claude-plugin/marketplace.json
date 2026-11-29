@@ -1,6 +1,9 @@
 {
   "name": "vibemaster-debug",
-  "owner": {"name": "VibeMaster Debug contributors"},
+  "description": "VibeMaster Debug: line-by-line AI bug sweep with blind verification, proof for every bug, fixes and cross-review until clean.",
+  "owner": {
+    "name": "VibeMaster Debug contributors"
+  },
   "plugins": [
     {
       "name": "vibemaster-debug",

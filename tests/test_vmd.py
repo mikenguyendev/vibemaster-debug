@@ -203,5 +203,146 @@ class SeededExample(unittest.TestCase):
             self.assertIn("MISSED S8", r.stdout)
 
 
+class BudgetContextContracts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root, "server/routes.py",
+              "@app.get('/api/orders/{order_id}')\ndef get_order(order_id):\n    return load_order(order_id)\n")
+        write(self.root, "data/store.py",
+              "def load_order(order_id):\n    return {'id': order_id, 'total_cents': 100}\n" + "\n" * 3)
+        write(self.root, "web/client.js",
+              "export async function showOrder(id) {\n  const r = await fetch(`/api/orders/${id}`);\n"
+              "  return (await r.json()).total;\n}\n")
+        write(self.root, "boring/a.txt.py", "".join(f"x{i} = {i}\n" for i in range(300)))
+        write(self.root, "auth/session.py", "".join(
+            f"def check_session_{i}(token, password, role):\n    return token and password and role == 'admin'\n"
+            for i in range(60)))
+        vmd(self.root, "init")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def plan(self):
+        return json.loads((self.root / ".vmd" / "plan.json").read_text())
+
+    def test_budget_keeps_the_riskiest_units_and_reports_the_rest_as_not_reviewed(self):
+        vmd(self.root, "plan", "--level", "full", "--max-lines", "100", "--budget-lines", "150")
+        units = self.plan()["units"]
+        kept = [u for u in units if not u.get("deferred")]
+        dropped = [u for u in units if u.get("deferred")]
+        self.assertTrue(kept and dropped)
+        self.assertTrue(any("auth/" in r["file"] for u in kept for r in u["ranges"]))
+        self.assertTrue(any("boring/" in r["file"] for u in dropped for r in u["ranges"]))
+        out = self.root / ".vmd" / "out"
+        for u in kept:
+            (out / f"{u['id']}.finder.json").write_text(json.dumps(finder_out(u)))
+            vmd(self.root, "record", u["id"], "--role", "finder")
+        r = vmd(self.root, "coverage")
+        self.assertIn("COVERAGE OK", r.stdout)
+        self.assertIn("NOT REVIEWED", r.stdout)
+
+    def test_the_finder_packet_lists_definitions_used_from_other_files(self):
+        vmd(self.root, "plan", "--level", "full")
+        u = next(u for u in self.plan()["units"] if any(r["file"] == "server/routes.py" for r in u["ranges"]))
+        uses = u["context"]["uses"]
+        self.assertTrue(any(c["symbol"] == "load_order" and c["file"] == "data/store.py" for c in uses), uses)
+        packet = Path(vmd(self.root, "packet", u["id"], "--role", "finder").stdout.strip()).read_text()
+        self.assertIn("Cross-file context", packet)
+        self.assertIn("data/store.py", packet)
+
+    def test_contract_units_pair_a_server_route_with_its_client_call(self):
+        vmd(self.root, "plan", "--level", "full", "--contracts")
+        contracts = self.plan()["contracts"]
+        c = next(c for c in contracts if c.get("prefix") == "/api/orders")
+        self.assertEqual(c["server"][0]["file"], "server/routes.py")
+        self.assertEqual(c["client"][0]["file"], "web/client.js")
+        packet = Path(vmd(self.root, "packet", c["id"], "--role", "contract").stdout.strip()).read_text()
+        self.assertIn("web/client.js", packet)
+
+    def test_a_client_call_is_not_taken_for_a_server_route(self):
+        write(self.root, "web/api.js", "export const signIn = (api) => api.post('/auth/sign-in', {});\n")
+        vmd(self.root, "plan", "--level", "full", "--contracts")
+        self.assertFalse([c for c in self.plan()["contracts"] if c.get("prefix") == "/auth/sign-in"])
+
+    def test_proof_without_a_test_needs_evidence_and_a_second_blind_verifier(self):
+        vmd(self.root, "plan", "--level", "full")
+        u = self.plan()["units"][0]
+        f = finding("U001-01", u["ranges"][0]["file"], 1, "high", "Race loses an update")
+        out = self.root / ".vmd" / "out"
+        (out / f"{u['id']}.finder.json").write_text(json.dumps(finder_out(u, [f])))
+        bare = {"unit": u["id"], "verdicts": [{"id": f["id"], "verdict": "confirmed", "severity": "high",
+                                               "reason": "r", "red_test": None}]}
+        (out / f"{u['id']}.verifier.json").write_text(json.dumps(bare))
+        r = vmd(self.root, "record", u["id"], "--role", "verifier", ok=False)
+        self.assertIn("evidence", r.stdout)
+        bare["verdicts"][0]["evidence"] = {"kind": "trace", "why_no_test": "needs two processes",
+                                           "reproduction": "1. A reads 2. B writes 3. A overwrites"}
+        (out / f"{u['id']}.verifier.json").write_text(json.dumps(bare))
+        vmd(self.root, "record", u["id"], "--role", "verifier")
+        vmd(self.root, "merge")
+        rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
+        self.assertEqual(rows[0]["verdict"], "awaiting_second_opinion")
+        packet = Path(vmd(self.root, "packet", u["id"], "--role", "verifier2").stdout.strip()).read_text()
+        self.assertIn("SECOND independent verifier", packet)
+        self.assertNotIn("needs two processes", packet)
+        second = {"unit": u["id"], "verdicts": [{"id": f["id"], "verdict": "rejected", "severity": "high",
+                                                 "reason": "the lock at line 1 serialises both writers"}]}
+        (out / f"{u['id']}.verifier2.json").write_text(json.dumps(second))
+        vmd(self.root, "merge")
+        rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
+        self.assertEqual(rows[0]["verdict"], "disputed")
+        second["verdicts"][0]["verdict"] = "confirmed"
+        (out / f"{u['id']}.verifier2.json").write_text(json.dumps(second))
+        vmd(self.root, "merge")
+        rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
+        self.assertEqual(rows[0]["verdict"], "confirmed")
+        self.assertEqual(rows[0]["evidence"], "trace")
+
+    def test_a_red_test_counts_only_when_it_ran_and_failed(self):
+        vmd(self.root, "plan", "--level", "full")
+        u = self.plan()["units"][0]
+        f = finding("U001-01", u["ranges"][0]["file"], 1, "medium", "Wrong total")
+        out = self.root / ".vmd" / "out"
+        (out / f"{u['id']}.finder.json").write_text(json.dumps(finder_out(u, [f])))
+        not_run = {"unit": u["id"], "verdicts": [{"id": f["id"], "verdict": "confirmed", "severity": "medium",
+                   "reason": "r", "red_test": {"file": "t.py", "command": "pytest t.py",
+                                               "failing_assertion": "NOT RUN (no permission)", "ran": False}}]}
+        (out / f"{u['id']}.verifier.json").write_text(json.dumps(not_run))
+        r = vmd(self.root, "record", u["id"], "--role", "verifier", ok=False)
+        self.assertIn("not run", r.stdout)
+        not_run["verdicts"][0]["red_test"]["ran"] = True
+        not_run["verdicts"][0]["red_test"]["failing_assertion"] = "assert 810 == 900"
+        (out / f"{u['id']}.verifier.json").write_text(json.dumps(not_run))
+        vmd(self.root, "record", u["id"], "--role", "verifier")
+        vmd(self.root, "merge")
+        rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
+        self.assertEqual((rows[0]["verdict"], rows[0]["evidence"]), ("confirmed", "red_test"))
+
+
+class Packages(unittest.TestCase):
+    def test_packages_are_reproducible_and_hold_the_skill_where_each_platform_reads_it(self):
+        import hashlib, zipfile
+        tool = Path(__file__).resolve().parent.parent / "tools" / "package.py"
+        dist = tool.parent.parent / "dist"
+        subprocess.run([sys.executable, str(tool)], check=True, capture_output=True)
+        first = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in dist.glob("*.zip")}
+        subprocess.run([sys.executable, str(tool)], check=True, capture_output=True)
+        second = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in dist.glob("*.zip")}
+        self.assertEqual(first, second)
+        where = {"vibemaster-debug-skill.zip": "vibemaster-debug/SKILL.md",
+                 "vibemaster-debug-claude-code-plugin.zip": "vibemaster-debug/skills/vibemaster-debug/SKILL.md",
+                 "vibemaster-debug-codex.zip": ".agents/skills/vibemaster-debug/SKILL.md",
+                 "vibemaster-debug-antigravity.zip": ".agents/skills/vibemaster-debug/SKILL.md"}
+        for name, skill in where.items():
+            with zipfile.ZipFile(dist / name) as z:
+                names = z.namelist()
+                self.assertIn(skill, names, name)
+                self.assertTrue(any(n.endswith("scripts/vmd.py") for n in names), name)
+                self.assertFalse(any(".vmd/" in n or "__pycache__" in n for n in names), name)
+        with zipfile.ZipFile(dist / "vibemaster-debug-claude-code-plugin.zip") as z:
+            self.assertIn("vibemaster-debug/.claude-plugin/plugin.json", z.namelist())
+
+
 if __name__ == "__main__":
     unittest.main()

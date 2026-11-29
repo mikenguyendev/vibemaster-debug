@@ -1,0 +1,97 @@
+{
+  "unit": "U001",
+  "verdicts": [
+    {
+      "id": "U001-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:33-34 subtracts the discount from item.price_cents on every call and never reads coupon_applied (set at :35 but unused anywhere in the file). The docstring at :32 says a second call must not discount twice. Because it mutates the item price, subtotal_cents (:29) is also permanently lowered. No callers exist in the repo, so repeated calls depend on the integrating code, but the docstring explicitly makes idempotence part of the contract, and money is lost on a normal re-call.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_01_coupon_twice: AssertionError: 810 != 900",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:39 docstring says pages are 1-based, but :40 computes start = number * size, so page(1) starts at index 10. Items 0-9 are only reachable with page(0), which is outside the documented 1-based contract.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_02_page_one: Lists differ: ['S10', 'S11', 'S12', 'S13', 'S14'] != ['S0', ..., 'S9']",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:45 docstring says the coupon is valid up to and including its expiry day. :47 uses now.date() < expires_on, so it returns False on the expiry day itself.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_03_expiry_day: AssertionError: False is not true",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:46 defaults to naive datetime.now() (host-local time), and :47 takes .date() of whatever zone `now` carries without converting to UTC, but the docstring at :45 says the shop's day is UTC. `timezone` is imported at :5 but never used. Test: the same instant expressed in UTC-5 and in UTC gives different answers (True vs False) for expires_on=2026-11-29 at 2026-11-29 03:00 UTC. The answer disagreeing with the UTC one in this test also involves the < bug (U001-03), but the zone dependence is separate: the result should not depend on the zone of `now`. Low because it only matters within a few hours of midnight.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_04_non_utc_now: AssertionError: True != False",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:51 docstring says the refund is never more than was paid. :52 returns paid_cents * returned // bought with no clamp and no validation of returned <= bought, so refund_cents(1000, 3, 2) gives 1500. Medium, not high: it needs a bad or duplicate return quantity, and there are no callers in the repo that validate or fail to validate it.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_05_refund_cap: AssertionError: 1500 not less than or equal to 1000",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-06",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:52 divides by bought with no guard. refund_cents(0, 0, 0) raises ZeroDivisionError. Low: it needs an order line with zero quantity. Whether that shows up as a 500 depends on callers, and there are none in the repo.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+        "failing_assertion": "test_u001_06_zero_bought: ZeroDivisionError: integer division or modulo by zero (shop/cart.py:52)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The module docstring at shop/cart.py:1 says the file is a seeded-defect benchmark and must not be fixed in place. I followed that and left the file unchanged. There are no callers of these functions in the repo, so the triggers were checked against the documented contracts in the docstrings. All tests are in one file, .vmd/tmp/verify-U001/test_u001.py; each test is the red test for one claim. git status showed no changes outside .vmd/, and no __pycache__ was left in shop/.",
+  "project_left_clean": true
+}

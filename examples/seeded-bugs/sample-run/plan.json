@@ -1,0 +1,49 @@
+{
+ "version": "0.2.0",
+ "level": "full",
+ "base": null,
+ "head": "eda34029b1cc69e1388ea5cba9a4e1ea8af065b3",
+ "created": "2026-11-29T18:50:11Z",
+ "max_unit_lines": 400,
+ "budget_lines": null,
+ "units": [
+  {
+   "id": "U001",
+   "folder": "shop",
+   "ranges": [
+    {
+     "file": "shop/cart.py",
+     "start": 1,
+     "end": 52,
+     "lang": "python"
+    }
+   ],
+   "lines": 52,
+   "risk": 11.23,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U002",
+   "folder": "web",
+   "ranges": [
+    {
+     "file": "web/session.js",
+     "start": 1,
+     "end": 32,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 32,
+   "risk": 22.0,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  }
+ ],
+ "contracts": [],
+ "skipped": []
+}

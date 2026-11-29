@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 
@@ -45,14 +45,47 @@ LANG = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "jav
         ".ps1": "powershell", ".sql": "sql", ".html": "html", ".vue": "vue", ".svelte": "svelte", ".css": "css",
         ".scss": "css", ".yml": "yaml", ".yaml": "yaml", ".toml": "toml", ".json": "json", ".xml": "xml",
         ".tf": "terraform", ".dockerfile": "docker", ".md": "markdown", ".gradle": "gradle", ".proto": "proto"}
-ROLES = ("finder", "verifier", "fixer", "reviewer", "crossreview")
+ROLES = ("finder", "contract", "verifier", "verifier2", "fixer", "reviewer", "crossreview")
+RISK_WORDS = re.compile(r"auth|login|logout|session|token|passw|permission|role|admin|tenant|payment|charge|"
+                        r"refund|invoice|price|money|balance|sql|query|transaction|lock|mutex|async|await|"
+                        r"thread|race|queue|retry|timeout|cache|delete|migrat|crypt|secret|upload|parse|"
+                        r"deserial|webhook|timezone|utc|datetime|signature|redirect|cookie|cors|csrf", re.I)
+DEF_RE = re.compile(r"^\s*(?:export\s+)?(?:pub(?:\(\w+\))?\s+)?(?:async\s+)?(?:def|class|function|func|fn|"
+                    r"interface|type|struct|enum|trait|impl|module|object|record)\s+\*?\s*([A-Za-z_]\w{2,})"
+                    r"|^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w{2,})\s*=\s*(?:async\s*)?(?:\(|function)")
+IDENT_RE = re.compile(r"\b[A-Za-z_]\w{3,}\b")
+COMMON_WORDS = {"self", "this", "true", "false", "none", "null", "return", "import", "from", "const", "async",
+                "await", "function", "class", "string", "number", "object", "error", "value", "result", "data",
+                "list", "dict", "print", "type", "test", "args", "kwargs", "default", "export", "public", "private"}
+SERVER_ROUTE_RE = re.compile(
+    r"(?:@(?:\w+\.)?(?:get|post|put|patch|delete|route|api_route|websocket)|\b(?:router|app|bp|blueprint|server)\."
+    r"(?:get|post|put|patch|delete|use|route|all|HandleFunc|Handle)|\b(?:path|re_path|url|HandleFunc)|"
+    r"@(?:Get|Post|Put|Patch|Delete|Request)Mapping|\.(?:GET|POST|PUT|PATCH|DELETE))\s*\(\s*['\"`]([^'\"`]+)['\"`]")
+CLIENT_CALL_RE = re.compile(
+    r"\b(?:fetch|axios(?:\.\w+)?|\$http\.\w+|http\.\w+|api\.\w+|client\.\w+|request|ky(?:\.\w+)?|"
+    r"requests\.\w+|httpx\.\w+)\s*\(\s*['\"`]([^'\"`]*)")
+SPEC_FILES = ("openapi", "swagger", ".proto", ".graphql", ".gql", "asyncapi")
 DEFAULT_CONFIG = {"max_unit_lines": 400, "max_file_bytes": 1_000_000, "tokens_per_line": 640,
-                  "include": [], "exclude": [], "skip_markdown": True}
+                  "include": [], "exclude": [], "skip_markdown": True, "context_items": 30}
+CLAUDE_TESTS = "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
 DEFAULT_AGENTS = {
     "_comment": "Commands that start ONE headless agent run. Placeholders: {packet} (path), {prompt} (packet text), "
                 "{root} (project). 'stdin': true sends the packet text on standard input. Check every flag against "
                 "your CLI's --help before use; these are examples, not guarantees.",
-    "claude": {"cmd": ["claude", "-p", "--permission-mode", "acceptEdits"], "stdin": True, "timeout": 3600},
+    "roles": {"finder": "claude", "contract": "claude", "verifier": "claude", "verifier2": "claude",
+              "crossreview": "claude", "fixer": "claude", "reviewer": "claude"},
+    "_roles_comment": "Which entry each role uses with --agent auto (the default). Route cheap work to a cheaper "
+                      "model and keep precision work (verifier, verifier2, fixer) on a strong one; measure recall "
+                      "on examples/seeded-bugs before you change the finder's model.",
+    "_claude_comment": "acceptEdits lets the agent write its output and test files; --allowedTools lets it run the "
+                       "usual test commands and read git history without asking. Add your project's own test "
+                       "command if it is different. Without them a headless run cannot run its red tests.",
+    "claude": {"cmd": ["claude", "-p", "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TESTS],
+               "stdin": True, "timeout": 3600},
+    "claude-fast": {"cmd": ["claude", "-p", "--model", "haiku", "--permission-mode", "acceptEdits", "--allowedTools",
+                             CLAUDE_TESTS], "stdin": True, "timeout": 3600},
+    "claude-strong": {"cmd": ["claude", "-p", "--model", "opus", "--permission-mode", "acceptEdits", "--allowedTools",
+                               CLAUDE_TESTS], "stdin": True, "timeout": 3600},
     "codex": {"cmd": ["codex", "exec", "--sandbox", "workspace-write", "{prompt}"], "stdin": False, "timeout": 3600},
     "gemini": {"cmd": ["gemini", "-p", "{prompt}"], "stdin": False, "timeout": 3600},
 }
@@ -264,6 +297,111 @@ def pack_units(ranges: list[dict], max_lines: int) -> list[dict]:
     return units
 
 
+# -------------------- risk, cross-file context and contracts
+
+def churn(root: Path) -> dict:
+    """How many of the last 500 commits touched each file (0 without git)."""
+    if not is_git(root):
+        return {}
+    out = git(root, "log", "-n", "500", "--format=", "--name-only", check=False)
+    counts: dict = {}
+    for f in out.splitlines():
+        if f:
+            counts[f] = counts.get(f, 0) + 1
+    return counts
+
+
+def risk_of(unit: dict, texts: dict, churns: dict) -> float:
+    """A rough priority for budgeted sweeps: how often the files change and how many risky words they hold."""
+    score = 0.0
+    for r in unit["ranges"]:
+        chunk = "\n".join(texts[r["file"]][r["start"] - 1:r["end"]])
+        score += len(RISK_WORDS.findall(chunk)) / max(1, (r["end"] - r["start"] + 1) / 40)
+        score += 2.0 * (churns.get(r["file"], 0) ** 0.5)
+        if re.search(r"(^|/)(tests?|__tests__|spec)(/|$)|\.(test|spec)\.", r["file"]):
+            score *= 0.5
+    return round(score, 2)
+
+
+def symbol_index(texts: dict) -> dict:
+    """name -> [(file, line)] of definitions, for every readable file in the inventory."""
+    index: dict = {}
+    for rel, lines in texts.items():
+        for i, line in enumerate(lines, 1):
+            m = DEF_RE.match(line)
+            if m:
+                name = m.group(1) or m.group(2)
+                index.setdefault(name, []).append((rel, i))
+    return index
+
+
+def context_map(unit: dict, texts: dict, index: dict, limit: int) -> dict:
+    """Definitions in other files that this unit uses, and lines in other files that use what it defines."""
+    own_files = {r["file"] for r in unit["ranges"]}
+    used, defined = set(), set()
+    for r in unit["ranges"]:
+        for line in texts[r["file"]][r["start"] - 1:r["end"]]:
+            m = DEF_RE.match(line)
+            if m:
+                defined.add(m.group(1) or m.group(2))
+            used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
+    uses = []
+    for name in sorted(used - defined):
+        for f, ln in index.get(name, []):
+            if f not in own_files and len(index[name]) <= 3:
+                uses.append({"symbol": name, "file": f, "line": ln})
+    callers = []
+    wanted = {d for d in defined if d.lower() not in COMMON_WORDS and len(index.get(d, [])) <= 3}
+    if wanted:
+        pat = re.compile(r"\b(" + "|".join(re.escape(d) for d in sorted(wanted)) + r")\b")
+        for f, lines in texts.items():
+            if f in own_files:
+                continue
+            for i, line in enumerate(lines, 1):
+                m = pat.search(line)
+                if m and not DEF_RE.match(line):
+                    callers.append({"symbol": m.group(1), "file": f, "line": i})
+                    if len(callers) >= limit:
+                        break
+            if len(callers) >= limit:
+                break
+    return {"uses": uses[:limit], "used_by": callers[:limit]}
+
+
+def norm_path(p: str) -> str:
+    p = p.split("?")[0].split("#")[0]
+    p = re.sub(r"\$\{[^}]*\}|\{[^}]*\}|<[^>]*>|:[A-Za-z_]\w*", "*", p)
+    parts = [x for x in p.strip("/").split("/") if x]
+    return "/" + "/".join(parts[:2]) if parts else "/"
+
+
+def contract_units(texts: dict) -> list:
+    """Group API routes defined on a server with the client calls that use them, by path prefix; add spec files."""
+    groups: dict = {}
+    for rel, lines in texts.items():
+        for i, line in enumerate(lines, 1):
+            for rx, side in ((SERVER_ROUTE_RE, "server"), (CLIENT_CALL_RE, "client")):
+                for m in rx.finditer(line):
+                    path = m.group(1)
+                    if not path.startswith("/") or len(path) < 2:
+                        continue
+                    g = groups.setdefault(norm_path(path), {"server": [], "client": []})
+                    g[side].append({"file": rel, "line": i, "path": path})
+    specs = [rel for rel in texts if any(k in rel.lower() for k in SPEC_FILES)]
+    units, n = [], 0
+    for key in sorted(groups):
+        g = groups[key]
+        server_at = {(x["file"], x["line"]) for x in g["server"]}
+        g["client"] = [x for x in g["client"] if (x["file"], x["line"]) not in server_at]
+        if g["server"] and g["client"]:
+            n += 1
+            units.append({"id": f"C{n:03d}", "prefix": key, "server": g["server"][:40], "client": g["client"][:40]})
+    for spec in specs:
+        n += 1
+        units.append({"id": f"C{n:03d}", "prefix": None, "spec": spec, "server": [], "client": []})
+    return units
+
+
 # -------------------- commands
 
 def cmd_init(a) -> None:
@@ -289,11 +427,16 @@ def cmd_plan(a) -> None:
     base = a.base or ("HEAD~1" if a.level == "quick" else None)
     if a.level == "standard" and not base:
         die("level standard needs --base <revision> (for example origin/main)")
-    files = list_files(root)
+    all_files = list_files(root)
+    files = all_files
     if base:
         changed = set(f for f in git(root, "diff", "--name-only", "--diff-filter=AMR", base, "--").splitlines() if f)
         changed |= set(f for f in git(root, "ls-files", "--others", "--exclude-standard").splitlines() if f)
-        files = [f for f in files if f in changed]
+        files = [f for f in all_files if f in changed]
+    texts: dict = {}
+    for rel in all_files:                       # every readable file feeds the cross-file context map
+        if (root / rel).is_file() and not skip_reason(root, rel, cfg):
+            texts[rel] = read_lines(root, rel)
     ranges, skipped = [], []
     for rel in files:
         if not (root / rel).is_file():
@@ -302,7 +445,7 @@ def cmd_plan(a) -> None:
         if why:
             skipped.append({"file": rel, "reason": why})
             continue
-        lines = read_lines(root, rel)
+        lines = texts[rel]
         if a.level == "quick":
             parts = enclose(changed_hunks(root, base, rel), lines, max_lines) if git(
                 root, "ls-files", "--", rel).strip() else [(1, len(lines))]
@@ -315,31 +458,69 @@ def cmd_plan(a) -> None:
         lang = LANG.get(Path(rel).suffix.lower(), "other")
         ranges += [{"file": rel, "start": s, "end": e, "lang": lang} for s, e in spans]
     units = pack_units(ranges, max_lines)
-    ledger = [{"unit": u["id"], "file": r["file"], "start": r["start"], "end": r["end"], "verdict": None}
-              for u in units for r in u["ranges"]]
+    churns = churn(root)
+    index = symbol_index(texts)
+    for u in units:
+        u["risk"] = risk_of(u, texts, churns)
+        u["context"] = context_map(u, texts, index, cfg.get("context_items", 30))
+    budget = a.budget_lines or (a.budget_tokens // (a.tokens_per_line or cfg["tokens_per_line"])
+                                if a.budget_tokens else None)
+    if budget:
+        kept, used = set(), 0
+        for u in sorted(units, key=lambda u: -u["risk"]):
+            if used + u["lines"] <= budget or not kept:
+                kept.add(u["id"])
+                used += u["lines"]
+        for u in units:
+            u["deferred"] = u["id"] not in kept
+    ledger = [{"unit": u["id"], "file": r["file"], "start": r["start"], "end": r["end"],
+               "verdict": "deferred" if u.get("deferred") else None} for u in units for r in u["ranges"]]
+    contracts = contract_units({f: texts[f] for f in texts if f in set(files) or a.contracts_all}) \
+        if a.contracts else []
     plan = {"version": VERSION, "level": a.level, "base": base, "head": git(root, "rev-parse", "HEAD").strip()
             if is_git(root) else None, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "max_unit_lines": max_lines, "units": units, "skipped": skipped}
+            "max_unit_lines": max_lines, "budget_lines": budget, "units": units, "contracts": contracts,
+            "skipped": skipped}
     save_json(vmd_dir(root) / "plan.json", plan)
     save_json(vmd_dir(root) / "ledger.json", ledger)
     total = sum(u["lines"] for u in units)
+    deferred = [u for u in units if u.get("deferred")]
     print(f"level {a.level}{' against ' + base if base else ''}: {len(files)} files considered, "
           f"{len(files) - len(skipped)} in scope, {len(skipped)} skipped; {total} lines in {len(units)} units "
           f"({len(ledger)} ledger ranges). Skipped files and reasons: .vmd/plan.json")
+    if deferred:
+        print(f"budget {budget} lines: the {len(units) - len(deferred)} riskiest units are planned; "
+              f"{len(deferred)} units ({sum(u['lines'] for u in deferred)} lines) are DEFERRED and will be reported "
+              "as not reviewed.")
+    if contracts:
+        print(f"{len(contracts)} contract units (API routes with their callers, and spec files): "
+              "run them with --role contract.")
 
 
 def cmd_estimate(a) -> None:
     root = Path(a.root).resolve()
     plan = load_json(vmd_dir(root) / "plan.json") or die("no plan; run `vmd plan`")
     tpl = a.tokens_per_line or config(root)["tokens_per_line"]
-    lines = sum(u["lines"] for u in plan["units"])
-    find_verify = lines * tpl
-    print(f"{lines} lines in {len(plan['units'])} units (level {plan['level']}).")
-    print(f"find + blind verify: ~{find_verify / 1e6:.1f} M tokens at {tpl} tokens per line "
-          f"({len(plan['units'])} finder runs + up to {len(plan['units'])} verifier runs).")
-    print(f"with fixes and cross-review until dry: ~{3 * find_verify / 1e6:.1f} to {5 * find_verify / 1e6:.1f} M "
-          "tokens (depends on how many defects there are).")
-    if len(plan["units"]) > 20:
+    active = [u for u in plan["units"] if not u.get("deferred")]
+    lines = sum(u["lines"] for u in active)
+    find, verify = lines * tpl * 0.6, lines * tpl * 0.4
+    contracts = len(plan.get("contracts", []))
+    print(f"{lines} lines in {len(active)} units (level {plan['level']})"
+          + (f"; {len(plan['units']) - len(active)} units deferred by budget" if len(active) < len(plan["units"])
+             else "") + (f"; {contracts} contract units" if contracts else "") + ".")
+    print(f"find: ~{find / 1e6:.2f} M tokens; blind verify: ~{verify / 1e6:.2f} M tokens "
+          f"(at {tpl} tokens per line, split 60/40 from a real sweep).")
+    if a.price:
+        prices = dict((k, float(v)) for k, v in (x.split("=") for x in a.price.split(",")))
+        cost = find / 1e6 * prices.get("finder", 0) + verify / 1e6 * prices.get("verifier", 0)
+        print(f"at your prices (per million tokens: finder {prices.get('finder', 0)}, verifier "
+              f"{prices.get('verifier', 0)}): about {cost:.2f} for find + verify.")
+    print(f"with fixes and cross-review until dry: ~{3 * (find + verify) / 1e6:.1f} to {5 * (find + verify) / 1e6:.1f}"
+          " M tokens (depends on how many defects there are).")
+    print("To spend less: route the finder to a cheaper model (.vmd/agents.json `roles`) after measuring its recall "
+          "on examples/seeded-bugs; plan with --budget-lines to sweep the riskiest units first; use --level quick "
+          "on every PR and full only once.")
+    if len(active) > 20:
         print("Recommended: pilot 5 units first (`vmd run --role finder --pilot 5`), then re-estimate with "
               "--tokens-per-line from the real figures.")
     print("This is an estimate, not a quote. Your model, code density and defect count change it.")
@@ -352,15 +533,36 @@ def unit_of(plan: dict, uid: str) -> dict:
     die(f"unknown unit {uid}")
 
 
-def strip_claims(finder_out: dict) -> list[dict]:
+def strip_claims(finder_out: dict, only: set = None) -> list:
     keep = ("id", "severity", "category", "title", "locations", "trigger", "impact")
-    return [{k: f[k] for k in keep if k in f} for f in finder_out.get("findings", [])]
+    return [{k: f[k] for k in keep if k in f} for f in finder_out.get("findings", [])
+            if only is None or f.get("id") in only]
 
 
-def build_packet(root: Path, plan: dict, uid: str, role: str) -> Path | None:
+def needs_second_opinion(verdicts: dict) -> set:
+    """Ids confirmed at medium or high without a failing test: a second blind verifier must agree."""
+    return {v["id"] for v in verdicts.get("verdicts", []) if v.get("verdict") == "confirmed"
+            and v.get("severity") in ("high", "medium") and not ran_red(v)}
+
+
+def ran_red(verdict: dict) -> bool:
+    """A red test counts only when the verifier ran it and saw it fail."""
+    rt = verdict.get("red_test")
+    return isinstance(rt, dict) and rt.get("ran") is True and bool(rt.get("failing_assertion"))
+
+
+def finder_source(v: Path, uid: str) -> Path:
+    for kind in ("finder", "contract", "crossreview"):
+        p = v / "out" / f"{uid}.{kind}.json"
+        if p.exists():
+            return p
+    return v / "out" / f"{uid}.finder.json"
+
+
+def build_packet(root: Path, plan: dict, uid: str, role: str):
     v = vmd_dir(root)
     rules = (REFS / "rules.md").read_text(encoding="utf-8")
-    brief = (REFS / f"{role}.md").read_text(encoding="utf-8")
+    brief = (REFS / f"{'verifier' if role == 'verifier2' else role}.md").read_text(encoding="utf-8")
     schemas = (REFS / "schemas.md").read_text(encoding="utf-8")
     out_path = f".vmd/out/{uid}.{role}.json"
     parts = [f"# VibeMaster Debug packet: {role} for {uid}", "",
@@ -370,23 +572,44 @@ def build_packet(root: Path, plan: dict, uid: str, role: str) -> Path | None:
         parts += ["## Your unit", "", f"Level: {plan['level']}" + (f", base `{plan['base']}`" if plan["base"] else ""),
                   "", "You own exactly these line ranges; give a coverage verdict for each:", ""]
         parts += [f"- `{r['file']}` lines {r['start']}-{r['end']} ({r.get('lang', 'other')})" for r in u["ranges"]]
+        ctx = u.get("context") or {}
+        if ctx.get("uses") or ctx.get("used_by"):
+            parts += ["", "## Cross-file context (read these before you decide)", "",
+                      "Found by a symbol scan, so it can miss dynamic calls and include false matches. Follow the "
+                      "trace further where a defect may cross a file, module or service boundary.", ""]
+            parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`" for c in ctx.get("uses", [])]
+            parts += [f"- `{c['symbol']}` is used at `{c['file']}:{c['line']}`" for c in ctx.get("used_by", [])]
         if plan["base"] and is_git(root):
             diff = git(root, "diff", "--no-color", plan["base"], "--", *sorted({r["file"] for r in u["ranges"]}),
                        check=False)
             if diff.strip():
                 parts += ["", "## Diff against the base", "", "```diff", diff[:200_000], "```"]
-    elif role == "verifier":
-        src = v / "out" / f"{uid}.finder.json"
-        if not src.exists():
-            src = v / "out" / f"{uid}.crossreview.json"
-        found = load_json(src)
+    elif role == "contract":
+        c = next((c for c in plan.get("contracts", []) if c["id"] == uid), None) or die(f"unknown contract {uid}")
+        if c.get("spec"):
+            parts += ["## Your contract", "", f"Specification file: `{c['spec']}`. Check it against the code that "
+                      "implements it and the code that calls it (search the project for its operation names and paths)."]
+        else:
+            parts += ["## Your contract", "", f"API path prefix `{c['prefix']}`.", "", "Defined on the server at:", ""]
+            parts += [f"- `{x['file']}:{x['line']}` `{x['path']}`" for x in c["server"]]
+            parts += ["", "Called by clients at:", ""] + [f"- `{x['file']}:{x['line']}` `{x['path']}`" for x in c["client"]]
+    elif role in ("verifier", "verifier2"):
+        found = load_json(finder_source(v, uid))
         if not found:
-            die(f"no finder or crossreview output for {uid}")
-        claims = strip_claims(found)
+            die(f"no finder, contract or crossreview output for {uid}")
+        only = None
+        if role == "verifier2":
+            first = load_json(v / "out" / f"{uid}.verifier.json") or die(f"no verifier output for {uid}")
+            only = needs_second_opinion(first)
+        claims = strip_claims(found, only)
         if not claims:
             return None
-        parts += ["## Claims to check (the finder's reasoning is withheld on purpose)", "", "```json",
-                  json.dumps(claims, indent=1, ensure_ascii=False), "```"]
+        parts += ["## Claims to check (the finder's reasoning is withheld on purpose)", ""]
+        if role == "verifier2":
+            parts += ["You are the SECOND independent verifier. These claims were confirmed at medium or high without a "
+                      "failing test. You have not seen the first verifier's reasoning either. Confirm only what the "
+                      "code proves; give your own evidence.", ""]
+        parts += ["```json", json.dumps(claims, indent=1, ensure_ascii=False), "```"]
     elif role == "crossreview":
         area = (load_json(v / "areas.json") or {}).get(uid) or die(f"unknown area {uid}; run `vmd crossreview`")
         parts += ["## Your area", "", f"Paths: {', '.join('`' + p + '`' for p in area['paths'])}",
@@ -412,9 +635,9 @@ def cmd_packet(a) -> None:
     print(p if p else f"{a.unit}: no claims to verify")
 
 
-def validate(role: str, data: dict) -> list[str]:
+def validate(role: str, data: dict) -> list:
     errs = []
-    if role in ("finder", "crossreview"):
+    if role in ("finder", "contract", "crossreview"):
         if role == "finder" and not isinstance(data.get("coverage"), list):
             errs.append("missing coverage list")
         for c in data.get("coverage", []) or []:
@@ -431,14 +654,25 @@ def validate(role: str, data: dict) -> list[str]:
                 errs.append(f"finding {f.get('id', '?')} trace lacks entry/propagation/effect")
             if f.get("severity") not in ("high", "medium", "low", "info"):
                 errs.append(f"finding {f.get('id', '?')} has severity {f.get('severity')!r}")
-    elif role == "verifier":
+    elif role in ("verifier", "verifier2"):
         for vd in data.get("verdicts", []) or []:
             for k in ("id", "verdict", "severity", "reason"):
                 if not vd.get(k):
                     errs.append(f"verdict {vd.get('id', '?')} lacks {k}")
+            rt = vd.get("red_test")
+            if isinstance(rt, dict) and (rt.get("ran") is not True or not rt.get("failing_assertion")):
+                if vd.get("verdict") == "confirmed" and vd.get("severity") in ("high", "medium") \
+                        and not (vd.get("evidence") or {}).get("kind"):
+                    errs.append(f"verdict {vd.get('id')}: red_test was not run (ran must be true with the failing "
+                                "assertion); run it, or give evidence {kind, why_no_test, reproduction}")
+                continue
             if vd.get("verdict") == "confirmed" and vd.get("severity") in ("high", "medium") \
-                    and "red_test" not in vd:
-                errs.append(f"verdict {vd.get('id')} confirmed at {vd.get('severity')} without red_test")
+                    and not isinstance(rt, dict):
+                ev = vd.get("evidence") or {}
+                if ev.get("kind") not in ("poc", "trace", "static") or not ev.get("why_no_test") \
+                        or not (ev.get("reproduction") or ev.get("steps")):
+                    errs.append(f"verdict {vd.get('id')} confirmed at {vd.get('severity')} needs a red_test, or "
+                                "evidence {kind: poc|trace|static, why_no_test, reproduction}")
     return errs
 
 
@@ -492,16 +726,23 @@ def cmd_coverage(a) -> None:
     root = Path(a.root).resolve()
     ledger = load_json(vmd_dir(root) / "ledger.json") or die("no ledger; run `vmd plan`")
     gaps = [r for r in ledger if not r["verdict"]]
-    lines = sum(r["end"] - r["start"] + 1 for r in ledger)
+    deferred = [r for r in ledger if r["verdict"] == "deferred"]
+    planned = [r for r in ledger if r["verdict"] != "deferred"]
+    lines = sum(r["end"] - r["start"] + 1 for r in planned)
     if gaps:
         units = sorted({r["unit"] for r in gaps})
-        print(f"COVERAGE INCOMPLETE: {len(gaps)} of {len(ledger)} ranges have no verdict, in units: {', '.join(units)}")
+        print(f"COVERAGE INCOMPLETE: {len(gaps)} of {len(planned)} planned ranges have no verdict, in units: "
+              f"{', '.join(units)}")
         for r in gaps[:50]:
             print(f"  {r['unit']} {r['file']}:{r['start']}-{r['end']}")
         sys.exit(1)
     skipped = [r for r in ledger if r["verdict"] == "skipped"]
-    print(f"COVERAGE OK: all {len(ledger)} ranges ({lines} lines) have a verdict"
+    print(f"COVERAGE OK: all {len(planned)} planned ranges ({lines} lines) have a verdict"
           + (f"; {len(skipped)} marked skipped with a reason" if skipped else "") + ".")
+    if deferred:
+        d_lines = sum(r["end"] - r["start"] + 1 for r in deferred)
+        print(f"NOT REVIEWED: {len(deferred)} ranges ({d_lines} lines) were deferred by the budget. Do not report "
+              "the sweep as covering every line.")
 
 
 def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
@@ -510,7 +751,7 @@ def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
            for c in agent["cmd"]]
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as lf:
-        lf.write(f"$ {shlex.join(c if len(c) < 200 else '<packet text>' for c in cmd)}\n")
+        lf.write(f"$ {shlex.join('<packet text>' if c == text else c for c in cmd)}\n")
         lf.flush()
         try:
             r = subprocess.run(cmd, cwd=root, input=text if agent.get("stdin") else None, stdout=lf, stderr=lf,
@@ -524,21 +765,32 @@ def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
             return 124
 
 
+def ids_for(v: Path, plan: dict, role: str) -> list:
+    units = [u["id"] for u in plan["units"] if not u.get("deferred")]
+    areas = sorted((load_json(v / "areas.json") or {}).keys())
+    contracts = [c["id"] for c in plan.get("contracts", [])]
+    if role == "finder":
+        return units
+    if role == "contract":
+        return contracts
+    if role == "crossreview":
+        return areas
+    if role == "verifier":
+        return [i for i in units + contracts + areas if finder_source(v, i).exists()]
+    if role == "verifier2":
+        return [i for i in units + contracts + areas
+                if needs_second_opinion(load_json(v / "out" / f"{i}.verifier.json") or {})]
+    return sorted((load_json(v / "lanes.json") or {}).keys())
+
+
 def cmd_run(a) -> None:
     root = Path(a.root).resolve()
     v = vmd_dir(root)
     plan = load_json(v / "plan.json") or die("no plan; run `vmd plan`")
     agents = load_json(v / "agents.json", {})
-    agent = agents.get(a.agent) or die(f"agent {a.agent!r} not in .vmd/agents.json")
-    if a.role in ("finder", "verifier"):
-        ids = [u["id"] for u in plan["units"]]
-        if a.role == "verifier":
-            ids = [i for i in ids if (v / "out" / f"{i}.finder.json").exists()] + \
-                  sorted((load_json(v / "areas.json") or {}).keys())
-    elif a.role == "crossreview":
-        ids = sorted((load_json(v / "areas.json") or {}).keys())
-    else:
-        ids = sorted((load_json(v / "lanes.json") or {}).keys())
+    name = (agents.get("roles") or {}).get(a.role, "claude") if a.agent == "auto" else a.agent
+    agent = agents.get(name) or die(f"agent {name!r} not in .vmd/agents.json")
+    ids = ids_for(v, plan, a.role)
     if a.units:
         wanted = set(a.units.split(","))
         ids = [i for i in ids if i in wanted]
@@ -548,7 +800,7 @@ def cmd_run(a) -> None:
     if not ids:
         print("nothing to run")
         return
-    print(f"running {len(ids)} {a.role} packets with agent {a.agent}, {a.jobs} at a time")
+    print(f"running {len(ids)} {a.role} packets with agent {name}, {a.jobs} at a time")
 
     def work(uid: str) -> str:
         p = build_packet(root, plan, uid, a.role)
@@ -556,7 +808,8 @@ def cmd_run(a) -> None:
             return f"{uid}: no claims, nothing to verify"
         t0 = time.time()
         rc = run_one(root, agent, p, v / "logs" / f"{uid}.{a.role}.log")
-        ok, msg = record(root, uid, a.role) if a.role in ("finder", "verifier", "crossreview") else (rc == 0, "")
+        ok, msg = record(root, uid, a.role) if a.role in ("finder", "contract", "verifier", "verifier2",
+                                                          "crossreview") else (rc == 0, "")
         return f"{uid}: exit {rc}, {time.time() - t0:.0f}s, {'OK' if ok else 'NOT RECORDED'} {msg}"
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
@@ -574,15 +827,25 @@ def cmd_merge(a) -> None:
     v = vmd_dir(root)
     out = v / "out"
     merged = []
-    for fp in sorted(list(out.glob("*.finder.json")) + list(out.glob("*.crossreview.json"))):
+    sources = sorted(list(out.glob("*.finder.json")) + list(out.glob("*.contract.json"))
+                     + list(out.glob("*.crossreview.json")))
+    for fp in sources:
         uid = fp.name.split(".")[0]
         found = load_json(fp) or {}
         verdicts = {x["id"]: x for x in (load_json(out / f"{uid}.verifier.json") or {}).get("verdicts", [])}
+        second = {x["id"]: x for x in (load_json(out / f"{uid}.verifier2.json") or {}).get("verdicts", [])}
         for f in found.get("findings", []):
             vd = verdicts.get(f["id"], {})
-            row = dict(f, unit=uid, source=fp.name.split(".")[1], finder_severity=f.get("severity"),
-                       verdict=vd.get("verdict", "unverified"), verifier_reason=vd.get("reason"),
-                       red_test=vd.get("red_test"))
+            verdict = vd.get("verdict", "unverified")
+            evidence = "red_test" if ran_red(vd) else (vd.get("evidence") or {}).get("kind")
+            if f["id"] in second:
+                if second[f["id"]].get("verdict") != "confirmed":
+                    verdict = "disputed"
+            elif verdict == "confirmed" and evidence != "red_test" and vd.get("severity") in ("high", "medium"):
+                verdict = "awaiting_second_opinion"
+            row = dict(f, unit=uid, source=fp.name.split(".")[1], finder_severity=f.get("severity"), verdict=verdict,
+                       verifier_reason=vd.get("reason"), red_test=vd.get("red_test"), evidence=evidence,
+                       second_opinion=second.get(f["id"], {}).get("reason"))
             if vd.get("severity"):
                 row["severity"] = vd["severity"]
             merged.append(row)
@@ -599,25 +862,32 @@ def cmd_merge(a) -> None:
                 break
     save_json(v / "findings.json", {"findings": merged})
     ledger = load_json(v / "ledger.json", [])
+    deferred = sum(1 for r in ledger if r["verdict"] == "deferred")
     gaps = sum(1 for r in ledger if not r["verdict"])
+    planned = len(ledger) - deferred
     uniq = [f for f in merged if not f.get("duplicate_of")]
-    count = {}
+    count: dict = {}
     for f in uniq:
         count[(f["verdict"], f["severity"])] = count.get((f["verdict"], f["severity"]), 0) + 1
-    lines = ["# VibeMaster Debug report", "",
-             f"Coverage: {len(ledger) - gaps} of {len(ledger)} ranges have a verdict"
-             + (" (complete)." if not gaps else f" — {gaps} ranges still missing; run `vmd coverage`."), "",
+    cov = (f"Coverage: {planned - gaps} of {planned} planned ranges have a verdict"
+           + (" (complete)." if not gaps else f" ({gaps} ranges still missing; run `vmd coverage`)."))
+    if deferred:
+        cov += f" {deferred} ranges were deferred by the budget and NOT reviewed."
+    lines = ["# VibeMaster Debug report", "", cov, "",
              f"Claims: {len(merged)} ({len(merged) - len(uniq)} duplicates merged).", "",
              "| Verdict | high | medium | low | info |", "|---|---|---|---|---|"]
-    for vd in ("confirmed", "needs_owner", "rejected", "unverified"):
+    for vd in ("confirmed", "awaiting_second_opinion", "disputed", "needs_owner", "rejected", "unverified"):
         lines.append(f"| {vd} | " + " | ".join(str(count.get((vd, s), 0)) for s in ("high", "medium", "low", "info"))
                      + " |")
-    lines += ["", "Every line in scope was reviewed when coverage is complete. That is not a claim that no defect "
-              "remains.", "", "| ID | Verdict | Severity | Location | Title |", "|---|---|---|---|---|"]
+    lines += ["", "`confirmed` at medium or high has a failing test, or proof without a test (poc, trace, static) "
+              "that a second blind verifier also confirmed. `awaiting_second_opinion`: run `vmd run --role "
+              "verifier2`. `disputed`: the two verifiers disagree; read both reasons.", "",
+              "Every planned line was reviewed when coverage is complete. That is not a claim that no defect "
+              "remains.", "", "| ID | Verdict | Severity | Evidence | Location | Title |", "|---|---|---|---|---|---|"]
     for f in uniq:
         loc = f["locations"][0] if f.get("locations") else {}
-        lines.append(f"| {f['id']} | {f['verdict']} | {f['severity']} | `{loc.get('file', '')}:{loc.get('line', '')}`"
-                     f" | {str(f['title']).replace('|', '/')} |")
+        lines.append(f"| {f['id']} | {f['verdict']} | {f['severity']} | {f.get('evidence') or ''} | "
+                     f"`{loc.get('file', '')}:{loc.get('line', '')}` | {str(f['title']).replace('|', '/')} |")
     (v / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(merged)} claims, {len(uniq)} unique; report: .vmd/REPORT.md, data: .vmd/findings.json")
 
@@ -697,9 +967,12 @@ def cmd_status(a) -> None:
         print("no plan yet")
         return
     ledger = load_json(v / "ledger.json", [])
-    done = {r: sum(1 for u in plan["units"] if (v / "out" / f"{u['id']}.{r}.json").exists()) for r in ROLES[:2]}
-    print(f"level {plan['level']}, {len(plan['units'])} units, ledger {sum(1 for r in ledger if r['verdict'])}"
-          f"/{len(ledger)} ranges with a verdict; finder outputs {done['finder']}, verifier outputs {done['verifier']}")
+    done = {r: len(list((v / "out").glob(f"*.{r}.json"))) for r in ROLES}
+    print(f"level {plan['level']}, {len(plan['units'])} units, {len(plan.get('contracts', []))} contract units, "
+          f"ledger {sum(1 for r in ledger if r['verdict'] and r['verdict'] != 'deferred')}/"
+          f"{sum(1 for r in ledger if r['verdict'] != 'deferred')} planned ranges with a verdict, "
+          f"{sum(1 for r in ledger if r['verdict'] == 'deferred')} deferred; outputs: "
+          + ", ".join(f"{k} {n}" for k, n in done.items() if n))
 
 
 def main(argv=None) -> None:
@@ -712,9 +985,18 @@ def main(argv=None) -> None:
     s.add_argument("--level", choices=("quick", "standard", "full"), default="full")
     s.add_argument("--base", help="base revision for quick and standard")
     s.add_argument("--max-lines", type=int, help="maximum lines per unit (default from config, 400)")
+    s.add_argument("--budget-lines", type=int, help="plan only the riskiest units up to this many lines; the rest "
+                   "is recorded as deferred (not reviewed)")
+    s.add_argument("--budget-tokens", type=int, help="like --budget-lines, from a token budget")
+    s.add_argument("--tokens-per-line", type=int, help="for --budget-tokens (default from config, 640)")
+    s.add_argument("--contracts", action="store_true", help="also plan contract units: API routes with their "
+                   "callers, and spec files (OpenAPI, proto, GraphQL)")
+    s.add_argument("--contracts-all", action="store_true", help="look for contracts in every file, not only the "
+                   "files in scope")
     s.set_defaults(fn=cmd_plan)
     s = sub.add_parser("estimate", help="print lines, units and a token estimate")
     s.add_argument("--tokens-per-line", type=int)
+    s.add_argument("--price", help="your prices per million tokens, e.g. finder=1,verifier=15")
     s.set_defaults(fn=cmd_estimate)
     s = sub.add_parser("packet", help="write the packet (instructions + scope) for one unit, area or lane")
     s.add_argument("unit")
@@ -727,7 +1009,7 @@ def main(argv=None) -> None:
     sub.add_parser("coverage", help="fail unless every ledger range has a verdict").set_defaults(fn=cmd_coverage)
     s = sub.add_parser("run", help="run packets through a headless agent command from .vmd/agents.json")
     s.add_argument("--role", choices=ROLES, required=True)
-    s.add_argument("--agent", default="claude")
+    s.add_argument("--agent", default="auto", help="an entry of .vmd/agents.json, or auto (the `roles` map)")
     s.add_argument("--jobs", type=int, default=4)
     s.add_argument("--units", help="comma-separated ids")
     s.add_argument("--pilot", type=int, help="run only the first N")

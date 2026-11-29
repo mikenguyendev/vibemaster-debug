@@ -1,0 +1,634 @@
+{
+ "findings": [
+  {
+   "id": "U001-01",
+   "severity": "high",
+   "category": "logic",
+   "title": "apply_coupon discounts again on every call, ignoring coupon_applied",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 34,
+     "symbol": "Cart.apply_coupon"
+    }
+   ],
+   "trigger": "A cart with one item at 1000 cents and coupon_percent=10. apply_coupon() is called twice, for example on a checkout re-render or a retried request.",
+   "impact": "The first call returns 900 and the second returns 810. The shop loses money on every repeated call. The docstring says a second call must not discount again.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 31,
+     "description": "apply_coupon() is called on a cart that already has coupon_applied=True"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 33,
+     "description": "Nothing checks self.coupon_applied, so the loop runs again"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 34,
+     "description": "item.price_cents is cut by the percentage a second time, so the total drops from 900 to 810"
+    }
+   ],
+   "hints": [
+    "fix idea: return early when coupon_applied is set, or compute the discount from the subtotal without changing item prices",
+    "test idea: call apply_coupon twice on [Item('a',1000)] with 10%; both calls must return 900"
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "high",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:33-34 subtracts the discount from item.price_cents on every call and never reads coupon_applied (set at :35 but unused anywhere in the file). The docstring at :32 says a second call must not discount twice. Because it mutates the item price, subtotal_cents (:29) is also permanently lowered. No callers exist in the repo, so repeated calls depend on the integrating code, but the docstring explicitly makes idempotence part of the contract, and money is lost on a normal re-call.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_01_coupon_twice: AssertionError: 810 != 900",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U001-02",
+   "severity": "medium",
+   "category": "logic",
+   "title": "page() treats a 1-based page number as 0-based and skips the first page",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 40,
+     "symbol": "Cart.page"
+    }
+   ],
+   "trigger": "A cart with 15 items. page(1) is called with the default size of 10.",
+   "impact": "page(1) returns items 10 to 14 instead of 0 to 9. Items 0 to 9 can never be shown. The last page comes back empty.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 38,
+     "description": "page(number=1) is called, which the docstring defines as the first page"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 40,
+     "description": "start = 1*10 = 10 when it should be (number-1)*size = 0"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 41,
+     "description": "The slice self.items[10:20] leaves out the first ten items"
+    }
+   ],
+   "hints": [
+    "fix idea: start = (number - 1) * size and reject number < 1",
+    "test idea: with 15 items, page(1) is items 0-9 and page(2) is items 10-14"
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:39 docstring says pages are 1-based, but :40 computes start = number * size, so page(1) starts at index 10. Items 0-9 are only reachable with page(0), which is outside the documented 1-based contract.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_02_page_one: Lists differ: ['S10', 'S11', 'S12', 'S13', 'S14'] != ['S0', ..., 'S9']",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U001-03",
+   "severity": "medium",
+   "category": "logic",
+   "title": "coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=)",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 47,
+     "symbol": "coupon_valid_today"
+    }
+   ],
+   "trigger": "A coupon with expires_on=2026-11-29 is checked at 2026-11-29T12:00 UTC.",
+   "impact": "The function returns False. Customers are refused a coupon on the last day the docstring says it is valid.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 44,
+     "description": "coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12)) is called"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 47,
+     "description": "now.date() == expires_on, and the strict < comparison is False"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 47,
+     "description": "Returns False, but the docstring says 'up to and including its expiry day'"
+    }
+   ],
+   "hints": [
+    "fix idea: use <=",
+    "test idea: expiry day returns True and the next day returns False"
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:45 docstring says the coupon is valid up to and including its expiry day. :47 uses now.date() < expires_on, so it returns False on the expiry day itself.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_03_expiry_day: AssertionError: False is not true",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U001-05",
+   "severity": "medium",
+   "category": "logic",
+   "title": "refund_cents can refund more than was paid when returned > bought",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 52,
+     "symbol": "refund_cents"
+    }
+   ],
+   "trigger": "refund_cents(1000, returned=3, bought=2), for example from a bad return quantity or a duplicate return request.",
+   "impact": "Returns 1500, which is more than the 1000 paid. The docstring says the refund is never more than was paid, so money is lost.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 50,
+     "description": "refund_cents is called with returned greater than bought"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 52,
+     "description": "returned is not clamped or validated against bought"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 52,
+     "description": "1000*3//2 = 1500, which is more than paid_cents"
+    }
+   ],
+   "hints": [
+    "fix idea: reject returned > bought or returned < 0, or clamp with min(paid_cents, ...)",
+    "test idea: refund_cents(1000,3,2) <= 1000"
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:51 docstring says the refund is never more than was paid. :52 returns paid_cents * returned // bought with no clamp and no validation of returned <= bought, so refund_cents(1000, 3, 2) gives 1500. Medium, not high: it needs a bad or duplicate return quantity, and there are no callers in the repo that validate or fail to validate it.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_05_refund_cap: AssertionError: 1500 not less than or equal to 1000",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U002-01",
+   "severity": "medium",
+   "category": "state",
+   "title": "signOut (and signIn) never clears the module-level orders cache, so one user's orders stay in memory and are served after sign-out / account switch",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 3,
+     "symbol": "cache"
+    },
+    {
+     "file": "web/session.js",
+     "line": 13,
+     "symbol": "signOut"
+    },
+    {
+     "file": "web/session.js",
+     "line": 20,
+     "symbol": "loadOrders"
+    }
+   ],
+   "trigger": "Test User A signs in on a shared browser tab, views their orders (cache.set for A's id), signs out; Test User B signs in in the same tab (no reload). Any call to loadOrders(api, A's id) — e.g. a stale route, deep link or admin view — returns A's orders from memory without hitting the server, and no server authorization check runs. Also A signing back in gets stale orders forever.",
+   "impact": "Order data of a signed-out user remains readable in the page and is returned without a server round trip (bypassing server-side authorization) to whoever uses the tab next; cached orders are also never refreshed, so new orders never appear until a full reload.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 22,
+     "description": "loadOrders stores the fetched orders for userId in the module-level Map created at line 3."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 13,
+     "description": "signOut removes the token and currentUser (lines 15-16) but never calls cache.clear(); signIn (line 6-11) does not clear it either."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 20,
+     "description": "A later loadOrders for that userId returns the cached orders immediately, without an authenticated request, after a different user (or no user) is signed in."
+    }
+   ],
+   "hints": [
+    "fix idea: call cache.clear() in signOut and at the start of signIn; consider a TTL or invalidation after mutations",
+    "test idea: signIn A, loadOrders(A), signOut, signIn B, loadOrders(A) must call api.get (or be rejected), not return the cached array"
+   ],
+   "confidence": "high",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:3 holds a module-level Map that lives until the page reloads. signOut (web/session.js:13-17) clears the token and currentUser but never calls cache.clear(), and signIn (web/session.js:6-11) does not clear it either. loadOrders (web/session.js:20) returns the cached entry with no server call. So after A signs out and B signs in in the same tab, loadOrders(api, A's id) serves A's orders from memory, and the server's authorization check for B never runs. Nothing ever invalidates the cache, so A's new orders never appear either. The repo has no callers of loadOrders, so how often another user's id reaches loadOrders depends on the app that uses this module. Medium fits: the data leak needs a shared tab plus a lookup by the earlier user's id, and the stale data shows up in normal use.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U002/session.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
+    "failing_assertion": "expected a server round trip after sign-out, got cached data (actual 1 !== expected 2 GET calls)",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U002-02",
+   "severity": "medium",
+   "category": "logic",
+   "title": "isAdmin compares level against the string \"5\", so string levels compare lexicographically (\"10\" is not > \"5\", \"6\"-\"9\" are)",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 27,
+     "symbol": "isAdmin"
+    }
+   ],
+   "trigger": "The API returns user.level as a string (common with JSON from some backends or form data), e.g. level \"10\": \"10\" > \"5\" is false in JavaScript, so a level-10 admin is not treated as admin; level \"9\" > \"5\" is true. If level is missing, undefined > \"5\" is false; if user is null (signed out, currentUser = null at line 16), user.role throws a TypeError.",
+   "impact": "Admin UI is hidden from legitimate high-level users or shown to wrong ones depending on the data type of level; calling isAdmin(currentUser) after signOut crashes the caller.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 8,
+     "description": "currentUser is set from the server response res.user, whose level type is not normalised."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 26,
+     "description": "isAdmin receives the user object (or null after signOut, line 16) with no null guard."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 27,
+     "description": "`user.level > \"5\"` performs string comparison when level is a string, and loose `==` on role; \"10\" > \"5\" evaluates to false."
+    }
+   ],
+   "hints": [
+    "fix idea: `return !!user && (user.role === \"admin\" || Number(user.level) > 5)`; keep authorization on the server",
+    "test idea: isAdmin({role:'user', level:'10'}) should be true; isAdmin(null) should be false, not throw"
+   ],
+   "confidence": "high",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:27 compares user.level > \"5\". When level is a number, JS converts \"5\" to a number and the check works (10 > \"5\" is true). When level is a string, the comparison is lexicographic: \"10\" > \"5\" is false and \"9\" > \"5\" is true. The test confirms that isAdmin({role:'user', level:'10'}) returns false. Whether real API data uses string levels cannot be checked in this repo, which has no API or callers. The null-user TypeError is real: user.role throws when user is null (currentUser = null at web/session.js:16). Guarding that input is arguably the caller's job, but the module's own signed-out state makes it easy to hit. Medium is kept, on the assumption that this is a client-side UI gate. If the server also trusts this check, it should be raised.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U002/session.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
+    "failing_assertion": "isAdmin({ role: 'user', level: '10' }): false !== true",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U001-04",
+   "severity": "low",
+   "category": "timezone",
+   "title": "coupon_valid_today uses the server's local time, not the shop's UTC day",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 46,
+     "symbol": "coupon_valid_today"
+    }
+   ],
+   "trigger": "The server runs in UTC-5. At 2026-11-29 22:00 local time (2026-11-30 03:00 UTC), a coupon expiring 2026-11-29 is checked with no now argument. A tz-aware now in a non-UTC zone has the same problem.",
+   "impact": "The coupon's validity depends on the host's time zone. Near midnight, a coupon can be accepted after its UTC expiry day, or refused before it.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 44,
+     "description": "Called without now, as in production use"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 46,
+     "description": "datetime.now() returns a naive local time, although timezone is imported and never used"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 47,
+     "description": "now.date() is the local calendar day, not the UTC day the docstring requires"
+    }
+   ],
+   "hints": [
+    "fix idea: now = now or datetime.now(timezone.utc); convert an aware now with now.astimezone(timezone.utc)",
+    "test idea: pass an aware datetime in UTC-5 late in the evening and check that the UTC day is used"
+   ],
+   "confidence": "medium",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:46 defaults to naive datetime.now() (host-local time), and :47 takes .date() of whatever zone `now` carries without converting to UTC, but the docstring at :45 says the shop's day is UTC. `timezone` is imported at :5 but never used. Test: the same instant expressed in UTC-5 and in UTC gives different answers (True vs False) for expires_on=2026-11-29 at 2026-11-29 03:00 UTC. The answer disagreeing with the UTC one in this test also involves the < bug (U001-03), but the zone dependence is separate: the result should not depend on the zone of `now`. Low because it only matters within a few hours of midnight.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_04_non_utc_now: AssertionError: True != False",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U001-06",
+   "severity": "low",
+   "category": "crash",
+   "title": "refund_cents raises ZeroDivisionError when bought is 0",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 52,
+     "symbol": "refund_cents"
+    }
+   ],
+   "trigger": "refund_cents(0, 0, 0) is called for an order line with zero quantity.",
+   "impact": "An unhandled ZeroDivisionError, which would surface as a 500 to the user.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 50,
+     "description": "Called with bought=0"
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 52,
+     "description": "bought is used as the divisor without a guard"
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 52,
+     "description": "ZeroDivisionError is raised"
+    }
+   ],
+   "hints": [
+    "fix idea: return 0 or raise ValueError when bought <= 0",
+    "test idea: refund_cents(0,0,0) does not raise ZeroDivisionError"
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:52 divides by bought with no guard. refund_cents(0, 0, 0) raises ZeroDivisionError. Low: it needs an order line with zero quantity. Whether that shows up as a 500 depends on callers, and there are none in the repo.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001.py",
+    "command": "python3 .vmd/tmp/verify-U001/test_u001.py",
+    "failing_assertion": "test_u001_06_zero_bought: ZeroDivisionError: integer division or modulo by zero (shop/cart.py:52)",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U002-03",
+   "severity": "low",
+   "category": "logic",
+   "title": "signOut does not await or handle the sign-out request, so failures are unhandled and the server session may stay valid",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 14,
+     "symbol": "signOut"
+    }
+   ],
+   "trigger": "The network is offline or the server returns an error during sign-out; alternatively the api client reads the token from localStorage asynchronously (e.g. in an interceptor after a microtask), after line 15 has already removed it, so the sign-out request is sent without credentials.",
+   "impact": "Unhandled promise rejection; the user believes they are signed out while the server-side token/session was never revoked, leaving a stolen or copied token usable.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 13,
+     "description": "User clicks sign out; signOut is synchronous."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 14,
+     "description": "api.post returns a promise that is neither awaited nor given a catch handler."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 15,
+     "description": "Token is removed locally regardless of the server outcome; any rejection surfaces as an unhandled rejection and the caller cannot tell the revoke failed."
+    }
+   ],
+   "hints": [
+    "fix idea: make signOut async, await api.post inside try/finally, clear local state in finally and surface errors",
+    "test idea: fake api.post that rejects; assert no unhandled rejection and the error is reported"
+   ],
+   "confidence": "medium",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:14 calls api.post('/auth/sign-out') without await or .catch, so a rejected request is an unhandled promise rejection. Lines 15-16 then clear local state no matter what, so the user looks signed out even if the server never revoked the session. The claim's second variant, a token read after removeItem, only happens if the api client reads the token asynchronously; this repo has no api client to check. Not tested: proof is optional at low, and the first part is clear from the code alone.",
+   "red_test": null,
+   "evidence": null,
+   "second_opinion": null
+  },
+  {
+   "id": "U002-04",
+   "severity": "low",
+   "category": "logic",
+   "title": "formatPrice always divides by 100, giving wrong amounts for currencies without 2 minor units (JPY, KRW, KWD, BHD)",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 31,
+     "symbol": "formatPrice"
+    }
+   ],
+   "trigger": "formatPrice(1500, \"ja-JP\", \"JPY\") for a 1500-yen price stored in minor units (yen has 0 decimals) displays ¥15; a KWD amount in fils (3 decimals) displays 10x too large.",
+   "impact": "Customers see prices off by a factor of 100 or 10 in those currencies.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 30,
+     "description": "Caller passes an amount in minor units together with a currency code."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 31,
+     "description": "Amount is divided by a fixed 100 regardless of currency."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 31,
+     "description": "Intl.NumberFormat formats the wrongly scaled number (JPY rounds 15 to ¥15)."
+    }
+   ],
+   "hints": [
+    "fix idea: derive the divisor from new Intl.NumberFormat(locale,{style:'currency',currency}).resolvedOptions().maximumFractionDigits",
+    "test idea: formatPrice(1500,'en-US','JPY') should be '¥1,500'"
+   ],
+   "confidence": "medium",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:31 always divides by 100, whatever the currency. Test: formatPrice(1500, 'en-US', 'JPY') returns '¥15' instead of '¥1,500'. This assumes amounts are stored in each currency's minor units, which the parameter name 'cents' suggests. The repo does not document how amounts are stored for other currencies.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U002/session.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
+    "failing_assertion": "'¥15' !== '¥1,500'",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "second_opinion": null
+  },
+  {
+   "id": "U002-05",
+   "severity": "low",
+   "category": "concurrency",
+   "title": "loadOrders caches only resolved results, so concurrent calls for the same user issue duplicate requests and the last one overwrites the cache",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 20,
+     "symbol": "loadOrders"
+    }
+   ],
+   "trigger": "Two components mount at once and both call loadOrders(api, id) before the first request resolves.",
+   "impact": "Duplicate network requests; extra load, and whichever response resolves last wins the cache.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 19,
+     "description": "Two concurrent calls with the same userId."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 20,
+     "description": "cache.has is false for both because the cache is filled only after await (line 21-22)."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 22,
+     "description": "Both requests run and each overwrites the cache entry."
+    }
+   ],
+   "hints": [
+    "fix idea: cache the in-flight promise and delete it on rejection",
+    "test idea: two parallel loadOrders calls should call api.get once"
+   ],
+   "confidence": "high",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:20-22 checks the cache, then awaits, then sets the entry. Two calls made before the first request resolves both miss the cache and both send a GET. The cache keeps whichever response arrives last. The impact is limited to extra requests. Checked by reading the code; not tested.",
+   "red_test": null,
+   "evidence": null,
+   "second_opinion": null
+  },
+  {
+   "id": "U002-06",
+   "severity": "info",
+   "category": "security",
+   "title": "Auth token stored in localStorage is readable by any script on the origin",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 9,
+     "symbol": "signIn"
+    }
+   ],
+   "trigger": "Any XSS or compromised third-party script on the page reads localStorage.getItem(\"token\").",
+   "impact": "Token theft and session hijack whenever an XSS exists elsewhere; an HttpOnly cookie would not be exposed.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 7,
+     "description": "Server returns the token in the sign-in response body."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 9,
+     "description": "Token is persisted in localStorage."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 9,
+     "description": "It remains accessible to all JS on the origin until signOut."
+    }
+   ],
+   "hints": [
+    "fix idea: use an HttpOnly, Secure, SameSite cookie set by the server"
+   ],
+   "confidence": "medium",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "info",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:9 stores the bearer token in localStorage, where any script on the origin can read it. This only matters if an XSS hole exists somewhere else, so info is right. Moving to HttpOnly cookies is a design choice with CSRF trade-offs.",
+   "red_test": null,
+   "evidence": null,
+   "second_opinion": null
+  }
+ ]
+}

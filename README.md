@@ -23,32 +23,47 @@ VibeMaster Debug turns "please review my code" into a process with proof at ever
 | Step | What happens | Why you can trust it |
 |---|---|---|
 | **Plan** | Splits every file in scope into units of ~400 lines along function boundaries and writes a **coverage ledger**. Skips vendored, lock, binary and generated files, and records why. | A script, not the model, decides what "every line" means. |
-| **Find** | A finder reviews each unit and must return a verdict for **every** line range it owns. A defect counts only with a concrete trigger and an **entry → propagation → effect trace** with file:line. | `vmd coverage` fails until no range is missing. No trace, no finding. |
-| **Verify (blind)** | A second agent, in a fresh context, sees only the claim, not the finder's reasoning, and confirms or rejects it from the code. **Medium and high bugs need a test that fails on today's code.** | Hallucinated and "maybe" bugs are rejected before you read them. |
+| **Find** | A finder reviews each unit and must return a verdict for **every** line range it owns. A defect counts only with a concrete trigger and an **entry → propagation → effect trace** with file:line. Each packet carries the **cross-file context** (what the unit uses from other files and who uses it). **Contract units** check API routes against their callers and spec files. | `vmd coverage` fails until no range is missing. No trace, no finding. |
+| **Verify (blind)** | A second agent, in a fresh context, sees only the claim, not the finder's reasoning, and confirms or rejects it from the code. **Medium and high bugs need a test that the verifier ran and saw fail on today's code.** Bugs no unit test can show (races, queues, third-party services, native UI) are confirmed with a PoC, a trace or a static proof, **and a second blind verifier must agree**. | Hallucinated and "maybe" bugs are rejected before you read them, and serious bugs are not thrown away just because they are hard to test. |
 | **Fix** | Only the bugs you choose. Regression test first, smallest root-cause fix, one commit or patch per bug. Lanes touch disjoint files so they can run in parallel. An independent reviewer checks each lane. | Every fix comes with a test that was red before and green after. |
 | **Cross-review until dry** | Reviews the fixes themselves, round after round, until a round finds nothing new. | Catches the bugs your bug fixes introduced. |
 
-## Proof from a real sweep
+## Evidence
 
-On a real multi-service production codebase (Python backends, TypeScript web apps, a React Native app; 37,500 changed lines):
+**Reproducible by anyone.** The included [seeded-bug example](examples/seeded-bugs/) has 8 known defects and an answer key kept out of the agent's reach. The full logs of our run are in [`examples/seeded-bugs/sample-run/`](examples/seeded-bugs/sample-run/): plan, ledger, every finder and verifier output, the report and the score. Run it yourself with your own agent and model.
+
+Latest published run (Claude Code 2.1.325, headless, `full` level): **8/8 seeded defects found, 84/84 lines covered, 12 claims, 0 rejected, every medium and high finding backed by a failing test the verifier actually ran, 120 seconds.** It also confirmed 3 issues nobody seeded (two low, one info). A seeded example is small; it proves the pipeline works end to end, not that it finds everything in your code.
+
+**Self-reported, private codebase.** A sweep of a multi-service production codebase (Python backends, TypeScript web apps, a React Native app; 37,500 changed lines) found the following. It cannot be checked by you; treat it as an anecdote, not a benchmark:
 
 - **185 confirmed defects**, 2 of them high severity, 45 medium; 92% of claims confirmed by blind verification, 46 of 47 high/medium bugs proven with a failing test;
 - every defect fixed with its own test, then **4 cross-review rounds: 66 → 14 → 12 → 2** new issues, mostly bugs the fixes had introduced;
 - full test suites green afterwards (about 48,000 tests);
 - cost: about 640 tokens per line in scope for finding and verification.
 
-On the included seeded-bug example (2 files, 84 lines, Python and JavaScript), a run with headless Claude Code found **8 of 8** seeded defects plus one real defect we had not seeded. Coverage was complete, and every claim was confirmed by blind verification, in about five minutes.
-
-Your numbers will differ with your code and your model. The seeded-bug example lets you measure them yourself before you spend anything.
+**Wanted: open-source runs.** Defects found by this method and merged upstream are the evidence that matters. [docs/BENCHMARKS.md](docs/BENCHMARKS.md) lists every upstream report, merged or not. Contributions of benchmark runs are welcome.
 
 ## What it promises, and what it does not
 
-- **Promise:** every line in scope is assigned to a unit and gets a recorded verdict, checked by a script. Every reported defect comes with evidence, and every medium or high one with a failing test.
+- **Promise:** every planned line is assigned to a unit and gets a recorded verdict, checked by a script. A budget can leave lines out, and those are reported as *not reviewed*. Every reported defect comes with evidence. Every confirmed medium or high one comes with a failing test the verifier ran, or with a proof that two blind verifiers confirmed.
 - **No promise:** that every defect is found. No tool can promise that. Measure recall on the seeded-bug example, and run cross-review rounds until they are dry.
 
-## Install
+## Download and install
 
-### Claude Code
+Ready-made packages are attached to every [release](https://github.com/mikenguyendev/vibemaster-debug/releases/latest). Each holds the same skill, laid out where that platform reads it, with an `INSTALL` note inside:
+
+| Platform | Package | Import |
+|---|---|---|
+| Claude Code (plugin) | [vibemaster-debug-claude-code-plugin.zip](https://github.com/mikenguyendev/vibemaster-debug/releases/latest/download/vibemaster-debug-claude-code-plugin.zip) | unzip, then `/plugin marketplace add <folder>` and `/plugin install vibemaster-debug@vibemaster-debug` |
+| Claude apps (Claude.ai, desktop) and any Agent Skills agent | [vibemaster-debug-skill.zip](https://github.com/mikenguyendev/vibemaster-debug/releases/latest/download/vibemaster-debug-skill.zip) | Claude apps: Settings › Capabilities › Skills › Upload skill. Others: copy `vibemaster-debug/` into the agent's skills folder |
+| OpenAI Codex | [vibemaster-debug-codex.zip](https://github.com/mikenguyendev/vibemaster-debug/releases/latest/download/vibemaster-debug-codex.zip) | unzip in your project root (`.agents/skills/`), or copy to the skills folder of your Codex home |
+| Google Antigravity | [vibemaster-debug-antigravity.zip](https://github.com/mikenguyendev/vibemaster-debug/releases/latest/download/vibemaster-debug-antigravity.zip) | unzip in your workspace root (`.agents/skills/`), or copy to `~/.gemini/config/skills/` |
+
+Check a download against `SHA256SUMS.txt` from the same release. The packages are reproducible: `python3 tools/package.py` builds the same bytes from the same commit.
+
+### From the repository
+
+#### Claude Code
 
 ```bash
 /plugin marketplace add mikenguyendev/vibemaster-debug
@@ -57,7 +72,7 @@ Your numbers will differ with your code and your model. The seeded-bug example l
 
 or copy the skill: `./install.sh --agent claude` (project) or `./install.sh --user --agent claude` (all projects).
 
-### OpenAI Codex and Google Antigravity
+#### OpenAI Codex and Google Antigravity
 
 ```bash
 git clone https://github.com/mikenguyendev/vibemaster-debug
@@ -67,7 +82,7 @@ cd your-project
 
 Project installs go to `.agents/skills/` (read by Codex and Antigravity) and `.claude/skills/` (Claude Code). `--user` installs into each agent's user folder. See [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
-### Any other agent that reads Agent Skills
+#### Any other agent that reads Agent Skills
 
 Copy `skills/vibemaster-debug/` into the folder your agent reads skills from.
 
@@ -85,11 +100,12 @@ The skill drives the steps. Under the hood it uses a small CLI you can also run 
 
 ```bash
 vmd init                                   # .vmd/ in your project, ignored by git
-vmd plan --level standard --base origin/main
+vmd plan --level standard --base origin/main --contracts   # add --budget-lines N to start with the riskiest code
 vmd estimate                               # lines, units, token estimate: decide before spending
-vmd run --role finder --agent claude --pilot 5   # pilot 5 units, then the rest
+vmd run --role finder --pilot 5           # pilot 5 units, then the rest; then --role contract
 vmd coverage                               # COVERAGE OK, or the exact ranges still missing
-vmd run --role verifier --agent claude
+vmd run --role verifier                   # blind; agent per role from .vmd/agents.json
+vmd run --role verifier2                  # second blind opinion for bugs proven without a test
 vmd merge                                  # .vmd/REPORT.md and .vmd/findings.json
 vmd lanes --severity high,medium           # fix lanes with disjoint files
 vmd crossreview --since <commit>           # review areas for the next round
@@ -105,7 +121,16 @@ vmd crossreview --since <commit>           # review areas for the next round
 | `standard` | Files changed since a base commit | Before a release, after a big feature |
 | `full` | Every line | The first sweep of an AI-generated or inherited codebase |
 
-Costs and the pilot rule: [skills/vibemaster-debug/references/levels.md](skills/vibemaster-debug/references/levels.md).
+## Cost control
+
+Finding and verifying costs about 640 tokens per line in scope. Four controls keep that in check:
+
+- **Model routing per role.** `.vmd/agents.json` maps each role to an agent command, for example a cheaper model for the finder and a strong one for verification and fixes. Measure the cheaper model's recall on the seeded example before you rely on it.
+- **Risk budget.** `vmd plan --budget-lines 5000` sweeps the riskiest units first, ranked by git churn and risky constructs (auth, money, SQL, locks, async, caches, time zones). The rest is reported as *not reviewed*, never as clean.
+- **`quick` on every PR, `full` once.**
+- **Price before you spend.** Run `vmd estimate --price finder=1,verifier=15` with your rates, then pilot 5 units.
+
+Details: [skills/vibemaster-debug/references/levels.md](skills/vibemaster-debug/references/levels.md).
 
 ## Privacy and safety
 

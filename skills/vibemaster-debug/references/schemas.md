@@ -48,15 +48,32 @@ Required: `unit`, `coverage` (one entry per owned range: `verdict` is `clean`, `
       "severity": "high|medium|low|info",
       "severity_changed_because": null,
       "reason": "Evidence with file:line",
-      "red_test": {"file": ".vmd/tmp/verify-U001/test_u001_01.py", "command": "pytest .vmd/tmp/verify-U001/test_u001_01.py", "failing_assertion": "..."},
+      "red_test": {"file": ".vmd/tmp/verify-U001/test_u001_01.py", "command": "pytest .vmd/tmp/verify-U001/test_u001_01.py", "failing_assertion": "assert 810 == 900", "ran": true},
+      "evidence": null,
       "duplicate_of": null
+    },
+    {
+      "id": "U001-02",
+      "verdict": "confirmed",
+      "severity": "high",
+      "reason": "Evidence with file:line",
+      "red_test": null,
+      "evidence": {
+        "kind": "poc|trace|static",
+        "why_no_test": "The race needs two worker processes and PostgreSQL row locks; the unit tests run on SQLite in one process.",
+        "reproduction": "1. Worker A reads the queue row (jobs.py:40) ... 4. Worker B's write at jobs.py:58 overwrites A's event."
+      }
     }
   ],
   "project_left_clean": true
 }
 ```
 
-Required: `unit`, `verdicts` (each with `id`, `verdict`, `severity`, `reason`). A `confirmed` verdict at `medium` or `high` needs `red_test` (or `red_test: null` plus a `reason` that says why no test could run).
+Required: `unit`, `verdicts` (each with `id`, `verdict`, `severity`, `reason`). A `confirmed` verdict at `medium` or `high` needs either `red_test` with `"ran": true` and the `failing_assertion` you saw (a test you wrote but could not run does not count: set `"ran": false` and give `evidence`), or `evidence` with `kind`, `why_no_test` and `reproduction`. Claims confirmed with `evidence` only are verified again by `verifier2` (same shape, file `.vmd/out/<unit>.verifier2.json`) before `vmd merge` reports them as confirmed. If the second verifier does not confirm, the claim is reported as `disputed`.
+
+## Contract output: `.vmd/out/<id>.contract.json`
+
+Same shape as the finder output, with `"coverage": []`. Every finding's trace includes at least one location on each side of the boundary.
 
 ## Fixer output: `.vmd/out/<lane>.fixer.json`
 

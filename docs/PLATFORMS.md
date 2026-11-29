@@ -29,6 +29,15 @@ Placeholders: `{packet}` (the packet file), `{prompt}` (the packet text), `{root
 
 Without a headless CLI, nothing is lost but speed: the agent works through the packets one by one in its own session, and uses subagents for the blind verification if the host offers them.
 
-## Different models for finding and verifying
+## Model routing per role
 
-Add a second entry (for example `"verifier-model": {...}`) and run `vmd run --role verifier --agent verifier-model`. Using a different model for verification reduces agreement bias.
+`.vmd/agents.json` has a `roles` map. `vmd run --agent auto` (the default) takes the entry named for the role:
+
+```json
+"roles": {"finder": "claude-fast", "contract": "claude", "verifier": "claude-strong", "verifier2": "claude",
+          "crossreview": "claude", "fixer": "claude-strong", "reviewer": "claude"}
+```
+
+Precision matters most where a claim becomes a verdict or a code change, so keep verifier, verifier2 and fixer on a strong model. Move the finder to a cheaper one only after you have measured its recall on `examples/seeded-bugs`. Using a different model or vendor for verification also reduces agreement bias.
+
+The Claude examples pass `--allowedTools` with the usual test runners, git read commands and scripts under `.vmd/tmp/`, so a headless run can execute the red tests it writes. Add your project's own test command if it is different. Allowing `.vmd/tmp/` scripts lets the agent run code it wrote; keep that inside a sandbox or a throwaway copy of the project.

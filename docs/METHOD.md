@@ -19,9 +19,44 @@ This one rule removes most noise: style remarks, "might be a problem" and invent
 
 ## 3. Blind verification
 
-The verifier runs in a fresh context and sees only the claim: title, locations, trigger, impact. It does not see the finder's trace or hints. If it saw them, it would tend to agree. It has to rebuild the case from the code, and for every medium or high defect it writes a test that fails on the current code.
+The verifier runs in a fresh context and sees only the claim: title, locations, trigger, impact. It does not see the finder's trace or hints; if it saw them, it would tend to agree. It has to rebuild the case from the code. For every medium or high defect it writes a test that fails on the current code. The test counts only if the verifier ran it and saw it fail (`"ran": true` with the failing assertion). A test that was written but never run is not proof.
 
 Some agreement bias remains when the finder and the verifier use the same model. You can configure a different model or agent for the verifier in `.vmd/agents.json`.
+
+## 3a. Defects a unit test cannot show
+
+Some of the worst defects cannot be reproduced by an isolated test on a developer machine:
+- races between processes or workers;
+- queue and scheduler timing;
+- a real database engine's locking;
+- a third-party service;
+- native or mobile UI;
+- infrastructure;
+- security flaws that need a live environment.
+
+The rules forbid touching real systems, so a "test or reject" policy would throw these away. Rejecting them is the costliest kind of error.
+
+Instead, the verifier may confirm with **evidence** of one of three kinds:
+- `poc`: a script or exact steps for a realistic setup;
+- `trace`: a step-by-step interleaving or state sequence with file:line;
+- `static`: a proof from the code alone, such as a value never checked on any path, or locks taken in two orders.
+
+It must also say why no isolated test can show the defect, and give the reproduction.
+
+Because such evidence is easier to get wrong than a red test, a **second blind verifier** (`verifier2`) checks every medium or high claim confirmed this way. It sees neither the finder's nor the first verifier's reasoning. The claim is reported as `confirmed` only when both agree, and as `disputed` otherwise, with both reasons, for a human to decide. In the fix phase such a finding still gets the closest test the project can run (an integration test, a test against a fake service), or a written reason why none can exist.
+
+## 3b. Defects that cross files, modules and services
+
+Units of ~400 lines are strong on local defects and weak, on their own, where two parts of a system disagree. Four mechanisms cover the boundaries, and each has a limit:
+
+| Mechanism | What it gives | Limit |
+|---|---|---|
+| **Cross-file context in every finder packet** | `vmd plan` builds a symbol index of the whole repository. Each packet lists the definitions the unit uses from other files and the places in other files that use what the unit defines, with file:line. The finder must read them, and follow the trace further wherever a defect may cross a boundary. | Textual, not a type-checked call graph: dynamic dispatch, reflection, dependency injection and string-built names are missed; common names can match wrongly. |
+| **Contract units** (`vmd plan --contracts`) | One unit per API path prefix, holding the server routes and the client calls found for it, plus one unit per spec file (OpenAPI, protobuf, GraphQL, AsyncAPI). A contract reviewer checks shapes, optional fields, error codes, auth, time zones, versions and retries on both sides. | Routes and calls are found by patterns for common frameworks. Generated clients, message queues and gRPC stubs need the spec file, or a manual area. |
+| **Cross-review areas** | After fixes, each round reviews the changes by area, including contract breaks between server and client and between code and generated files. | Only the changes of the round, by design. |
+| **The finder's own reading** | The finder is told to read callers, consumers and the other side of a boundary as far as needed. | Bounded by its context window and diligence; the ledger proves the lines were reviewed, not that every path was followed. |
+
+For systems where most defects live between services (event-driven or microservice architectures), plan contract units, add your queue and event schemas as spec files, and spend part of the budget on cross-review areas that follow one flow end to end.
 
 ## 4. Two passes per unit
 

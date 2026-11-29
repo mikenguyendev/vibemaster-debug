@@ -1,0 +1,16 @@
+[
+ {
+  "unit": "U001",
+  "file": "shop/cart.py",
+  "start": 1,
+  "end": 52,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U002",
+  "file": "web/session.js",
+  "start": 1,
+  "end": 32,
+  "verdict": "findings"
+ }
+]

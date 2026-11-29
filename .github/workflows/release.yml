@@ -1,0 +1,38 @@
+name: release
+# Push a tag like v0.2.0: builds the four packages and attaches them to the GitHub release of that tag.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests
+      - run: python tools/package.py
+      - name: Check the tag matches the version
+        run: test "v$(python -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')" = "$GITHUB_REF_NAME"
+      - name: Attach the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          {
+            echo "Download the package for your agent, unzip it, and follow its INSTALL.txt. Check the files against SHA256SUMS.txt."
+            echo
+            echo "| Package | For |"
+            echo "|---|---|"
+            echo "| vibemaster-debug-claude-code-plugin.zip | Claude Code (plugin, or copy the skill to ~/.claude/skills) |"
+            echo "| vibemaster-debug-skill.zip | Claude apps (upload as a skill) and any agent that reads Agent Skills |"
+            echo "| vibemaster-debug-codex.zip | OpenAI Codex |"
+            echo "| vibemaster-debug-antigravity.zip | Google Antigravity |"
+            echo
+            awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' CHANGELOG.md
+          } > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "VibeMaster Debug $GITHUB_REF_NAME" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --clobber

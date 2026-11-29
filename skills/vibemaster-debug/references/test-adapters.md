@@ -22,6 +22,8 @@ The verifier proves a defect with a test that fails on the current code; the fix
 | Elixir | `mix.exs` | `mix test path/to/x_test.exs` | |
 | Shell scripts | `*.sh` | a small test that runs the script in a temporary folder (bats, or the project's main language) | never against real systems |
 
+If the project's runner is not installed on this machine (for example no `pytest`), write the test for a runner that is available (`python3 -m unittest`, `node --test`) rather than giving up; never install one.
+
 When no test can run here (native mobile code, firmware, a hardware or vendor dependency, a missing toolchain): say so in the verdict, confirm only from code evidence, and mark `red_test: null` with the reason. Never install a toolchain or package to make a test run.
 
 Databases: use an in-memory or throwaway instance the project's own test setup creates. Never a shared or real database.

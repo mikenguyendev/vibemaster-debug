@@ -9,6 +9,13 @@
 
 The figure of ~640 tokens per line comes from a real sweep of 37,500 changed lines (about 24 million tokens for finding and blind verification, 81 units, 164 agent runs). Your figure depends on your model, the density of the code and how many defects it has. `vmd estimate` uses 640 by default; change it with `--tokens-per-line` after your pilot.
 
+## Spending less
+
+- **Route roles to models.** `.vmd/agents.json` has a `roles` map (`finder`, `contract`, `verifier`, `verifier2`, `crossreview`, `fixer`, `reviewer`) and example entries `claude-fast`, `claude`, `claude-strong`. A sensible split: a cheaper model for the finder's first pass on low-risk units, a strong model for verification and fixing, where precision matters. Measure first: run the seeded-bug example with the cheaper finder, compare recall with the strong one, and keep the cheaper one only if it holds up.
+- **Budget by risk.** `vmd plan --budget-lines N` (or `--budget-tokens N`) plans the riskiest units first. Risk is ranked by git churn and by risky constructs (auth, sessions, money, SQL, locks, async, retries, caches, deletes, migrations, parsing, time zones), with tests lowered. Everything else is recorded as deferred, never as reviewed. Run the next budget later.
+- **Quick on every PR, full once.** A `full` sweep of an inherited or AI-generated codebase, then `quick` on each pull request, costs far less than repeated full sweeps.
+- **Price it.** `vmd estimate --price finder=<usd per M tokens>,verifier=<usd per M tokens>` prints a money estimate for your rates.
+
 ## Always pilot first
 
 Run 5 units, then look at:

@@ -1,11 +1,11 @@
 ---
 name: vibemaster-debug
-description: Line-by-line defect sweep of a codebase with evidence, blind verification, red tests and a machine-checked coverage ledger, so that no line goes unreviewed. Use when the user asks to find bugs across a project, audit or sweep a repository, review every line or every change since a commit, check a pull request thoroughly, or fix a batch of verified defects and cross-review the fixes. Works for any language; runs fully on the user's machine.
+description: Line-by-line defect sweep of a codebase with evidence, blind verification, failing tests or proof for each bug, and a machine-checked coverage ledger, so that no line in scope goes unreviewed. Use when the user asks to find bugs across a project, audit or sweep a repository, review every line or every change since a commit, check a pull request thoroughly, check that services or a frontend and a backend agree, or fix a batch of verified defects and cross-review the fixes. Works for any language; runs fully on the user's machine.
 ---
 
 # VibeMaster Debug
 
-A sweep finds defects in a codebase in four phases: **plan → find → verify → fix**, then **cross-review the fixes until a round finds nothing new**. Every line in scope belongs to exactly one unit, every unit must return a verdict for every one of its line ranges, and a script checks that nothing is missing. This guarantees that every line was reviewed. It does not guarantee that every defect was found; say so whenever you report results.
+A sweep finds defects in a codebase in four phases: **plan → find → verify → fix**, then **cross-review the fixes until a round finds nothing new**. Every line in scope belongs to exactly one unit, every unit must return a verdict for every one of its line ranges, and a script checks that nothing is missing. This guarantees that every planned line was reviewed. It does not guarantee that every defect was found; say so whenever you report results.
 
 All state lives in `.vmd/` inside the project. Nothing is sent anywhere except what the user's own agent sends to the user's own model provider.
 
@@ -13,52 +13,85 @@ All state lives in `.vmd/` inside the project. Nothing is sent anywhere except w
 
 1. Read [references/rules.md](references/rules.md). Those rules apply to every phase and every helper agent.
 2. Find the driver: `scripts/vmd.py` in this skill's folder (Python 3.9+, standard library only). Below, `vmd` means `python3 <skill-folder>/scripts/vmd.py`.
-3. Ask the user which **level** they want if they did not say (see [references/levels.md](references/levels.md)): `quick` (changed lines of a PR), `standard` (files changed since a base commit), `full` (every line). Default: `standard` against the main branch, or `full` for a repository without history.
+3. Ask the user which **level** they want if they did not say (see [references/levels.md](references/levels.md)):
+   - `quick`: the changed lines of a PR;
+   - `standard`: the files changed since a base commit;
+   - `full`: every line.
+
+   Default: `standard` against the main branch, or `full` for a repository without history. Ask about a **budget** if the code is large.
 
 ## Phase 1: plan and estimate
 
 ```
 vmd init
-vmd plan --level standard --base origin/main      # or --level full / --level quick --base HEAD~1
-vmd estimate
+vmd plan --level standard --base origin/main --contracts     # add --budget-lines N to sweep the riskiest units first
+vmd estimate --price finder=<usd per M tokens>,verifier=<usd per M tokens>
 ```
 
-`plan` lists the files in scope (it skips generated, vendored and binary files and records why), splits them into units of at most ~400 lines along function boundaries, and writes the coverage ledger. `estimate` prints the number of lines, units and a token estimate.
+`plan` does four things:
+- lists the files in scope; it skips generated, vendored and binary files and records why;
+- splits them into units of at most ~400 lines along function boundaries, and writes the coverage ledger;
+- for each unit, records the **cross-file context**: the definitions it uses from other files, and the other files that use what it defines;
+- with `--contracts`, adds **contract units**: each API path prefix with its server routes and client calls, and each spec file (OpenAPI, proto, GraphQL).
 
-**Show the estimate to the user and get their go-ahead before Phase 2.** For more than 20 units, first run a pilot of 5 units (`vmd run --role finder --pilot 5`, or do 5 units by hand), report the real cost and the share of rejected claims, then extrapolate.
+With `--budget-lines`, only the riskiest units are planned. Risk is ranked by how often a file changes and how many risky constructs it holds. The rest is recorded as `deferred`, which means *not reviewed*.
+
+**Show the estimate to the user and get their go-ahead before Phase 2.** For more than 20 units, first run a pilot of 5 units (`vmd run --role finder --pilot 5`, or do 5 units by hand). Report the real cost and the share of rejected claims, then extrapolate.
+
+Cost control: `.vmd/agents.json` maps each role to an agent command (`roles`), so cheap passes can run on a cheaper model and precision work (verifier, verifier2, fixer) on a strong one. Measure the cheaper model's recall on the seeded-bug example before you trust it.
 
 ## Phase 2: find
 
-For each unit, a finder reviews the unit's code and writes `.vmd/out/<unit>.finder.json`.
+For each unit, a finder reviews the unit's code and writes `.vmd/out/<unit>.finder.json`. For each contract unit, a contract reviewer writes `.vmd/out/<id>.contract.json` ([references/contract.md](references/contract.md)).
 
-- **With a headless agent CLI** (parallel, each unit in a fresh context): `vmd run --role finder --agent <name> --jobs 4`. Agent commands are in `.vmd/agents.json` (created by `init`; check them against your CLI's `--help`).
-- **Without one** (single-agent mode): `vmd packet U001 --role finder` prints the packet path; read the packet, do exactly what it says, write the output file, then `vmd record U001 --role finder`. Repeat for every unit. If your host can start a subagent with a fresh context, give each packet to one.
+- **With a headless agent CLI** (parallel, each unit in a fresh context): `vmd run --role finder --jobs 4`, then `vmd run --role contract`. The agent for each role comes from `roles` in `.vmd/agents.json`; check the commands against your CLI's `--help`.
+- **Without one** (single-agent mode): `vmd packet U001 --role finder` prints the packet path. Read the packet, do exactly what it says, write the output file, then run `vmd record U001 --role finder`. Repeat for every unit. If your host can start a subagent with a fresh context, give each packet to one.
 
 Instructions for the finder: [references/finder.md](references/finder.md). Output schema: [references/schemas.md](references/schemas.md).
 
-After all units: `vmd coverage`. It must print `COVERAGE OK`. Any range without a verdict goes back to a finder.
+After all units, run `vmd coverage`. It must print `COVERAGE OK`. Any range without a verdict goes back to a finder. Deferred ranges are listed as NOT REVIEWED.
 
 ## Phase 3: verify (blind)
 
-`vmd run --role verifier` (or `vmd packet <unit> --role verifier` by hand). The verifier packet holds the claims **without the finder's reasoning** (no trace, no hints). The verifier decides `confirmed`, `rejected` or `needs_owner` from the code alone, and must write a test that fails on the current code for every claim it confirms at medium or high severity. Instructions: [references/verifier.md](references/verifier.md).
+Run `vmd run --role verifier` (or `vmd packet <unit> --role verifier` by hand). The verifier packet holds the claims **without the finder's reasoning** (no trace, no hints). The verifier decides `confirmed`, `rejected` or `needs_owner` from the code alone. Instructions: [references/verifier.md](references/verifier.md).
+
+Proof for medium and high claims is either of two things:
+- a **failing test** on the current code;
+- when an isolated test cannot show the defect (a race, a queue, a third-party service, native UI, infrastructure), **evidence** of kind `poc`, `trace` or `static`, with the reason no test is possible and the reproduction.
+
+A claim confirmed with evidence only goes to a **second blind verifier** (`vmd run --role verifier2`). If the two disagree, it is reported as `disputed`. A real defect must never be rejected only because a test was hard to write.
 
 Verification must run in a different context from the finding of the same unit: a new subagent, a new headless process, or a new chat. Never verify your own claims in the same context.
 
-Then `vmd merge`. It joins findings and verdicts, marks duplicates across units, and writes `.vmd/findings.json` and `.vmd/REPORT.md`.
+Then run `vmd merge`. It joins findings and verdicts, marks duplicates across units, and writes `.vmd/findings.json` and `.vmd/REPORT.md`.
 
 ## Phase 4: fix (only when the user asks)
 
 Do not change code until the user asks for fixes and says which ones (for example "all high and medium", or a list of ids). Then follow [references/fixer.md](references/fixer.md):
 
 - `vmd lanes` groups the chosen findings into lanes that touch disjoint files. Lanes may run in parallel, each in its own git worktree or copy. Findings that share a file run one after the other in the same lane.
-- For each finding: regression test first (it must fail on the old code), smallest root-cause fix, the new test and the module's tests green, then one commit per finding if the user allows commits (otherwise one patch file per finding).
+- For each finding:
+  1. Write the regression test first; it must fail on the old code. A finding proven by evidence instead of a test still gets the closest test the project can run (an integration test, a test against a fake service), or a written reason why none can exist.
+  2. Make the smallest root-cause fix.
+  3. Run the new test and the module's tests; both must be green.
+  4. Make one commit per finding if the user allows commits; otherwise write one patch file per finding.
 - After each lane, a reviewer in a fresh context checks the lane ([references/reviewer.md](references/reviewer.md)). Must-fix issues go back to the fixer once.
 - Regenerate generated files (API schemas, lock files, docs builds) **once, after all lanes are merged**, never inside a lane.
 
 ## Phase 5: cross-review until dry
 
-Fixes written in isolation break each other. After merging all lanes, run cross-review rounds over the changes of the last round only (`vmd crossreview --since <commit>` builds the packets): [references/crossreview.md](references/crossreview.md). Each confirmed defect is fixed as in Phase 4, then the next round reviews those fixes. Stop when a round confirms nothing new, or after the number of rounds the user set (default 4). Report every round's numbers.
+Fixes written in isolation break each other. After merging all lanes, run cross-review rounds over the changes of the last round only: `vmd crossreview --since <commit>` builds the packets. Instructions: [references/crossreview.md](references/crossreview.md).
+
+Each confirmed defect is fixed as in Phase 4, and the next round reviews those fixes. Stop when a round confirms nothing new, or after the number of rounds the user set (default 4). Report every round's numbers.
 
 ## Reporting
 
-End with: lines in scope, units, coverage result, claims, confirmed / rejected / needs-owner counts by severity, what was fixed, what was not and why, test results, cost, and the open questions for the user. Never write "no bugs remain" or anything that suggests completeness of defect finding; write "every line in scope was reviewed; N defects were confirmed".
+End with:
+- lines in scope, units, contract units;
+- the coverage result, and the deferred lines if a budget was used;
+- claims, and confirmed / disputed / rejected / needs-owner counts by severity, with how each was proven (test or evidence);
+- what was fixed, what was not and why;
+- test results and cost;
+- the open questions for the user.
+
+Never write "no bugs remain" or anything that suggests completeness of defect finding; write "every planned line was reviewed; N defects were confirmed".

@@ -21,6 +21,8 @@ Agents run tests and write files on your machine. The rules in every packet (`sk
 - commits, pushes, resets or branch changes unless you asked;
 - weakening tests.
 
+The example agent commands allow test runners and scripts the agent writes under `.vmd/tmp/`, because a red test that never runs proves nothing. That is code execution on your machine: run sweeps in a sandbox, a container or a disposable copy of the project.
+
 Rules in a prompt are not a sandbox. Run agents with their own sandbox or permission controls, in a copy or worktree for fixes, on a machine without production credentials when you can.
 
 ## Reporting a problem

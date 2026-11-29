@@ -10,7 +10,7 @@ You review ONE unit of a codebase and record real defects with evidence. You do 
 
 ## How to review
 
-1. Read every line of every range you own. Then read around it as far as you need to prove or disprove a defect: callers, callees, the route or entry point, the data model, the migration, the test, the frontend that consumes an API.
+1. Read every line of every range you own. Then read around it as far as you need to prove or disprove a defect: callers, callees, the route or entry point, the data model, the migration, the test, the frontend that consumes an API. Your packet lists **cross-file context** found by a symbol scan (definitions this unit uses, and other files that use what it defines); read those, and follow a trace across files, modules and services wherever a defect may cross a boundary. The scan misses dynamic calls, so do not stop at its list.
 2. Check, in this order (the most common real defect kinds in large sweeps):
    1. wrong logic: conditions, off-by-one, wrong field or default, an unhandled branch or error path;
    2. state kept wrongly across screens, sessions, sign-out, account or tenant switch, reconnect, restart;
