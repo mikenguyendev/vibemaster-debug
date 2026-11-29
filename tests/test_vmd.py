@@ -411,6 +411,278 @@ class BudgetContextContracts(unittest.TestCase):
         self.assertEqual((rows[0]["verdict"], rows[0]["evidence"]), ("confirmed", "red_test"))
 
 
+def load_driver():
+    """The driver as a module, for the few tests that call a function or replace one (the load reading)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vmd_driver", VMD)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def has_tree_sitter(*modules: str) -> bool:
+    import importlib.util
+    return all(importlib.util.find_spec(m) is not None for m in ("tree_sitter",) + modules)
+
+
+class SyntaxAnalysis(unittest.TestCase):
+    """Cross-file context from syntax trees: an import decides which definition is meant, not the spelling."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        vmd(self.root, "init")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def plan(self, *args):
+        self.out = vmd(self.root, "plan", "--level", "full", *args).stdout
+        return json.loads((self.root / ".vmd" / "plan.json").read_text())
+
+    def unit(self, plan, file):
+        return next(u for u in plan["units"] if any(r["file"] == file for r in u["ranges"]))
+
+    def uses(self, plan, file):
+        return {(c["symbol"], c["file"], c["via"]) for c in self.unit(plan, file)["context"]["uses"]}
+
+    def text_scan(self):
+        cfg = self.root / ".vmd" / "config.json"
+        data = json.loads(cfg.read_text())
+        data["syntax"] = "text"
+        cfg.write_text(json.dumps(data))
+
+    def test_an_import_picks_the_right_one_of_two_functions_with_the_same_name(self):
+        write(self.root, "billing/text.py", "def normalize(value):\n    return value.strip()\n")
+        write(self.root, "search/text.py", "def normalize(value):\n    return value.lower()\n")
+        write(self.root, "api/handler.py", "from billing.text import normalize\n\n\ndef handle(raw):\n"
+                                           "    return normalize(raw)\n")
+        self.assertEqual(self.uses(self.plan(), "api/handler.py"), {("normalize", "billing/text.py", "import")})
+        self.assertIn("by Python syntax tree", self.out)
+        self.text_scan()                                    # the scan of 0.4 cannot tell them apart
+        self.assertEqual(self.uses(self.plan(), "api/handler.py"),
+                         {("normalize", "billing/text.py", "name"), ("normalize", "search/text.py", "name")})
+
+    def test_a_name_in_a_string_a_parameter_or_a_builtin_is_not_a_use(self):
+        write(self.root, "data/store.py", "def load_order(order_id):\n    return {'id': order_id}\n\n\n"
+                                          "def format(value):\n    return str(value)\n")
+        write(self.root, "jobs/report.py",
+              "def describe(load_order):\n    text = 'call load_order later'\n    return load_order(text)\n\n\n"
+              "def render(value):\n    return format(value, 'x')\n")
+        plan = self.plan()
+        self.assertEqual(self.uses(plan, "jobs/report.py"), set(), "a parameter, a string and a builtin")
+        self.assertEqual(self.unit(plan, "data/store.py")["context"]["used_by"], [])
+        self.text_scan()
+        self.assertIn(("load_order", "data/store.py", "name"), self.uses(self.plan(), "jobs/report.py"))
+
+    def test_relative_imports_reexports_aliases_and_module_attributes_reach_the_definition(self):
+        write(self.root, "shop/__init__.py", "from .store import load_order\n")
+        write(self.root, "shop/store.py", "# cents, never floats\nTAX_RATE = 0.2\n\n\ndef load_order(order_id):\n"
+                                          "    return {'id': order_id}\n\n\ndef save_order(order):\n    return True\n")
+        write(self.root, "shop/web/views.py", "from .. import store\nfrom ..store import TAX_RATE as RATE\n\n\n"
+                                              "def show(order_id):\n    return store.save_order(order_id), RATE\n")
+        write(self.root, "app/main.py", "from shop import load_order as lo\nimport shop.store as st\n\n\n"
+                                        "def run():\n    return lo(1), st.save_order(2)\n")
+        plan = self.plan()
+        self.assertEqual(self.uses(plan, "app/main.py"), {("lo", "shop/store.py", "import"),
+                                                          ("save_order", "shop/store.py", "import")})
+        self.assertEqual(self.uses(plan, "shop/web/views.py"), {("RATE", "shop/store.py", "import"),
+                                                                ("save_order", "shop/store.py", "import")})
+        rate = next(c for c in self.unit(plan, "shop/web/views.py")["context"]["uses"] if c["symbol"] == "RATE")
+        self.assertIn("cents, never floats", rate["text"], "a constant is quoted with the comment beside it")
+        used_by = {(c["symbol"], c["file"], c["line"]) for c in self.unit(plan, "shop/store.py")["context"]["used_by"]}
+        self.assertTrue({("load_order", "app/main.py", 6), ("save_order", "app/main.py", 6),
+                         ("save_order", "shop/web/views.py", 6)} <= used_by, used_by)
+        packet = Path(vmd(self.root, "packet", self.unit(plan, "app/main.py")["id"], "--role", "finder")
+                      .stdout.strip()).read_text()
+        self.assertIn("`shop/store.py:5` (import)", packet)
+
+    def test_a_method_call_follows_the_class_the_code_states_and_its_base_classes(self):
+        write(self.root, "core/base.py", "class Repository:\n    def save(self, row):\n        return row\n\n"
+                                         "    def find_all(self):\n        return []\n")
+        write(self.root, "orders/repo.py", "from core.base import Repository\n\n\nclass OrderRepository(Repository):\n"
+                                           "    def find_open(self):\n        return self.find_all()\n")
+        write(self.root, "mail/outbox.py", "class Outbox:\n    def find_open(self):\n        return []\n\n"
+                                           "    def save(self, row):\n        return None\n")
+        write(self.root, "api/service.py",
+              "from typing import Optional\nfrom orders.repo import OrderRepository\n\n\nclass Service:\n"
+              "    def __init__(self):\n        self.repo = OrderRepository()\n\n"
+              "    def close_all(self, extra: Optional[OrderRepository] = None):\n"
+              "        local = OrderRepository()\n        text = ', '.join(['a'])\n"
+              "        return self.repo.find_open(), local.save(1), extra.find_all(), text\n\n"
+              "    def loose(self, thing):\n        return thing.find_open()\n")
+        plan = self.plan()
+        got = self.uses(plan, "api/service.py")
+        self.assertIn(("find_open", "orders/repo.py", "import"), got, "self.repo = OrderRepository()")
+        self.assertIn(("save", "core/base.py", "import"), got, "inherited from the base class in another file")
+        self.assertIn(("find_all", "core/base.py", "import"), got, "an annotated parameter")
+        self.assertNotIn(("save", "mail/outbox.py", "attr"), got, "a class with the same method is not meant")
+        self.assertIn(("find_open", "mail/outbox.py", "attr"), got, "thing has no stated class: both are possible")
+        self.assertEqual(self.uses(plan, "orders/repo.py"), {("Repository", "core/base.py", "import"),
+                                                             ("find_all", "core/base.py", "import")})
+        self.assertFalse([c for c in got if c[0] == "join"], "a string method is not a project method")
+
+    def test_a_python_file_that_does_not_parse_is_scanned_as_text_and_reported(self):
+        write(self.root, "lib/ok.py", "def fine():\n    return 1\n")
+        write(self.root, "app/broken.py", "def broken(:\n    return fine()\n")
+        plan = self.plan()
+        self.assertEqual(plan["analysis"]["unparsed"], ["app/broken.py"])
+        self.assertEqual(plan["analysis"]["engines"], {"python-ast": 1, "text": 1})
+        self.assertIn("did not parse", self.out)
+        self.assertIn(("fine", "lib/ok.py", "name"), self.uses(plan, "app/broken.py"))
+
+    def test_the_map_says_how_each_edge_was_found_and_lists_run_time_lookups(self):
+        write(self.root, "data/store.py", "def load_order(order_id):\n    return {'id': order_id}\n")
+        write(self.root, "server/routes.py", "from data.store import load_order\n\n\ndef get_order(order_id):\n"
+                                             "    return load_order(order_id)\n")
+        write(self.root, "plugins/loader.py", "import importlib\n\n\ndef call(name, method):\n"
+                                              "    return getattr(importlib.import_module(name), method)()\n")
+        write(self.root, "web/page.py", "def render(order):\n    return order.load_order()\n")
+        self.plan()
+        vmd(self.root, "map")
+        model = json.loads((self.root / ".vmd" / "model.json").read_text())
+        edges = {(e["from"], e["to"]): e for e in model["edges"] if e["kind"] == "code"}
+        self.assertEqual(edges[("server", "data")]["confidence"], "import")
+        self.assertEqual(edges[("server", "data")]["imported"], ["load_order"])
+        self.assertEqual(edges[("web", "data")]["confidence"], "weak", "a method call on an unknown object")
+        self.assertNotIn(("plugins", "data"), edges)
+        self.assertEqual(model["analysis"]["dynamic"], [{"file": "plugins/loader.py", "lines": [5]}])
+        md = (self.root / ".vmd" / "MAP.md").read_text()
+        self.assertIn("## Run-time lookups", md)
+        self.assertIn("| `server` | `data` | import |", md)
+        self.assertIn("| `web` | `data` | weak |", md)
+        diagram = md.split("```mermaid")[1].split("```")[0]
+        self.assertEqual(diagram.count("-->"), 1, "the weak edge is listed in the table, not drawn")
+
+    def test_without_a_grammar_other_languages_are_scanned_and_the_plan_says_what_would_help(self):
+        if has_tree_sitter("tree_sitter_javascript"):
+            self.skipTest("the JavaScript grammar is installed here")
+        write(self.root, "web/app.js", "export function show() {\n  return 1;\n}\n")
+        plan = self.plan()
+        self.assertEqual(plan["analysis"]["engines"], {"text": 1})
+        self.assertEqual(plan["analysis"]["tree_sitter_missing"], ["javascript"])
+        self.assertIn("A syntax tree is possible for: javascript", self.out)
+
+    @unittest.skipUnless(has_tree_sitter("tree_sitter_javascript", "tree_sitter_typescript"),
+                         "optional: pip install tree-sitter tree-sitter-javascript tree-sitter-typescript")
+    def test_tree_sitter_resolves_javascript_and_typescript_imports(self):
+        write(self.root, "web/store.ts", "// units: cents\nexport function loadOrder(id: string) {\n  return { id };\n}\n"
+                                         "export const formatTotal = (cents: number) => cents / 100;\n")
+        write(self.root, "admin/store.js", "export function loadOrder(id) {\n  return null;\n}\n")
+        write(self.root, "web/legacy.js", "exports.oldTotal = function (order) {\n  return order.total;\n};\n")
+        write(self.root, "pages/page.tsx",
+              "import { loadOrder as load, formatTotal } from '../web/store';\n"
+              "const { oldTotal } = require('../web/legacy');\n"
+              "// loadOrder from admin is never used here\nexport const Page = ({ id }: { id: string }) => {\n"
+              "  const note = 'loadOrder';\n  return <p>{formatTotal(oldTotal(load(id)))}</p>;\n};\n")
+        plan = self.plan()
+        self.assertEqual(plan["analysis"]["engines"], {"tree-sitter": 4})
+        self.assertEqual(self.uses(plan, "pages/page.tsx"), {("load", "web/store.ts", "import"),
+                                                             ("formatTotal", "web/store.ts", "import"),
+                                                             ("oldTotal", "web/legacy.js", "import")})
+        self.assertEqual(self.unit(plan, "admin/store.js")["context"]["used_by"], [])
+        self.assertIn("by Tree-sitter", self.out)
+
+    @unittest.skipUnless(has_tree_sitter("tree_sitter_go"), "optional: pip install tree-sitter tree-sitter-go")
+    def test_tree_sitter_keeps_comments_and_strings_out_of_other_languages(self):
+        write(self.root, "pay/total.go", "package pay\n\nfunc OrderTotal(cents int) int {\n\treturn cents\n}\n")
+        write(self.root, "api/handler.go", "package api\n\n// OrderTotal is mentioned in this comment only\n"
+                                           "func Handle() string {\n\treturn \"OrderTotal\"\n}\n")
+        write(self.root, "jobs/real.go", "package jobs\n\nimport (\n\t\"fmt\"\n\tmoney \"example.com/shop/pay\"\n)\n\n"
+                                         "func Real() int {\n\tfmt.Println(1)\n\treturn money.OrderTotal(1)\n}\n")
+        write(self.root, "tools/loose.go", "package tools\n\nfunc Loose(p Payer) int {\n\treturn p.OrderTotal(1)\n}\n")
+        plan = self.plan()
+        self.assertEqual(self.uses(plan, "api/handler.go"), set())
+        self.assertEqual(self.uses(plan, "jobs/real.go"), {("OrderTotal", "pay/total.go", "import")})
+        self.assertEqual(self.uses(plan, "tools/loose.go"), {("OrderTotal", "pay/total.go", "attr")})
+
+
+class MachineLoad(unittest.TestCase):
+    """How many agent runs start at a time: sized to the cores, held back while the machine is overloaded."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for name in ("a", "b", "c"):
+            write(self.root, f"{name}/mod.py", f"def {name}_value():\n    return 1\n")
+        vmd(self.root, "init")
+        vmd(self.root, "plan", "--level", "full")
+        self.plan = json.loads((self.root / ".vmd" / "plan.json").read_text())
+        self.script = self.root / "fake_agent.py"
+        self.script.write_text(
+            "import json, os, re, sys\n"
+            "text = open(sys.argv[1]).read()\n"
+            "out = re.search(r'Write your result to `([^`]+)`', text).group(1)\n"
+            "role, unit = re.search(r'packet: (\\w+) for (\\w+)', text).groups()\n"
+            "cov = [{'file': f, 'start': int(a), 'end': int(b), 'verdict': 'clean'}\n"
+            "       for f, a, b in re.findall(r'^- `([^`]+)` lines (\\d+)-(\\d+)', text, re.M)]\n"
+            "data = {'unit': unit, 'coverage': cov, 'findings': []} if role == 'finder' else "
+            "{'unit': unit, 'verdicts': [], 'workers': os.environ.get('VMD_TEST_WORKERS'), "
+            "'pytest': os.environ.get('PYTEST_XDIST_AUTO_NUM_WORKERS')}\n"
+            "json.dump(data, open(out, 'w'))\n")
+        agents = json.loads((self.root / ".vmd" / "agents.json").read_text())
+        agents["fake"] = {"cmd": [sys.executable, str(self.script), "{packet}"], "stdin": False}
+        (self.root / ".vmd" / "agents.json").write_text(json.dumps(agents))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_default_jobs_follow_the_cores_and_the_role(self):
+        d = load_driver()
+        self.assertEqual([d.auto_jobs("fixer", n) for n in (1, 2, 4, 8, 18, 64)], [1, 1, 1, 2, 6, 21])
+        self.assertEqual([d.auto_jobs("verifier", n) for n in (1, 2, 8, 18)], [1, 1, 4, 4])
+        self.assertEqual([d.auto_jobs("finder", n) for n in (1, 2, 18)], [1, 2, 4])
+        self.assertEqual(d.test_workers(6, 18), 2, "six lanes on 18 cores: three cores each, one for the agent")
+        self.assertEqual(d.test_workers(12, 18), 1, "the run of the field report would have been held to one worker")
+        self.assertEqual(d.test_workers(1, 64), 4)
+
+    def test_jobs_must_be_a_positive_number_or_auto(self):
+        r = vmd(self.root, "run", "--role", "finder", "--agent", "fake", "--jobs", "0", ok=False)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("auto", r.stderr)
+        r = vmd(self.root, "run", "--role", "finder", "--agent", "fake")
+        self.assertRegex(r.stdout, r"running 3 finder packets with agent fake, \d at a time \(\d+ cores\)")
+
+    def test_a_run_that_executes_tests_is_told_its_share_of_the_machine(self):
+        u = self.plan["units"][0]
+        out = self.root / ".vmd" / "out"
+        (out / f"{u['id']}.finder.json").write_text(json.dumps(finder_out(u, [finding("F1", u["ranges"][0]["file"], 1)])))
+        env = dict(__import__("os").environ, PYTEST_XDIST_AUTO_NUM_WORKERS="7")
+        env.pop("VMD_TEST_WORKERS", None)
+        r = subprocess.run([sys.executable, str(VMD), "--root", str(self.root), "run", "--role", "verifier",
+                            "--agent", "fake", "--jobs", "1"], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("test workers each", r.stdout)
+        got = json.loads((out / f"{u['id']}.verifier.json").read_text())
+        self.assertRegex(got["workers"], r"^[1-4]$")
+        self.assertEqual(got["pytest"], "7", "a value the user set is left alone")
+        packet = (self.root / ".vmd" / "packets" / f"{u['id']}.verifier.md").read_text()
+        self.assertIn("## Machine budget", packet)
+        self.assertNotIn("Machine budget", Path(vmd(self.root, "packet", u["id"], "--role", "finder")
+                                                .stdout.strip()).read_text())
+
+    def test_no_new_run_starts_while_the_machine_is_overloaded_but_the_sweep_never_stalls(self):
+        import contextlib, io
+        d = load_driver()
+        d.load_now = lambda: 999.0
+        d.LOAD_POLL_SECONDS = 0.01
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            d.main(["--root", str(self.root), "run", "--role", "finder", "--agent", "fake", "--jobs", "3"])
+        text = buf.getvalue()
+        self.assertIn("waiting, load 999.0 is above", text)
+        self.assertEqual(text.count(", OK "), 3, text)
+        d.load_now = lambda: 999.0
+        for u in self.plan["units"]:
+            (self.root / ".vmd" / "out" / f"{u['id']}.finder.json").unlink()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            d.main(["--root", str(self.root), "run", "--role", "finder", "--agent", "fake", "--jobs", "3",
+                    "--max-load", "0"])
+        self.assertNotIn("waiting", buf.getvalue())
+        self.assertEqual(buf.getvalue().count(", OK "), 3)
+
+
 class Packages(unittest.TestCase):
     def test_packages_are_reproducible_and_hold_the_skill_where_each_platform_reads_it(self):
         import hashlib, zipfile
@@ -431,6 +703,8 @@ class Packages(unittest.TestCase):
                 self.assertIn(skill, names, name)
                 self.assertTrue(any(n.endswith("scripts/vmd.py") for n in names), name)
                 self.assertFalse(any(".vmd/" in n or "__pycache__" in n for n in names), name)
+                for part in ("LICENSE", "NOTICE"):
+                    self.assertTrue(any(n.rsplit("/", 1)[-1].startswith(part) for n in names), f"{name}: {part}")
         with zipfile.ZipFile(dist / "vibemaster-debug-claude-code-plugin.zip") as z:
             self.assertIn("vibemaster-debug/.claude-plugin/plugin.json", z.namelist())
 

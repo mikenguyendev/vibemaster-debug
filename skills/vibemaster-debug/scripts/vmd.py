@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Mike Nguyen
 """VibeMaster Debug driver: plan units, keep the coverage ledger, build packets, run agents, merge results.
 
 Standard library only (Python 3.9+). All state lives in <project>/.vmd/. The script never opens a network
@@ -7,9 +9,12 @@ connection; `run` starts the agent command YOU configure in .vmd/agents.json, no
 from __future__ import annotations
 
 import argparse
+import ast
+import builtins
 import concurrent.futures
 import difflib
 import fnmatch
+import io
 import json
 import os
 import re
@@ -18,9 +23,10 @@ import subprocess
 import sys
 import threading
 import time
+import warnings
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 
@@ -70,7 +76,7 @@ CLIENT_CALL_RE = re.compile(
     r"requests\.\w+|httpx\.\w+)\s*\(\s*['\"`]([^'\"`]*)")
 SPEC_FILES = ("openapi", "swagger", ".proto", ".graphql", ".gql", "asyncapi")
 DEFAULT_CONFIG = {"max_unit_lines": 400, "max_file_bytes": 1_000_000, "tokens_per_line": 640,
-                  "include": [], "exclude": [], "skip_markdown": True, "context_items": 30}
+                  "include": [], "exclude": [], "skip_markdown": True, "context_items": 30, "syntax": "auto"}
 CLAUDE_TESTS = "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
 DEFAULT_AGENTS = {
     "_comment": "Commands that start ONE headless agent run. Placeholders: {packet} (path), {prompt} (packet text), "
@@ -329,18 +335,6 @@ def risk_of(unit: dict, texts: dict, churns: dict) -> float:
     return round(score, 2)
 
 
-def symbol_index(texts: dict) -> dict:
-    """name -> [(file, line)] of definitions, for every readable file in the inventory."""
-    index: dict = {}
-    for rel, lines in texts.items():
-        for i, line in enumerate(lines, 1):
-            m = DEF_RE.match(line)
-            if m:
-                name = m.group(1) or m.group(2)
-                index.setdefault(name, []).append((rel, i))
-    return index
-
-
 COMMENT_START = ('"""', "'''", "#", "//", "/*", "*", "--")
 
 
@@ -361,38 +355,745 @@ def quoted(lines: list, i: int) -> str:
     return text[:240]
 
 
-def context_map(unit: dict, texts: dict, index: dict, limit: int) -> dict:
-    """Definitions in other files that this unit uses, and lines in other files that use what it defines."""
-    own_files = {r["file"] for r in unit["ranges"]}
-    used, defined = set(), set()
-    for r in unit["ranges"]:
-        for line in texts[r["file"]][r["start"] - 1:r["end"]]:
-            m = DEF_RE.match(line)
-            if m:
-                defined.add(m.group(1) or m.group(2))
-            if not is_comment(line):
-                used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
-    uses = []
-    for name in sorted(used - defined):
-        for f, ln in index.get(name, []):
-            if f not in own_files and len(index[name]) <= 3:
-                uses.append({"symbol": name, "file": f, "line": ln, "text": quoted(texts[f], ln - 1)})
-    callers = []
-    wanted = {d for d in defined if d.lower() not in COMMON_WORDS and len(index.get(d, [])) <= 3}
-    if wanted:
-        pat = re.compile(r"\b(" + "|".join(re.escape(d) for d in sorted(wanted)) + r")\b")
-        for f, lines in texts.items():
-            if f in own_files:
-                continue
-            for i, line in enumerate(lines, 1):
-                m = pat.search(line)
-                if m and not DEF_RE.match(line) and not is_comment(line):
-                    callers.append({"symbol": m.group(1), "file": f, "line": i, "text": line.strip()[:160]})
-                    if len(callers) >= limit:
+# -------------------- code analysis: a syntax tree where one is available, a text scan elsewhere
+#
+# Every file gets one analysis: {"engine", "defs", "refs", "imports", "dynamic", "bound", "classes", "types"}.
+#   defs    (name, line, kind, scope)   kind: function | method | class | variable; scope: the enclosing class
+#   refs    (name, line, kind, base, scope)   kind: name (a bare name) | call (x.name(...)) | attr (x.name, not
+#                                       called) | text (found by the text scan); base is "x" when it is a plain
+#                                       dotted name; scope: (enclosing class, enclosing function) in Python
+#   classes {class: [base class names]}       types {(scope, variable): class name} from constructor calls
+#                                       (x = Order(...), self.store = Store()) and annotations (x: Order)
+#   imports (module, name, alias, level, line)   name None: the module itself is bound to alias; "*": star import;
+#                                       "default": a JavaScript default import
+#   dynamic lines where a name is looked up at run time (getattr, importlib, eval ...): edges from there are unknown
+# Engines: "python-ast" (standard library, always there), "tree-sitter" (only if the user installed the
+# tree_sitter package and the grammar of the language), "text" (regular expressions, the fallback).
+
+PY_BUILTINS = set(dir(builtins))
+# Method names of the built-in types (and a few of JavaScript's): `x.join(...)` on an object of unknown type is far
+# more likely a string than the one project class that also has a `join`.
+COMMON_METHODS = set().union(*(dir(t) for t in (str, bytes, bytearray, list, dict, set, frozenset, tuple, int,
+                                                float, object, io.IOBase, io.TextIOWrapper, io.BytesIO))) | {
+    "forEach", "indexOf", "toString", "slice", "splice", "concat", "includes", "trim", "length", "reduce", "some",
+    "every", "entries", "substring", "toLowerCase", "toUpperCase", "padStart", "padEnd", "shift", "unshift",
+    "bind", "then", "catch", "finally", "match", "test", "stringify", "parse", "assign", "freeze", "charAt",
+    "startsWith", "endsWith", "lastIndexOf", "flat", "flatMap", "valueOf", "hasOwnProperty", "toFixed", "append"}
+PY_DYNAMIC = {"getattr", "setattr", "delattr", "__import__", "eval", "exec", "globals", "locals", "vars",
+              "import_module"}
+
+
+def analyze_python(text: str):
+    """A Python file read with the standard `ast` module. None when it does not parse with the Python that runs
+    this script (newer syntax, Python 2, a template): the caller falls back to the text scan."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return None
+    defs, refs, imports, dynamic, bound = [], [], [], [], set()
+    classes, types, called = {}, {}, set()
+
+    def dotted(node):
+        parts = []
+        while isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        if isinstance(node, ast.Name):
+            parts.append(node.id)
+            return ".".join(reversed(parts))
+        return None
+
+    def annotated(node):
+        """The class an annotation names: Order, shop.Order, "Order", Optional[Order], Order | None."""
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            return dotted(node)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return node.value if re.fullmatch(r"[A-Za-z_][\w.]*", node.value) else None
+        if isinstance(node, ast.Subscript) and (dotted(node.value) or "").split(".")[-1] in ("Optional", "Annotated",
+                                                                                           "Final", "ClassVar"):
+            inner = node.slice
+            inner = getattr(inner, "value", inner) if inner.__class__.__name__ == "Index" else inner
+            if isinstance(inner, ast.Tuple) and inner.elts:
+                inner = inner.elts[0]
+            return annotated(inner)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            sides = [x for x in (node.left, node.right) if not (isinstance(x, ast.Constant) and x.value is None)]
+            return annotated(sides[0]) if len(sides) == 1 else None
+        return None
+
+    def set_type(scope, fn, target, cls_name):
+        if not target or not cls_name or cls_name in PY_BUILTINS:
+            return
+        key = ("class:" + scope if target.startswith(("self.", "cls.")) else fn, target)
+        types[key] = cls_name if types.get(key, cls_name) == cls_name else None     # two classes: not known
+
+    top_level = set(map(id, tree.body))
+    stack = [(tree, "", False, 0)]
+    fn_count = 0
+    while stack:
+        node, scope, in_class, fn = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            nscope, nclass, nfn = scope, in_class, fn
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                defs.append((child.name, child.lineno, "method" if in_class else "function", scope if in_class else ""))
+                bound.add(child.name)
+                fn_count += 1
+                nclass, nfn = False, fn_count
+                for arg in child.args.args + child.args.kwonlyargs + getattr(child.args, "posonlyargs", []):
+                    if arg.annotation is not None:
+                        set_type(scope, nfn, arg.arg, annotated(arg.annotation))
+            elif isinstance(child, ast.ClassDef):
+                defs.append((child.name, child.lineno, "class", scope))
+                bound.add(child.name)
+                classes[child.name] = [b for b in map(dotted, child.bases) if b]
+                nscope, nclass = child.name, True
+            elif isinstance(child, ast.Import):
+                for al in child.names:
+                    imports.append((al.name, None, al.asname or al.name, 0, child.lineno))
+                    bound.add(al.asname or al.name.split(".")[0])
+            elif isinstance(child, ast.ImportFrom):
+                for al in child.names:
+                    imports.append((child.module or "", al.name, al.asname or al.name, child.level, child.lineno))
+                    bound.add(al.asname or al.name)
+            elif isinstance(child, ast.Name):
+                if isinstance(child.ctx, ast.Load):
+                    refs.append((child.id, child.lineno, "name", None, (scope, fn)))
+                else:
+                    bound.add(child.id)
+                    if isinstance(node, (ast.Assign, ast.AnnAssign)) and id(node) in top_level:
+                        defs.append((child.id, child.lineno, "variable", ""))
+            elif isinstance(child, ast.Attribute):
+                refs.append((child.attr, child.lineno, "call" if id(child) in called else "attr",
+                             dotted(child.value), (scope, fn)))
+            elif isinstance(child, ast.arg):
+                bound.add(child.arg)
+            elif isinstance(child, ast.ExceptHandler) and child.name:
+                bound.add(child.name)
+            elif isinstance(child, (ast.Global, ast.Nonlocal)):
+                bound.update(child.names)
+            elif isinstance(child, ast.Call):
+                f = child.func
+                called.add(id(f))
+                name = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else "")
+                if name in PY_DYNAMIC:
+                    dynamic.append(child.lineno)
+            if isinstance(child, ast.Assign) and isinstance(child.value, ast.Call):
+                for target in child.targets:
+                    set_type(scope, fn, dotted(target), dotted(child.value.func))
+            elif isinstance(child, ast.AnnAssign):
+                set_type(scope, fn, dotted(child.target), annotated(child.annotation))
+            stack.append((child, nscope, nclass, nfn))
+    for name in ("MatchAs", "MatchStar"):                    # pattern captures (Python 3.10+)
+        cls = getattr(ast, name, None)
+        if cls:
+            bound.update(n.name for n in ast.walk(tree) if isinstance(n, cls) and n.name)
+    return {"engine": "python-ast", "defs": sorted(set(defs), key=lambda d: d[1]), "refs": refs,
+            "imports": imports, "dynamic": sorted(set(dynamic)), "bound": bound, "classes": classes,
+            "types": {k: v for k, v in types.items() if v}}
+
+
+def analyze_text(lines: list) -> dict:
+    """The fallback: definitions by pattern, every other identifier of four letters or more as a possible use."""
+    defs, refs = [], []
+    for i, line in enumerate(lines, 1):
+        m = DEF_RE.match(line)
+        own = (m.group(1) or m.group(2)) if m else None
+        if own:
+            defs.append((own, i, "function", ""))
+        if not is_comment(line):
+            refs += [(w, i, "text", None, None) for w in IDENT_RE.findall(line) if w != own]
+    return {"engine": "text", "defs": defs, "refs": refs, "imports": [], "dynamic": [], "bound": set(),
+            "classes": {}, "types": {}}
+
+
+# Tree-sitter grammars, each an optional package the user installs (`pip install tree-sitter
+# tree-sitter-javascript ...`). They are compiled parsers that ship inside the package: nothing is downloaded when
+# the script runs. Grammar name -> (python module, function that returns the grammar).
+TS_GRAMMARS = {"javascript": ("tree_sitter_javascript", "language"),
+               "typescript": ("tree_sitter_typescript", "language_typescript"),
+               "tsx": ("tree_sitter_typescript", "language_tsx"),
+               "go": ("tree_sitter_go", "language"), "rust": ("tree_sitter_rust", "language"),
+               "java": ("tree_sitter_java", "language"), "ruby": ("tree_sitter_ruby", "language"),
+               "php": ("tree_sitter_php", "language_php"), "csharp": ("tree_sitter_c_sharp", "language"),
+               "c": ("tree_sitter_c", "language"), "cpp": ("tree_sitter_cpp", "language")}
+TS_DEFS = {"function_declaration": "function", "generator_function_declaration": "function",
+           "function_definition": "function", "function_item": "function", "function_signature": "function",
+           "function_signature_item": "method",
+           "method_definition": "method", "method_declaration": "method", "method": "method",
+           "singleton_method": "method", "constructor_declaration": "method", "method_signature": "method",
+           "abstract_method_signature": "method",
+           "class_declaration": "class", "abstract_class_declaration": "class", "class_definition": "class",
+           "class": "class", "module": "class", "interface_declaration": "class", "enum_declaration": "class",
+           "type_alias_declaration": "class", "record_declaration": "class", "struct_declaration": "class",
+           "trait_declaration": "class", "namespace_definition": "class",
+           "struct_item": "class", "enum_item": "class", "trait_item": "class", "union_item": "class",
+           "type_item": "class", "mod_item": "class", "macro_definition": "function",
+           "const_item": "variable", "static_item": "variable",
+           "type_spec": "class", "class_specifier": "class", "struct_specifier": "class",
+           "enum_specifier": "class"}
+TS_NAMES = {"identifier", "type_identifier", "constant", "name", "shorthand_property_identifier",
+            "namespace_identifier"}
+TS_ATTRS = {"property_identifier", "field_identifier"}
+TS_FUNCS = {"arrow_function", "function", "function_expression", "generator_function", "class"}
+TS_MEMBERS = {"member_expression": "object", "selector_expression": "operand", "field_expression": "value",
+              "member_access_expression": "expression"}
+TS_CALLS = {"call_expression", "new_expression", "invocation_expression"}
+JS_GRAMMARS = ("javascript", "typescript", "tsx")
+_TS_PARSERS: dict = {}
+
+
+def ts_grammar(rel: str) -> str:
+    ext = Path(rel).suffix.lower()
+    if ext == ".tsx":
+        return "tsx"
+    if ext in (".h", ".c"):
+        return "c"
+    return LANG.get(ext, "")
+
+
+def ts_parser(grammar: str):
+    """A Tree-sitter parser for the grammar, or None when the package or the grammar is not installed."""
+    if grammar not in _TS_PARSERS:
+        parser, spec = None, TS_GRAMMARS.get(grammar)
+        if spec:
+            try:
+                import importlib
+                ts = importlib.import_module("tree_sitter")
+                lang = ts.Language(getattr(importlib.import_module(spec[0]), spec[1])())
+                try:
+                    parser = ts.Parser(lang)
+                except TypeError:                           # tree_sitter before 0.22
+                    parser = ts.Parser()
+                    parser.set_language(lang)
+            except Exception:                               # not installed, or an incompatible build
+                parser = None
+        _TS_PARSERS[grammar] = parser
+    return _TS_PARSERS[grammar]
+
+
+def analyze_tree_sitter(text: str, grammar: str):
+    """A file read with a Tree-sitter grammar: comments and strings never count as code, definitions come from
+    the grammar's own node types, and JavaScript/TypeScript imports and require() calls are read as imports."""
+    parser = ts_parser(grammar)
+    if parser is None:
+        return None
+    src = text.encode("utf-8", "replace")
+    try:
+        root = parser.parse(src).root_node
+    except Exception:
+        return None
+    js = grammar in JS_GRAMMARS
+    txt = lambda n: src[n.start_byte:n.end_byte].decode("utf-8", "replace")
+    row = lambda n: n.start_point[0] + 1
+    span = lambda n: (n.start_byte, n.end_byte)
+    unquote = lambda n: txt(n).strip("'\"`")
+    defs, refs, imports, dynamic, named = [], [], [], [], set()
+
+    def def_name(n):
+        d = n.child_by_field_name("name")
+        hops = 0
+        while d is None and hops < 6:                       # C and C++: the name sits inside nested declarators
+            n = n.child_by_field_name("declarator")
+            if n is None:
+                return None
+            d = n if n.type in TS_NAMES or n.type in TS_ATTRS else n.child_by_field_name("name")
+            hops += 1
+        if d is not None and d.type == "qualified_identifier":
+            d = d.child_by_field_name("name") or d
+        return d
+
+    def add_def(name_node, kind):
+        if name_node is not None and name_node.end_byte - name_node.start_byte <= 120:
+            defs.append((txt(name_node), row(name_node), kind, ""))
+            named.add(span(name_node))
+
+    def js_import(n):
+        source = n.child_by_field_name("source")
+        if source is None:
+            return
+        spec, line = unquote(source), row(n)
+        found = False
+        todo = list(n.children)
+        while todo:
+            c = todo.pop()
+            if c.type in ("import_clause", "named_imports"):
+                todo += list(c.children)
+            elif c.type == "identifier":
+                imports.append((spec, "default", txt(c), 0, line))
+                found = True
+            elif c.type == "namespace_import":
+                ident = next((x for x in c.children if x.type == "identifier"), None)
+                if ident is not None:
+                    imports.append((spec, None, txt(ident), 0, line))
+                    found = True
+            elif c.type == "import_specifier":
+                name, alias = c.child_by_field_name("name"), c.child_by_field_name("alias")
+                if name is not None:
+                    imports.append((spec, unquote(name), txt(alias) if alias is not None else unquote(name), 0, line))
+                    found = True
+        if not found:
+            imports.append((spec, None, "", 0, line))       # import './side-effect'
+
+    def js_require(decl):
+        value = decl.child_by_field_name("value")
+        target = decl.child_by_field_name("name")
+        if value is None or target is None or value.type != "call_expression":
+            return False
+        fn, args = value.child_by_field_name("function"), value.child_by_field_name("arguments")
+        if fn is None or args is None or txt(fn) != "require":
+            return False
+        strings = [c for c in args.children if c.type == "string"]
+        if len(strings) != 1:
+            dynamic.append(row(decl))                       # require(variable): the target is known at run time
+            return False
+        spec, line = unquote(strings[0]), row(decl)
+        if target.type == "identifier":
+            imports.append((spec, None, txt(target), 0, line))
+            named.add(span(target))
+        elif target.type == "object_pattern":
+            for c in target.children:
+                if c.type == "shorthand_property_identifier_pattern":
+                    imports.append((spec, txt(c), txt(c), 0, line))
+                elif c.type == "pair_pattern":
+                    k, v = c.child_by_field_name("key"), c.child_by_field_name("value")
+                    if k is not None and v is not None and v.type == "identifier":
+                        imports.append((spec, txt(k), txt(v), 0, line))
+                        named.add(span(v))
+        return True
+
+    stack = [root]
+    while stack:
+        n = stack.pop()
+        t = n.type
+        if not n.is_named:
+            continue
+        if js and t == "import_statement":
+            js_import(n)
+            continue
+        if grammar == "go" and t == "import_spec":
+            path, alias = n.child_by_field_name("path"), n.child_by_field_name("name")
+            if path is not None:
+                spec = unquote(path)
+                imports.append((spec, None, txt(alias) if alias is not None else spec.rsplit("/", 1)[-1], 0, row(n)))
+            continue
+        if t in TS_DEFS:
+            if not t.endswith("_specifier") or n.child_by_field_name("body") is not None:   # `struct x *p` uses x
+                add_def(def_name(n), TS_DEFS[t])
+        elif js and t == "variable_declarator":
+            value, target = n.child_by_field_name("value"), n.child_by_field_name("name")
+            if not js_require(n) and target is not None and target.type == "identifier" and value is not None:
+                top = n.parent is not None and n.parent.parent is not None and \
+                    n.parent.parent.type in ("program", "export_statement")
+                if value.type in TS_FUNCS:
+                    add_def(target, "function")
+                elif top:
+                    add_def(target, "variable")
+        elif js and t == "assignment_expression":           # exports.name = function ..., module.exports.name = ...
+            left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
+            if left is not None and right is not None and left.type == "member_expression" \
+                    and right.type in TS_FUNCS and txt(left).startswith(("exports.", "module.exports.")):
+                add_def(left.child_by_field_name("property"), "function")
+        elif t in TS_NAMES:
+            if span(n) not in named:
+                refs.append((txt(n), row(n), "name", None, None))
+        elif t in TS_ATTRS:
+            if span(n) not in named:
+                base, kind, parent = None, "attr", n.parent
+                if parent is not None and parent.type in TS_MEMBERS:
+                    obj = parent.child_by_field_name(TS_MEMBERS[parent.type])
+                    if obj is not None and obj.type in TS_NAMES:
+                        base = txt(obj)
+                    call = parent.parent
+                    if call is not None and call.type in TS_CALLS:
+                        fn = call.child_by_field_name("function") or call.child_by_field_name("constructor")
+                        if fn is not None and span(fn) == span(parent):
+                            kind = "call"
+                refs.append((txt(n), row(n), kind, base, None))
+        stack += list(n.children)
+    return {"engine": "tree-sitter", "defs": sorted(set(defs), key=lambda d: d[1]), "refs": refs,
+            "imports": imports, "dynamic": sorted(set(dynamic)), "bound": set(), "classes": {}, "types": {}}
+
+
+def analyze(rel: str, lines: list, syntax: str = "auto") -> dict:
+    """One analysis of one file with the best engine there is for it. `syntax`: auto, or text to force the scan."""
+    a = None
+    if syntax != "text":
+        ext = Path(rel).suffix.lower()
+        if ext in (".py", ".pyi"):
+            a = analyze_python("\n".join(lines) + "\n")
+            if a is None:
+                a = dict(analyze_text(lines), unparsed=True)
+        elif ts_grammar(rel) in TS_GRAMMARS:
+            a = analyze_tree_sitter("\n".join(lines) + "\n", ts_grammar(rel))
+    return a or analyze_text(lines)
+
+
+JS_ENDINGS = ("", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".d.ts", "/index.ts", "/index.tsx", "/index.js",
+              "/index.jsx", "/index.mjs")
+
+
+class CodeIndex:
+    """Every file's analysis, and the answer to one question: which definition in another file does this
+    reference mean? An import that resolves to a project file answers it exactly (`via: import`). Where there is
+    none (text-scanned files, attribute calls on an object of unknown type, languages without import
+    resolution) the name is matched against the project's definitions and kept only when at most three places
+    define it (`via: name`)."""
+
+    def __init__(self, texts: dict, syntax: str = "auto", all_files=None):
+        self.texts = texts
+        present = set(all_files) if all_files is not None else set(texts)     # empty __init__.py files count
+        self.files = {rel: analyze(rel, lines, syntax) for rel, lines in texts.items()}
+        self.defs: dict = {}                                 # name -> [(file, line, kind)]
+        self.own: dict = {}                                  # file -> {name: [line, ...]}
+        self.methods: dict = {}                              # file -> {(class, method): line}
+        for rel, a in self.files.items():
+            for name, line, kind, scope in a["defs"]:
+                self.defs.setdefault(name, []).append((rel, line, kind))
+                self.own.setdefault(rel, {}).setdefault(name, []).append(line)
+                if kind == "method" and scope:
+                    self.methods.setdefault(rel, {}).setdefault((scope, name), line)
+        self.py_mods: dict = {}                              # dotted module name (every suffix) -> [file]
+        self.py_tops = set()
+        for rel in texts:
+            if rel.endswith((".py", ".pyi")):
+                parts = rel.rsplit(".", 1)[0].split("/")
+                if parts[-1] == "__init__":
+                    parts = parts[:-1]
+                self.py_tops.update(parts)
+                folders = rel.split("/")[:-1]
+                for i in range(len(parts)):                  # pkg.mod is importable from src/ only if src/ is a root
+                    root = "/".join(folders[:i])
+                    if i == 0 or i > len(folders) or (root + "/__init__.py") not in present:
+                        self.py_mods.setdefault(".".join(parts[i:]), []).append(rel)
+        self.go_dirs = {rel.rsplit("/", 1)[0] if "/" in rel else "" for rel in texts if rel.endswith(".go")}
+        self._bind: dict = {}
+        self._refs = None
+        self._cache: dict = {}
+
+    def engines(self) -> dict:
+        out: dict = {}
+        for a in self.files.values():
+            out[a["engine"]] = out.get(a["engine"], 0) + 1
+        return out
+
+    def report(self) -> dict:
+        """What the analysis used and where it knows it is blind, for the plan and the map."""
+        return {"engines": self.engines(),
+                "unparsed": sorted(f for f, a in self.files.items() if a.get("unparsed")),
+                "dynamic": [{"file": f, "lines": a["dynamic"][:20]} for f, a in sorted(self.files.items())
+                            if a["dynamic"]],
+                "tree_sitter_missing": sorted({ts_grammar(f) for f, a in self.files.items()
+                                               if a["engine"] == "text" and ts_grammar(f) in TS_GRAMMARS})}
+
+    # ---- where an import points
+
+    def _py_module(self, importer: str, module: str, level: int):
+        """A project file, "external" (not a module of this project), or None (ours, but which file is unclear)."""
+        if level:
+            base = importer.split("/")[:-1]
+            if level - 1 > len(base):
+                return None
+            base = base[:len(base) - (level - 1)]
+            parts = base + [p for p in module.split(".") if p]
+            for cand in ("/".join(parts) + ".py", "/".join(parts + ["__init__.py"])):
+                if cand in self.texts:
+                    return cand
+            return None
+        here_dir = importer.rsplit("/", 1)[0] + "/" if "/" in importer else ""
+        for cand in (here_dir + module.replace(".", "/") + ".py", here_dir + module.replace(".", "/") + "/__init__.py"):
+            if cand in self.texts:
+                return cand                                  # a script importing its neighbour
+        cands = self.py_mods.get(module, [])
+        if len(cands) == 1:
+            return cands[0]
+        if cands:
+            here = importer.split("/")[:-1]
+
+            def shared(f):
+                n = 0
+                for x, y in zip(here, f.split("/")):
+                    if x != y:
                         break
-            if len(callers) >= limit:
-                break
-    return {"uses": uses[:limit], "used_by": callers[:limit]}
+                    n += 1
+                return n
+            ranked = sorted(cands, key=shared, reverse=True)
+            return ranked[0] if shared(ranked[0]) > shared(ranked[1]) else None
+        return None if module.split(".")[0] in self.py_tops else "external"
+
+    def _go_package(self, spec: str):
+        """A Go import path names a folder: the longest tail of the path that is a folder of .go files here,
+        written with a closing slash. "external" for the standard library and other modules."""
+        segs = [x for x in spec.split("/") if x]
+        for k in range(len(segs), 0, -1):
+            if "/".join(segs[-k:]) in self.go_dirs:
+                return "/".join(segs[-k:]) + "/"
+        return "external"
+
+    def _js_module(self, importer: str, spec: str):
+        if spec.startswith("."):
+            parts = importer.split("/")[:-1]
+            for seg in spec.split("/"):
+                if seg == "..":
+                    if not parts:
+                        return None
+                    parts.pop()
+                elif seg not in (".", ""):
+                    parts.append(seg)
+            stem = "/".join(parts)
+            stems = [stem] + ([stem.rsplit(".", 1)[0]] if stem.endswith((".js", ".jsx", ".mjs", ".cjs")) else [])
+            for st in stems:
+                for end in JS_ENDINGS:
+                    if st + end in self.texts:
+                        return st + end
+            return None
+        tail = re.sub(r"^[@~#]/", "", spec)                 # path aliases such as @/lib/x
+        if tail != spec or "/" in spec:
+            hits = [f for f in self.texts if any(f == tail + e or f.endswith("/" + tail + e) for e in JS_ENDINGS[1:])]
+            if len(hits) == 1:
+                return hits[0]
+        return "external"
+
+    def bindings(self, f: str) -> dict:
+        """What the imports of a file bind: {"names": {alias: (how, file, original name)}, "modules":
+        {dotted base: file}, "stars": [file]}. how: name | file (a default import) | external | unknown."""
+        if f in self._bind:
+            return self._bind[f]
+        a = self.files[f]
+        names, modules, stars = {}, {}, []
+        python = a["engine"] == "python-ast"
+        for module, name, alias, level, _line in a["imports"]:
+            if python:
+                if name is None:                             # import a.b.c [as m]
+                    modules[alias] = self._py_module(f, module, 0)
+                    continue
+                dotted = f"{module}.{name}" if module else name
+                sub = self._py_module(f, dotted, level) if name != "*" else None
+                target = self._py_module(f, module, level) if (module or level) else None
+                if isinstance(sub, str) and sub != "external":
+                    modules[alias] = sub                     # from package import module
+                elif name == "*":
+                    if isinstance(target, str) and target != "external":
+                        stars.append(target)
+                elif target == "external":
+                    names[alias] = ("external", None, name)
+                elif target:
+                    names[alias] = ("name", target, name)
+                else:
+                    names[alias] = ("unknown", None, name)
+            else:
+                target = self._go_package(module) if f.endswith(".go") else self._js_module(f, module)
+                if name is None:
+                    if alias:
+                        modules[alias] = target
+                    elif target and target != "external":
+                        modules[""] = target                 # a side-effect import still is a dependency
+                elif target == "external":
+                    names[alias] = ("external", None, name)
+                elif target:
+                    names[alias] = ("file", target, alias) if name == "default" else ("name", target, name)
+                else:
+                    names[alias] = ("unknown", None, name)
+        self._bind[f] = {"names": names, "modules": modules, "stars": stars}
+        return self._bind[f]
+
+    def imported_files(self, f: str) -> list:
+        """(alias, file) for every import of f that resolves to a project file."""
+        b = self.bindings(f)
+        out = [(alias or "(import)", t) for alias, t in b["modules"].items()
+               if t and t != "external" and not t.endswith("/")]
+        out += [(alias, t) for alias, (how, t, _n) in b["names"].items() if how in ("name", "file")]
+        out += [("*", t) for t in b["stars"]]
+        return out
+
+    def _defined_in(self, target: str, name: str, depth: int = 0) -> list:
+        """The definition of `name` in `target`, following re-exports (an __init__.py or index file that imports
+        the name from a third file). A file that is certain but shows no definition gives line 0."""
+        if target.endswith("/"):                            # a Go package: any file of the folder
+            return [(df, ln, "import") for df, ln, kind in self.defs.get(name, [])
+                    if df.endswith(".go") and (df.rsplit("/", 1)[0] if "/" in df else "") == target[:-1]]
+        lines = self.own.get(target, {}).get(name)
+        if lines:
+            return [(target, lines[0], "import")]
+        if depth < 4:
+            how, tfile, orig = self.bindings(target)["names"].get(name, (None, None, None))
+            if how in ("name", "file") and tfile and tfile != target:
+                return self._defined_in(tfile, orig, depth + 1)
+        return [(target, 0, "import")]
+
+    def _by_name(self, f: str, name: str, via: str = "name") -> list:
+        if len(name) < 4 or name.lower() in COMMON_WORDS or name in self.own.get(f, {}):
+            return []
+        cands = [(df, ln) for df, ln, kind in self.defs.get(name, []) if kind != "variable"]
+        if not cands or len(cands) > 3:
+            return []
+        return [(df, ln, via) for df, ln in cands if df != f]
+
+    def _by_method_name(self, f: str, name: str, kind: str) -> list:
+        """A call on an object whose class the code does not state: the weakest answer there is. Only a call,
+        never a name that every string, list or file has as well."""
+        if kind != "call" or name in COMMON_METHODS or name.startswith("__"):
+            return []
+        return self._by_name(f, name, "attr")
+
+    def _class(self, f: str, ref: str, depth: int = 0):
+        """(file, class) for a class named in f: its own, one it imports, or module.Class of an imported module."""
+        if not ref or depth > 4:
+            return None
+        if "." not in ref:
+            if ref in self.files[f]["classes"]:
+                return f, ref
+            how, target, orig = self.bindings(f)["names"].get(ref, (None, None, None))
+            if how in ("name", "file") and target:
+                for df, _ln, _via in self._defined_in(target, orig):
+                    if orig in self.files[df]["classes"]:
+                        return df, orig
+            return None
+        base, name = ref.rsplit(".", 1)
+        target = self.bindings(f)["modules"].get(base)
+        if target and target != "external" and target in self.files and name in self.files[target]["classes"]:
+            return target, name
+        return None
+
+    def _method(self, f: str, cls: str, name: str, depth: int = 0):
+        """Where a class gets a method: itself, or the first base class in the project that has it."""
+        line = self.methods.get(f, {}).get((cls, name))
+        if line:
+            return f, line
+        if depth < 6:
+            for base in self.files[f]["classes"].get(cls, []):
+                found = self._class(f, base)
+                if found and found != (f, cls):
+                    hit = self._method(found[0], found[1], name, depth + 1)
+                    if hit:
+                        return hit
+        return None
+
+    def resolve(self, f: str, ref: tuple) -> list:
+        """[(file, line, via)] for the definitions outside f that a reference of f means. via: import (resolved
+        through imports and the classes they name), name (a bare name matched by its spelling), attr (a method
+        call matched by its spelling alone)."""
+        name, _line, kind, base, scope = ref
+        key = (f, name, kind, base, scope if base else None)
+        if key not in self._cache:
+            self._cache[key] = self._resolve(f, name, kind, base, scope)
+        return self._cache[key]
+
+    def _resolve(self, f: str, name: str, kind: str, base, scope) -> list:
+        a = self.files[f]
+        if a["engine"] == "text":
+            return self._by_name(f, name)
+        b = self.bindings(f)
+        if kind == "name":
+            how, target, orig = b["names"].get(name, (None, None, None))
+            if how in ("name", "file"):
+                return [x for x in self._defined_in(target, orig) if x[0] != f]
+            if how == "external" or name in b["modules"]:
+                return []
+            if how is None:
+                for sf in b["stars"]:
+                    if name in self.own.get(sf, {}):
+                        return [(sf, self.own[sf][name][0], "import")]
+                if a["engine"] == "python-ast" and (name in a["bound"] or name in PY_BUILTINS):
+                    return []                                # a local, a parameter or a builtin: not another file's
+            return self._by_name(f, name)
+        if base:
+            target = b["modules"].get(base)
+            if target is None and base in b["names"] and b["names"][base][0] == "file":
+                target = b["names"][base][1]
+            if target == "external" or (target is None and base in b["names"]
+                                        and b["names"][base][0] == "external"):
+                return []
+            if target:
+                return [x for x in self._defined_in(target, name) if x[0] != f]
+            cls_scope, fn = scope or ("", 0)
+            owner = None
+            if base in ("self", "cls") and cls_scope:
+                owner = (f, cls_scope)                       # self.method(): this class or a base class
+            else:
+                key = ("class:" + cls_scope, base) if base.startswith(("self.", "cls.")) else (fn, base)
+                named = a["types"].get(key) or (a["types"].get((0, base)) if key[0] != 0 else None)
+                if named is None and "." not in base and base in a["classes"]:
+                    named = base                             # Order.create(): a call on the class itself
+                if named is None and "." not in base:
+                    how, tfile, orig = b["names"].get(base, (None, None, None))
+                    if how in ("name", "file") and tfile and orig in self.files[tfile]["classes"]:
+                        named = base
+                owner = self._class(f, named) if named else None
+                if named and owner is None and self._external(f, named):
+                    return []                                # an object of a class from outside the project
+            if owner:
+                hit = self._method(owner[0], owner[1], name)
+                return [(hit[0], hit[1], "import")] if hit and hit[0] != f else []
+        return self._by_method_name(f, name, kind)
+
+    def _external(self, f: str, ref: str) -> bool:
+        b = self.bindings(f)
+        if "." in ref:
+            return b["modules"].get(ref.rsplit(".", 1)[0]) == "external"
+        return b["names"].get(ref, (None,))[0] == "external"
+
+    def refs_by_name(self) -> dict:
+        if self._refs is None:
+            self._refs = {}
+            for f, a in self.files.items():
+                renamed = {alias: name for _m, name, alias, _l, _ln in a["imports"]
+                           if name and name not in ("*", "default") and alias != name}
+                for ref in a["refs"]:
+                    self._refs.setdefault(ref[0], []).append((f, ref))
+                    if ref[0] in renamed and ref[2] == "name":       # import x as y: a use of y is a use of x
+                        self._refs.setdefault(renamed[ref[0]], []).append((f, ref))
+                for _module, name, alias, _level, line in a["imports"]:      # an import line is a use as well
+                    if name and name not in ("*", "default"):
+                        self._refs.setdefault(name, []).append((f, (alias, line, "name", None, None)))
+        return self._refs
+
+
+def symbol_index(texts: dict) -> dict:
+    """name -> [(file, line)] of definitions, for every readable file in the inventory."""
+    index: dict = {}
+    for name, places in CodeIndex(texts).defs.items():
+        index[name] = [(f, ln) for f, ln, _kind in places]
+    return index
+
+
+VIA_ORDER = {"import": 0, "name": 1, "attr": 2}
+
+
+def context_map(unit: dict, code: CodeIndex, limit: int) -> dict:
+    """Definitions in other files that this unit uses, and lines in other files that use what it defines.
+    Entries resolved through an import come first: they are exact; the others are matches by name."""
+    texts = code.texts
+    own_files = {r["file"] for r in unit["ranges"]}
+    uses: dict = {}                                          # (symbol, file, line) -> entry; the surest `via` wins
+    defined = []
+    for r in unit["ranges"]:
+        a = code.files[r["file"]]
+        defined += [(r["file"], d) for d in a["defs"] if r["start"] <= d[1] <= r["end"]]
+        own_names = {d[0] for d in a["defs"] if r["start"] <= d[1] <= r["end"]}
+        for ref in a["refs"]:
+            if not r["start"] <= ref[1] <= r["end"] or ref[0] in own_names:
+                continue
+            for df, ln, via in code.resolve(r["file"], ref):
+                key = (ref[0], df, ln)
+                if df in own_files or not ln or (key in uses and VIA_ORDER[uses[key]["via"]] <= VIA_ORDER[via]):
+                    continue
+                uses[key] = {"symbol": ref[0], "file": df, "line": ln, "text": quoted(texts[df], ln - 1), "via": via}
+    callers: dict = {}
+    by_name = code.refs_by_name()
+    for f, (name, _line, _kind, _scope) in defined:
+        for g, ref in by_name.get(name, []):
+            if g in own_files:
+                continue
+            hit = min((via for df, _ln, via in code.resolve(g, ref) if df == f), key=VIA_ORDER.get, default=None)
+            key = (name, g, ref[1])
+            if hit and (key not in callers or VIA_ORDER[hit] < VIA_ORDER[callers[key]["via"]]):
+                callers[key] = {"symbol": name, "file": g, "line": ref[1],
+                                "text": texts[g][ref[1] - 1].strip()[:160] if ref[1] <= len(texts[g]) else "",
+                                "via": hit}
+    return {"uses": sorted(uses.values(), key=lambda c: (VIA_ORDER[c["via"]], c["symbol"], c["file"], c["line"]))[:limit],
+            "used_by": sorted(callers.values(), key=lambda c: (VIA_ORDER[c["via"]], c["file"], c["line"]))[:limit]}
 
 
 def norm_path(p: str) -> str:
@@ -486,10 +1187,11 @@ def cmd_plan(a) -> None:
         ranges += [{"file": rel, "start": s, "end": e, "lang": lang} for s, e in spans]
     units = pack_units(ranges, max_lines)
     churns = churn(root)
-    index = symbol_index(texts)
+    code = CodeIndex(texts, cfg.get("syntax", "auto"), all_files)
     for u in units:
         u["risk"] = risk_of(u, texts, churns)
-        u["context"] = context_map(u, texts, index, cfg.get("context_items", 30))
+        u["context"] = context_map(u, code, cfg.get("context_items", 30))
+    analysis = code.report()
     budget = a.budget_lines or (a.budget_tokens // (a.tokens_per_line or cfg["tokens_per_line"])
                                 if a.budget_tokens else None)
     if budget:
@@ -506,8 +1208,8 @@ def cmd_plan(a) -> None:
         if a.contracts else []
     plan = {"version": VERSION, "map": bool(a.map), "level": a.level, "base": base, "head": git(root, "rev-parse", "HEAD").strip()
             if is_git(root) else None, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "max_unit_lines": max_lines, "budget_lines": budget, "units": units, "contracts": contracts,
-            "skipped": skipped}
+            "max_unit_lines": max_lines, "budget_lines": budget, "analysis": analysis, "units": units,
+            "contracts": contracts, "skipped": skipped}
     save_json(vmd_dir(root) / "plan.json", plan)
     save_json(vmd_dir(root) / "ledger.json", ledger)
     total = sum(u["lines"] for u in units)
@@ -515,6 +1217,7 @@ def cmd_plan(a) -> None:
     print(f"level {a.level}{' against ' + base if base else ''}: {len(files)} files considered, "
           f"{len(files) - len(skipped)} in scope, {len(skipped)} skipped; {total} lines in {len(units)} units "
           f"({len(ledger)} ledger ranges). Skipped files and reasons: .vmd/plan.json")
+    print(analysis_line(analysis))
     if deferred:
         print(f"budget {budget} lines: the {len(units) - len(deferred)} riskiest units are planned; "
               f"{len(deferred)} units ({sum(u['lines'] for u in deferred)} lines) are DEFERRED and will be reported "
@@ -522,6 +1225,22 @@ def cmd_plan(a) -> None:
     if contracts:
         print(f"{len(contracts)} contract units (API routes with their callers, and spec files): "
               "run them with --role contract.")
+
+
+def analysis_line(an: dict) -> str:
+    """One or two sentences on how the code was read, and what would read it better."""
+    e = an.get("engines", {})
+    names = {"python-ast": "Python syntax tree", "tree-sitter": "Tree-sitter", "text": "text scan"}
+    out = "cross-file context: " + ", ".join(f"{e[k]} files by {names[k]}" for k in names if e.get(k)) + "."
+    if an.get("unparsed"):
+        out += (f" {len(an['unparsed'])} Python files did not parse with Python {sys.version_info[0]}."
+                f"{sys.version_info[1]} and were scanned as text (run vmd with a newer Python).")
+    if an.get("tree_sitter_missing"):
+        out += (" A syntax tree is possible for: " + ", ".join(an["tree_sitter_missing"]) + " (optional: `pip install "
+                "tree-sitter` and the grammar of each language).")
+    if an.get("dynamic"):
+        out += f" {len(an['dynamic'])} files look names up at run time: their links can be incomplete."
+    return out
 
 
 def cmd_estimate(a) -> None:
@@ -586,7 +1305,7 @@ def finder_source(v: Path, uid: str) -> Path:
     return v / "out" / f"{uid}.finder.json"
 
 
-def build_packet(root: Path, plan: dict, uid: str, role: str):
+def build_packet(root: Path, plan: dict, uid: str, role: str, machine: dict = None):
     v = vmd_dir(root)
     rules = (REFS / "rules.md").read_text(encoding="utf-8")
     brief = (REFS / f"{'verifier' if role == 'verifier2' else role}.md").read_text(encoding="utf-8")
@@ -605,14 +1324,21 @@ def build_packet(root: Path, plan: dict, uid: str, role: str):
         ctx = u.get("context") or {}
         if ctx.get("uses") or ctx.get("used_by"):
             parts += ["", "## Cross-file context", "",
-                      "The lines below were extracted by a symbol scan of the whole project: the definitions this unit "
-                      "uses from other files, and the places in other files that use what it defines. Each line is "
-                      "quoted, so most questions are answered here without opening another file. Open a file only "
-                      "when a trace needs more than the quoted line. The scan can miss dynamic calls and include "
-                      "false matches.", ""]
+                      "The lines below were extracted from the whole project: the definitions this unit uses from "
+                      "other files, and the places in other files that use what it defines. Each line is quoted, so "
+                      "most questions are answered here without opening another file. Open a file only when a trace "
+                      "needs more than the quoted line. Entries marked (import) were resolved through the file's "
+                      "imports and the classes they name, and are exact. Entries marked (by name) match the name "
+                      "alone, and (method name only) is a call on an object whose class the code does not state: "
+                      "both can be wrong. Calls decided at run time (dynamic lookup, dependency injection) are not "
+                      "listed.", ""]
             q = lambda c: f": `{c['text'].replace('`', chr(39))}`" if c.get("text") else ""
-            parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("uses", [])]
-            parts += [f"- `{c['symbol']}` used at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("used_by", [])]
+            how = lambda c: {"import": " (import)", "name": " (by name)",
+                             "attr": " (method name only)"}.get(c.get("via"), "")
+            parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`{how(c)}{q(c)}"
+                      for c in ctx.get("uses", [])]
+            parts += [f"- `{c['symbol']}` used at `{c['file']}:{c['line']}`{how(c)}{q(c)}"
+                      for c in ctx.get("used_by", [])]
         if role == "finder" and plan.get("map"):
             parts += ["", "## Map summaries (the user asked for a project map)", "",
                       "Besides the review, add a `summary` list to your output: one entry per file of your unit, "
@@ -661,6 +1387,14 @@ def build_packet(root: Path, plan: dict, uid: str, role: str):
         parts += ["## Your lane", "", f"Findings, in this order: {', '.join(lane['findings'])}",
                   f"Files: {', '.join('`' + f + '`' for f in lane['files'])}",
                   "Evidence for each finding: `.vmd/findings.json`.", ""]
+    if machine and role in TEST_ROLES:
+        w = machine["workers"]
+        parts += ["", "## Machine budget", "",
+                  f"You share this machine ({machine['cores']} cores) with up to {machine['jobs'] - 1} other agent "
+                  f"runs. Give every test command at most {w} worker{'s' if w != 1 else ''} (`pytest -n {w}`, "
+                  f"`--maxWorkers={w}`, `go test -p {w}`, `cargo test -j {w}`; the same number is in the environment "
+                  "as `VMD_TEST_WORKERS`). Run the test you wrote and the tests of the module you touched, not "
+                  "the whole suite."]
     parts += ["", "---", "", rules, "", "---", "", brief, "", "---", "", schemas]
     path = v / "packets" / f"{uid}.{role}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -820,7 +1554,51 @@ def cmd_coverage(a) -> None:
               "the sweep as covering every line.")
 
 
-def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
+TEST_ROLES = ("verifier", "verifier2", "fixer", "reviewer")     # the roles that run tests on this machine
+# Variables that test tools read on their own. They are set only when the user has not set them.
+WORKER_ENV = ("VMD_TEST_WORKERS", "PYTEST_XDIST_AUTO_NUM_WORKERS", "RUST_TEST_THREADS", "CARGO_BUILD_JOBS",
+              "GOMAXPROCS")
+
+
+LOAD_POLL_SECONDS = 5
+
+
+def cores() -> int:
+    return os.cpu_count() or 2
+
+
+def auto_jobs(role: str, n: int) -> int:
+    """How many agent runs to start at a time when the user gives no --jobs. Runs that execute test suites get
+    about three cores each (the field report in docs/LARGE-PROJECTS.md: 12 at once on 18 cores reached a load of
+    52); a verifier runs single tests; the others mostly read and wait for the model."""
+    if role in ("fixer", "reviewer"):
+        return max(1, n // 3)
+    if role in ("verifier", "verifier2"):
+        return max(1, min(4, n // 2))
+    return max(1, min(4, n))
+
+
+def test_workers(jobs: int, n: int) -> int:
+    """Workers one run may give its test command: its share of the cores, less one for the agent, at most 4."""
+    return max(1, min(4, n // max(1, jobs) - 1))
+
+
+def load_now():
+    """The 1-minute load average, or None where the system has none (Windows)."""
+    try:
+        return os.getloadavg()[0]
+    except (AttributeError, OSError):
+        return None
+
+
+def worker_env(workers: int) -> dict:
+    env = dict(os.environ)
+    for k in WORKER_ENV:
+        env.setdefault(k, str(workers))
+    return env
+
+
+def run_one(root: Path, agent: dict, packet: Path, log: Path, env: dict = None) -> int:
     text = packet.read_text(encoding="utf-8")
     cmd = [c.replace("{packet}", str(packet)).replace("{root}", str(root)).replace("{prompt}", text)
            for c in agent["cmd"]]
@@ -830,7 +1608,7 @@ def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
         lf.flush()
         try:
             r = subprocess.run(cmd, cwd=root, input=text if agent.get("stdin") else None, stdout=lf, stderr=lf,
-                               text=True, timeout=agent.get("timeout", 3600))
+                               text=True, timeout=agent.get("timeout", 3600), env=env)
             return r.returncode
         except FileNotFoundError:
             lf.write(f"command not found: {cmd[0]}\n")
@@ -931,11 +1709,41 @@ def cmd_run(a) -> None:
         caps.append(f"{a.max_tokens} tokens")
     if a.max_cost:
         caps.append(f"USD {a.max_cost:g}")
-    print(f"running {len(ids)} {a.role} packets with agent {name}, {a.jobs} at a time"
+    n_cores = cores()
+    jobs = auto_jobs(a.role, n_cores) if a.jobs == "auto" else max(1, int(a.jobs))
+    jobs = min(jobs, len(ids))
+    testing = a.role in TEST_ROLES
+    machine = {"cores": n_cores, "jobs": jobs, "workers": test_workers(jobs, n_cores)}
+    max_load = (2.0 * n_cores) if a.max_load is None else a.max_load
+    print(f"running {len(ids)} {a.role} packets with agent {name}, {jobs} at a time"
+          + (f" ({n_cores} cores)" if a.jobs == "auto" else "")
+          + (f", {machine['workers']} test workers each" if testing else "")
           + (f"; hard cap {' / '.join(caps)} for the whole sweep (spend so far counts)" if caps else ""))
+    if testing and jobs > max(1, n_cores // 2):
+        print(f"note: {jobs} runs that execute tests on {n_cores} cores. Each test runner starts its own workers, so "
+              f"the machine can be overloaded (docs/LARGE-PROJECTS.md); `--jobs auto` would start "
+              f"{min(auto_jobs(a.role, n_cores), len(ids))}.", flush=True)
+    env = worker_env(machine["workers"]) if testing else None
     tpl = config(root)["tokens_per_line"]
     lock = threading.Lock()
     stopped: list = []
+    running = [0]
+
+    def wait_for_load(uid: str) -> None:
+        """Start no new run while the machine is above the load limit, unless none of ours is running (the load
+        is then someone else's, and waiting would never end)."""
+        told = False
+        while True:
+            with lock:
+                load = load_now() if max_load else None
+                if load is None or load <= max_load or running[0] == 0:
+                    running[0] += 1
+                    return
+            if not told:
+                print(f"{uid}: waiting, load {load:.1f} is above {max_load:g} (--max-load; 0 turns the check off)",
+                      flush=True)
+                told = True
+            time.sleep(LOAD_POLL_SECONDS)
 
     def over_cap() -> str:
         tokens, cost, _ = spent(v)
@@ -951,12 +1759,17 @@ def cmd_run(a) -> None:
             if why:
                 stopped.append(uid)
                 return f"{uid}: NOT RUN, budget cap reached ({why})"
-        p = build_packet(root, plan, uid, a.role)
+        p = build_packet(root, plan, uid, a.role, machine)
         if p is None:
             return f"{uid}: no claims, nothing to verify"
+        wait_for_load(uid)
         t0 = time.time()
         log = v / "logs" / f"{uid}.{a.role}.log"
-        rc = run_one(root, agent, p, log)
+        try:
+            rc = run_one(root, agent, p, log, env)
+        finally:
+            with lock:
+                running[0] -= 1
         usage = parse_usage(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
         row = {"unit": uid, "role": a.role, "agent": name, "exit": rc, "seconds": round(time.time() - t0, 1),
                "measured": bool(usage)}
@@ -968,12 +1781,13 @@ def cmd_run(a) -> None:
         with lock:
             with (v / "spend.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row) + "\n")
-        ok, msg = record(root, uid, a.role) if a.role in ("finder", "contract", "verifier", "verifier2",
-                                                          "crossreview", "mapper") else (rc == 0, "")
+        with lock:                                      # the ledger is one file: two runs must not write it at once
+            ok, msg = record(root, uid, a.role) if a.role in ("finder", "contract", "verifier", "verifier2",
+                                                              "crossreview", "mapper") else (rc == 0, "")
         cost = f", USD {usage['cost_usd']:.3f}" if usage and usage.get("cost_usd") is not None else ""
         return f"{uid}: exit {rc}, {time.time() - t0:.0f}s{cost}, {'OK' if ok else 'NOT RECORDED'} {msg}"
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
         for line in ex.map(work, ids):
             print(line, flush=True)
     if stopped:
@@ -1123,6 +1937,10 @@ def cmd_lanes(a) -> None:
                               "files": sorted({loc["file"] for f in g for loc in f.get("locations", [])})}
     save_json(v / "lanes.json", lanes)
     print(f"{len(chosen)} findings in {len(lanes)} lanes with disjoint files: .vmd/lanes.json")
+    n = cores()
+    if len(lanes) > auto_jobs("fixer", n):
+        print(f"This machine has {n} cores: run at most {auto_jobs('fixer', n)} lanes at a time. `vmd run --role "
+              "fixer` does so by default; if you start the sessions yourself, keep to that number.")
 
 
 def cmd_crossreview(a) -> None:
@@ -1168,16 +1986,27 @@ def cmd_score(a) -> None:
 MAP_FORMAT = "vibemaster-debug.map"
 MAP_COLORS = {"high": ("#f8d7da", "#b02a37"), "medium": ("#ffe8cc", "#c76b00"), "low": ("#fff3bf", "#8f7500"),
               "clean": ("#d3f9d8", "#2b8a3e"), "unreviewed": ("#e9ecef", "#868e96")}
-MAP_LIMITS = [
-    "Code edges come from a textual symbol scan: a file that uses a name defined in another file (names defined in "
-    "more than 3 places are left out). Dynamic calls, dependency injection, reflection, plugins and names built at "
-    "run time are missed; a common name can match wrongly.",
-    "HTTP edges come from route and client-call patterns of common frameworks, matched by path prefix. Generated "
-    "clients, gRPC stubs and message queues are found only through spec files or the summaries.",
-    "External systems (databases, queues, other services, environment variables) come only from the agents' "
-    "summaries, so they are as complete as those summaries.",
-    "The map covers the files of the plan. Plan with --level full for the whole project.",
-]
+def map_limits(an: dict) -> list:
+    """What the map cannot see, said for the engines that really read this project."""
+    e = an.get("engines", {})
+    tree, text = e.get("python-ast", 0) + e.get("tree-sitter", 0), e.get("text", 0)
+    first = (f"Code edges: {tree} files were read as syntax trees (Python `ast`: {e.get('python-ast', 0)}, "
+             f"Tree-sitter: {e.get('tree-sitter', 0)}) and {text} by a text scan. An edge marked `import` was "
+             "resolved through an import to the file that defines the name; in Python also through the class of "
+             "an object where the code states it (a constructor call, an annotation, `self`, a base class). "
+             "Every other edge is a match by name (text-scanned files, names no import explains, and method calls "
+             "on an object whose class the code does not state); names defined in more than 3 places are left "
+             "out, and a common name can match wrongly. Edges made only of such method calls are marked `weak` "
+             "and are not drawn.")
+    return [first,
+            "No engine here follows types or values. Dynamic calls, dependency injection, reflection, plugins and "
+            "names built at run time are missed"
+            + (f"; {len(an['dynamic'])} files with run-time lookups are listed." if an.get("dynamic") else "."),
+            "HTTP edges come from route and client-call patterns of common frameworks, matched by path prefix. "
+            "Generated clients, gRPC stubs and message queues are found only through spec files or the summaries.",
+            "External systems (databases, queues, other services, environment variables) come only from the agents' "
+            "summaries, so they are as complete as those summaries.",
+            "The map covers the files of the plan. Plan with --level full for the whole project."]
 
 
 def module_of(path: str, depth: int) -> str:
@@ -1257,30 +2086,29 @@ def cmd_map(a) -> None:
     depth = a.depth or auto_depth(sorted(files))
     mod = {f: module_of(f, depth) for f in files}
     texts = {f: read_lines(root, f) for f in files if (root / f).is_file()}
-    index = symbol_index(texts)
+    code = CodeIndex(texts, cfg.get("syntax", "auto"), list_files(root))
+    analysis = code.report()
 
-    # code edges: a name used in one file and defined in another
+    # code edges: a name used in one file and defined in another, through an import where the syntax tree shows one
     file_edges: dict = {}
-    for f, lines in texts.items():
-        own = {(m.group(1) or m.group(2)) for m in (DEF_RE.match(x) for x in lines) if m}
-        used = set()
-        for line in lines:
-            if not is_comment(line) and not DEF_RE.match(line):
-                used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
-        for name in sorted(used - own):
-            defs = index.get(name, [])
-            if not defs or len(defs) > 3:
-                continue
-            for df, _ in defs:
+    for f in texts:
+        for alias, df in code.imported_files(f):
+            if df != f and df in files:
+                file_edges.setdefault((f, df), {"import": set(), "name": set(), "attr": set()})["import"].add(alias)
+        for ref in code.files[f]["refs"]:
+            for df, _ln, via in code.resolve(f, ref):
                 if df != f and df in files:
-                    file_edges.setdefault((f, df), set()).add(name)
+                    file_edges.setdefault((f, df), {"import": set(), "name": set(), "attr": set()})[via].add(ref[0])
     edges: dict = {}
     for (f, df), names in file_edges.items():
         a_m, b_m = mod[f], mod[df]
         if a_m == b_m:
             continue
-        e = edges.setdefault((a_m, b_m), {"from": a_m, "to": b_m, "kind": "code", "symbols": set(), "files": set()})
-        e["symbols"] |= names
+        e = edges.setdefault((a_m, b_m), {"from": a_m, "to": b_m, "kind": "code", "symbols": set(),
+                                          "imported": set(), "named": set(), "files": set()})
+        e["symbols"] |= names["import"] | names["name"] | names["attr"]
+        e["imported"] |= names["import"]
+        e["named"] |= names["name"]
         e["files"].add(f"{f} -> {df}")
 
     # HTTP edges: client calls and server routes that share a path prefix
@@ -1303,6 +2131,7 @@ def cmd_map(a) -> None:
                         if ref not in h[side]:
                             h[side].append(ref)
 
+    limits = map_limits(analysis)
     summaries = collect_summaries(v)
     try:
         found = (load_json(v / "findings.json") or {}).get("findings", [])
@@ -1369,11 +2198,15 @@ def cmd_map(a) -> None:
         "tool": f"vibemaster-debug {VERSION}", "project": root.name, "level": plan.get("level"),
         "head": plan.get("head"), "module_depth": depth,
         "modules": [dict(m, languages=sorted(m["languages"]), state=state(m)) for m in modules.values()],
-        "edges": [dict(e, symbols=sorted(e["symbols"]), files=sorted(e["files"]), weight=len(e["symbols"]),
-                       confidence="symbol-match") for e in sorted(edges.values(), key=lambda e: (e["from"], e["to"]))]
+        "edges": [dict({k: v for k, v in e.items() if k != "named"}, symbols=sorted(e["symbols"]),
+                       imported=sorted(e["imported"]), files=sorted(e["files"]), weight=len(e["symbols"]),
+                       confidence="import" if e["imported"] == e["symbols"] else
+                       ("mixed" if e["imported"] else ("symbol-match" if e["named"] else "weak")))
+                  for e in sorted(edges.values(), key=lambda e: (e["from"], e["to"]))]
                  + [dict(h, weight=len(h["client"]), confidence="pattern") for h in http],
         "specs": specs, "external": external, "defects": defects,
-        "summaries": {"files_with_summary": have_summaries, "files": len(files)}, "limits": MAP_LIMITS,
+        "summaries": {"files_with_summary": have_summaries, "files": len(files)}, "analysis": analysis,
+        "limits": limits,
     }
     save_json(v / "model.json", model)
 
@@ -1391,6 +2224,8 @@ def cmd_map(a) -> None:
     for name in sorted(modules):
         mm.append(f'  {ids[name]}["{label(modules[name])}"]')
     for e in model["edges"]:
+        if e.get("confidence") == "weak":
+            continue                                        # listed in the table, not drawn
         if e["kind"] == "code":
             sym = ", ".join(e["symbols"][:3]) + (f" +{len(e['symbols']) - 3}" if len(e["symbols"]) > 3 else "")
             mm.append(f'  {ids[e["from"]]} -->|"{mm_text(sym)}"| {ids[e["to"]]}')
@@ -1406,11 +2241,12 @@ def cmd_map(a) -> None:
           f"Built by `vmd map` (VibeMaster Debug {VERSION}) from the plan of {plan.get('created', '?')}, level "
           f"`{plan.get('level')}`: {len(files)} files, {total_lines} lines, {len(modules)} modules (directories "
           f"at depth {depth}). No model was asked to draw it: modules, edges, coverage and defects come from the "
-          "plan, the ledger, a symbol scan, route patterns and the verified findings; what each file does comes "
+          "plan, the ledger, the code's syntax trees and imports (a text scan where no parser is installed), "
+          "route patterns and the verified findings; what each file does comes "
           f"from the agents' summaries ({have_summaries} of {len(files)} files have one).", "",
           "Colour: red, orange, yellow = the worst confirmed defect in the module (high, medium, low); green = "
           "every line reviewed and no defect confirmed; grey = not every line reviewed. Solid arrow = code uses a "
-          "name defined there; dotted = HTTP calls by path prefix.", "",
+          "name defined there; dotted = HTTP calls by path prefix.", "", analysis_line(analysis), "",
           "```mermaid", *mm, "```", "",
           "## Modules", "", "| Module | Files | Lines | Reviewed | Confirmed defects (high/medium/low) | What it does |",
           "|---|---|---|---|---|---|"]
@@ -1425,10 +2261,19 @@ def cmd_map(a) -> None:
                   f"{c['low']} | {md_cell(what[:300]) or '(no summary)'} |")
     code_edges = [e for e in model["edges"] if e["kind"] == "code"]
     if code_edges:
-        md += ["", "## Code dependencies between modules", "", "| From | To | Names used |", "|---|---|---|"]
+        md += ["", "## Code dependencies between modules", "",
+               "How found: `import` = every name was resolved through an import or a class it names; "
+               "`symbol-match` = by name alone; `mixed` = both; `weak` = only method calls on objects whose class "
+               "the code does not state, matched by the method's name (not drawn in the diagram).", "",
+               "| From | To | How found | Names used |", "|---|---|---|---|"]
         for e in code_edges:
-            md.append(f"| `{e['from']}` | `{e['to']}` | {md_cell(', '.join(e['symbols'][:12]))}"
+            md.append(f"| `{e['from']}` | `{e['to']}` | {e['confidence']} | {md_cell(', '.join(e['symbols'][:12]))}"
                       f"{' ...' if len(e['symbols']) > 12 else ''} |")
+    if analysis["dynamic"]:
+        md += ["", "## Run-time lookups", "", "These files look names up at run time (`getattr`, `importlib`, `eval`, "
+               "`require(variable)` ...). What they call cannot be read from the code, so arrows from them can be "
+               "missing.", ""]
+        md += [f"- `{d['file']}` lines {', '.join(map(str, d['lines']))}" for d in analysis["dynamic"]]
     if http:
         md += ["", "## HTTP calls between modules", "", "| Client | Server | Path prefix | Calls | Routes |",
                "|---|---|---|---|---|"]
@@ -1460,7 +2305,7 @@ def cmd_map(a) -> None:
             if fi["external"]:
                 md.append(f"  - talks to: {', '.join(e['kind'] + ' ' + e['name'] for e in fi['external'])}")
         md.append("")
-    md += ["## Limits", ""] + [f"- {x}" for x in MAP_LIMITS] + [
+    md += ["## Limits", ""] + [f"- {x}" for x in limits] + [
         "", "## Use it elsewhere", "",
         f"`.vmd/model.json` is the same map as data (format `{MAP_FORMAT}` version 1, described in the skill's "
         "`references/map.md`). Any diagram tool or skill can draw it, for example an architecture or data-flow "
@@ -1473,13 +2318,17 @@ def cmd_map(a) -> None:
         lab = f"{name}\\n{plural(len(modules[name]['files']), 'file')}, {modules[name]['lines']} lines"
         dot.append(f'  {ids[name]} [label="{lab}", fillcolor="{fill}", color="{stroke}"];')
     for e in model["edges"]:
+        if e.get("confidence") == "weak":
+            continue
         lab = ", ".join(e["symbols"][:3]) if e["kind"] == "code" else "HTTP " + e["prefix"]
         style = "solid" if e["kind"] == "code" else "dashed"
         dot.append(f'  {ids[e["from"]]} -> {ids[e["to"]]} [label="{lab.replace(chr(34), chr(39))}", style={style}];')
     dot.append("}")
     (v / "map.dot").write_text("\n".join(dot) + "\n", encoding="utf-8")
 
-    print(f"map: {len(modules)} modules (depth {depth}), {len(code_edges)} code edges, {len(http)} HTTP edges, "
+    weak = sum(1 for e in code_edges if e["confidence"] == "weak")
+    print(f"map: {len(modules)} modules (depth {depth}), {len(code_edges) - weak} code edges"
+          + (f" (+{weak} weak, not drawn)" if weak else "") + f", {len(http)} HTTP edges, "
           f"{len(external)} external systems, {len(defects)} defects ({len(paths)} cross a module); summaries for "
           f"{have_summaries}/{len(files)} files. Written: .vmd/MAP.md, .vmd/model.json, .vmd/map.dot")
     if have_summaries < len(files):
@@ -1501,6 +2350,18 @@ def cmd_status(a) -> None:
           f"{sum(1 for r in ledger if r['verdict'] != 'deferred')} planned ranges with a verdict, "
           f"{sum(1 for r in ledger if r['verdict'] == 'deferred')} deferred; outputs: "
           + ", ".join(f"{k} {n}" for k, n in done.items() if n))
+
+
+def jobs_arg(value: str):
+    if value == "auto":
+        return value
+    try:
+        n = int(value)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError("a whole number of 1 or more, or auto")
+    return n
 
 
 def main(argv=None) -> None:
@@ -1540,7 +2401,11 @@ def main(argv=None) -> None:
     s = sub.add_parser("run", help="run packets through a headless agent command from .vmd/agents.json")
     s.add_argument("--role", choices=ROLES, required=True)
     s.add_argument("--agent", default="auto", help="an entry of .vmd/agents.json, or auto (the `roles` map)")
-    s.add_argument("--jobs", type=int, default=4)
+    s.add_argument("--jobs", default="auto", type=jobs_arg,
+                   help="agent runs at a time: a number, or auto (default): sized to this machine's cores, fewer for "
+                        "the roles that run tests")
+    s.add_argument("--max-load", type=float, help="start no new run while the 1-minute load average is above this "
+                   "(default: twice the number of cores; 0 turns the check off)")
     s.add_argument("--units", help="comma-separated ids")
     s.add_argument("--pilot", type=int, help="run only the first N")
     s.add_argument("--redo", action="store_true", help="also run ids that already have an output")

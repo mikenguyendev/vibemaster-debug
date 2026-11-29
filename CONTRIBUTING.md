@@ -13,4 +13,4 @@ Contributions are welcome, especially:
 - Every change to `vmd.py` comes with a test in `tests/`. Run `python3 -m unittest discover -s tests`.
 - Keep `SKILL.md` short; detail belongs in `references/`.
 - Write in plain English. Do not add claims that the method finds every defect, or any compliance or certification wording.
-- By contributing you agree that your contribution is released under the 0BSD licence of this repository.
+- By contributing you agree that your contribution is released under the Apache License 2.0 of this repository (its section 5: a contribution carries the same terms as the project, the patent grant included).

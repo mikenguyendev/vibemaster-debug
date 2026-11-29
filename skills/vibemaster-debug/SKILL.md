@@ -46,7 +46,7 @@ Cost control: `.vmd/agents.json` maps each role to an agent command (`roles`), s
 
 For each unit, a finder reviews the unit's code and writes `.vmd/out/<unit>.finder.json`. For each contract unit, a contract reviewer writes `.vmd/out/<id>.contract.json` ([references/contract.md](references/contract.md)).
 
-- **With a headless agent CLI** (parallel, each unit in a fresh context): `vmd run --role finder --jobs 4`, then `vmd run --role contract`. The agent for each role comes from `roles` in `.vmd/agents.json`; check the commands against your CLI's `--help`.
+- **With a headless agent CLI** (parallel, each unit in a fresh context): `vmd run --role finder`, then `vmd run --role contract`. Without `--jobs`, the number of runs at a time follows the machine's cores and the role. The agent for each role comes from `roles` in `.vmd/agents.json`; check the commands against your CLI's `--help`.
 - **Without one** (single-agent mode): `vmd packet U001 --role finder` prints the packet path. Read the packet, do exactly what it says, write the output file, then run `vmd record U001 --role finder`. Repeat for every unit. If your host can start a subagent with a fresh context, give each packet to one.
 
 Instructions for the finder: [references/finder.md](references/finder.md). Output schema: [references/schemas.md](references/schemas.md).
@@ -72,7 +72,7 @@ Then run `vmd merge`. It joins findings and verdicts, marks duplicates across un
 Do not change code until the user asks for fixes and says which ones (for example "all high and medium", or a list of ids). Then follow [references/fixer.md](references/fixer.md):
 
 - `vmd lanes` groups the chosen findings into lanes that touch disjoint files. Lanes may run in parallel, each in its own git worktree or copy. Findings that share a file run one after the other in the same lane.
-- **Size the parallelism to the machine.** Each lane runs test suites, and test runners start a worker per core on their own. Run about one lane per 3 CPU cores at a time, cap each runner's workers (`--maxWorkers=2`, `-n 2`, `-p 2`), share one test database server, and keep worktrees out of folders watched by Spotlight, cloud sync or an editor. In a real run, 12 lanes on an 18-core laptop pushed the load to 3 times the core count.
+- **Size the parallelism to the machine.** Each lane runs test suites, and test runners start a worker per core on their own. `vmd run --role fixer` starts about one lane per 3 CPU cores by default, tells each lane its number of test workers and waits while the machine is overloaded; if you start the lanes yourself, keep to the number `vmd lanes` prints and cap each runner's workers (`--maxWorkers=2`, `-n 2`, `-p 2`). Also share one test database server, and keep worktrees out of folders watched by Spotlight, cloud sync or an editor. In a real run, 12 lanes on an 18-core laptop pushed the load to 3 times the core count.
 - For each finding:
   1. Write the regression test first; it must fail on the old code. A finding proven by evidence instead of a test still gets the closest test the project can run (an integration test, a test against a fake service), or a written reason why none can exist.
   2. Make the smallest root-cause fix.

@@ -74,11 +74,13 @@ def build(kind: str, version: str) -> Path:
         rel = p.relative_to(SKILL).as_posix()
         entries.append((prefix + rel, p.read_bytes(), rel.startswith("scripts/") and p.suffix == ".py"))
     if kind == "claude-code-plugin":
-        for extra in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "README.md", "LICENSE"):
+        for extra in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "README.md", "LICENSE",
+                      "NOTICE"):
             entries.append((f"{NAME}/{extra}", (ROOT / extra).read_bytes(), False))
-    else:
-        entries.append(((prefix if kind == "skill" else "") + "LICENSE.vibemaster-debug.txt",
-                        (ROOT / "LICENSE").read_bytes(), False))
+    else:                                       # the Apache licence asks that both travel with every copy
+        for name in ("LICENSE", "NOTICE"):
+            entries.append(((prefix if kind == "skill" else "") + f"{name}.vibemaster-debug.txt",
+                            (ROOT / name).read_bytes(), False))
     install_name = f"{NAME}/INSTALL.txt" if kind in ("skill", "claude-code-plugin") else f"INSTALL-{NAME}.txt"
     entries.append((install_name, INSTALL[kind].format(version=version).encode(), False))
     with zipfile.ZipFile(out, "w") as z:

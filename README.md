@@ -1,12 +1,12 @@
 # VibeMaster Debug
 
-[![Release](https://img.shields.io/github/v/release/mikenguyendev/vibemaster-debug)](https://github.com/mikenguyendev/vibemaster-debug/releases/latest) [![Tests](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml/badge.svg)](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml) [![Licence: 0BSD](https://img.shields.io/badge/licence-0BSD-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/mikenguyendev/vibemaster-debug)](https://github.com/mikenguyendev/vibemaster-debug/releases/latest) [![Tests](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml/badge.svg)](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml) [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
 **Every line reviewed. Every bug proven.** A free, open Agent Skill that sweeps AI-written code line by line, proves each bug with a failing test, fixes it, and cross-reviews the fixes until a round comes back clean. Works with **Claude Code, OpenAI Codex, Google Antigravity** and any agent that reads Agent Skills (`SKILL.md`). Any language. Runs 100% on your machine.
 
 > Your AI wrote 20,000 lines this weekend. Who read them?
 
-**New in 0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
+**New in 0.5:** the code is parsed, not scanned: cross-file context and the project map follow real imports (Python out of the box with the standard `ast` module; JavaScript, TypeScript, Go and eight more languages with optional Tree-sitter grammars), measured on 60,868 lines in [docs/ANALYSIS.md](docs/ANALYSIS.md); `vmd run` sizes itself to the machine's cores and holds back while the machine is overloaded. **0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
 
 ---
 
@@ -99,7 +99,7 @@ Project installs go to `.agents/skills/` (read by Codex and Antigravity) and `.c
 
 Copy `skills/vibemaster-debug/` into the folder your agent reads skills from.
 
-Requirements: Python 3.9+ (standard library only) and git. Nothing else is installed.
+Requirements: Python 3.9+ (standard library only) and git. Nothing else is installed. Optional, for exact cross-file context in languages other than Python: `pip install tree-sitter` and the grammar of each language ([docs/ANALYSIS.md](docs/ANALYSIS.md)).
 
 ## Use it
 
@@ -137,7 +137,7 @@ After a sweep, VibeMaster Debug knows every file, what uses what, which pages ca
 - "Draw a map of this project with vibemaster-debug."
 - "Plan with --map, sweep, then show me the project map with the bugs on it."
 
-`vmd map` asks no model. It reads the plan, the ledger, the code (symbol scan and route patterns), the verified findings and short per-file summaries, and writes `.vmd/MAP.md` (a Mermaid diagram plus tables), `.vmd/model.json` (the same map as data, for any diagram tool or skill) and `.vmd/map.dot` (Graphviz). The summaries come from the finders during the sweep (`vmd plan --map`) or from a cheap read-only pass afterwards (`vmd run --role mapper`). The map of the seeded example:
+`vmd map` asks no model. It reads the plan, the ledger, the code (syntax trees and imports where a parser is available, a text scan elsewhere, and route patterns), the verified findings and short per-file summaries, and writes `.vmd/MAP.md` (a Mermaid diagram plus tables), `.vmd/model.json` (the same map as data, for any diagram tool or skill) and `.vmd/map.dot` (Graphviz). The summaries come from the finders during the sweep (`vmd plan --map`) or from a cheap read-only pass afterwards (`vmd run --role mapper`). The map of the seeded example:
 
 ```mermaid
 flowchart LR
@@ -159,7 +159,7 @@ flowchart LR
   class m3 medium
 ```
 
-Red, orange, yellow: the worst confirmed defect in the module. Green: every line reviewed, nothing confirmed. Grey: not fully reviewed. Solid arrows: code dependencies; dotted: HTTP calls. Limits: edges come from a textual scan, not a compiler, so dynamic calls and dependency injection are missed; queues and gRPC need spec files. Full example: [examples/seeded-bugs/sample-map/](examples/seeded-bugs/sample-map/). Format: [references/map.md](skills/vibemaster-debug/references/map.md).
+Red, orange, yellow: the worst confirmed defect in the module. Green: every line reviewed, nothing confirmed. Grey: not fully reviewed. Solid arrows: code dependencies; dotted: HTTP calls. Limits: a solid arrow is backed by an import where the file was parsed (every Python file; other languages with a Tree-sitter grammar installed) and by a name match elsewhere; no engine follows values at run time, so dynamic calls and dependency injection are missed, and files that use them are listed; queues and gRPC need spec files. How the code is read, with measured figures: [docs/ANALYSIS.md](docs/ANALYSIS.md). Full example: [examples/seeded-bugs/sample-map/](examples/seeded-bugs/sample-map/). Format: [references/map.md](skills/vibemaster-debug/references/map.md).
 
 ## Levels
 
@@ -185,7 +185,7 @@ Details: [skills/vibemaster-debug/references/levels.md](skills/vibemaster-debug/
 
 Finding and verifying are light. The fix phase is not: every lane runs real test suites. In a real run on a private multi-service codebase (two web front-ends, Python back-ends on PostgreSQL, a mobile app), 12 fix lanes in parallel on an 18-core Apple M5 Pro laptop pushed the load average to 52 to 54, three times the core count, for many minutes: 58 JavaScript test processes and 6 pytest runs at once, a test database per lane, the macOS file-change service at 64 to 84 % of a core from worktrees being created and deleted, and the CPU throttled for heat. Memory was fine (39 % free); the limit was CPU and heat.
 
-What to do: about one lane per 3 cores, cap each test runner's workers (`--maxWorkers=2`, `-n 2`), run only related tests inside a lane and the full suites once after merging, share one test database server, keep worktrees out of Spotlight, cloud-sync and editor-watched folders. The full report: [docs/LARGE-PROJECTS.md](docs/LARGE-PROJECTS.md).
+Since 0.5 `vmd run` does the first part itself: without `--jobs` it starts about one fix lane per 3 cores (6 on that laptop, not 12), tells each run how many test workers it may use, and starts no new run while the load average is above twice the core count (`--max-load`). The rest is yours: run only related tests inside a lane and the full suites once after merging, share one test database server, keep worktrees out of Spotlight, cloud-sync and editor-watched folders. The full report: [docs/LARGE-PROJECTS.md](docs/LARGE-PROJECTS.md).
 
 ## Privacy and safety
 
@@ -201,6 +201,7 @@ What to do: about one lane per 3 cores, cap each test runner's workers (`--maxWo
 - [docs/SAFETY.md](docs/SAFETY.md): what the agents may and may not do
 - [docs/BENCHMARKS.md](docs/BENCHMARKS.md): what is measured, what is self-reported, and how to add a benchmark run
 - [docs/LARGE-PROJECTS.md](docs/LARGE-PROJECTS.md): machine load on a large codebase, and how to size the fix phase
+- [docs/ANALYSIS.md](docs/ANALYSIS.md): how the code is read (syntax trees, imports, optional Tree-sitter), measured against the text scan, and what is still a guess
 - [examples/seeded-bugs/](examples/seeded-bugs/): measure what it finds with your setup
 - [CONTRIBUTING.md](CONTRIBUTING.md): adapters for more languages and agents are welcome
 
@@ -208,7 +209,7 @@ What to do: about one lane per 3 cores, cap each test runner's workers (`--maxWo
 
 Created and maintained by [Mike Nguyen](https://github.com/mikenguyendev), refined over many versions, agents, models and experiments.
 
-[0BSD](LICENSE): use, copy, modify and distribute for any purpose, with or without attribution. No warranty.
+[Apache License 2.0](LICENSE) from version 0.5.0: use, copy, modify and distribute for any purpose, commercial use included. Keep the licence and the [NOTICE](NOTICE) file with copies you pass on, and say what you changed. It includes a patent grant from contributors and no warranty, and it does not give the right to use the name "VibeMaster Debug" for your own product. Versions 0.1.0 to 0.4.0 were published under 0BSD and stay available under it.
 
 ---
 
