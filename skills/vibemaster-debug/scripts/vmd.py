@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 

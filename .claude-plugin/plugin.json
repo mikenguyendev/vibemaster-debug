@@ -1,9 +1,10 @@
 {
   "name": "vibemaster-debug",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Every line reviewed, every bug proven. Line-by-line AI bug sweep for vibe-coded projects: evidence for each defect, blind verification with a failing test, fixes, and cross-review of the fixes until clean. Any language. Runs locally.",
   "author": {
-    "name": "VibeMaster Debug contributors"
+    "name": "Mike Nguyen",
+    "url": "https://github.com/mikenguyendev"
   },
   "homepage": "https://github.com/mikenguyendev/vibemaster-debug",
   "repository": "https://github.com/mikenguyendev/vibemaster-debug",

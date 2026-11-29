@@ -170,7 +170,9 @@ What to do: about one lane per 3 cores, cap each test runner's workers (`--maxWo
 - [examples/seeded-bugs/](examples/seeded-bugs/): measure what it finds with your setup
 - [CONTRIBUTING.md](CONTRIBUTING.md): adapters for more languages and agents are welcome
 
-## Licence
+## Author and licence
+
+Created and maintained by [Mike Nguyen](https://github.com/mikenguyendev), refined over many versions, agents, models and experiments.
 
 [0BSD](LICENSE): use, copy, modify and distribute for any purpose, with or without attribution. No warranty.
 

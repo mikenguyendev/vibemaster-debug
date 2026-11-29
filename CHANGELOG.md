@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Author: Mike Nguyen (licence, plugin and marketplace manifests, README). No change to the skill or the driver.
+
 ## 0.3.0
 
 Where cost is controlled, cross-file context that does not bloat packets, and measured before/after figures.

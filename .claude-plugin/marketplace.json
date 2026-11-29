@@ -2,7 +2,8 @@
   "name": "vibemaster-debug",
   "description": "VibeMaster Debug: line-by-line AI bug sweep with blind verification, proof for every bug, fixes and cross-review until clean.",
   "owner": {
-    "name": "VibeMaster Debug contributors"
+    "name": "Mike Nguyen",
+    "url": "https://github.com/mikenguyendev"
   },
   "plugins": [
     {
