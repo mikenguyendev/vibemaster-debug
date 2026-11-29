@@ -23,16 +23,16 @@ The fix phase of the same private sweep, 12 lanes in parallel on an 18-core lapt
 
 The strongest evidence is a defect found by this method, fixed with a failing test, and merged upstream by the maintainers of a public project. The plan:
 
-1. Pick active open-source projects with a test suite and a contribution guide, and only those that welcome external fixes.
+1. Pick active open-source projects with a test suite and a contribution guide, and only those that welcome external fixes **and whose policy allows reports found with AI tools** (read the project's contributing guide and any AI policy first: Pallets, for example, closes AI-generated issues and pull requests on sight).
 2. Run a `standard` or `full` sweep twice: with `--contracts` and the cross-file context, and with both switched off (`context_items: 0` in `.vmd/config.json`, no `--contracts`). Publish the plan, the ledger, the claims, the verdicts (rejected ones included) and `vmd spend` of both, and list the defects only one of them found.
 3. For each confirmed defect, check that it is not already reported. Then open an issue, or a pull request with the failing test and the fix, following the project's rules, and say how the defect was found.
 4. List every report here with its link and its outcome (merged, declined, duplicate, not a bug), not only the successes.
 
-The first run, on pallets/click, is pre-registered and published in full: every red test the verifiers reported (41 of 41) was run again by the driver and failed as claimed, and nearly every confirmed defect is low severity. No report has gone upstream yet, so the honest summary is still: **the method is proven on a seeded example and on one private codebase; on click it produces driver-checked low-severity findings whose value to the maintainers is not yet known.**
+The first run, on pallets/click, is pre-registered and published in full: every red test the verifiers reported (41 of 41) was run again by the driver and failed as claimed, and nearly every confirmed defect is low severity. Click's maintainers do not accept AI-generated issues or pull requests, so no report will go upstream from that run, and 2 of its 6 strongest candidates had already been reported and rejected. The honest summary is still: **the method is proven on a seeded example and on one private codebase; on click it produces driver-checked low-severity findings whose value to the maintainers is not yet known.**
 
 | Project | Level | Lines | Claims | Confirmed | Rejected | Reported upstream | Accepted |
 |---|---|---|---|---|---|---|---|
-| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (a) context | full, 19 riskiest units | 5,910 | 30 | 24 (1 medium, 22 low, 1 info) | 4 | 0 (6 candidates, not checked or sent) | pending |
-| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (b) no context | full, same units | 5,910 | 22 | 20 (low) | 2 | (same candidates) | pending |
+| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (a) context | full, 19 riskiest units | 5,910 | 30 | 24 (1 medium, 22 low, 1 info) | 4 | none: Pallets closes AI-generated reports; 2 of 6 candidates already reported and rejected | n/a |
+| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (b) no context | full, same units | 5,910 | 22 | 20 (low) | 2 | none (same reason) | n/a |
 
 Contributions of benchmark runs are welcome: open a pull request that adds a row and links to the published run.
