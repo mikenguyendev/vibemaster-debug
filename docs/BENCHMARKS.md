@@ -28,10 +28,11 @@ The strongest evidence is a defect found by this method, fixed with a failing te
 3. For each confirmed defect, check that it is not already reported. Then open an issue, or a pull request with the failing test and the fix, following the project's rules, and say how the defect was found.
 4. List every report here with its link and its outcome (merged, declined, duplicate, not a bug), not only the successes.
 
-Until that list exists, the honest summary is: **the method is proven on a seeded example and on one private codebase.**
+The first run, on pallets/click, is pre-registered and published in full: every red test the verifiers reported (41 of 41) was run again by the driver and failed as claimed, and nearly every confirmed defect is low severity. No report has gone upstream yet, so the honest summary is still: **the method is proven on a seeded example and on one private codebase; on click it produces driver-checked low-severity findings whose value to the maintainers is not yet known.**
 
 | Project | Level | Lines | Claims | Confirmed | Rejected | Reported upstream | Accepted |
 |---|---|---|---|---|---|---|---|
-| (none yet) | | | | | | | |
+| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (a) context | full, 19 riskiest units | 5,910 | 30 | 24 (1 medium, 22 low, 1 info) | 4 | 0 (6 candidates, not checked or sent) | pending |
+| [pallets/click](../examples/oss-benchmarks/click/RESULTS.md) (b) no context | full, same units | 5,910 | 22 | 20 (low) | 2 | (same candidates) | pending |
 
 Contributions of benchmark runs are welcome: open a pull request that adds a row and links to the published run.

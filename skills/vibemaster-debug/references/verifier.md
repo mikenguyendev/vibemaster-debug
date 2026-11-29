@@ -11,6 +11,11 @@ Another agent reported possible defects. You have NOT seen its reasoning, only e
    - `needs_owner`: the behaviour is a product choice; say what the choice is and the options.
 3. **Proof for `medium` and `high`.** Prefer a test that FAILS on the current code because of the defect: write it, run it, and record the command, the failing assertion you saw and `"ran": true` as `red_test`. If you wrote it but could not run it (no permission, no toolchain), set `"ran": false` and give `evidence` as below; never write a failing assertion you did not see.
 
+   **The driver runs your red test again** (`vmd prove`) and counts it only if it fails and its output holds your `failing_assertion`. So:
+   - `failing_assertion`: copy one failure line from the output **verbatim**, for example `AssertionError: 810 != 900` or `assert 8250 == 1072`. Not a summary, not several tests in one sentence, not a paraphrase. A line too generic to tell this defect apart (`false !== true`, `1 !== 2`) does not count: give the test an assertion message that names the defect (`assert.equal(calls, 2, "orders after sign-out came from the old session's cache")`) and quote that;
+   - `file`: the test file, inside `.vmd/tmp/`;
+   - `command`: one runner command that names that file, without a shell (`python3 .vmd/tmp/verify-U001/test_x.py`, `node --test .vmd/tmp/verify-U001/x.test.mjs`, `python3 -m pytest -q .vmd/tmp/verify-U001/test_x.py`): no `cd`, `&&`, pipes or environment prefix. A test that must live in a package to run (Go, Rust) cannot be re-run by the driver from there yet; it counts as no test, so give `evidence` as well.
+
    Many defects that look untestable can be made testable cheaply; try that first. A race: force the interleaving with two threads and a barrier or an event, or call the two handlers in the bad order by hand. Time: pass a fixed clock or time zone. A third-party or another service: a stub that returns the response the trace needs. A database lock or transaction: the project's own test database or an in-memory one, if its test setup provides it.
 
    When the defect still cannot be shown by an isolated test here, do **not** reject it for that reason. Typical cases: a race between processes, a queue or a scheduler, a third-party service, a real database engine's locking, native or mobile UI, infrastructure, a security flaw that needs a live environment. Give `evidence` instead:
@@ -28,7 +33,7 @@ Put test files in `.vmd/tmp/verify-<unit>/`. Run them with the plainest command 
 
 ## If you are the second verifier (`verifier2`)
 
-You see only claims that the first verifier confirmed at medium or high **without** a failing test, and you have not seen its reasoning. Decide independently. A claim stays confirmed only if you also confirm it. Try once more to write a failing test; if you can, that is the strongest answer.
+You see only claims that the first verifier confirmed at medium or high **without** a failing test that the driver saw fail, and you have not seen its reasoning. Decide independently. A claim stays confirmed only if you also confirm it. Try once more to write a failing test; if you can, that is the strongest answer.
 
 ## Output
 

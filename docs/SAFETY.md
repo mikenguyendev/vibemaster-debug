@@ -2,7 +2,7 @@
 
 ## What the project itself does
 
-- The scripts use only the Python standard library and git. They open no network connection.
+- The scripts use only the Python standard library and git. They open no network connection. The one exception you start yourself: `vmd sandbox build` runs `docker build` (or `podman build`), which downloads the base image and runs the project's `setup` commands with network on; tests then run in that image with the network off.
 - No telemetry, no account, no licence key, no update check, no contact with the authors.
 - Everything the sweep produces is written to `.vmd/` in your project: plan, ledger, packets, outputs, logs, patches, report. `.vmd/` ignores itself in git. Delete it and nothing remains.
 - `vmd run` starts only the commands you configure in `.vmd/agents.json`.
@@ -21,7 +21,19 @@ Agents run tests and write files on your machine. The rules in every packet (`sk
 - commits, pushes, resets or branch changes unless you asked;
 - weakening tests.
 
-The example agent commands allow test runners and scripts the agent writes under `.vmd/tmp/`, because a red test that never runs proves nothing. That is code execution on your machine: run sweeps in a sandbox, a container or a disposable copy of the project.
+The example agent commands allow test runners and scripts the agent writes under `.vmd/tmp/`, because a red test that never runs proves nothing. That is code execution on your machine: use the test sandbox below, or run sweeps in a disposable copy of the project.
+
+## The test sandbox (`--sandbox`, since 0.6)
+
+`vmd init --sandbox`, then `vmd sandbox build`, runs every test in a container: Docker or Podman, on Linux, macOS (Docker Desktop, Colima, Podman machine) and Windows through WSL 2. Agents may then run tests only through `vmd exec -- <command>` (the Claude examples' allowed tools are rewritten to that), and `vmd prove --sandbox` uses the same path. Each test runs with:
+
+- no network (`--network none`), all capabilities dropped, `no-new-privileges`, a process limit, a memory limit (4 GB by default) and an optional CPU limit;
+- a non-root user (uid 10001), a read-only root file system and a `tmpfs` `/tmp`;
+- the project mounted read-only at `/src`, with only `.vmd/tmp/` writable; test runner caches switched off.
+
+The image is built from `sandbox.image` in `.vmd/config.json`, else the project's `.devcontainer` or `Dockerfile`, else a base image for its main language, plus the `setup` commands (for example `pip install -e .[test]`). It is tagged by a hash of the base, the setup and the lock files, so it is rebuilt only when they change. On macOS the engine's VM sees only shared folders (your home folder by default); `vmd sandbox build` checks that the container sees the project and says what to do if not.
+
+Limits: a container is not a virtual machine and does not stop a kernel exploit. The fixer still edits files in its worktree on your machine. The image is built by the project's own `setup` commands, with network on, so you still have to trust them. Codex has its own sandbox and is not routed through `vmd exec`.
 
 Rules in a prompt are not a sandbox. Run agents with their own sandbox or permission controls, in a copy or worktree for fixes, on a machine without production credentials when you can.
 

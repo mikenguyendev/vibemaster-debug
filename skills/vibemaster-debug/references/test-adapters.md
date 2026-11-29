@@ -26,4 +26,6 @@ If the project's runner is not installed on this machine (for example no `pytest
 
 When no test can run here (native mobile code, firmware, a hardware or vendor dependency, a missing toolchain): say so in the verdict, confirm only from code evidence, and mark `red_test: null` with the reason. Never install a toolchain or package to make a test run.
 
+When the packet has a **Sandbox** section, run every test through `vmd exec -- <command>` (the packet gives the full path); the container has no network and a read-only project, so install nothing and write only under `.vmd/tmp/`. Record the test command itself, without `vmd exec --`, as `command`.
+
 Databases: use an in-memory or throwaway instance the project's own test setup creates. Never a shared or real database.

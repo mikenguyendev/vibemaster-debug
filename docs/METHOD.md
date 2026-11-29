@@ -19,7 +19,9 @@ This one rule removes most noise: style remarks, "might be a problem" and invent
 
 ## 3. Blind verification
 
-The verifier runs in a fresh context and sees only the claim: title, locations, trigger, impact. It does not see the finder's trace or hints; if it saw them, it would tend to agree. It has to rebuild the case from the code. For every medium or high defect it writes a test that fails on the current code. The test counts only if the verifier ran it and saw it fail (`"ran": true` with the failing assertion). A test that was written but never run is not proof.
+The verifier runs in a fresh context and sees only the claim: title, locations, trigger, impact. It does not see the finder's trace or hints; if it saw them, it would tend to agree. It has to rebuild the case from the code. For every medium or high defect it writes a test that fails on the current code and quotes the failure line it saw.
+
+**The driver then runs every such test itself** (`vmd prove`, since 0.6). A verifier's word that it ran a test is not proof: a model can be wrong, or eager to please, and write an assertion it never saw. The driver runs the command again, without a shell and only through the usual test runners, on committed code, twice, and records the exit codes, the output, the test file's hash and the commit in `.vmd/proof/`. The test counts only if it fails both times and the output holds the quoted failure (verbatim, or one clause of a summarised claim of at least 12 characters and 3 words). A test that passes, errors, flips between runs, fails some other way, or whose command is refused counts as no test: the claim goes to the second blind verifier, and the report lists it with the agent and model that made it. With `vmd sandbox build` and `vmd prove --sandbox` these runs happen in a container without network, on a read-only copy of the project. A fix is proven the same way: `vmd prove --lane` runs its regression test on the base commit (it must fail) and in the lane (it must pass).
 
 Some agreement bias remains when the finder and the verifier use the same model. You can configure a different model or agent for the verifier in `.vmd/agents.json`.
 
@@ -77,6 +79,10 @@ In a real sweep the rounds found 66, 14, 12 and 2 new issues. Most were real def
 ## 7. Where logic keeps churning, write a matrix
 
 If the same function is fixed in round after round, stop patching. Write a table-driven test that walks every sequence that matters (success, timeout then success, timeout then refusal, restart in between, and so on) and asserts the outcome of each. Fix the function against the table, once.
+
+## 7a. The same defect across runs
+
+Each finding gets a fingerprint: a hash of its category, main file, enclosing function or class, and the normalised code line at its main location. Line numbers and the title are left out, so the fingerprint survives code moving around it and a model rewording the title. `vmd compare A/findings.json B/findings.json` uses it to say which defects two runs share and which only one found (two branches of a benchmark, or two sweeps a month apart), and SARIF export carries it as `partialFingerprints` so code scanning tracks an alert across runs. Renaming the file or the function changes the fingerprint; `compare` then falls back to the symbol and category in the same file.
 
 ## 8. Measure, don't promise
 

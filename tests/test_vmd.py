@@ -32,6 +32,10 @@ def git(root: Path, *args: str) -> None:
                         "GIT_COMMITTER_EMAIL": "t@example.com", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"})
 
 
+def git_out(root: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout
+
+
 def finder_out(unit: dict, findings=None, drop_last=False) -> dict:
     cov = [{"file": r["file"], "start": r["start"], "end": r["end"], "verdict": "clean"} for r in unit["ranges"]]
     if drop_last:
@@ -408,7 +412,327 @@ class BudgetContextContracts(unittest.TestCase):
         vmd(self.root, "record", u["id"], "--role", "verifier")
         vmd(self.root, "merge")
         rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
-        self.assertEqual((rows[0]["verdict"], rows[0]["evidence"]), ("confirmed", "red_test"))
+        self.assertEqual(rows[0]["verdict"], "awaiting_proof")      # proof "driver": the claim alone is not enough
+        cfg = self.root / ".vmd" / "config.json"
+        cfg.write_text(json.dumps(dict(json.loads(cfg.read_text()), proof="agent")))
+        vmd(self.root, "merge")
+        rows = json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"]
+        self.assertEqual((rows[0]["verdict"], rows[0]["evidence"], rows[0]["proof"]),
+                         ("confirmed", "red_test", "agent-reported"))
+
+
+RED = "total = 810\nif total != 900:\n    raise AssertionError(f'assert {total} == 900')\n"
+
+
+class DriverProof(unittest.TestCase):
+    """`vmd prove` runs each red test itself; merge counts a red test only when the driver saw it fail."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root, "app/cart.py", "def total(items):\n    return sum(items) * 0.9\n")
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "init")
+        vmd(self.root, "init")
+        vmd(self.root, "plan", "--level", "full")
+        self.u = json.loads((self.root / ".vmd" / "plan.json").read_text())["units"][0]
+        self.out = self.root / ".vmd" / "out"
+        f = finding("U001-01", "app/cart.py", 2, "medium", "Discount applied twice")
+        (self.out / "U001.finder.json").write_text(json.dumps(finder_out(self.u, [f])))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def claim(self, script: str, assertion: str = "assert 810 == 900", command: str = None,
+              file: str = ".vmd/tmp/verify-U001/test_u001_01.py", evidence=None):
+        if script is not None:
+            write(self.root, file, script)
+        vd = {"id": "U001-01", "verdict": "confirmed", "severity": "medium", "reason": "r",
+              "red_test": {"file": file, "command": command or f"python3 {file}", "failing_assertion": assertion,
+                           "ran": True}}
+        if evidence:
+            vd["evidence"] = evidence
+        (self.out / "U001.verifier.json").write_text(json.dumps({"unit": "U001", "verdicts": [vd]}))
+        vmd(self.root, "record", "U001", "--role", "verifier")
+
+    def prove(self, *args, ok=True):
+        r = vmd(self.root, "prove", "--all", *args, ok=ok)
+        p = self.root / ".vmd" / "proof" / "U001-01.verifier.json"
+        return r, (json.loads(p.read_text()) if p.exists() else None)
+
+    def row(self):
+        vmd(self.root, "merge")
+        return json.loads((self.root / ".vmd" / "findings.json").read_text())["findings"][0]
+
+    def test_a_test_that_fails_with_the_claimed_assertion_is_driver_observed(self):
+        self.claim(RED)
+        self.assertEqual(self.row()["verdict"], "awaiting_proof")
+        _, rec = self.prove()
+        self.assertEqual((rec["status"], rec["match"]), ("red_observed", "exact"))
+        self.assertEqual([x["result"] for x in rec["runs"]], ["fail", "fail"])
+        self.assertEqual(len(rec["test_sha256"]), 64)
+        self.assertEqual((rec["tree"], len(rec["commit"])), ("clean", 40))
+        self.assertIn("assert 810 == 900", rec["output_tail"])
+        row = self.row()
+        self.assertEqual((row["verdict"], row["evidence"], row["proof"]), ("confirmed", "red_test", "driver-observed"))
+        self.assertIn("| driver-observed |", (self.root / ".vmd" / "REPORT.md").read_text())
+
+    def test_a_test_that_passes_refutes_the_claim_and_sends_it_to_a_second_verifier(self):
+        self.claim("print('ok')\n")
+        _, rec = self.prove()
+        self.assertEqual(rec["status"], "green")
+        row = self.row()
+        self.assertEqual((row["verdict"], row["proof"]), ("awaiting_second_opinion", "refuted:green"))
+        report = (self.root / ".vmd" / "REPORT.md").read_text()
+        self.assertIn("Red tests the driver refuted", report)
+        self.assertIn("| U001-01 | green |", report)
+        packet = Path(vmd(self.root, "packet", "U001", "--role", "verifier2").stdout.strip()).read_text()
+        self.assertIn("U001-01", packet)
+
+    def test_trailing_commas_are_removed_outside_strings_only(self):
+        d = load_driver()
+        text = '{"a": [1, 2,], "b": "x,}", "c": {"d": "e\\",",\n},\n}'
+        self.assertEqual(json.loads(d.drop_trailing_commas(text)), {"a": [1, 2], "b": "x,}", "c": {"d": 'e",'}})
+        self.assertEqual(d.drop_trailing_commas('{"a": "1, ]"}'), '{"a": "1, ]"}')
+
+    def test_one_verbatim_clause_of_a_summarised_claim_counts_a_test_name_alone_does_not(self):
+        d = load_driver()
+        out = ("FAIL: test_01_coupon_twice (__main__.T)\nTraceback ...\nAssertionError: 810 != 900\n"
+               "FAIL: test_02 (__main__.T)\nAssertionError: false !== true\n")
+        self.assertEqual(d.seen("test_01_coupon_twice: AssertionError: 810 != 900 (second apply_coupon); "
+                                "test_02: it breaks", out), "AssertionError: 810 != 900")
+        self.assertEqual(d.seen("coupon(x) -> AssertionError: 810 != 900", out), "AssertionError: 810 != 900")
+        self.assertEqual(d.seen("test_01_coupon_twice: the total is 10 % too low", out), "")
+        self.assertEqual(d.seen("check(): false !== true", out), "")
+        self.assertEqual(d.seen("assert 1 == 2", out), "")
+
+    def test_a_failure_without_the_claimed_assertion_does_not_count(self):
+        self.claim(RED, assertion="assert 1 == 2")
+        _, rec = self.prove()
+        self.assertEqual(rec["status"], "red_unmatched")
+        self.assertEqual(self.row()["verdict"], "awaiting_second_opinion")
+
+    def test_an_import_error_is_an_error_not_a_red_test(self):
+        self.claim("import no_such_module_vmd\n")
+        _, rec = self.prove()
+        self.assertEqual(rec["status"], "error")
+
+    def test_two_different_results_are_flaky(self):
+        flip = ("from pathlib import Path\np = Path(__file__).with_suffix('.seen')\n"
+                "if p.exists():\n    raise SystemExit(0)\np.write_text('1')\n" + RED)
+        self.claim(flip)
+        _, rec = self.prove()
+        self.assertEqual(rec["status"], "flaky")
+
+    def test_commands_outside_the_allowed_runners_or_outside_vmd_tmp_are_refused(self):
+        for command, file in (("bash -c 'python3 .vmd/tmp/t.py'", ".vmd/tmp/t.py"),
+                              ("FOO=1 python3 .vmd/tmp/t.py", ".vmd/tmp/t.py"),
+                              ("python3 .vmd/tmp/t.py && rm -rf app", ".vmd/tmp/t.py"),
+                              ("python3 .vmd/tmp/../../app/cart.py", "app/cart.py"),
+                              ("python3 -m pytest app/test_cart.py", "app/test_cart.py"),
+                              ("python3 .vmd/tmp/other.py", ".vmd/tmp/t.py")):
+            write(self.root, ".vmd/tmp/other.py", RED)
+            self.claim(RED if file.startswith(".vmd/") else None, command=command, file=file)
+            _, rec = self.prove("--redo")
+            self.assertEqual(rec["status"], "refused", command)
+            self.assertEqual(rec["runs"], [])
+        self.assertTrue((self.root / "app" / "cart.py").exists())
+
+    def test_a_dirty_tree_is_refused_unless_allowed_and_then_recorded(self):
+        self.claim(RED)
+        write(self.root, "app/cart.py", "def total(items):\n    return sum(items)\n")
+        r, rec = self.prove(ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("app/cart.py", r.stderr)
+        self.assertIsNone(rec)
+        _, rec = self.prove("--allow-dirty")
+        self.assertEqual((rec["status"], rec["tree"]), ("red_observed", "dirty"))
+
+    def test_a_proof_is_stale_once_the_test_changes(self):
+        self.claim(RED)
+        self.prove()
+        self.assertEqual(self.row()["proof"], "driver-observed")
+        write(self.root, ".vmd/tmp/verify-U001/test_u001_01.py", "print('ok')\n")
+        self.assertEqual(self.row()["verdict"], "awaiting_proof")
+        _, rec = self.prove()
+        self.assertEqual(rec["status"], "green")
+
+    def test_a_fix_is_proven_only_when_its_test_fails_on_the_base_and_passes_in_the_lane(self):
+        lane = Path(self.tmp.name + "-lane")
+        git(self.root, "worktree", "add", "-q", str(lane))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(lane)]))
+        write(lane, "app/cart.py", "def total(items):\n    return sum(items)\n")
+        write(lane, "tests/test_u001_01.py", "import unittest\nfrom app.cart import total\n\n\n"
+              "class T(unittest.TestCase):\n    def test_no_double_discount(self):\n"
+              "        self.assertEqual(total([1000]), 1000)\n")
+        fx = {"lane": "L01", "findings": [
+            {"id": "U001-01", "status": "fixed", "test": "tests/test_u001_01.py",
+             "test_command": "python3 -m unittest tests/test_u001_01.py"},
+            {"id": "U001-02", "status": "fixed", "test": "tests/test_u001_01.py",
+             "test_command": "python3 -m unittest tests/test_u001_01.py && echo ok"},
+            {"id": "U001-03", "status": "fixed", "test": "tests/test_u001_01.py"}]}
+        (self.out / "L01.fixer.json").write_text(json.dumps(fx))
+        vmd(self.root, "prove", "--lane", "L01", "--worktree", str(lane))
+        rec = lambda i: json.loads((self.root / ".vmd" / "proof" / f"U001-0{i}.fixer.json").read_text())
+        self.assertEqual(rec(1)["status"], "fix_proven")
+        self.assertEqual([x["result"] for x in rec(1)["base_runs"]], ["fail", "fail"])
+        self.assertEqual([x["result"] for x in rec(1)["lane_runs"]], ["pass", "pass"])
+        self.assertEqual((rec(2)["status"], rec(3)["status"]), ("refused", "refused"))
+        write(lane, "app/cart.py", "def total(items):\n    return sum(items) * 0.9\n")
+        vmd(self.root, "prove", "--lane", "L01", "--worktree", str(lane))
+        self.assertEqual(rec(1)["status"], "not_green_in_lane")
+        self.assertNotIn("vmd-base", git_out(self.root, "worktree", "list"))
+
+    def test_agent_mode_keeps_the_old_counting(self):
+        self.claim("print('ok')\n")
+        cfg = self.root / ".vmd" / "config.json"
+        cfg.write_text(json.dumps(dict(json.loads(cfg.read_text()), proof="agent")))
+        row = self.row()
+        self.assertEqual((row["verdict"], row["proof"]), ("confirmed", "agent-reported"))
+
+
+class Fingerprints(unittest.TestCase):
+    """The same defect keeps its fingerprint when code moves and the title is reworded; compare finds it in both."""
+
+    CODE = ("import os\n\n\nclass Cart:\n    def total(self, items):\n        s = sum(items)\n"
+            "        return s * 0.9\n\n    def tax(self, x):\n        return x * 8.25\n")
+
+    def sweep(self, root: Path, code: str, findings: list) -> dict:
+        write(root, "app/cart.py", code)
+        vmd(root, "init")
+        vmd(root, "plan", "--level", "full")
+        u = json.loads((root / ".vmd" / "plan.json").read_text())["units"][0]
+        (root / ".vmd" / "out" / f"{u['id']}.finder.json").write_text(json.dumps(finder_out(u, findings)))
+        vds = [{"id": f["id"], "verdict": "confirmed", "severity": "low", "reason": "r"} for f in findings]
+        (root / ".vmd" / "out" / f"{u['id']}.verifier.json").write_text(json.dumps({"unit": u["id"], "verdicts": vds}))
+        vmd(root, "merge")
+        return json.loads((root / ".vmd" / "findings.json").read_text())
+
+    def test_the_enclosing_symbol_is_read_from_indentation(self):
+        d = load_driver()
+        lines = self.CODE.splitlines()
+        self.assertEqual(d.enclosing_symbol(lines, 7), "Cart.total")
+        self.assertEqual(d.enclosing_symbol(lines, 5), "Cart.total")
+        self.assertEqual(d.enclosing_symbol(lines, 10), "Cart.tax")
+        self.assertEqual(d.enclosing_symbol(lines, 1), "")
+
+    def test_compare_matches_a_moved_and_reworded_finding_and_lists_the_rest(self):
+        with tempfile.TemporaryDirectory() as ta, tempfile.TemporaryDirectory() as tb:
+            a, b = Path(ta), Path(tb)
+            fa = dict(finding("U001-01", "app/cart.py", 7, "low", "Discount applied twice"), category="logic")
+            ra = self.sweep(a, self.CODE, [fa])
+            moved = "# a new comment\n# and another\n" + self.CODE
+            fb = dict(finding("U001-01", "app/cart.py", 9, "low", "Total is ten percent too low"), category="logic")
+            fb2 = dict(finding("U001-02", "app/cart.py", 12, "low", "Tax rate is a percent"), category="logic")
+            rb = self.sweep(b, moved, [fb, fb2])
+            self.assertEqual(ra["findings"][0]["fingerprint"], rb["findings"][0]["fingerprint"])
+            self.assertEqual(rb["findings"][0]["symbol"], "Cart.total")
+            out = a / "cmp.json"
+            r = vmd(a, "compare", str(a / ".vmd" / "findings.json"), str(b / ".vmd" / "findings.json"),
+                    "--out", str(out))
+            self.assertIn("both: 1 (1 by fingerprint", r.stdout)
+            res = json.loads(out.read_text())
+            self.assertEqual(([x["id"] for x in res["only_a"]], [x["id"] for x in res["only_b"]]), ([], ["U001-02"]))
+
+
+class Sarif(unittest.TestCase):
+    def test_confirmed_findings_become_sarif_results_with_rules_flows_and_fingerprints(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            write(root, "app/cart.py", "def total(items):\n    return sum(items) * 0.9\n")
+            vmd(root, "init")
+            vmd(root, "plan", "--level", "full")
+            u = json.loads((root / ".vmd" / "plan.json").read_text())["units"][0]
+            fs = [dict(finding("U001-01", "app/cart.py", 2, "low", "Discount twice"), category="logic"),
+                  dict(finding("U001-02", "app/cart.py", 1, "low", "Not a bug"), category="crash"),
+                  dict(finding("U001-03", "app/cart.py", 1, "low", "Unsure"), category="state")]
+            (root / ".vmd" / "out" / "U001.finder.json").write_text(json.dumps(finder_out(u, fs)))
+            vds = [{"id": "U001-01", "verdict": "confirmed", "severity": "high", "reason": "r",
+                    "evidence": {"kind": "static", "why_no_test": "w", "reproduction": "r"}},
+                   {"id": "U001-02", "verdict": "rejected", "severity": "low", "reason": "r"},
+                   {"id": "U001-03", "verdict": "needs_owner", "severity": "low", "reason": "r"}]
+            (root / ".vmd" / "out" / "U001.verifier.json").write_text(json.dumps({"unit": "U001", "verdicts": vds}))
+            (root / ".vmd" / "out" / "U001.verifier2.json").write_text(json.dumps(
+                {"unit": "U001", "verdicts": [{"id": "U001-01", "verdict": "confirmed", "severity": "high",
+                                               "reason": "agree"}]}))
+            vmd(root, "merge")
+            vmd(root, "export", "--format", "sarif")
+            log = json.loads((root / ".vmd" / "vmd.sarif").read_text())
+            self.assertEqual(log["version"], "2.1.0")
+            run = log["runs"][0]
+            self.assertEqual(run["tool"]["driver"]["name"], "VibeMaster Debug")
+            self.assertEqual(len(run["tool"]["driver"]["rules"]), 13)
+            self.assertEqual(len(run["results"]), 1)
+            r = run["results"][0]
+            self.assertEqual((r["ruleId"], r["level"]), ("vmd/logic", "error"))
+            self.assertEqual(run["tool"]["driver"]["rules"][r["ruleIndex"]]["id"], "vmd/logic")
+            self.assertEqual(r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "app/cart.py")
+            self.assertEqual(r["locations"][0]["physicalLocation"]["region"]["startLine"], 2)
+            self.assertEqual(len(r["partialFingerprints"]["vmd/v1"]), 40)
+            flow = r["codeFlows"][0]["threadFlows"][0]["locations"]
+            self.assertEqual([x["kinds"] for x in flow], [["entry"], ["propagation"], ["effect"]])
+            self.assertEqual((r["properties"]["verdict"], r["properties"]["proof"]), ("confirmed", "evidence:static"))
+            self.assertIn("message", r)
+            vmd(root, "export", "--include", "needs_owner")
+            self.assertEqual(len(json.loads((root / ".vmd" / "vmd.sarif").read_text())["runs"][0]["results"]), 2)
+            self.assertNotEqual(vmd(root, "export", "--include", "rejected", ok=False).returncode, 0)
+
+
+class Sandbox(unittest.TestCase):
+    """The container line is built without a shell and with the isolation flags; agents go through `vmd exec`."""
+
+    def test_the_run_line_isolates_the_test(self):
+        d = load_driver()
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / ".vmd" / "tmp").mkdir(parents=True)
+            line = d.sandbox_run_argv(root, root, ["python3", "-m", "pytest", "-q", "x.py"],
+                                      dict(d.DEFAULT_CONFIG["sandbox"], cpus=2), "docker", "vmd-sandbox:abc", 3)
+            joined = " ".join(line)
+            for flag in ("--network none", "--cap-drop ALL", "--security-opt no-new-privileges", "--pids-limit 512",
+                         "--memory 4g", "--cpus 2", "--read-only", "--user 10001:10001",
+                         f"{root.resolve()}:/src:ro", f"{(root / '.vmd' / 'tmp').resolve()}:/src/.vmd/tmp:rw",
+                         "-e VMD_TEST_WORKERS=3", "-e PYTEST_ADDOPTS=-p no:cacheprovider"):
+                self.assertIn(flag, joined)
+            self.assertEqual(line[:2], ["docker", "run"])
+            self.assertEqual(line[-6:], ["vmd-sandbox:abc", "python3", "-m", "pytest", "-q", "x.py"])
+
+    def test_the_image_tag_follows_the_setup_and_the_lock_files(self):
+        d = load_driver()
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            vmd(root, "init")
+            write(root, "pyproject.toml", "[project]\nname = 'x'\n")
+            cfg = dict(d.DEFAULT_CONFIG["sandbox"], image="python:3.12-slim", setup=["pip install -e ."])
+            text, tag, kind, base = d.sandbox_dockerfile(root, cfg)
+            self.assertEqual((kind, base), ("image", "python:3.12-slim"))
+            self.assertIn("RUN pip install -e .", text)
+            self.assertIn("USER 10001:10001", text)
+            self.assertEqual(d.sandbox_dockerfile(root, cfg)[1], tag)
+            write(root, "pyproject.toml", "[project]\nname = 'y'\n")
+            self.assertNotEqual(d.sandbox_dockerfile(root, cfg)[1], tag)
+
+    def test_with_the_sandbox_on_agents_run_tests_only_through_vmd_exec(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            write(root, "app/a.py", "def f():\n    return 1\n")
+            vmd(root, "init", "--sandbox")
+            agents = json.loads((root / ".vmd" / "agents.json").read_text())
+            tools = agents["claude"]["cmd"][agents["claude"]["cmd"].index("--allowedTools") + 1]
+            self.assertIn("vmd.py exec *)", tools)
+            self.assertNotIn("Bash(pytest *)", tools)
+            self.assertEqual(json.loads((root / ".vmd" / "config.json").read_text())["sandbox"]["engine"], "auto")
+            vmd(root, "plan", "--level", "full")
+            u = json.loads((root / ".vmd" / "plan.json").read_text())["units"][0]
+            (root / ".vmd" / "out" / f"{u['id']}.finder.json").write_text(
+                json.dumps(finder_out(u, [finding("U001-01", "app/a.py", 1)])))
+            packet = Path(vmd(root, "packet", u["id"], "--role", "verifier").stdout.strip()).read_text()
+            self.assertIn("## Sandbox", packet)
+            r = vmd(root, "exec", "--", "sh", "-c", "echo hi", ok=False)
+            self.assertIn("not an allowed test runner", r.stderr)
+            r = vmd(root, "exec", "--", "python3", ".vmd/tmp/x.py", ";", "rm", ok=False)
+            self.assertIn("shell", r.stderr)
 
 
 def load_driver():

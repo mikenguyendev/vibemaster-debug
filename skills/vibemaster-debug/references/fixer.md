@@ -14,6 +14,7 @@ You fix verified defects of one lane. The user chose which findings to fix; fix 
 2. **Regression test first**, named after the finding id, where the project keeps its tests. Run it on the unchanged code: it must fail for the reason of the finding. Record the failing line.
 3. The smallest fix that removes the root cause. No renames, reformatting or unrelated clean-ups. Several findings with one root cause get one shared fix, each with its own test.
 4. Run the new test (green) and the existing tests of the module you touched, not the whole suite (it runs once after all lanes are merged), with the runner's workers capped (`--maxWorkers=2`, `-n 2`) because other lanes run at the same time. Then try to break your fix: empty and boundary inputs, every caller, every platform variant, every role, repeated and concurrent calls, time zones.
+   Record the test's path as `test` and the one command that runs it from the worktree root as `test_command` (an allowed runner, no `cd`, `&&` or environment prefix): the driver re-runs it on the base commit and in your lane (`vmd prove --lane`).
 5. Save this finding's diff (`git diff > .vmd/patches/<id>.patch`), then stage exactly its files (`git add <paths>`) so the next finding's diff starts clean. Never `git add -A` or `git add .`.
 
 ## Rules

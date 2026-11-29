@@ -14,6 +14,7 @@ import builtins
 import concurrent.futures
 import difflib
 import fnmatch
+import hashlib
 import io
 import json
 import os
@@ -76,7 +77,10 @@ CLIENT_CALL_RE = re.compile(
     r"requests\.\w+|httpx\.\w+)\s*\(\s*['\"`]([^'\"`]*)")
 SPEC_FILES = ("openapi", "swagger", ".proto", ".graphql", ".gql", "asyncapi")
 DEFAULT_CONFIG = {"max_unit_lines": 400, "max_file_bytes": 1_000_000, "tokens_per_line": 640,
-                  "include": [], "exclude": [], "skip_markdown": True, "context_items": 30, "syntax": "auto"}
+                  "include": [], "exclude": [], "skip_markdown": True, "context_items": 30, "syntax": "auto",
+                  "proof": "driver", "proof_timeout": 300,
+                  "sandbox": {"engine": "none", "image": None, "setup": [], "network": "none", "cpus": None,
+                              "memory": "4g", "pids": 512}}
 CLAUDE_TESTS = "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
 DEFAULT_AGENTS = {
     "_comment": "Commands that start ONE headless agent run. Placeholders: {packet} (path), {prompt} (packet text), "
@@ -1141,6 +1145,20 @@ def cmd_init(a) -> None:
         save_json(v / "config.json", DEFAULT_CONFIG)
     if not (v / "agents.json").exists():
         save_json(v / "agents.json", DEFAULT_AGENTS)
+    if getattr(a, "sandbox", False):
+        cfg = load_json(v / "config.json", {})
+        cfg["sandbox"] = dict(DEFAULT_CONFIG["sandbox"], **(cfg.get("sandbox") or {}))
+        if cfg["sandbox"].get("engine", "none") == "none":
+            cfg["sandbox"]["engine"] = "auto"
+        save_json(v / "config.json", cfg)
+        agents = load_json(v / "agents.json", {})
+        exe = f"python3 {Path(__file__).resolve()} exec"
+        tools = f"Bash({exe} *) Bash(git diff *) Bash(git log *) Bash(git show *)"
+        for name, ag in agents.items():
+            if isinstance(ag, dict) and isinstance(ag.get("cmd"), list):
+                ag["cmd"] = [tools if c == CLAUDE_TESTS else c for c in ag["cmd"]]
+        save_json(v / "agents.json", agents)
+        print("sandbox on: Claude agents may run tests only through `vmd exec`; run `vmd sandbox build` next.")
     (v / ".gitignore").write_text("*\n", encoding="utf-8")
     print(f"initialised {v} (config.json, agents.json). .vmd/ ignores itself in git.")
 
@@ -1285,16 +1303,346 @@ def strip_claims(finder_out: dict, only: set = None) -> list:
             if only is None or f.get("id") in only]
 
 
-def needs_second_opinion(verdicts: dict) -> set:
-    """Ids confirmed at medium or high without a failing test: a second blind verifier must agree."""
-    return {v["id"] for v in verdicts.get("verdicts", []) if v.get("verdict") == "confirmed"
-            and v.get("severity") in ("high", "medium") and not ran_red(v)}
+def needs_second_opinion(verdicts: dict, root: Path = None) -> set:
+    """Ids confirmed at medium or high without a failing test: a second blind verifier must agree. With `root` and
+    proof "driver", a red test the driver ran and did not see fail as claimed counts as no test."""
+    mode = config(root).get("proof", "driver") if root else "agent"
+    out = set()
+    for vd in verdicts.get("verdicts", []):
+        if vd.get("verdict") != "confirmed" or vd.get("severity") not in ("high", "medium"):
+            continue
+        if not ran_red(vd):
+            out.add(vd["id"])
+        elif mode == "driver":
+            state, _ = proof_of(root, verdicts.get("unit", ""), vd)
+            if state.startswith("refuted"):
+                out.add(vd["id"])
+    return out
 
 
 def ran_red(verdict: dict) -> bool:
-    """A red test counts only when the verifier ran it and saw it fail."""
+    """The verifier says it ran a red test and saw it fail (its own claim; `vmd prove` checks it)."""
     rt = verdict.get("red_test")
     return isinstance(rt, dict) and rt.get("ran") is True and bool(rt.get("failing_assertion"))
+
+
+# -------------------- proof: the driver runs every red test itself
+
+PROOF_ALLOWED = [p for p in re.findall(r"Bash\(([^)]*)\)", CLAUDE_TESTS) if not p.startswith("git ")]
+PROOF_STATES = ("red_observed", "red_unmatched", "green", "error", "flaky", "refused")
+ERROR_MARKS = ("Test suite failed to run", "[build failed]", "build failed", "could not compile", "error[E",
+               "ModuleNotFoundError", "ImportError", "SyntaxError:", "IndentationError:", "Cannot find module",
+               "ERR_MODULE_NOT_FOUND", "no tests ran", "collected 0 items", "Ran 0 tests", "cannot find package")
+SHELL_OPS = {"&&", "||", ";", "|", "&", ">", ">>", "<", "2>", "2>&1", "&>"}
+PYTEST_ERROR_EXITS = {2, 3, 4, 5}       # interrupted (collection error), internal error, usage error, no tests
+
+
+def squash(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+LABEL_RE = r"^(?:[\w.\[\]-]+ ){0,2}[\w.\[\]-]+:\s+"      # "test_a: ", "test 1: ", "AssertionError: "
+MATCH_MIN = (12, 3)     # a clause of the claimed assertion counts with at least 12 characters and 3 words
+
+
+def seen(claimed: str, output: str) -> str:
+    """The claimed assertion if the output holds it verbatim (whitespace aside), else the longest clause of it that
+    the output holds verbatim, else ''. Verifiers often sum up several failures in one sentence ("test_a:
+    AssertionError: 810 != 900 (coupon); test_b: ..."), so one quoted failure counts. A clause is a part between
+    semicolons or after an arrow (->), without parentheses and without a leading `name:` label, cut at the end to
+    the words the output holds; it needs at least 12 characters and 3 words, so a bare test name or
+    `false !== true` does not count."""
+    out = squash(output if len(output) <= 327680 else output[:65536] + "\n" + output[-262144:])
+    claimed = squash(claimed)
+    if claimed in out:
+        return claimed
+    best = ""
+    for clause in re.split(r"[;\n|]| -> | => | \u2192 ", claimed):
+        variants = {clause.strip(), squash(re.sub(r"\s*\([^()]*\)", "", clause))}
+        for x in list(variants):
+            while re.match(LABEL_RE, x):
+                x = re.sub(LABEL_RE, "", x, count=1)
+                variants.add(x)
+        for x in variants:
+            words = x.split(" ")
+            for k in range(len(words), 0, -1):
+                part = " ".join(words[:k]).rstrip(",.:")
+                if len(part) <= len(best) or len(part) < MATCH_MIN[0] or len(re.findall(r"\w+", part)) < MATCH_MIN[1]:
+                    break
+                if part in out:
+                    best = part
+                    break
+    return best
+
+
+def check_command(root: Path, rt: dict, inside: Path = None):
+    """(argv, None) when the test may be run by the driver, else (None, why). The test file must sit inside
+    `inside` (default: the project's .vmd/tmp/, where verifiers keep their tests), and the command must name it."""
+    command, file = rt.get("command"), rt.get("file")
+    if not command or not file:
+        return None, "the test needs both command and file"
+    try:
+        argv = shlex.split(command)
+    except ValueError as e:
+        return None, f"command does not parse: {e}"
+    if not argv:
+        return None, "empty command"
+    shellish = [t for t in argv if t in SHELL_OPS or any(m in t for m in ("$(", "`", "${"))]
+    if shellish:
+        return None, f"the command is written for a shell ({shellish[0]}); the driver runs no shell"
+    joined = " ".join(argv)
+    if not any(fnmatch.fnmatchcase(joined, p) for p in PROOF_ALLOWED):
+        return None, ("command is not one of the allowed test runners (" + ", ".join(PROOF_ALLOWED) + "); "
+                      "no shell, no environment prefix, no `cd`, no `&&`")
+    tmp = (root / ".vmd" / "tmp").resolve()
+    base = (inside or tmp).resolve()
+    where = ".vmd/tmp/" if inside is None else str(base)
+    target = (root / file).resolve()
+    if base not in target.parents or ".git" in target.relative_to(base).parts:
+        return None, f"test file {file} is not inside {where}"
+    if not target.is_file():
+        return None, f"test file {file} does not exist"
+    named = False
+    for tok in argv[1:]:
+        path = tok.split("::", 1)[0]
+        if not path or path.startswith("-"):
+            continue
+        p = (root / path).resolve()
+        if path.replace("\\", "/").startswith(".vmd/") and tmp not in p.parents and p != tmp:
+            return None, f"argument {tok} leaves .vmd/tmp/"
+        if inside is not None and p.exists() and p != base and base not in p.parents:
+            return None, f"argument {tok} leaves {where}"
+        if p == target:
+            named = True
+    if not named:
+        return None, f"the command does not name the test file {file}"
+    return argv, None
+
+
+def run_test(argv: list, cwd: Path, runs: int, timeout: int, wrap=None) -> tuple:
+    """Run a checked test command `runs` times without a shell: ([{exit, seconds, result}], [output]). `wrap`
+    turns the command into the line that runs it in the sandbox, given the tree to mount."""
+    line = wrap(argv, cwd) if wrap else argv
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", npm_config_yes="false", CI="1")
+    results, outputs = [], []
+    for _ in range(max(1, runs)):
+        t0 = time.time()
+        try:
+            r = subprocess.run(line, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env,
+                               stdin=subprocess.DEVNULL)
+            code, out = r.returncode, (r.stdout or "") + (r.stderr or "")
+        except FileNotFoundError:
+            code, out = 127, f"command not found: {argv[0]}"
+        except subprocess.TimeoutExpired as e:
+            got = e.stdout or b""
+            code, out = 124, (got.decode("utf-8", "replace") if isinstance(got, bytes) else got) + \
+                f"\ntimed out after {timeout} s"
+        results.append({"exit": code, "seconds": round(time.time() - t0, 2), "result": classify(argv, code, out)})
+        outputs.append(out)
+    return results, outputs
+
+
+def classify(argv: list, code: int, output: str) -> str:
+    """pass, fail or error for one run."""
+    if code == 0:
+        return "pass"
+    if code in (124, 125, 126, 127) or code < 0:          # timeout, container engine error, not runnable
+        return "error"
+    runner = " ".join(argv[:3])
+    if "pytest" in runner and code in PYTEST_ERROR_EXITS:
+        return "error"
+    return "fail"
+
+
+def tree_state(root: Path) -> tuple:
+    """(commit or None, 'clean' | 'dirty' | 'not_git', the changed paths)."""
+    if not is_git(root):
+        return None, "not_git", []
+    commit = git(root, "rev-parse", "HEAD", check=False).strip() or None
+    changed = [line[3:] for line in git(root, "status", "--porcelain", "--", ".", ":(exclude).vmd",
+                                        check=False).splitlines() if line.strip()]
+    return commit, ("dirty" if changed else "clean"), changed
+
+
+def prove_one(root: Path, uid: str, role: str, vd: dict, runs: int, timeout: int, tree: tuple, wrap=None) -> dict:
+    rt = vd.get("red_test") or {}
+    rec = {"id": vd["id"], "unit": uid, "role": role, "command": rt.get("command"), "file": rt.get("file"),
+           "claimed_assertion": rt.get("failing_assertion"), "commit": tree[0], "tree": tree[1],
+           "vmd": VERSION, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    argv, why = check_command(root, rt)
+    if argv is None:
+        rec.update(status="refused", reason=why, runs=[])
+        return rec
+    target = root / rt["file"]
+    rec["test_sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+    results, outputs = run_test(argv, root, runs, timeout, wrap)
+    rec["where"] = "sandbox" if wrap else "host"
+    rec["runs"] = results
+    rec["output_tail"] = outputs[-1][-4096:]
+    kinds = {x["result"] for x in results}
+    claimed = squash(rt.get("failing_assertion") or "")
+    if len(kinds) > 1:
+        rec.update(status="flaky", reason="runs gave " + ", ".join(x["result"] for x in results))
+    elif kinds == {"pass"}:
+        rec.update(status="green", reason="the test passes on the current code")
+    elif kinds == {"error"}:
+        rec.update(status="error", reason="the test did not run to an assertion (collection, import, build, "
+                                          "missing runner or timeout)")
+    elif claimed and all(seen(claimed, o) for o in outputs):
+        hit = seen(claimed, outputs[-1])
+        rec.update(status="red_observed", match="exact" if hit == claimed else "partial", matched=hit,
+                   reason="the test fails and the output holds the claimed assertion" if hit == claimed else
+                   f"the test fails and the output holds {len(hit)} characters of the claimed assertion verbatim")
+    elif any(m in o for o in outputs for m in ERROR_MARKS):
+        rec.update(status="error", reason="the test failed with an import, syntax, build or collection error, "
+                                          "not the claimed assertion")
+    else:
+        rec.update(status="red_unmatched", reason="the test fails, but the output does not hold the claimed "
+                                                  "assertion")
+    return rec
+
+
+def proof_path(v: Path, vid: str, role: str = "verifier") -> Path:
+    return v / "proof" / f"{vid}.{role}.json"
+
+
+def proof_of(root: Path, uid: str, vd: dict, role: str = "verifier") -> tuple:
+    """(state, proof record) of a verdict's red test: 'driver-observed', 'refuted:<status>', 'unproven' (no proof
+    yet, or the test or command changed since), or 'none' (the verdict claims no red test)."""
+    if not ran_red(vd):
+        return "none", None
+    rec = load_json(proof_path(vmd_dir(root), vd["id"], role))
+    rt = vd["red_test"]
+    if not rec or rec.get("command") != rt.get("command") or rec.get("file") != rt.get("file"):
+        return "unproven", rec
+    if rec.get("status") != "refused":
+        target = root / str(rt.get("file"))
+        sha = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else None
+        if sha != rec.get("test_sha256"):
+            return "unproven", rec
+    if rec.get("status") == "red_observed":
+        return "driver-observed", rec
+    return "refuted:" + str(rec.get("status")), rec
+
+
+def outcome(results: list) -> str:
+    kinds = {x["result"] for x in results}
+    return kinds.pop() if len(kinds) == 1 else "flaky"
+
+
+def prove_lane(root: Path, lane: str, worktree: str, base: str, runs: int, timeout: int, wrap=None) -> list:
+    """Each fixed finding's regression test must fail on the base commit and pass in the lane's worktree."""
+    v = vmd_dir(root)
+    fx = load_json(v / "out" / f"{lane}.fixer.json") or die(f"no fixer output for {lane}")
+    wt = Path(worktree).resolve()
+    if not is_git(wt):
+        die(f"{wt} is not a git worktree")
+    base = base or git(root, "rev-parse", "HEAD").strip()
+    base_sha = git(root, "rev-parse", base).strip()
+    head, tree, _ = tree_state(wt)
+    import shutil
+    import tempfile
+    scratch = Path(tempfile.mkdtemp(prefix=f"vmd-base-{lane}-"))
+    basedir = scratch / "tree"
+    git(root, "worktree", "add", "--detach", str(basedir), base_sha)
+    recs = []
+    try:
+        for f in fx.get("findings", []) or []:
+            if f.get("status") != "fixed":
+                continue
+            rt = {"command": f.get("test_command"), "file": f.get("test")}
+            rec = {"id": f.get("id"), "lane": lane, "role": "fixer", "command": rt["command"], "file": rt["file"],
+                   "base": base_sha, "lane_head": head, "lane_tree": tree, "vmd": VERSION,
+                   "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+            argv, why = check_command(wt, rt, inside=wt)
+            if argv is None:
+                rec.update(status="refused", reason=why + ("" if rt["command"] else
+                           " (the fixer output needs test_command next to test)"))
+            else:
+                src = wt / rt["file"]
+                rec["test_sha256"] = hashlib.sha256(src.read_bytes()).hexdigest()
+                dst = basedir / rt["file"]
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                before, out_b = run_test(argv, basedir, runs, timeout, wrap)
+                after, out_a = run_test(argv, wt, runs, timeout, wrap)
+                rec["where"] = "sandbox" if wrap else "host"
+                b, l = outcome(before), outcome(after)
+                rec.update(base_runs=before, lane_runs=after, base_tail=out_b[-1][-4096:],
+                           lane_tail=out_a[-1][-4096:])
+                if "error" in (b, l):
+                    rec.update(status="error", reason=f"base {b}, lane {l}: the test did not run to an assertion")
+                elif "flaky" in (b, l):
+                    rec.update(status="flaky", reason=f"base {b}, lane {l}")
+                elif b == "fail" and l == "pass":
+                    rec.update(status="fix_proven", reason="fails on the base commit, passes in the lane")
+                elif b == "pass":
+                    rec.update(status="not_red_on_base", reason="the test passes without the fix: it does not "
+                                                                "show the defect")
+                else:
+                    rec.update(status="not_green_in_lane", reason="the test still fails with the fix")
+            save_json(proof_path(v, str(f.get("id")), "fixer"), rec)
+            recs.append(rec)
+            print(f"{rec['id']}: {rec['status']}" + ("" if rec["status"] == "fix_proven" else f" ({rec['reason']})"))
+    finally:
+        git(root, "worktree", "remove", "--force", str(basedir), check=False)
+        shutil.rmtree(scratch, ignore_errors=True)
+    proven = sum(1 for r in recs if r["status"] == "fix_proven")
+    print(f"lane {lane}: {proven} of {len(recs)} fixes proven (red on {base_sha[:12]}, green in {wt}). "
+          "Proof: .vmd/proof/<id>.fixer.json")
+    return recs
+
+
+def cmd_prove(a) -> None:
+    root = Path(a.root).resolve()
+    v = vmd_dir(root)
+    need_init(root)
+    wrap = None
+    if a.sandbox:
+        eng, tag, scfg = sandbox_ready(root)
+        wrap = lambda argv, cwd: sandbox_run_argv(root, Path(cwd), argv, scfg, eng, tag)
+    if a.lane:
+        if not a.worktree:
+            die("--lane needs --worktree <path of the lane's worktree>")
+        prove_lane(root, a.lane, a.worktree, a.base, a.runs, a.timeout or int(config(root).get("proof_timeout", 300)),
+                   wrap)
+        return
+    if not a.unit and not a.all:
+        die("name a unit, or pass --all")
+    commit, state, changed = tree_state(root)
+    if state == "dirty" and not a.allow_dirty:
+        die("the working tree has changes outside .vmd/ (" + ", ".join(changed[:5])
+            + (" ..." if len(changed) > 5 else "") + "): a red test must fail on committed code. Commit or stash "
+            "them, or pass --allow-dirty (the proof then records a dirty tree).")
+    files = sorted((v / "out").glob(f"*.{a.role}.json"))
+    if a.unit:
+        files = [f for f in files if f.name.split(".")[0] == a.unit]
+        if not files:
+            die(f"no {a.role} output for {a.unit}")
+    ids = set(a.ids.split(",")) if a.ids else None
+    cfg = config(root)
+    timeout = a.timeout or int(cfg.get("proof_timeout", 300))
+    count: dict = {}
+    n = 0
+    for fp in files:
+        uid = fp.name.split(".")[0]
+        data = load_json(fp) or {}
+        for vd in data.get("verdicts", []) or []:
+            if not ran_red(vd) or (ids and vd.get("id") not in ids):
+                continue
+            if not a.redo and proof_of(root, uid, vd, a.role)[0] not in ("unproven",):
+                count["kept"] = count.get("kept", 0) + 1
+                continue
+            rec = prove_one(root, uid, a.role, vd, a.runs, timeout, (commit, state), wrap)
+            save_json(proof_path(v, vd["id"], a.role), rec)
+            count[rec["status"]] = count.get(rec["status"], 0) + 1
+            n += 1
+            print(f"{vd['id']}: {rec['status']}" + ("" if rec["status"] == "red_observed" else f" ({rec['reason']})"))
+    summary = ", ".join(f"{k} {count[k]}" for k in PROOF_STATES + ("kept",) if count.get(k))
+    print(f"{n} red tests run by the driver" + (f": {summary}" if summary else "") + ". Proof: .vmd/proof/"
+          + ("" if state == "clean" else f" (tree: {state})"))
+    if any(count.get(k) for k in PROOF_STATES[1:]):
+        print("Claims whose test the driver did not see fail as claimed go to `vmd run --role verifier2`.")
 
 
 def finder_source(v: Path, uid: str) -> Path:
@@ -1366,14 +1714,14 @@ def build_packet(root: Path, plan: dict, uid: str, role: str, machine: dict = No
         only = None
         if role == "verifier2":
             first = load_json(v / "out" / f"{uid}.verifier.json") or die(f"no verifier output for {uid}")
-            only = needs_second_opinion(first)
+            only = needs_second_opinion(first, root)
         claims = strip_claims(found, only)
         if not claims:
             return None
         parts += ["## Claims to check (the finder's reasoning is withheld on purpose)", ""]
         if role == "verifier2":
             parts += ["You are the SECOND independent verifier. These claims were confirmed at medium or high without a "
-                      "failing test. You have not seen the first verifier's reasoning either. Confirm only what the "
+                      "failing test that the driver itself saw fail. You have not seen the first verifier's reasoning either. Confirm only what the "
                       "code proves; give your own evidence.", ""]
         parts += ["```json", json.dumps(claims, indent=1, ensure_ascii=False), "```"]
     elif role == "crossreview":
@@ -1395,6 +1743,12 @@ def build_packet(root: Path, plan: dict, uid: str, role: str, machine: dict = No
                   f"`--maxWorkers={w}`, `go test -p {w}`, `cargo test -j {w}`; the same number is in the environment "
                   "as `VMD_TEST_WORKERS`). Run the test you wrote and the tests of the module you touched, not "
                   "the whole suite."]
+    if role in TEST_ROLES and sandbox_cfg(root).get("engine", "none") != "none":
+        parts += ["", "## Sandbox", "", "Tests run in a container on this project: no network, the project "
+                  "read-only, `.vmd/tmp/` writable. Run every test command through the driver, for example "
+                  f"`python3 {Path(__file__).resolve()} exec -- python3 -m pytest -q .vmd/tmp/verify-{uid}/test_x.py`."
+                  " Record the test command itself (without the `vmd exec --` part) as `command`. You may not run "
+                  "test runners directly."]
     parts += ["", "---", "", rules, "", "---", "", brief, "", "---", "", schemas]
     path = v / "packets" / f"{uid}.{role}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1495,13 +1849,47 @@ def covered(owned: dict, entries: list[dict]) -> str | None:
     return "findings" if "findings" in verdicts else ("skipped" if verdicts == {"skipped"} else "clean")
 
 
+def drop_trailing_commas(text: str) -> str:
+    """Remove commas directly before } or ] outside strings, the one JSON slip agents often make."""
+    out, i, n, in_str = [], 0, len(text), False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+            out.append(c)
+        elif c == ",":
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            if j >= n or text[j] not in "}]":
+                out.append(c)
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def record(root: Path, uid: str, role: str) -> tuple[bool, str]:
     v = vmd_dir(root)
     path = v / "out" / f"{uid}.{role}.json"
+    repaired = ""
     try:
         data = load_json(path)
     except json.JSONDecodeError as e:
-        return False, f"{path}: not valid JSON ({e})"
+        try:
+            data = json.loads(drop_trailing_commas(path.read_text(encoding="utf-8")))
+        except json.JSONDecodeError:
+            return False, f"{path}: not valid JSON ({e})"
+        path.with_suffix(".json.orig").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        save_json(path, data)
+        repaired = " (trailing commas removed; the agent's file is kept as .json.orig)"
     if data is None:
         return False, f"{path} not written"
     plan = load_json(v / "plan.json") or {}
@@ -1522,7 +1910,7 @@ def record(root: Path, uid: str, role: str) -> tuple[bool, str]:
         save_json(v / "ledger.json", ledger)
         if missing:
             return False, f"{uid}: {missing} owned ranges without a coverage verdict"
-    return True, f"{uid} {role}: recorded"
+    return True, f"{uid} {role}: recorded{repaired}"
 
 
 def cmd_record(a) -> None:
@@ -1683,7 +2071,7 @@ def ids_for(v: Path, plan: dict, role: str) -> list:
         return [i for i in units + contracts + areas if finder_source(v, i).exists()]
     if role == "verifier2":
         return [i for i in units + contracts + areas
-                if needs_second_opinion(load_json(v / "out" / f"{i}.verifier.json") or {})]
+                if needs_second_opinion(load_json(v / "out" / f"{i}.verifier.json") or {}, v.parent)]
     return sorted((load_json(v / "lanes.json") or {}).keys())
 
 
@@ -1835,11 +2223,401 @@ def overlap(a_locs: list[dict], b_locs: list[dict], tol: int = 3) -> bool:
                for x in a_locs for y in b_locs)
 
 
+# -------------------- sandbox: tests in a container
+
+SANDBOX_BASES = {"python": "python:3.12-slim", "javascript": "node:22-slim", "typescript": "node:22-slim",
+                 "go": "golang:1-bookworm", "rust": "rust:1-slim", "ruby": "ruby:3-slim", "php": "php:8-cli",
+                 "java": "eclipse-temurin:21-jdk"}
+SANDBOX_LOCKS = ("pyproject.toml", "setup.py", "setup.cfg", "uv.lock", "poetry.lock", "Pipfile.lock",
+                 "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "go.sum", "Cargo.lock",
+                 "Gemfile.lock", "composer.lock")
+SANDBOX_UID = "10001:10001"
+SANDBOX_DIR = "/src"
+
+
+def sandbox_cfg(root: Path) -> dict:
+    cfg = dict(DEFAULT_CONFIG["sandbox"])
+    cfg.update(config(root).get("sandbox") or {})
+    return cfg
+
+
+def sandbox_engine(cfg: dict, need: bool = True):
+    want = cfg.get("engine") or "none"
+    if want == "none":
+        return None
+    for eng in ((want,) if want != "auto" else ("docker", "podman")):
+        try:
+            r = subprocess.run([eng, "info"], capture_output=True, text=True, timeout=30)
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            continue
+        if r.returncode == 0:
+            return eng
+    if need:
+        die(f"sandbox engine {want!r}: neither docker nor podman answers `info` (is Docker Desktop, Colima or "
+            "the Podman machine running?)" if want == "auto" else f"sandbox engine {want!r} does not answer `info`")
+    return None
+
+
+def sandbox_base(root: Path, cfg: dict) -> tuple:
+    """(kind, value): ('image', name) for a base image, or ('dockerfile', path) for the project's own."""
+    if cfg.get("image"):
+        return "image", cfg["image"]
+    dc = root / ".devcontainer" / "devcontainer.json"
+    if dc.is_file():
+        try:
+            text = re.sub(r"^\s*//.*$", "", dc.read_text(encoding="utf-8"), flags=re.M)
+            d = json.loads(text)
+        except ValueError:
+            d = {}
+        build = d.get("build") or {}
+        if build.get("dockerfile"):
+            return "dockerfile", str((dc.parent / build["dockerfile"]).resolve().relative_to(root))
+        if d.get("image"):
+            return "image", d["image"]
+    if (root / "Dockerfile").is_file() and cfg.get("use_project_dockerfile", True):
+        return "dockerfile", "Dockerfile"
+    plan = load_json(vmd_dir(root) / "plan.json") or {}
+    langs: dict = {}
+    for u in plan.get("units", []):
+        for r in u.get("ranges", []):
+            langs[r.get("lang")] = langs.get(r.get("lang"), 0) + r["end"] - r["start"] + 1
+    for lang, _ in sorted(langs.items(), key=lambda x: -x[1]):
+        if lang in SANDBOX_BASES:
+            return "image", SANDBOX_BASES[lang]
+    if (root / "package.json").is_file():
+        return "image", SANDBOX_BASES["javascript"]
+    return "image", SANDBOX_BASES["python"]
+
+
+def sandbox_dockerfile(root: Path, cfg: dict) -> tuple:
+    """(Dockerfile text, tag). The tag is a hash of the base, the setup commands and the lock files, so an
+    unchanged project reuses the image."""
+    kind, base = sandbox_base(root, cfg)
+    h = hashlib.sha256(json.dumps([kind, base, cfg.get("setup") or []]).encode())
+    if kind == "dockerfile":
+        h.update((root / base).read_bytes())
+    for name in SANDBOX_LOCKS:
+        if (root / name).is_file():
+            h.update(name.encode() + b"\0" + (root / name).read_bytes())
+    tag = f"vmd-sandbox:{h.hexdigest()[:16]}"
+    lines = ["# written by vmd sandbox build; the project is copied for the setup commands only. At run time it",
+             "# is mounted read-only over /src, so an editable install points at the code under test.",
+             f"FROM {'vmd-sandbox-base:' + h.hexdigest()[:16] if kind == 'dockerfile' else base}",
+             "USER root", f"WORKDIR {SANDBOX_DIR}", f"COPY . {SANDBOX_DIR}"]
+    lines += [f"RUN {c}" for c in cfg.get("setup") or []]
+    lines += [f"RUN chown -R {SANDBOX_UID} {SANDBOX_DIR} || true", f"USER {SANDBOX_UID}",
+              "ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 CI=1 npm_config_yes=false"]
+    return "\n".join(lines) + "\n", tag, kind, base
+
+
+def build_from_tar(eng: str, tag: str, root: Path, dockerfile: str) -> int:
+    """Build with a context of the project's own files only (git's view: nothing ignored, no .git, no .vmd),
+    streamed as a tar on standard input; works with the classic builder, BuildKit and Podman alike."""
+    import tarfile
+    import tempfile
+    with tempfile.TemporaryFile() as fh:
+        with tarfile.open(fileobj=fh, mode="w:gz") as tar:
+            for rel in list_files(root):
+                p = root / rel
+                if p.is_file() and not p.is_symlink():
+                    tar.add(str(p), arcname=rel, recursive=False)
+            data = dockerfile.encode("utf-8")
+            info = tarfile.TarInfo(".vmd-sandbox.Dockerfile")
+            info.size, info.mtime = len(data), int(time.time())
+            tar.addfile(info, io.BytesIO(data))
+        fh.seek(0)
+        return subprocess.run([eng, "build", "-t", tag, "-f", ".vmd-sandbox.Dockerfile", "-"], stdin=fh).returncode
+
+
+def cmd_sandbox(a) -> None:
+    root = Path(a.root).resolve()
+    v = vmd_dir(root)
+    need_init(root)
+    cfg = sandbox_cfg(root)
+    if a.engine:
+        cfg["engine"] = a.engine
+    if cfg.get("engine", "none") == "none":
+        cfg["engine"] = "auto"
+    eng = sandbox_engine(cfg)
+    text, tag, kind, base = sandbox_dockerfile(root, cfg)
+    d = v / "sandbox"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "Dockerfile").write_text(text, encoding="utf-8")
+    exists = subprocess.run([eng, "image", "inspect", tag], capture_output=True).returncode == 0
+    if exists and not a.rebuild:
+        print(f"sandbox image {tag} is up to date ({kind} {base})")
+    else:
+        if kind == "dockerfile":
+            print(f"building the project's own image from {base} (network on, build only)")
+            if subprocess.run([eng, "build", "-t", tag.replace("vmd-sandbox:", "vmd-sandbox-base:"), "-f",
+                               str(root / base), str((root / base).parent)]).returncode:
+                die("building the project's Dockerfile failed")
+        print(f"building {tag} from {kind} {base}" + (f" with {len(cfg.get('setup') or [])} setup commands"
+                                                      if cfg.get("setup") else "") + " (network on, build only)")
+        if build_from_tar(eng, tag, root, text):
+            die("sandbox build failed; check `setup` in .vmd/config.json")
+    stored = load_json(v / "config.json", {})
+    sb = dict(stored.get("sandbox") or {})
+    if sb.get("engine", "none") == "none":
+        sb["engine"] = eng
+        stored["sandbox"] = sb
+        save_json(v / "config.json", stored)
+    probe = next((f for f in list_files(root) if (root / f).is_file()), None)
+    if probe:
+        r = subprocess.run([eng, "run", "--rm", "--network", "none", "-v", f"{root}:{SANDBOX_DIR}:ro", tag,
+                            "test", "-f", f"{SANDBOX_DIR}/{probe}"], capture_output=True, text=True)
+        if r.returncode:
+            die(f"the container does not see the project: {root} mounted at {SANDBOX_DIR} is empty. Docker Desktop, "
+                "Colima and Podman machines share only some host folders with their VM (by default your home "
+                "folder); move the project under one of them, or add this folder to the VM's shared mounts "
+                "(Colima: `colima start --mount <path>:w`).")
+    save_json(d / "state.json", {"engine": eng, "tag": tag, "base": base, "kind": kind,
+                                 "built": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
+    print(f"sandbox ready: {eng}, image {tag}. Tests run with `vmd exec -- <command>` and `vmd prove --sandbox`: "
+          "no network, read-only project, non-root user.")
+
+
+def sandbox_run_argv(root: Path, mount: Path, argv: list, cfg: dict, eng: str, tag: str, workers: int = None) -> list:
+    """The `docker run` (or `podman run`) line that runs one test command in the sandbox."""
+    mount = mount.resolve()
+    out = [eng, "run", "--rm", "--network", cfg.get("network") or "none", "--cap-drop", "ALL",
+           "--security-opt", "no-new-privileges", "--pids-limit", str(cfg.get("pids") or 512),
+           "--memory", str(cfg.get("memory") or "4g"), "--user", SANDBOX_UID, "--read-only",
+           "--tmpfs", "/tmp:rw,exec,size=1g", "-v", f"{mount}:{SANDBOX_DIR}:ro"]
+    tmp = mount / ".vmd" / "tmp"
+    if tmp.is_dir():
+        out += ["-v", f"{tmp}:{SANDBOX_DIR}/.vmd/tmp:rw"]
+    if cfg.get("cpus"):
+        out += ["--cpus", str(cfg["cpus"])]
+    env = {"HOME": "/tmp", "PYTHONDONTWRITEBYTECODE": "1", "PYTEST_ADDOPTS": "-p no:cacheprovider", "CI": "1",
+           "npm_config_yes": "false", "npm_config_cache": "/tmp/.npm", "GOCACHE": "/tmp/.gocache",
+           "CARGO_TARGET_DIR": "/tmp/target"}
+    if workers:
+        env.update({k: str(workers) for k in WORKER_ENV})
+    for k, val in env.items():
+        out += ["-e", f"{k}={val}"]
+    return out + ["-w", SANDBOX_DIR, tag] + list(argv)
+
+
+def sandbox_ready(root: Path) -> tuple:
+    """(engine, tag, cfg) of the built sandbox, or die with what to do."""
+    cfg = sandbox_cfg(root)
+    st = load_json(vmd_dir(root) / "sandbox" / "state.json") or die("no sandbox yet; run `vmd sandbox build`")
+    _, tag, _, _ = sandbox_dockerfile(root, cfg)
+    if tag != st.get("tag"):
+        die("the sandbox image is out of date (setup or lock files changed); run `vmd sandbox build`")
+    return st["engine"], tag, cfg
+
+
+def cmd_exec(a) -> None:
+    root = Path(a.root).resolve()
+    need_init(root)
+    argv = list(a.command)
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    if not argv:
+        die("usage: vmd exec -- <test command>")
+    shellish = [t for t in argv if t in SHELL_OPS]
+    if shellish:
+        die(f"the command is written for a shell ({shellish[0]}); give one test command")
+    if not any(fnmatch.fnmatchcase(" ".join(argv), p) for p in PROOF_ALLOWED):
+        die("not an allowed test runner: " + ", ".join(PROOF_ALLOWED))
+    eng, tag, cfg = sandbox_ready(root)
+    workers = os.environ.get("VMD_TEST_WORKERS")
+    cmd = sandbox_run_argv(root, root, argv, cfg, eng, tag, int(workers) if workers and workers.isdigit() else None)
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL)
+    sys.exit(r.returncode)
+
+
+# -------------------- fingerprints: the same defect across runs
+
+FP_VERSION = "vmd/v1"
+
+
+def enclosing_symbol(lines: list, line: int) -> str:
+    """Dotted name of the definitions around a 1-based line (Class.method), from indentation; '' at module level."""
+    if not 1 <= line <= len(lines):
+        return ""
+    def indent(t):
+        return len(t) - len(t.lstrip())
+    names, limit = [], None
+    i = line - 1
+    m = DEF_RE.match(lines[i])
+    if m:
+        names.append(m.group(1) or m.group(2))
+        limit = indent(lines[i])
+    elif lines[i].strip():
+        limit = indent(lines[i])
+    for j in range(i - 1, -1, -1):
+        t = lines[j]
+        if not t.strip():
+            continue
+        if limit is not None and indent(t) >= limit:
+            continue
+        m = DEF_RE.match(t)
+        if m:
+            names.append(m.group(1) or m.group(2))
+        limit = indent(t)
+        if limit == 0:
+            break
+    return ".".join(reversed(names))
+
+
+def fingerprint(root: Path, f: dict, cache: dict = None) -> tuple:
+    """(fingerprint, symbol) of a finding: sha1 of category, main file, enclosing symbol and the normalised code line
+    at the main location. Line numbers and the title are left out, so the fingerprint survives code moving around
+    it and a model rewording the title; renaming the file or the function changes it."""
+    loc = (f.get("locations") or [{}])[0]
+    rel = str(loc.get("file", ""))
+    cache = {} if cache is None else cache
+    if rel not in cache:
+        try:
+            cache[rel] = read_lines(root, rel) if rel and (root / rel).is_file() else []
+        except OSError:
+            cache[rel] = []
+    lines = cache[rel]
+    try:
+        n = int(loc.get("line") or 0)
+    except (TypeError, ValueError):
+        n = 0
+    sym = str(loc.get("symbol") or enclosing_symbol(lines, n))
+    code = squash(lines[n - 1]) if 1 <= n <= len(lines) else ""
+    key = "\x1f".join((str(f.get("category") or ""), rel, sym, code))
+    return hashlib.sha1(key.encode("utf-8")).hexdigest(), sym
+
+
+def cmd_compare(a) -> None:
+    def load(path):
+        data = load_json(Path(path)) or die(f"cannot read {path}")
+        keep = [f for f in data.get("findings", []) if not f.get("duplicate_of")
+                and (f.get("verdict") == "confirmed" or (a.any and f.get("verdict") != "rejected"))]
+        for f in keep:
+            if not f.get("fingerprint"):
+                die(f"{path}: finding {f.get('id')} has no fingerprint; run `vmd merge` again with this driver")
+        return keep
+    left, right = load(a.a), load(a.b)
+    pairs, used = [], set()
+    for how, key in (("fingerprint", lambda f: f["fingerprint"]),
+                     ("symbol+category", lambda f: (f.get("symbol") or "", f.get("category") or "",
+                                                    (f.get("locations") or [{}])[0].get("file")))):
+        index: dict = {}
+        for j, g in enumerate(right):
+            if j not in used and (how == "fingerprint" or g.get("symbol")):
+                index.setdefault(key(g), []).append(j)
+        for i, f in enumerate(left):
+            if any(p[0] == i for p in pairs) or (how != "fingerprint" and not f.get("symbol")):
+                continue
+            cand = [j for j in index.get(key(f), []) if j not in used]
+            if cand:
+                used.add(cand[0])
+                pairs.append((i, cand[0], how))
+    matched_left = {p[0] for p in pairs}
+    only_a = [f for i, f in enumerate(left) if i not in matched_left]
+    only_b = [g for j, g in enumerate(right) if j not in used]
+    brief = lambda f: {k: f.get(k) for k in ("id", "verdict", "severity", "category", "title", "symbol",
+                                             "fingerprint")} | {"location": (f.get("locations") or [{}])[0]}
+    result = {"a": a.a, "b": a.b, "counted": "confirmed" + (" and other non-rejected" if a.any else ""),
+              "only_a": [brief(f) for f in only_a], "only_b": [brief(g) for g in only_b],
+              "both": [{"a": brief(left[i]), "b": brief(right[j]), "matched_by": how} for i, j, how in pairs]}
+    if a.out:
+        save_json(Path(a.out), result)
+    print(f"A: {a.a} ({len(left)})  B: {a.b} ({len(right)})")
+    print(f"both: {len(pairs)} ({sum(1 for p in pairs if p[2] == 'fingerprint')} by fingerprint, "
+          f"{sum(1 for p in pairs if p[2] != 'fingerprint')} by symbol and category); only A: {len(only_a)}; "
+          f"only B: {len(only_b)}")
+    for name, rows in (("only A", only_a), ("only B", only_b)):
+        for f in rows:
+            loc = (f.get("locations") or [{}])[0]
+            print(f"  {name}: {f.get('id')} {f.get('severity')} {loc.get('file')}:{loc.get('line')} {f.get('title')}")
+
+
+# -------------------- export: SARIF 2.1.0 for code scanning
+
+CATEGORIES = {"logic": "Logic error", "state": "Wrong state handling", "timezone": "Time zone or clock error",
+              "concurrency": "Race or concurrency error", "security": "Security defect", "data_loss": "Data loss",
+              "data_corruption": "Data corruption", "crash": "Crash", "config": "Configuration error",
+              "uiux": "User interface defect", "i18n": "Internationalisation defect",
+              "test_defect": "Defect in a test", "docs": "Documentation contradicts the code"}
+SARIF_LEVEL = {"high": "error", "medium": "warning", "low": "note", "info": "none"}
+
+
+def sarif_location(f: dict, description: str = None) -> dict:
+    try:
+        line = max(1, int(f.get("line") or 1))
+    except (TypeError, ValueError):
+        line = 1
+    loc = {"physicalLocation": {"artifactLocation": {"uri": re.sub(r"^(\./)+", "", str(f.get("file", "")).replace("\\", "/")),
+                                                     "uriBaseId": "%SRCROOT%"},
+                                "region": {"startLine": line}}}
+    if description:
+        loc["message"] = {"text": description}
+    return loc
+
+
+def sarif_log(root: Path, findings: list, include: set) -> dict:
+    """Paths stay relative to the project root (%SRCROOT%), which code scanning resolves against the repository."""
+    rows = [f for f in findings if not f.get("duplicate_of") and f.get("verdict") in include]
+    used = sorted({f.get("category") or "logic" for f in rows} | set(CATEGORIES))
+    rules = [{"id": f"vmd/{c}", "name": c, "shortDescription": {"text": CATEGORIES.get(c, c)},
+              "fullDescription": {"text": CATEGORIES.get(c, c) + ", found line by line and verified blind by "
+                                  "VibeMaster Debug."},
+              "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+              "properties": {"tags": ["vibemaster-debug", c]}} for c in used]
+    index = {r["id"]: i for i, r in enumerate(rules)}
+    results = []
+    for f in rows:
+        rid = f"vmd/{f.get('category') or 'logic'}"
+        r = {"ruleId": rid, "ruleIndex": index[rid], "level": SARIF_LEVEL.get(f.get("severity"), "warning"),
+             "message": {"text": f"{f.get('title')}. Trigger: {f.get('trigger')}. Impact: {f.get('impact')}"},
+             "locations": [sarif_location(x) for x in (f.get("locations") or [])[:10]] or
+             [sarif_location({"file": "", "line": 1})],
+             "partialFingerprints": {FP_VERSION: f.get("fingerprint") or fingerprint(root, f)[0]},
+             "properties": {"id": f.get("id"), "verdict": f.get("verdict"), "severity": f.get("severity"),
+                            "finder_severity": f.get("finder_severity"),
+                            "proof": f.get("proof") or (f"evidence:{f['evidence']}" if f.get("evidence")
+                                                        else "none"),
+                            "evidence": f.get("evidence"), "second_opinion": f.get("second_opinion"),
+                            "verifier_reason": f.get("verifier_reason"), "unit": f.get("unit")}}
+        steps = [t for t in f.get("trace") or [] if t.get("file")]
+        if steps:
+            r["codeFlows"] = [{"threadFlows": [{"locations": [
+                {"location": sarif_location(t, f"{t.get('kind')}: {t.get('description', '')}"),
+                 "kinds": [str(t.get("kind"))]} for t in steps]}]}]
+        results.append(r)
+    run = {"tool": {"driver": {"name": "VibeMaster Debug", "version": VERSION, "semanticVersion": VERSION,
+                               "informationUri": "https://github.com/mikenguyendev/vibemaster-debug",
+                               "rules": rules}},
+           "automationDetails": {"id": "vibemaster-debug/"},
+           "columnKind": "unicodeCodePoints", "results": results}
+    return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [run]}
+
+
+def cmd_export(a) -> None:
+    root = Path(a.root).resolve()
+    v = vmd_dir(root)
+    data = load_json(v / "findings.json") or die("no findings; run `vmd merge`")
+    include = {"confirmed"} | set(x for x in (a.include or "").split(",") if x)
+    if "rejected" in include:
+        die("rejected claims are never exported")
+    log = sarif_log(root, data.get("findings", []), include)
+    out = Path(a.out) if a.out else v / "vmd.sarif"
+    save_json(out, log)
+    print(f"{len(log['runs'][0]['results'])} results ({', '.join(sorted(include))}) in {out}. Upload to GitHub "
+          "code scanning with github/codeql-action/upload-sarif.")
+
+
 def cmd_merge(a) -> None:
     root = Path(a.root).resolve()
     v = vmd_dir(root)
     out = v / "out"
-    merged = []
+    mode = config(root).get("proof", "driver")
+    if mode not in ("driver", "agent"):
+        die(f'config "proof" must be "driver" or "agent", not {mode!r}')
+    agents_of = {}
+    for r in spend_rows(v):
+        if r.get("role") == "verifier":
+            agents_of[r.get("unit")] = r.get("agent", "") + (f" ({', '.join(r['models'])})" if r.get("models") else "")
+    merged, refuted, line_cache = [], [], {}
     sources = sorted(list(out.glob("*.finder.json")) + list(out.glob("*.contract.json"))
                      + list(out.glob("*.crossreview.json")))
     for fp in sources:
@@ -1850,17 +2628,32 @@ def cmd_merge(a) -> None:
         for f in found.get("findings", []):
             vd = verdicts.get(f["id"], {})
             verdict = vd.get("verdict", "unverified")
-            evidence = "red_test" if ran_red(vd) else (vd.get("evidence") or {}).get("kind")
+            state, rec = proof_of(root, uid, vd) if vd else ("none", None)
+            if mode == "agent":
+                proof = "agent-reported" if state != "none" else None
+                tested = state != "none"
+            else:
+                proof = {"driver-observed": "driver-observed", "unproven": "agent-reported (not run by the driver)",
+                         "none": None}.get(state, state)
+                tested = state == "driver-observed"
+            if state.startswith("refuted"):
+                refuted.append({"id": f["id"], "unit": uid, "status": rec.get("status"), "reason": rec.get("reason"),
+                                "claimed": rec.get("claimed_assertion"), "agent": agents_of.get(uid, "")})
+            evidence = "red_test" if tested else (vd.get("evidence") or {}).get("kind")
+            sev = vd.get("severity") in ("high", "medium")
             if f["id"] in second:
                 if second[f["id"]].get("verdict") != "confirmed":
                     verdict = "disputed"
-            elif verdict == "confirmed" and evidence != "red_test" and vd.get("severity") in ("high", "medium"):
+            elif verdict == "confirmed" and sev and mode == "driver" and state == "unproven":
+                verdict = "awaiting_proof"
+            elif verdict == "confirmed" and evidence != "red_test" and sev:
                 verdict = "awaiting_second_opinion"
             row = dict(f, unit=uid, source=fp.name.split(".")[1], finder_severity=f.get("severity"), verdict=verdict,
-                       verifier_reason=vd.get("reason"), red_test=vd.get("red_test"), evidence=evidence,
-                       second_opinion=second.get(f["id"], {}).get("reason"))
+                       verifier_reason=vd.get("reason"), red_test=vd.get("red_test"), evidence=evidence, proof=proof,
+                       proof_status=(rec or {}).get("status"), second_opinion=second.get(f["id"], {}).get("reason"))
             if vd.get("severity"):
                 row["severity"] = vd["severity"]
+            row["fingerprint"], row["symbol"] = fingerprint(root, row, line_cache)
             merged.append(row)
     rank = {"high": 0, "medium": 1, "low": 2, "info": 3}
     merged.sort(key=lambda x: (rank.get(x["severity"], 9), x["id"]))
@@ -1893,18 +2686,37 @@ def cmd_merge(a) -> None:
     lines = ["# VibeMaster Debug report", "", cov, "",
              f"Claims: {len(merged)} ({len(merged) - len(uniq)} duplicates merged).", "",
              "| Verdict | high | medium | low | info |", "|---|---|---|---|---|"]
-    for vd in ("confirmed", "awaiting_second_opinion", "disputed", "needs_owner", "rejected", "unverified"):
+    for vd in ("confirmed", "awaiting_proof", "awaiting_second_opinion", "disputed", "needs_owner", "rejected",
+               "unverified"):
         lines.append(f"| {vd} | " + " | ".join(str(count.get((vd, s), 0)) for s in ("high", "medium", "low", "info"))
                      + " |")
-    lines += ["", "`confirmed` at medium or high has a failing test, or proof without a test (poc, trace, static) "
-              "that a second blind verifier also confirmed. `awaiting_second_opinion`: run `vmd run --role "
-              "verifier2`. `disputed`: the two verifiers disagree; read both reasons.", "",
+    tested = [f for f in uniq if f.get("red_test") and ran_red({"red_test": f["red_test"]})]
+    observed = sum(1 for f in tested if f.get("proof") == "driver-observed")
+    proof_line = (f"Proof: `{mode}`. " + (
+        f"Of {len(tested)} red tests the verifiers reported, the driver ran each and saw {observed} fail with the "
+        f"claimed assertion; {len(refuted)} claims were refuted (listed below)." if mode == "driver" else
+        "Red tests are counted as the verifiers reported them; the driver did not run them (`\"proof\": "
+        "\"driver\"` in .vmd/config.json and `vmd prove --all` check them)."))
+    lines += ["", proof_line, "",
+              "`confirmed` at medium or high has a failing test" + (" that the driver ran and saw fail"
+              if mode == "driver" else "") + ", or proof without a test (poc, trace, static) that a second blind "
+              "verifier also confirmed. `awaiting_proof`: run `vmd prove --all`. `awaiting_second_opinion`: run "
+              "`vmd run --role verifier2`. `disputed`: the two verifiers disagree; read both reasons.", "",
               "Every planned line was reviewed when coverage is complete. That is not a claim that no defect "
-              "remains.", "", "| ID | Verdict | Severity | Evidence | Location | Title |", "|---|---|---|---|---|---|"]
+              "remains.", "", "| ID | Verdict | Severity | Evidence | Proof | Location | Title |",
+              "|---|---|---|---|---|---|---|"]
     for f in uniq:
         loc = f["locations"][0] if f.get("locations") else {}
         lines.append(f"| {f['id']} | {f['verdict']} | {f['severity']} | {f.get('evidence') or ''} | "
-                     f"`{loc.get('file', '')}:{loc.get('line', '')}` | {str(f['title']).replace('|', '/')} |")
+                     f"{f.get('proof') or ''} | `{loc.get('file', '')}:{loc.get('line', '')}` | "
+                     f"{str(f['title']).replace('|', '/')} |")
+    if refuted:
+        lines += ["", "## Red tests the driver refuted", "",
+                  "The verifier reported these tests as failing on the current code. The driver ran each and did "
+                  "not see that. They count as no test: the claim goes to a second blind verifier.", "",
+                  "| ID | Proof status | Why | Claimed assertion | Verifier agent |", "|---|---|---|---|---|"]
+        lines += [f"| {r['id']} | {r['status']} | {md_cell(r['reason'] or '')} | {md_cell(r['claimed'] or '')} | "
+                  f"{md_cell(r['agent'] or 'not recorded')} |" for r in refuted]
     (v / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(merged)} claims, {len(uniq)} unique; report: .vmd/REPORT.md, data: .vmd/findings.json")
 
@@ -2369,7 +3181,10 @@ def main(argv=None) -> None:
     p.add_argument("--root", default=".", help="project root (default: current folder)")
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("init", help="create .vmd/ with config.json and agents.json").set_defaults(fn=cmd_init)
+    s = sub.add_parser("init", help="create .vmd/ with config.json and agents.json")
+    s.add_argument("--sandbox", action="store_true", help="run every test in a container: agents may run tests "
+                   "only through `vmd exec`")
+    s.set_defaults(fn=cmd_init)
     s = sub.add_parser("plan", help="list files in scope, split into units, write the coverage ledger")
     s.add_argument("--level", choices=("quick", "standard", "full"), default="full")
     s.add_argument("--base", help="base revision for quick and standard")
@@ -2414,7 +3229,45 @@ def main(argv=None) -> None:
     s.add_argument("--max-cost", type=float, help="hard cap in USD for the whole sweep, from the cost the agent "
                    "reports")
     s.set_defaults(fn=cmd_run)
+    s = sub.add_parser("prove", help="run every red test a verifier reported and record what the driver saw "
+                       "(.vmd/proof/); merge counts a red test only when the driver saw it fail")
+    s.add_argument("unit", nargs="?", help="one unit, area or contract id")
+    s.add_argument("--all", action="store_true", help="every verifier output")
+    s.add_argument("--ids", help="comma-separated finding ids")
+    s.add_argument("--role", choices=("verifier", "verifier2"), default="verifier")
+    s.add_argument("--runs", type=int, default=2, help="runs per test; different results are reported as flaky "
+                   "(default 2)")
+    s.add_argument("--timeout", type=int, help="seconds per run (default from config, 300)")
+    s.add_argument("--redo", action="store_true", help="also run tests that already have a current proof")
+    s.add_argument("--allow-dirty", action="store_true", help="run although files outside .vmd/ have uncommitted "
+                   "changes; the proof records the dirty tree")
+    s.add_argument("--lane", help="prove a fix lane instead: each fixed finding's test must fail on --base and pass in "
+                   "--worktree")
+    s.add_argument("--worktree", help="the lane's worktree (with --lane)")
+    s.add_argument("--base", help="the revision without the fixes (with --lane; default: HEAD of the project)")
+    s.add_argument("--sandbox", action="store_true", help="run each test in the container built by `vmd sandbox "
+                   "build` (no network, read-only project, non-root)")
+    s.set_defaults(fn=cmd_prove)
     sub.add_parser("spend", help="tokens and cost actually spent, per role and agent").set_defaults(fn=cmd_spend)
+    s = sub.add_parser("sandbox", help="build the container image tests run in (`vmd sandbox build`)")
+    s.add_argument("action", choices=("build",))
+    s.add_argument("--engine", choices=("auto", "docker", "podman"))
+    s.add_argument("--rebuild", action="store_true")
+    s.set_defaults(fn=cmd_sandbox)
+    s = sub.add_parser("exec", help="run one test command in the sandbox: vmd exec -- python3 -m pytest -q x.py")
+    s.add_argument("command", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_exec)
+    s = sub.add_parser("export", help="write the confirmed findings as SARIF 2.1.0 (.vmd/vmd.sarif)")
+    s.add_argument("--format", choices=("sarif",), default="sarif")
+    s.add_argument("--include", help="also export these verdicts, e.g. disputed (never rejected)")
+    s.add_argument("--out", help="output path (default .vmd/vmd.sarif)")
+    s.set_defaults(fn=cmd_export)
+    s = sub.add_parser("compare", help="match the findings of two runs by fingerprint: only in A, only in B, both")
+    s.add_argument("a", help="findings.json of run A")
+    s.add_argument("b", help="findings.json of run B")
+    s.add_argument("--any", action="store_true", help="count unverified, disputed and awaiting claims too")
+    s.add_argument("--out", help="also write the result as JSON here")
+    s.set_defaults(fn=cmd_compare)
     sub.add_parser("merge", help="join findings and verdicts, mark duplicates, write REPORT.md").set_defaults(
         fn=cmd_merge)
     s = sub.add_parser("lanes", help="group chosen findings into lanes with disjoint files")

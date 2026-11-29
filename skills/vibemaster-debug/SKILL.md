@@ -61,11 +61,15 @@ Proof for medium and high claims is either of two things:
 - a **failing test** on the current code;
 - when an isolated test cannot show the defect (a race, a queue, a third-party service, native UI, infrastructure), **evidence** of kind `poc`, `trace` or `static`, with the reason no test is possible and the reproduction.
 
-A claim confirmed with evidence only goes to a **second blind verifier** (`vmd run --role verifier2`). If the two disagree, it is reported as `disputed`. A real defect must never be rejected only because a test was hard to write.
+**Then let the driver check every red test: `vmd prove --all`.** It runs each test again itself, without a shell and only through the usual test runners, on committed code (it refuses a dirty tree unless `--allow-dirty`), twice, and records the exit code, the output and the test file's hash in `.vmd/proof/`. A red test counts only if it fails both times and the output holds the assertion the verifier quoted. A test that passes, fails differently, errors, flips or is refused counts as no test, and `vmd merge` lists it under "Red tests the driver refuted". A verifier's word that it ran a test is not proof.
+
+A claim confirmed with evidence only, or whose red test the driver refuted, goes to a **second blind verifier** (`vmd run --role verifier2`). If the two disagree, it is reported as `disputed`. A real defect must never be rejected only because a test was hard to write.
 
 Verification must run in a different context from the finding of the same unit: a new subagent, a new headless process, or a new chat. Never verify your own claims in the same context.
 
-Then run `vmd merge`. It joins findings and verdicts, marks duplicates across units, and writes `.vmd/findings.json` and `.vmd/REPORT.md`.
+Then run `vmd merge`. It joins findings and verdicts, marks duplicates across units, gives each finding a fingerprint, and writes `.vmd/findings.json` and `.vmd/REPORT.md`. On request: `vmd export --format sarif` writes `.vmd/vmd.sarif` (confirmed findings only) for GitHub code scanning, and `vmd compare <old>/findings.json .vmd/findings.json` lists the defects two runs share and those only one found.
+
+**Sandbox (when the user wants tests isolated, or the code is untrusted):** `vmd init --sandbox`, set `sandbox.setup` in `.vmd/config.json` (for example `["pip install -e .[test]"]`), then `vmd sandbox build`. Every test then runs in a container with no network and a read-only project, agents run tests only through `vmd exec -- <command>`, and `vmd prove --sandbox` uses the same container. Building the image downloads a base image: ask the user before the first build.
 
 ## Phase 4: fix (only when the user asks)
 
@@ -78,6 +82,7 @@ Do not change code until the user asks for fixes and says which ones (for exampl
   2. Make the smallest root-cause fix.
   3. Run the new test and the module's tests; both must be green.
   4. Make one commit per finding if the user allows commits; otherwise write one patch file per finding.
+- After each lane, `vmd prove --lane <lane> --worktree <path>`: the driver runs each regression test on the base commit (it must fail) and in the lane (it must pass). Report a fix as proven only with status `fix_proven`.
 - After each lane, a reviewer in a fresh context checks the lane ([references/reviewer.md](references/reviewer.md)). Must-fix issues go back to the fixer once.
 - Regenerate generated files (API schemas, lock files, docs builds) **once, after all lanes are merged**, never inside a lane.
 
@@ -96,7 +101,7 @@ When the user asks for a map, a diagram or how the project fits together, build 
 End with:
 - lines in scope, units, contract units;
 - the coverage result, and the deferred lines if a budget was used;
-- claims, and confirmed / disputed / rejected / needs-owner counts by severity, with how each was proven (test or evidence);
+- claims, and confirmed / disputed / rejected / needs-owner counts by severity, with how each was proven (a test the driver saw fail, or evidence), and the red tests the driver refuted;
 - what was fixed, what was not and why;
 - test results and cost;
 - the open questions for the user.

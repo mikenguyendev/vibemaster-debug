@@ -4,6 +4,15 @@
 
 Bản 0.6 cố ý hẹp. Nó trả lời hai phản hồi của nhà đầu tư ("thiếu bằng chứng thực chiến", "không có moat") bằng cách làm mạnh đúng hai điểm mà claude-security của Anthropic không làm: lỗi logic không thuộc bảo mật, và xác minh bằng thực thi.
 
+## Tiến độ (2026-11-29, chưa phát hành)
+
+- **W1 xong:** `vmd prove` (verifier và `--lane` cho fixer), `proof: driver` mặc định, cột *Proof* và mục "Red tests the driver refuted" trong `REPORT.md`. Chạy lại các lần chạy đã lưu của seeded-bugs: 13/15 red test được driver quan sát, mọi lỗi medium/high vẫn confirmed (10/10). Giới hạn còn lại: test phải nằm trong package (Go, Rust) bị từ chối.
+- **W2 xong:** `fingerprint`, `symbol`, `vmd compare`.
+- **W4 xong phần code:** `vmd init --sandbox`, `vmd sandbox build`, `vmd exec`, `vmd prove --sandbox`; đã thử thật với Colima trên macOS. Chưa thử trên Linux.
+- **W5 xong phần code:** `vmd export --format sarif`, hợp lệ theo schema SARIF 2.1.0 chính thức. Chưa upload thử lên GitHub code scanning.
+- **W3:** benchmark pallets/click, xem `examples/oss-benchmarks/click/`. Chưa gửi báo cáo upstream nào (cần người dùng duyệt từng báo cáo).
+- **W6:** tài liệu đã cập nhật. Benchmark #2 (JS/TS) và phát hành 0.6.0 chưa làm: tiêu chí 3, 4 (Linux), 5 chưa đạt.
+
 ## 0. Phát hiện khi đọc code: lời hứa "Every bug proven" hiện dựa vào lời khai của model
 
 - `ran_red()` ([vmd.py:1294](../skills/vibemaster-debug/scripts/vmd.py)) chấp nhận một red test khi verdict có `"ran": true` và có `failing_assertion`. Cả hai trường đều do agent tự viết.
