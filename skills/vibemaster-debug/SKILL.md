@@ -1,6 +1,6 @@
 ---
 name: vibemaster-debug
-description: Line-by-line defect sweep of a codebase with evidence, blind verification, failing tests or proof for each bug, and a machine-checked coverage ledger, so that no line in scope goes unreviewed. Use when the user asks to find bugs across a project, audit or sweep a repository, review every line or every change since a commit, check a pull request thoroughly, check that services or a frontend and a backend agree, or fix a batch of verified defects and cross-review the fixes. Works for any language; runs fully on the user's machine.
+description: Line-by-line defect sweep of a codebase with evidence, blind verification, failing tests or proof for each bug, and a machine-checked coverage ledger, so that no line in scope goes unreviewed. Use when the user asks to find bugs across a project, audit or sweep a repository, review every line or every change since a commit, check a pull request thoroughly, check that services or a frontend and a backend agree, or fix a batch of verified defects and cross-review the fixes. On request it also draws a map of the project (modules, dependencies, API calls, external systems, defects) from what the sweep learned. Works for any language; runs fully on the user's machine.
 ---
 
 # VibeMaster Debug
@@ -86,6 +86,10 @@ Do not change code until the user asks for fixes and says which ones (for exampl
 Fixes written in isolation break each other. After merging all lanes, run cross-review rounds over the changes of the last round only: `vmd crossreview --since <commit>` builds the packets. Instructions: [references/crossreview.md](references/crossreview.md).
 
 Each confirmed defect is fixed as in Phase 4, and the next round reviews those fixes. Stop when a round confirms nothing new, or after the number of rounds the user set (default 4). Report every round's numbers.
+
+## Optional: project map (only when the user asks)
+
+When the user asks for a map, a diagram or how the project fits together, build one from what the sweep already knows; never build it unasked. Plan with `--map` if the user asks before the sweep (the finders then write a short summary of each file), or run `vmd run --role mapper` afterwards (read-only, cheap model by default). Then `vmd map` writes `.vmd/MAP.md` (Mermaid diagram and tables), `.vmd/model.json` and `.vmd/map.dot` without asking any model. Show the diagram, the modules with confirmed defects, the defects that cross modules and the limits. Steps, format and limits: [references/map.md](references/map.md).
 
 ## Reporting
 

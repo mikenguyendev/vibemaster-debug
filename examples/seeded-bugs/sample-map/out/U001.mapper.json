@@ -1,0 +1,15 @@
+{
+  "unit": "U001",
+  "summary": [
+    {
+      "file": "api/orders.py",
+      "purpose": "Defines the shop's order endpoint and a small route registry. It computes an order's total in cents including regional tax, and returns the order or a 404 error from an in-memory order table.",
+      "provides": [
+        "get(path): decorator that stores the handler in ROUTES under (\"GET\", path)",
+        "order_total_cents(cart, region): int, subtotal plus tax rounded to cents",
+        "GET /api/orders/<order_id>: get_order returns order id, total_cents and currency, or 404 error"
+      ],
+      "external": []
+    }
+  ]
+}

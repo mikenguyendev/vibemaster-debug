@@ -283,6 +283,56 @@ class BudgetContextContracts(unittest.TestCase):
         self.assertIn("| finder | fake | - | 2 | 2 | 3000 | 400 |", s)
         self.assertIn("COVERAGE INCOMPLETE", vmd(self.root, "coverage", ok=False).stdout.upper())
 
+    def test_a_structural_map_needs_no_agent_and_shows_code_and_http_edges(self):
+        vmd(self.root, "plan", "--level", "full", "--contracts")
+        r = vmd(self.root, "map")
+        self.assertIn("MAP.md", r.stdout)
+        model = json.loads((self.root / ".vmd" / "model.json").read_text())
+        self.assertEqual(model["format"], "vibemaster-debug.map")
+        edges = {(e["from"], e["to"], e["kind"]) for e in model["edges"]}
+        self.assertIn(("server", "data", "code"), edges)
+        self.assertIn(("web", "server", "http"), edges)
+        self.assertEqual({m["id"] for m in model["modules"]}, {"auth", "boring", "data", "server", "web"})
+        self.assertTrue(all(m["state"] == "unreviewed" for m in model["modules"]), "nothing was reviewed yet")
+        md = (self.root / ".vmd" / "MAP.md").read_text()
+        self.assertIn("```mermaid", md)
+        self.assertIn("HTTP /api/orders", md)
+        self.assertIn("digraph map", (self.root / ".vmd" / "map.dot").read_text())
+
+    def test_mapper_summaries_are_checked_and_appear_on_the_map(self):
+        vmd(self.root, "plan", "--level", "full")
+        u = next(u for u in self.plan()["units"] if any(r["file"] == "data/store.py" for r in u["ranges"]))
+        out = self.root / ".vmd" / "out" / f"{u['id']}.mapper.json"
+        files = sorted({r["file"] for r in u["ranges"]})
+        out.write_text(json.dumps({"unit": u["id"], "summary": []}))
+        self.assertNotEqual(vmd(self.root, "record", u["id"], "--role", "mapper", ok=False).returncode, 0)
+        out.write_text(json.dumps({"unit": u["id"], "summary": [
+            {"file": f, "purpose": "Loads orders from the order table.", "provides": ["load_order(order_id): dict"],
+             "external": [{"kind": "database", "name": "orders"}]} for f in files]}))
+        vmd(self.root, "record", u["id"], "--role", "mapper")
+        vmd(self.root, "map")
+        model = json.loads((self.root / ".vmd" / "model.json").read_text())
+        self.assertIn({"kind": "database", "name": "orders", "used_by": ["data/store.py"]}, model["external"])
+        md = (self.root / ".vmd" / "MAP.md").read_text()
+        self.assertIn("Loads orders from the order table.", md)
+        packet = Path(vmd(self.root, "packet", u["id"], "--role", "mapper").stdout.strip()).read_text()
+        self.assertIn("Read-only task", packet)
+        self.assertIn("No secrets", packet)
+
+    def test_plan_with_map_makes_the_finder_write_summaries(self):
+        vmd(self.root, "plan", "--level", "full", "--map")
+        u = self.plan()["units"][0]
+        packet = Path(vmd(self.root, "packet", u["id"], "--role", "finder").stdout.strip()).read_text()
+        self.assertIn("Map summaries", packet)
+        out = self.root / ".vmd" / "out" / f"{u['id']}.finder.json"
+        out.write_text(json.dumps(finder_out(u)))
+        r = vmd(self.root, "record", u["id"], "--role", "finder", ok=False)
+        self.assertIn("no summary for", r.stdout)
+        data = finder_out(u)
+        data["summary"] = [{"file": f, "purpose": "Holds what this test needs."} for f in {x["file"] for x in u["ranges"]}]
+        out.write_text(json.dumps(data))
+        vmd(self.root, "record", u["id"], "--role", "finder")
+
     def test_an_agent_that_prints_no_usage_is_recorded_as_an_estimate(self):
         vmd(self.root, "plan", "--level", "full")
         self.fake_agent(cost=None)

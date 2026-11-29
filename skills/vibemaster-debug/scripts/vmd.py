@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 
@@ -46,7 +46,7 @@ LANG = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "jav
         ".ps1": "powershell", ".sql": "sql", ".html": "html", ".vue": "vue", ".svelte": "svelte", ".css": "css",
         ".scss": "css", ".yml": "yaml", ".yaml": "yaml", ".toml": "toml", ".json": "json", ".xml": "xml",
         ".tf": "terraform", ".dockerfile": "docker", ".md": "markdown", ".gradle": "gradle", ".proto": "proto"}
-ROLES = ("finder", "contract", "verifier", "verifier2", "fixer", "reviewer", "crossreview")
+ROLES = ("finder", "contract", "verifier", "verifier2", "fixer", "reviewer", "crossreview", "mapper")
 RISK_WORDS = re.compile(r"auth|login|logout|session|token|passw|permission|role|admin|tenant|payment|charge|"
                         r"refund|invoice|price|money|balance|sql|query|transaction|lock|mutex|async|await|"
                         r"thread|race|queue|retry|timeout|cache|delete|migrat|crypt|secret|upload|parse|"
@@ -77,7 +77,7 @@ DEFAULT_AGENTS = {
                 "{root} (project). 'stdin': true sends the packet text on standard input. Check every flag against "
                 "your CLI's --help before use; these are examples, not guarantees.",
     "roles": {"finder": "claude", "contract": "claude", "verifier": "claude", "verifier2": "claude",
-              "crossreview": "claude", "fixer": "claude", "reviewer": "claude"},
+              "crossreview": "claude", "fixer": "claude", "reviewer": "claude", "mapper": "claude-fast"},
     "_roles_comment": "Which entry each role uses with --agent auto (the default). Route cheap work to a cheaper "
                       "model and keep precision work (verifier, verifier2, fixer) on a strong one; measure recall "
                       "on examples/seeded-bugs before you change the finder's model.",
@@ -504,7 +504,7 @@ def cmd_plan(a) -> None:
                "verdict": "deferred" if u.get("deferred") else None} for u in units for r in u["ranges"]]
     contracts = contract_units({f: texts[f] for f in texts if f in set(files) or a.contracts_all}) \
         if a.contracts else []
-    plan = {"version": VERSION, "level": a.level, "base": base, "head": git(root, "rev-parse", "HEAD").strip()
+    plan = {"version": VERSION, "map": bool(a.map), "level": a.level, "base": base, "head": git(root, "rev-parse", "HEAD").strip()
             if is_git(root) else None, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "max_unit_lines": max_lines, "budget_lines": budget, "units": units, "contracts": contracts,
             "skipped": skipped}
@@ -590,11 +590,14 @@ def build_packet(root: Path, plan: dict, uid: str, role: str):
     v = vmd_dir(root)
     rules = (REFS / "rules.md").read_text(encoding="utf-8")
     brief = (REFS / f"{'verifier' if role == 'verifier2' else role}.md").read_text(encoding="utf-8")
+    if role == "mapper":
+        rules += ("\n\n## Mapper\n\nRead-only task: run nothing, change no file except your output. The rules on "
+                  "findings, tests and fixes above do not apply to you; the safety rules do.")
     schemas = (REFS / "schemas.md").read_text(encoding="utf-8")
     out_path = f".vmd/out/{uid}.{role}.json"
     parts = [f"# VibeMaster Debug packet: {role} for {uid}", "",
              f"Project root: `{root}`. Write your result to `{out_path}` (path relative to the project root).", ""]
-    if role == "finder":
+    if role in ("finder", "mapper"):
         u = unit_of(plan, uid)
         parts += ["## Your unit", "", f"Level: {plan['level']}" + (f", base `{plan['base']}`" if plan["base"] else ""),
                   "", "You own exactly these line ranges; give a coverage verdict for each:", ""]
@@ -610,7 +613,13 @@ def build_packet(root: Path, plan: dict, uid: str, role: str):
             q = lambda c: f": `{c['text'].replace('`', chr(39))}`" if c.get("text") else ""
             parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("uses", [])]
             parts += [f"- `{c['symbol']}` used at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("used_by", [])]
-        if plan["base"] and is_git(root):
+        if role == "finder" and plan.get("map"):
+            parts += ["", "## Map summaries (the user asked for a project map)", "",
+                      "Besides the review, add a `summary` list to your output: one entry per file of your unit, "
+                      "with `purpose`, `provides` and `external`, exactly as in `mapper.md` and the finder output "
+                      "schema. Describe only what the code shows.", "",
+                      (REFS / "mapper.md").read_text(encoding="utf-8")]
+        if role == "finder" and plan["base"] and is_git(root):
             diff = git(root, "diff", "--no-color", plan["base"], "--", *sorted({r["file"] for r in u["ranges"]}),
                        check=False)
             if diff.strip():
@@ -666,8 +675,38 @@ def cmd_packet(a) -> None:
     print(p if p else f"{a.unit}: no claims to verify")
 
 
-def validate(role: str, data: dict) -> list:
+SUMMARY_KINDS = ("database", "http", "queue", "file", "env", "cache", "device", "process", "other")
+
+
+def check_summary(data: dict, need_files: set) -> list:
+    """The per-file summaries a map needs: purpose (required), provides and external (optional lists)."""
     errs = []
+    got = set()
+    for x in data.get("summary", []) or []:
+        if not isinstance(x, dict) or not x.get("file"):
+            errs.append("a summary entry has no file")
+            continue
+        got.add(x["file"])
+        if not isinstance(x.get("purpose"), str) or len(x["purpose"].strip()) < 10:
+            errs.append(f"summary of {x['file']} has no purpose (one or two sentences)")
+        for k in ("provides", "external"):
+            if k in x and not isinstance(x[k], list):
+                errs.append(f"summary of {x['file']}: {k} must be a list")
+        for e in x.get("external", []) or []:
+            if not isinstance(e, dict) or e.get("kind") not in SUMMARY_KINDS or not e.get("name"):
+                errs.append(f"summary of {x['file']}: external entries need kind ({'|'.join(SUMMARY_KINDS)}) and name")
+                break
+    for f in sorted(need_files - got):
+        errs.append(f"no summary for {f}")
+    return errs
+
+
+def validate(role: str, data: dict, need_summary: set | None = None) -> list:
+    errs = []
+    if role == "mapper" or (role == "finder" and need_summary):
+        errs += check_summary(data, need_summary or set())
+    if role == "mapper":
+        return errs
     if role in ("finder", "contract", "crossreview"):
         if role == "finder" and not isinstance(data.get("coverage"), list):
             errs.append("missing coverage list")
@@ -731,7 +770,12 @@ def record(root: Path, uid: str, role: str) -> tuple[bool, str]:
         return False, f"{path}: not valid JSON ({e})"
     if data is None:
         return False, f"{path} not written"
-    errs = validate(role, data)
+    plan = load_json(v / "plan.json") or {}
+    need = None
+    if role == "mapper" or (role == "finder" and plan.get("map")):
+        u = next((x for x in plan.get("units", []) if x["id"] == uid), None)
+        need = {r["file"] for r in u["ranges"]} if u else set()
+    errs = validate(role, data, need)
     if errs:
         return False, f"{path}: " + "; ".join(errs[:8])
     if role == "finder":
@@ -851,6 +895,8 @@ def ids_for(v: Path, plan: dict, role: str) -> list:
     contracts = [c["id"] for c in plan.get("contracts", [])]
     if role == "finder":
         return units
+    if role == "mapper":
+        return [u["id"] for u in plan["units"]]
     if role == "contract":
         return contracts
     if role == "crossreview":
@@ -923,7 +969,7 @@ def cmd_run(a) -> None:
             with (v / "spend.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row) + "\n")
         ok, msg = record(root, uid, a.role) if a.role in ("finder", "contract", "verifier", "verifier2",
-                                                          "crossreview") else (rc == 0, "")
+                                                          "crossreview", "mapper") else (rc == 0, "")
         cost = f", USD {usage['cost_usd']:.3f}" if usage and usage.get("cost_usd") is not None else ""
         return f"{uid}: exit {rc}, {time.time() - t0:.0f}s{cost}, {'OK' if ok else 'NOT RECORDED'} {msg}"
 
@@ -1117,6 +1163,330 @@ def cmd_score(a) -> None:
     print(f"recall {found}/{len(answers['bugs'])}; {len(extra)} other confirmed findings (real or not: read them)")
 
 
+# -------------------- map (only when the user asks for one)
+
+MAP_FORMAT = "vibemaster-debug.map"
+MAP_COLORS = {"high": ("#f8d7da", "#b02a37"), "medium": ("#ffe8cc", "#c76b00"), "low": ("#fff3bf", "#8f7500"),
+              "clean": ("#d3f9d8", "#2b8a3e"), "unreviewed": ("#e9ecef", "#868e96")}
+MAP_LIMITS = [
+    "Code edges come from a textual symbol scan: a file that uses a name defined in another file (names defined in "
+    "more than 3 places are left out). Dynamic calls, dependency injection, reflection, plugins and names built at "
+    "run time are missed; a common name can match wrongly.",
+    "HTTP edges come from route and client-call patterns of common frameworks, matched by path prefix. Generated "
+    "clients, gRPC stubs and message queues are found only through spec files or the summaries.",
+    "External systems (databases, queues, other services, environment variables) come only from the agents' "
+    "summaries, so they are as complete as those summaries.",
+    "The map covers the files of the plan. Plan with --level full for the whole project.",
+]
+
+
+def module_of(path: str, depth: int) -> str:
+    parts = path.split("/")
+    if len(parts) == 1:
+        return "(root)"
+    return "/".join(parts[:min(depth, len(parts) - 1)])
+
+
+def auto_depth(files: list) -> int:
+    """The deepest directory level that still gives a readable number of modules (at most 40)."""
+    best, count = 1, len({module_of(f, 1) for f in files})
+    for d in range(2, 7):
+        n = len({module_of(f, d) for f in files})
+        if n > 40 or count >= 8:
+            break
+        if n > count:
+            best, count = d, n
+    return best
+
+
+def collect_summaries(v: Path) -> dict:
+    out: dict = {}
+    sources = sorted((v / "out").glob("*.mapper.json")) + sorted((v / "out").glob("*.finder.json"))
+    for fp in sources:
+        try:
+            data = load_json(fp) or {}
+        except json.JSONDecodeError:
+            continue
+        for x in data.get("summary", []) or []:
+            if not isinstance(x, dict) or not x.get("file"):
+                continue
+            e = out.setdefault(x["file"], {"purpose": [], "provides": [], "external": []})
+            if x.get("purpose") and x["purpose"] not in e["purpose"]:
+                e["purpose"].append(x["purpose"].strip())
+            for p in x.get("provides", []) or []:
+                if p not in e["provides"]:
+                    e["provides"].append(p)
+            for ext in x.get("external", []) or []:
+                if isinstance(ext, dict) and ext.get("name") and ext not in e["external"]:
+                    e["external"].append({"kind": ext.get("kind", "other"), "name": str(ext["name"])})
+    return out
+
+
+def first_sentence(text: str) -> str:
+    m = re.match(r"(.+?[.!?])(\s|$)", text.strip())
+    return (m.group(1) if m else text.strip())[:200]
+
+
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def md_cell(text: str) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def mm_text(text: str) -> str:
+    return str(text).replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
+
+
+def cmd_map(a) -> None:
+    root = Path(a.root).resolve()
+    v = vmd_dir(root)
+    plan = load_json(v / "plan.json") or die("no plan; run `vmd plan` (no agent run is needed for a structural map)")
+    cfg = config(root)
+    ledger = load_json(v / "ledger.json", [])
+    files: dict = {}
+    for u in plan["units"]:
+        for r in u["ranges"]:
+            f = files.setdefault(r["file"], {"lines": 0, "lang": r.get("lang", "other"), "units": []})
+            f["lines"] += r["end"] - r["start"] + 1
+            if u["id"] not in f["units"]:
+                f["units"].append(u["id"])
+    if not files:
+        die("the plan holds no files")
+    depth = a.depth or auto_depth(sorted(files))
+    mod = {f: module_of(f, depth) for f in files}
+    texts = {f: read_lines(root, f) for f in files if (root / f).is_file()}
+    index = symbol_index(texts)
+
+    # code edges: a name used in one file and defined in another
+    file_edges: dict = {}
+    for f, lines in texts.items():
+        own = {(m.group(1) or m.group(2)) for m in (DEF_RE.match(x) for x in lines) if m}
+        used = set()
+        for line in lines:
+            if not is_comment(line) and not DEF_RE.match(line):
+                used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
+        for name in sorted(used - own):
+            defs = index.get(name, [])
+            if not defs or len(defs) > 3:
+                continue
+            for df, _ in defs:
+                if df != f and df in files:
+                    file_edges.setdefault((f, df), set()).add(name)
+    edges: dict = {}
+    for (f, df), names in file_edges.items():
+        a_m, b_m = mod[f], mod[df]
+        if a_m == b_m:
+            continue
+        e = edges.setdefault((a_m, b_m), {"from": a_m, "to": b_m, "kind": "code", "symbols": set(), "files": set()})
+        e["symbols"] |= names
+        e["files"].add(f"{f} -> {df}")
+
+    # HTTP edges: client calls and server routes that share a path prefix
+    contracts = plan.get("contracts") or contract_units(texts)
+    http, specs = [], []
+    for c in contracts:
+        if c.get("spec"):
+            specs.append(c["spec"])
+            continue
+        for cl in c.get("client", []):
+            for sv in c.get("server", []):
+                if cl["file"] in mod and sv["file"] in mod:
+                    key = (mod[cl["file"]], mod[sv["file"]], c["prefix"])
+                    if key not in [(h["from"], h["to"], h["prefix"]) for h in http]:
+                        http.append({"from": key[0], "to": key[1], "kind": "http", "prefix": c["prefix"],
+                                     "client": [], "server": []})
+                    h = next(h for h in http if (h["from"], h["to"], h["prefix"]) == key)
+                    for side, x in (("client", cl), ("server", sv)):
+                        ref = f"{x['file']}:{x['line']} {x['path']}"
+                        if ref not in h[side]:
+                            h[side].append(ref)
+
+    summaries = collect_summaries(v)
+    try:
+        found = (load_json(v / "findings.json") or {}).get("findings", [])
+    except json.JSONDecodeError:
+        found = []
+    found = [f for f in found if not f.get("duplicate_of") and f.get("verdict") != "rejected"]
+
+    modules: dict = {}
+    for f, info in sorted(files.items()):
+        m = modules.setdefault(mod[f], {"id": mod[f], "files": [], "lines": 0, "languages": set(),
+                                        "coverage": {"reviewed": 0, "deferred": 0, "missing": 0},
+                                        "confirmed": {s: 0 for s in ("high", "medium", "low", "info")}, "open": 0})
+        sm = summaries.get(f, {})
+        m["files"].append({"path": f, "lines": info["lines"], "lang": info["lang"], "units": info["units"],
+                           "purpose": " ".join(sm.get("purpose", [])), "provides": sm.get("provides", []),
+                           "external": sm.get("external", [])})
+        m["lines"] += info["lines"]
+        m["languages"].add(info["lang"])
+    for r in ledger:
+        if r["file"] in mod:
+            n = r["end"] - r["start"] + 1
+            k = "deferred" if r["verdict"] == "deferred" else ("missing" if not r["verdict"] else "reviewed")
+            modules[mod[r["file"]]]["coverage"][k] += n
+    defects = []
+    for f in found:
+        locs = [l for l in f.get("locations", []) if l.get("file")]
+        home = mod.get(locs[0]["file"]) if locs else None
+        path = []
+        for step in (f.get("trace") or []) + locs:
+            m_ = mod.get(step.get("file")) or (module_of(step["file"], depth) if step.get("file") else None)
+            if m_ and m_ not in path:
+                path.append(m_)
+        if home in modules:
+            if f["verdict"] == "confirmed":
+                modules[home]["confirmed"][f.get("severity", "info")] = \
+                    modules[home]["confirmed"].get(f.get("severity", "info"), 0) + 1
+            else:
+                modules[home]["open"] += 1
+        defects.append({"id": f["id"], "severity": f.get("severity"), "verdict": f["verdict"], "module": home,
+                        "file": locs[0]["file"] if locs else None, "line": locs[0].get("line") if locs else None,
+                        "title": f.get("title", ""), "path": path})
+
+    def state(m: dict) -> str:
+        for s_ in ("high", "medium", "low"):
+            if m["confirmed"][s_]:
+                return s_
+        cov = m["coverage"]
+        return "clean" if cov["reviewed"] and not cov["missing"] and not cov["deferred"] else "unreviewed"
+
+    external = []
+    for m in modules.values():
+        for fi in m["files"]:
+            for e in fi["external"]:
+                row = next((x for x in external if x["kind"] == e["kind"] and x["name"] == e["name"]), None)
+                if not row:
+                    row = {"kind": e["kind"], "name": e["name"], "used_by": []}
+                    external.append(row)
+                if fi["path"] not in row["used_by"]:
+                    row["used_by"].append(fi["path"])
+    external.sort(key=lambda x: (x["kind"], x["name"]))
+    have_summaries = sum(1 for m in modules.values() for fi in m["files"] if fi["purpose"])
+    model = {
+        "format": MAP_FORMAT, "version": 1, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "tool": f"vibemaster-debug {VERSION}", "project": root.name, "level": plan.get("level"),
+        "head": plan.get("head"), "module_depth": depth,
+        "modules": [dict(m, languages=sorted(m["languages"]), state=state(m)) for m in modules.values()],
+        "edges": [dict(e, symbols=sorted(e["symbols"]), files=sorted(e["files"]), weight=len(e["symbols"]),
+                       confidence="symbol-match") for e in sorted(edges.values(), key=lambda e: (e["from"], e["to"]))]
+                 + [dict(h, weight=len(h["client"]), confidence="pattern") for h in http],
+        "specs": specs, "external": external, "defects": defects,
+        "summaries": {"files_with_summary": have_summaries, "files": len(files)}, "limits": MAP_LIMITS,
+    }
+    save_json(v / "model.json", model)
+
+    ids = {m: f"m{i}" for i, m in enumerate(sorted(modules))}
+    def label(m: dict) -> str:
+        c = m["confirmed"]
+        bad = sum(c[s_] for s_ in ("high", "medium", "low"))
+        parts = [m["id"], f"{plural(len(m['files']), 'file')}, {m['lines']} lines"]
+        if bad:
+            parts.append(plural(bad, "defect") + (f" ({c['high']} high)" if c["high"] else ""))
+        if m["coverage"]["missing"] or m["coverage"]["deferred"]:
+            parts.append("not fully reviewed")
+        return "<br/>".join(mm_text(x) for x in parts)
+    mm = ["flowchart LR"]
+    for name in sorted(modules):
+        mm.append(f'  {ids[name]}["{label(modules[name])}"]')
+    for e in model["edges"]:
+        if e["kind"] == "code":
+            sym = ", ".join(e["symbols"][:3]) + (f" +{len(e['symbols']) - 3}" if len(e["symbols"]) > 3 else "")
+            mm.append(f'  {ids[e["from"]]} -->|"{mm_text(sym)}"| {ids[e["to"]]}')
+        else:
+            mm.append(f'  {ids[e["from"]]} -. "{mm_text("HTTP " + e["prefix"])}" .-> {ids[e["to"]]}')
+    for k, (fill, stroke) in MAP_COLORS.items():
+        mm.append(f"  classDef {k} fill:{fill},stroke:{stroke},color:#111")
+    for name in sorted(modules):
+        mm.append(f"  class {ids[name]} {state(modules[name])}")
+
+    total_lines = sum(m["lines"] for m in modules.values())
+    md = ["# Project map", "",
+          f"Built by `vmd map` (VibeMaster Debug {VERSION}) from the plan of {plan.get('created', '?')}, level "
+          f"`{plan.get('level')}`: {len(files)} files, {total_lines} lines, {len(modules)} modules (directories "
+          f"at depth {depth}). No model was asked to draw it: modules, edges, coverage and defects come from the "
+          "plan, the ledger, a symbol scan, route patterns and the verified findings; what each file does comes "
+          f"from the agents' summaries ({have_summaries} of {len(files)} files have one).", "",
+          "Colour: red, orange, yellow = the worst confirmed defect in the module (high, medium, low); green = "
+          "every line reviewed and no defect confirmed; grey = not every line reviewed. Solid arrow = code uses a "
+          "name defined there; dotted = HTTP calls by path prefix.", "",
+          "```mermaid", *mm, "```", "",
+          "## Modules", "", "| Module | Files | Lines | Reviewed | Confirmed defects (high/medium/low) | What it does |",
+          "|---|---|---|---|---|---|"]
+    for name in sorted(modules):
+        m = modules[name]
+        cov = m["coverage"]
+        planned = cov["reviewed"] + cov["missing"]
+        rev = f"{cov['reviewed']}/{planned}" + (f", {cov['deferred']} deferred" if cov["deferred"] else "")
+        c = m["confirmed"]
+        what = " ".join(first_sentence(fi["purpose"]) for fi in m["files"] if fi["purpose"])
+        md.append(f"| `{md_cell(name)}` | {len(m['files'])} | {m['lines']} | {rev} | {c['high']}/{c['medium']}/"
+                  f"{c['low']} | {md_cell(what[:300]) or '(no summary)'} |")
+    code_edges = [e for e in model["edges"] if e["kind"] == "code"]
+    if code_edges:
+        md += ["", "## Code dependencies between modules", "", "| From | To | Names used |", "|---|---|---|"]
+        for e in code_edges:
+            md.append(f"| `{e['from']}` | `{e['to']}` | {md_cell(', '.join(e['symbols'][:12]))}"
+                      f"{' ...' if len(e['symbols']) > 12 else ''} |")
+    if http:
+        md += ["", "## HTTP calls between modules", "", "| Client | Server | Path prefix | Calls | Routes |",
+               "|---|---|---|---|---|"]
+        for h in http:
+            md.append(f"| `{h['from']}` | `{h['to']}` | `{h['prefix']}` | {md_cell('; '.join(h['client'][:5]))} | "
+                      f"{md_cell('; '.join(h['server'][:5]))} |")
+    if specs:
+        md += ["", "Specification files: " + ", ".join(f"`{x}`" for x in specs)]
+    if external:
+        md += ["", "## External systems (from the summaries)", "", "| Kind | Name | Used by |", "|---|---|---|"]
+        for e in external:
+            md.append(f"| {e['kind']} | `{md_cell(e['name'])}` | {md_cell(', '.join(e['used_by'][:6]))} |")
+    paths = [d for d in defects if len(d["path"]) > 1]
+    if defects:
+        md += ["", "## Defects on the map", "", "| ID | Severity | Verdict | Where | Crosses | Title |",
+               "|---|---|---|---|---|---|"]
+        for d in sorted(defects, key=lambda d: (("high", "medium", "low", "info").index(d["severity"])
+                                                if d["severity"] in ("high", "medium", "low", "info") else 9, d["id"])):
+            md.append(f"| {d['id']} | {d['severity']} | {d['verdict']} | `{d['file']}:{d['line']}` | "
+                      f"{' → '.join(d['path']) if len(d['path']) > 1 else '-'} | {md_cell(d['title'])} |")
+    md += ["", "## Files", ""]
+    for name in sorted(modules):
+        md.append(f"### `{name}`")
+        md.append("")
+        for fi in modules[name]["files"]:
+            md.append(f"- `{fi['path']}` ({fi['lines']} lines, {fi['lang']}): {fi['purpose'] or '(no summary)'}")
+            if fi["provides"]:
+                md.append(f"  - provides: {'; '.join(fi['provides'][:8])}")
+            if fi["external"]:
+                md.append(f"  - talks to: {', '.join(e['kind'] + ' ' + e['name'] for e in fi['external'])}")
+        md.append("")
+    md += ["## Limits", ""] + [f"- {x}" for x in MAP_LIMITS] + [
+        "", "## Use it elsewhere", "",
+        f"`.vmd/model.json` is the same map as data (format `{MAP_FORMAT}` version 1, described in the skill's "
+        "`references/map.md`). Any diagram tool or skill can draw it, for example an architecture or data-flow "
+        "diagram. `.vmd/map.dot` renders with Graphviz: `dot -Tsvg .vmd/map.dot -o map.svg`."]
+    (v / "MAP.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+    dot = ["digraph map {", "  rankdir=LR;", '  node [shape=box, style="rounded,filled", fontname="Helvetica"];']
+    for name in sorted(modules):
+        fill, stroke = MAP_COLORS[state(modules[name])]
+        lab = f"{name}\\n{plural(len(modules[name]['files']), 'file')}, {modules[name]['lines']} lines"
+        dot.append(f'  {ids[name]} [label="{lab}", fillcolor="{fill}", color="{stroke}"];')
+    for e in model["edges"]:
+        lab = ", ".join(e["symbols"][:3]) if e["kind"] == "code" else "HTTP " + e["prefix"]
+        style = "solid" if e["kind"] == "code" else "dashed"
+        dot.append(f'  {ids[e["from"]]} -> {ids[e["to"]]} [label="{lab.replace(chr(34), chr(39))}", style={style}];')
+    dot.append("}")
+    (v / "map.dot").write_text("\n".join(dot) + "\n", encoding="utf-8")
+
+    print(f"map: {len(modules)} modules (depth {depth}), {len(code_edges)} code edges, {len(http)} HTTP edges, "
+          f"{len(external)} external systems, {len(defects)} defects ({len(paths)} cross a module); summaries for "
+          f"{have_summaries}/{len(files)} files. Written: .vmd/MAP.md, .vmd/model.json, .vmd/map.dot")
+    if have_summaries < len(files):
+        print("To say what each file does: `vmd run --role mapper` (a cheap read-only pass), or plan with --map so "
+              "the finders write the summaries during the sweep.")
+
+
 def cmd_status(a) -> None:
     root = Path(a.root).resolve()
     v = vmd_dir(root)
@@ -1149,6 +1519,8 @@ def main(argv=None) -> None:
     s.add_argument("--tokens-per-line", type=int, help="for --budget-tokens (default from config, 640)")
     s.add_argument("--contracts", action="store_true", help="also plan contract units: API routes with their "
                    "callers, and spec files (OpenAPI, proto, GraphQL)")
+    s.add_argument("--map", action="store_true", help="finders also write a short summary of every file, for "
+                   "`vmd map` (only when the user asked for a project map)")
     s.add_argument("--contracts-all", action="store_true", help="look for contracts in every file, not only the "
                    "files in scope")
     s.set_defaults(fn=cmd_plan)
@@ -1192,6 +1564,10 @@ def main(argv=None) -> None:
     s.add_argument("--any", action="store_true", help="count unverified claims too")
     s.set_defaults(fn=cmd_score)
     sub.add_parser("status", help="show progress").set_defaults(fn=cmd_status)
+    s = sub.add_parser("map", help="draw the project as modules, dependencies, HTTP calls, external systems and "
+                       "defects (MAP.md with Mermaid, model.json, map.dot); only when the user asks for a map")
+    s.add_argument("--depth", type=int, help="directory depth of a module (default: automatic)")
+    s.set_defaults(fn=cmd_map)
     a = p.parse_args(argv)
     a.fn(a)
 

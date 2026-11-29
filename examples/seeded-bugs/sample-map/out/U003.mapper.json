@@ -1,0 +1,19 @@
+{
+  "unit": "U003",
+  "summary": [
+    {
+      "file": "shop/cart.py",
+      "purpose": "In-memory shopping cart: holds items with SKU, price and quantity, merges repeated SKUs, computes subtotal, applies a percentage coupon, pages items, checks coupon expiry and computes partial refunds.",
+      "provides": [
+        "Item(sku, price_cents, quantity=1): dataclass for one cart line",
+        "Cart.add(item): None, merges quantity into an existing SKU or appends",
+        "Cart.subtotal_cents(): int, sum of price times quantity",
+        "Cart.apply_coupon(): int, lowers item prices by coupon_percent and returns the new subtotal",
+        "Cart.page(number, size=10): list of Item, 1-based page slice",
+        "coupon_valid_today(expires_on, now=None): bool, true while today's date is before expires_on",
+        "refund_cents(paid_cents, returned, bought): int, prorated refund in cents"
+      ],
+      "external": []
+    }
+  ]
+}

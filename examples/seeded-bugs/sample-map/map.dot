@@ -1,0 +1,11 @@
+digraph map {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fontname="Helvetica"];
+  m0 [label="api\n1 file, 29 lines", fillcolor="#f8d7da", color="#b02a37"];
+  m1 [label="pricing\n1 file, 9 lines", fillcolor="#fff3bf", color="#8f7500"];
+  m2 [label="shop\n1 file, 52 lines", fillcolor="#f8d7da", color="#b02a37"];
+  m3 [label="web\n2 files, 40 lines", fillcolor="#ffe8cc", color="#c76b00"];
+  m0 -> m1 [label="tax_rate", style=solid];
+  m0 -> m2 [label="Cart, subtotal_cents", style=solid];
+  m3 -> m0 [label="HTTP /api/orders", style=dashed];
+}

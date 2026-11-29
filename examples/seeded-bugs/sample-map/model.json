@@ -1,0 +1,443 @@
+{
+ "format": "vibemaster-debug.map",
+ "version": 1,
+ "generated": "2026-11-29T19:50:44Z",
+ "tool": "vibemaster-debug 0.4.0",
+ "project": "seeded-bugs",
+ "level": "full",
+ "head": "81826334b36e0474d9484e281b2204be481c73eb",
+ "module_depth": 1,
+ "modules": [
+  {
+   "id": "api",
+   "files": [
+    {
+     "path": "api/orders.py",
+     "lines": 29,
+     "lang": "python",
+     "units": [
+      "U001"
+     ],
+     "purpose": "Defines the shop's order endpoint and a small route registry. It computes an order's total in cents including regional tax, and returns the order or a 404 error from an in-memory order table.",
+     "provides": [
+      "get(path): decorator that stores the handler in ROUTES under (\"GET\", path)",
+      "order_total_cents(cart, region): int, subtotal plus tax rounded to cents",
+      "GET /api/orders/<order_id>: get_order returns order id, total_cents and currency, or 404 error"
+     ],
+     "external": []
+    }
+   ],
+   "lines": 29,
+   "languages": [
+    "python"
+   ],
+   "coverage": {
+    "reviewed": 29,
+    "deferred": 0,
+    "missing": 0
+   },
+   "confirmed": {
+    "high": 1,
+    "medium": 1,
+    "low": 0,
+    "info": 0
+   },
+   "open": 0,
+   "state": "high"
+  },
+  {
+   "id": "pricing",
+   "files": [
+    {
+     "path": "pricing/tax.py",
+     "lines": 9,
+     "lang": "python",
+     "units": [
+      "U002"
+     ],
+     "purpose": "Holds a built-in table of sales tax rates, in percent, for four region codes (CA, NY, TX, OR). Looks up a region's rate case-insensitively and returns 0.0 for any unknown code.",
+     "provides": [
+      "tax_rate(region: str): float - sales tax in percent for the region code, 0.0 if unknown"
+     ],
+     "external": []
+    }
+   ],
+   "lines": 9,
+   "languages": [
+    "python"
+   ],
+   "coverage": {
+    "reviewed": 9,
+    "deferred": 0,
+    "missing": 0
+   },
+   "confirmed": {
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 0
+   },
+   "open": 0,
+   "state": "low"
+  },
+  {
+   "id": "shop",
+   "files": [
+    {
+     "path": "shop/cart.py",
+     "lines": 52,
+     "lang": "python",
+     "units": [
+      "U003"
+     ],
+     "purpose": "In-memory shopping cart: holds items with SKU, price and quantity, merges repeated SKUs, computes subtotal, applies a percentage coupon, pages items, checks coupon expiry and computes partial refunds.",
+     "provides": [
+      "Item(sku, price_cents, quantity=1): dataclass for one cart line",
+      "Cart.add(item): None, merges quantity into an existing SKU or appends",
+      "Cart.subtotal_cents(): int, sum of price times quantity",
+      "Cart.apply_coupon(): int, lowers item prices by coupon_percent and returns the new subtotal",
+      "Cart.page(number, size=10): list of Item, 1-based page slice",
+      "coupon_valid_today(expires_on, now=None): bool, true while today's date is before expires_on",
+      "refund_cents(paid_cents, returned, bought): int, prorated refund in cents"
+     ],
+     "external": []
+    }
+   ],
+   "lines": 52,
+   "languages": [
+    "python"
+   ],
+   "coverage": {
+    "reviewed": 52,
+    "deferred": 0,
+    "missing": 0
+   },
+   "confirmed": {
+    "high": 1,
+    "medium": 4,
+    "low": 0,
+    "info": 0
+   },
+   "open": 0,
+   "state": "high"
+  },
+  {
+   "id": "web",
+   "files": [
+    {
+     "path": "web/orders.js",
+     "lines": 8,
+     "lang": "javascript",
+     "units": [
+      "U004"
+     ],
+     "purpose": "Fetches one order from the shop API and returns its total as a currency-prefixed string, such as \"USD 12.50\". Throws if the API response is not OK.",
+     "provides": [
+      "loadOrderTotal(orderId): Promise<string> - formatted order total"
+     ],
+     "external": [
+      {
+       "kind": "http",
+       "name": "orders API"
+      }
+     ]
+    },
+    {
+     "path": "web/session.js",
+     "lines": 32,
+     "lang": "javascript",
+     "units": [
+      "U004"
+     ],
+     "purpose": "Browser session helpers: signs a user in or out, keeps the auth token in localStorage, caches each user's orders in memory, checks for admin role and formats cent amounts as currency.",
+     "provides": [
+      "signIn(api, email, password): Promise<user> - posts credentials, stores token, sets current user",
+      "signOut(api): void - posts sign-out, clears token and current user",
+      "loadOrders(api, userId): Promise<orders> - fetches a user's orders, cached per user",
+      "isAdmin(user): boolean - true for role admin or a level above \"5\"",
+      "formatPrice(cents, locale, currency): string - formats cents as a currency amount"
+     ],
+     "external": [
+      {
+       "kind": "http",
+       "name": "auth API"
+      },
+      {
+       "kind": "http",
+       "name": "users orders API"
+      },
+      {
+       "kind": "other",
+       "name": "localStorage token"
+      }
+     ]
+    }
+   ],
+   "lines": 40,
+   "languages": [
+    "javascript"
+   ],
+   "coverage": {
+    "reviewed": 40,
+    "deferred": 0,
+    "missing": 0
+   },
+   "confirmed": {
+    "high": 0,
+    "medium": 3,
+    "low": 2,
+    "info": 0
+   },
+   "open": 0,
+   "state": "medium"
+  }
+ ],
+ "edges": [
+  {
+   "from": "api",
+   "to": "pricing",
+   "kind": "code",
+   "symbols": [
+    "tax_rate"
+   ],
+   "files": [
+    "api/orders.py -> pricing/tax.py"
+   ],
+   "weight": 1,
+   "confidence": "symbol-match"
+  },
+  {
+   "from": "api",
+   "to": "shop",
+   "kind": "code",
+   "symbols": [
+    "Cart",
+    "subtotal_cents"
+   ],
+   "files": [
+    "api/orders.py -> shop/cart.py"
+   ],
+   "weight": 2,
+   "confidence": "symbol-match"
+  },
+  {
+   "from": "web",
+   "to": "api",
+   "kind": "http",
+   "prefix": "/api/orders",
+   "client": [
+    "web/orders.js:4 /api/orders/${encodeURIComponent(orderId)}"
+   ],
+   "server": [
+    "api/orders.py:23 /api/orders/<order_id>"
+   ],
+   "weight": 1,
+   "confidence": "pattern"
+  }
+ ],
+ "specs": [],
+ "external": [
+  {
+   "kind": "http",
+   "name": "auth API",
+   "used_by": [
+    "web/session.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "orders API",
+   "used_by": [
+    "web/orders.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "users orders API",
+   "used_by": [
+    "web/session.js"
+   ]
+  },
+  {
+   "kind": "other",
+   "name": "localStorage token",
+   "used_by": [
+    "web/session.js"
+   ]
+  }
+ ],
+ "defects": [
+  {
+   "id": "U001-01",
+   "severity": "high",
+   "verdict": "confirmed",
+   "module": "api",
+   "file": "api/orders.py",
+   "line": 20,
+   "title": "order_total_cents treats the tax rate (a percentage) as a fraction, multiplying the subtotal by 8.25 instead of 1.0725 for California",
+   "path": [
+    "api",
+    "pricing"
+   ]
+  },
+  {
+   "id": "U003-01",
+   "severity": "high",
+   "verdict": "confirmed",
+   "module": "shop",
+   "file": "shop/cart.py",
+   "line": 34,
+   "title": "apply_coupon discounts again on every call because it never checks coupon_applied, and it permanently rewrites item prices",
+   "path": [
+    "shop",
+    "api"
+   ]
+  },
+  {
+   "id": "C001-01",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "web",
+   "file": "web/orders.js",
+   "line": 7,
+   "title": "Client reads `order.total` as a decimal amount, but the server sends `total_cents` as integer cents, so every successful order load throws.",
+   "path": [
+    "web",
+    "api"
+   ]
+  },
+  {
+   "id": "U001-02",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "api",
+   "file": "api/orders.py",
+   "line": 28,
+   "title": "GET /api/orders response field total_cents does not match the frontend, which reads order.total and formats it as a decimal amount",
+   "path": [
+    "web",
+    "api"
+   ]
+  },
+  {
+   "id": "U003-02",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "shop",
+   "file": "shop/cart.py",
+   "line": 40,
+   "title": "page() treats the documented 1-based page number as 0-based, skipping the first page of items",
+   "path": [
+    "shop"
+   ]
+  },
+  {
+   "id": "U003-03",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "shop",
+   "file": "shop/cart.py",
+   "line": 47,
+   "title": "coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=)",
+   "path": [
+    "shop"
+   ]
+  },
+  {
+   "id": "U003-04",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "shop",
+   "file": "shop/cart.py",
+   "line": 46,
+   "title": "coupon_valid_today uses the server's local time (datetime.now()) instead of UTC, the shop's stated time zone",
+   "path": [
+    "shop"
+   ]
+  },
+  {
+   "id": "U003-05",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "shop",
+   "file": "shop/cart.py",
+   "line": 52,
+   "title": "refund_cents can refund more than was paid and crashes when bought is 0",
+   "path": [
+    "shop"
+   ]
+  },
+  {
+   "id": "U004-02",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "web",
+   "file": "web/session.js",
+   "line": 13,
+   "title": "signOut does not clear the module-level orders cache, so one user's orders stay in memory and are served after sign-out or account switch",
+   "path": [
+    "web"
+   ]
+  },
+  {
+   "id": "U004-04",
+   "severity": "medium",
+   "verdict": "confirmed",
+   "module": "web",
+   "file": "web/session.js",
+   "line": 31,
+   "title": "formatPrice always divides by 100, which is wrong for currencies without two minor digits (JPY, KRW, KWD, BHD)",
+   "path": [
+    "api",
+    "web"
+   ]
+  },
+  {
+   "id": "U002-02",
+   "severity": "low",
+   "verdict": "confirmed",
+   "module": "pricing",
+   "file": "pricing/tax.py",
+   "line": 9,
+   "title": "Unknown or malformed region silently gets 0% tax instead of being rejected",
+   "path": [
+    "api",
+    "pricing"
+   ]
+  },
+  {
+   "id": "U004-03",
+   "severity": "low",
+   "verdict": "confirmed",
+   "module": "web",
+   "file": "web/session.js",
+   "line": 27,
+   "title": "isAdmin compares level against the string \"5\", which becomes a lexicographic comparison when level is a string",
+   "path": [
+    "web"
+   ]
+  },
+  {
+   "id": "U004-05",
+   "severity": "low",
+   "verdict": "confirmed",
+   "module": "web",
+   "file": "web/session.js",
+   "line": 14,
+   "title": "signOut fires the server sign-out without awaiting or handling it, so a failed sign-out is silent and the server session may stay valid",
+   "path": [
+    "web"
+   ]
+  }
+ ],
+ "summaries": {
+  "files_with_summary": 5,
+  "files": 5
+ },
+ "limits": [
+  "Code edges come from a textual symbol scan: a file that uses a name defined in another file (names defined in more than 3 places are left out). Dynamic calls, dependency injection, reflection, plugins and names built at run time are missed; a common name can match wrongly.",
+  "HTTP edges come from route and client-call patterns of common frameworks, matched by path prefix. Generated clients, gRPC stubs and message queues are found only through spec files or the summaries.",
+  "External systems (databases, queues, other services, environment variables) come only from the agents' summaries, so they are as complete as those summaries.",
+  "The map covers the files of the plan. Plan with --level full for the whole project."
+ ]
+}

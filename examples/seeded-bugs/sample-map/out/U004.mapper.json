@@ -1,0 +1,31 @@
+{
+  "unit": "U004",
+  "summary": [
+    {
+      "file": "web/orders.js",
+      "purpose": "Fetches one order from the shop API and returns its total as a currency-prefixed string, such as \"USD 12.50\". Throws if the API response is not OK.",
+      "provides": [
+        "loadOrderTotal(orderId): Promise<string> - formatted order total"
+      ],
+      "external": [
+        {"kind": "http", "name": "orders API"}
+      ]
+    },
+    {
+      "file": "web/session.js",
+      "purpose": "Browser session helpers: signs a user in or out, keeps the auth token in localStorage, caches each user's orders in memory, checks for admin role and formats cent amounts as currency.",
+      "provides": [
+        "signIn(api, email, password): Promise<user> - posts credentials, stores token, sets current user",
+        "signOut(api): void - posts sign-out, clears token and current user",
+        "loadOrders(api, userId): Promise<orders> - fetches a user's orders, cached per user",
+        "isAdmin(user): boolean - true for role admin or a level above \"5\"",
+        "formatPrice(cents, locale, currency): string - formats cents as a currency amount"
+      ],
+      "external": [
+        {"kind": "http", "name": "auth API"},
+        {"kind": "http", "name": "users orders API"},
+        {"kind": "other", "name": "localStorage token"}
+      ]
+    }
+  ]
+}

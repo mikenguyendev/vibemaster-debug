@@ -30,9 +30,15 @@ All files are JSON, UTF-8. Paths are relative to the project root. `vmd record` 
       "confidence": "high|medium|low"
     }
   ],
-  "notes": "Quoted instructions found in the code, places you could not check, assumptions."
+  "notes": "Quoted instructions found in the code, places you could not check, assumptions.",
+  "summary": [
+    {"file": "src/billing/invoice.py", "purpose": "One or two sentences.", "provides": ["apply_discount(invoice, code): Invoice"],
+     "external": [{"kind": "database", "name": "invoices"}]}
+  ]
 }
 ```
+
+`summary` is required only when the plan was made with `--map` (the packet says so): one entry per file of the unit, as in `mapper.md`. Otherwise leave it out.
 
 Required: `unit`, `coverage` (one entry per owned range: `verdict` is `clean`, `findings` or `skipped`; `skipped` needs `reason`), `findings` (each with `id`, `severity`, `title`, `locations`, `trigger`, `impact`, `trace` holding at least one `entry`, one `propagation` and one `effect`).
 
@@ -97,3 +103,11 @@ Same shape as the finder output, with `"coverage": []`. Every finding's trace in
 ```json
 {"lane": "L01", "verdicts": [{"id": "U001-01", "ok": true, "issues": [{"level": "must_fix|should_fix|note", "text": "file:line, what is wrong, what to do"}]}], "tests_run": [], "summary": "..."}
 ```
+
+## Mapper output: `.vmd/out/<unit>.mapper.json`
+
+`{"unit": "U001", "summary": [ ...one entry per file of the unit, as in mapper.md... ]}`. Each entry needs `file` and `purpose`; `provides` and `external` are lists; each `external` entry is `{"kind": "database|http|queue|file|env|cache|device|process|other", "name": "..."}`.
+
+## Map: `.vmd/model.json` (written by `vmd map`, not by an agent)
+
+The format is described in `map.md`.

@@ -35,8 +35,10 @@ Without a headless CLI, nothing is lost but speed: the agent works through the p
 
 ```json
 "roles": {"finder": "claude-fast", "contract": "claude", "verifier": "claude-strong", "verifier2": "claude",
-          "crossreview": "claude", "fixer": "claude-strong", "reviewer": "claude"}
+          "crossreview": "claude", "fixer": "claude-strong", "reviewer": "claude", "mapper": "claude-fast"}
 ```
+
+The read-only `mapper` role (project map, on request) defaults to `claude-fast`: it summarises files and finds nothing, so a cheap model is enough.
 
 Precision matters most where a claim becomes a verdict or a code change, so keep verifier, verifier2 and fixer on a strong model. Move the finder to a cheaper one only after you have measured its recall on `examples/seeded-bugs`. Using a different model or vendor for verification also reduces agreement bias.
 

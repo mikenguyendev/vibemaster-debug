@@ -6,7 +6,7 @@
 
 > Your AI wrote 20,000 lines this weekend. Who read them?
 
-**New in 0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
+**New in 0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
 
 ---
 
@@ -31,6 +31,7 @@ VibeMaster Debug turns "please review my code" into a process with proof at ever
 | **Verify (blind)** | A second agent, in a fresh context, sees only the claim, not the finder's reasoning, and confirms or rejects it from the code. **Medium and high bugs need a test that the verifier ran and saw fail on today's code.** Bugs no unit test can show (races, queues, third-party services, native UI) are confirmed with a PoC, a trace or a static proof, **and a second blind verifier must agree**. | Hallucinated and "maybe" bugs are rejected before you read them, and serious bugs are not thrown away just because they are hard to test. |
 | **Fix** | Only the bugs you choose. Regression test first, smallest root-cause fix, one commit or patch per bug. Lanes touch disjoint files so they can run in parallel. An independent reviewer checks each lane. | Every fix comes with a test that was red before and green after. |
 | **Cross-review until dry** | Reviews the fixes themselves, round after round, until a round finds nothing new. | Catches the bugs your bug fixes introduced. |
+| **Map (on request)** | Draws the project: modules, code dependencies, HTTP calls, databases and services it talks to, coverage, and each verified defect with the modules it crosses. | Built by the script from the ledger, the code and the verified findings, not drawn from a model's memory. |
 
 ## Evidence
 
@@ -122,10 +123,43 @@ vmd run --role verifier2                  # second blind opinion for bugs proven
 vmd merge                                  # .vmd/REPORT.md and .vmd/findings.json
 vmd spend                                  # tokens and USD the agents reported, per role, per 1,000 lines
 vmd lanes --severity high,medium           # fix lanes with disjoint files
+vmd run --role mapper                      # on request: a short summary of each file (cheap model)
+vmd map                                    # on request: .vmd/MAP.md (Mermaid), model.json, map.dot
 vmd crossreview --since <commit>           # review areas for the next round
 ```
 
 `vmd` = `python3 skills/vibemaster-debug/scripts/vmd.py`. Without a headless agent CLI, the agent works through the same packets one by one in its own session (`vmd packet U001 --role finder`).
+
+## Project map (on request)
+
+After a sweep, VibeMaster Debug knows every file, what uses what, which pages call which API, and where each proven bug sits. Ask for a map and it draws all of that, only when you ask:
+
+- "Draw a map of this project with vibemaster-debug."
+- "Plan with --map, sweep, then show me the project map with the bugs on it."
+
+`vmd map` asks no model. It reads the plan, the ledger, the code (symbol scan and route patterns), the verified findings and short per-file summaries, and writes `.vmd/MAP.md` (a Mermaid diagram plus tables), `.vmd/model.json` (the same map as data, for any diagram tool or skill) and `.vmd/map.dot` (Graphviz). The summaries come from the finders during the sweep (`vmd plan --map`) or from a cheap read-only pass afterwards (`vmd run --role mapper`). The map of the seeded example:
+
+```mermaid
+flowchart LR
+  m0["api<br/>1 file, 29 lines<br/>2 defects (1 high)"]
+  m1["pricing<br/>1 file, 9 lines<br/>1 defect"]
+  m2["shop<br/>1 file, 52 lines<br/>5 defects (1 high)"]
+  m3["web<br/>2 files, 40 lines<br/>5 defects"]
+  m0 -->|"tax_rate"| m1
+  m0 -->|"Cart, subtotal_cents"| m2
+  m3 -. "HTTP /api/orders" .-> m0
+  classDef high fill:#f8d7da,stroke:#b02a37,color:#111
+  classDef medium fill:#ffe8cc,stroke:#c76b00,color:#111
+  classDef low fill:#fff3bf,stroke:#8f7500,color:#111
+  classDef clean fill:#d3f9d8,stroke:#2b8a3e,color:#111
+  classDef unreviewed fill:#e9ecef,stroke:#868e96,color:#111
+  class m0 high
+  class m1 low
+  class m2 high
+  class m3 medium
+```
+
+Red, orange, yellow: the worst confirmed defect in the module. Green: every line reviewed, nothing confirmed. Grey: not fully reviewed. Solid arrows: code dependencies; dotted: HTTP calls. Limits: edges come from a textual scan, not a compiler, so dynamic calls and dependency injection are missed; queues and gRPC need spec files. Full example: [examples/seeded-bugs/sample-map/](examples/seeded-bugs/sample-map/). Format: [references/map.md](skills/vibemaster-debug/references/map.md).
 
 ## Levels
 

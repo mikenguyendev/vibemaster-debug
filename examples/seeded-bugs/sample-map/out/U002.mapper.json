@@ -1,0 +1,11 @@
+{
+  "unit": "U002",
+  "summary": [
+    {
+      "file": "pricing/tax.py",
+      "purpose": "Holds a built-in table of sales tax rates, in percent, for four region codes (CA, NY, TX, OR). Looks up a region's rate case-insensitively and returns 0.0 for any unknown code.",
+      "provides": ["tax_rate(region: str): float - sales tax in percent for the region code, 0.0 if unknown"],
+      "external": []
+    }
+  ]
+}

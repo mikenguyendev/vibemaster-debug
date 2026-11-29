@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- **Project map, on request:** `vmd map` draws the project from what the sweep knows, without asking any model: modules (directories, depth automatic or `--depth N`), code dependencies from the symbol scan, HTTP calls between client and server by path prefix, spec files, external systems, coverage per module, and every verified defect with the modules its trace crosses. Outputs: `.vmd/MAP.md` (Mermaid diagram and tables), `.vmd/model.json` (format `vibemaster-debug.map` version 1, for any diagram tool or skill), `.vmd/map.dot` (Graphviz). Works on a plan alone (structure only, grey) as well as after a sweep.
+- **What each file does:** new read-only role `mapper` (`vmd run --role mapper`, `claude-fast` by default) writes a short summary per file: purpose, what it provides, what it talks to outside the code (databases, services, queues, files, environment variables, devices). Or plan with `--map` and the finders write the same summaries during the sweep. Summaries are validated like any other output.
+- Example: `examples/seeded-bugs/sample-map/`, the map of the sample run (mapper on Haiku: USD 0.025 for 4 units); the README shows its diagram.
+- The skill builds a map only when the user asks; `references/map.md` gives the steps, the format and the limits.
+
 ## 0.3.1
 
 - Author: Mike Nguyen (licence, plugin and marketplace manifests, README). No change to the skill or the driver.
