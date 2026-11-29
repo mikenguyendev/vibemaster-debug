@@ -1,0 +1,2665 @@
+{
+ "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "VibeMaster Debug",
+     "version": "0.5.0",
+     "semanticVersion": "0.5.0",
+     "informationUri": "https://github.com/mikenguyendev/vibemaster-debug",
+     "rules": [
+      {
+       "id": "vmd/concurrency",
+       "name": "concurrency",
+       "shortDescription": {
+        "text": "Race or concurrency error"
+       },
+       "fullDescription": {
+        "text": "Race or concurrency error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "concurrency"
+        ]
+       }
+      },
+      {
+       "id": "vmd/config",
+       "name": "config",
+       "shortDescription": {
+        "text": "Configuration error"
+       },
+       "fullDescription": {
+        "text": "Configuration error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "config"
+        ]
+       }
+      },
+      {
+       "id": "vmd/crash",
+       "name": "crash",
+       "shortDescription": {
+        "text": "Crash"
+       },
+       "fullDescription": {
+        "text": "Crash, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "crash"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_corruption",
+       "name": "data_corruption",
+       "shortDescription": {
+        "text": "Data corruption"
+       },
+       "fullDescription": {
+        "text": "Data corruption, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_corruption"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_loss",
+       "name": "data_loss",
+       "shortDescription": {
+        "text": "Data loss"
+       },
+       "fullDescription": {
+        "text": "Data loss, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_loss"
+        ]
+       }
+      },
+      {
+       "id": "vmd/docs",
+       "name": "docs",
+       "shortDescription": {
+        "text": "Documentation contradicts the code"
+       },
+       "fullDescription": {
+        "text": "Documentation contradicts the code, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "docs"
+        ]
+       }
+      },
+      {
+       "id": "vmd/i18n",
+       "name": "i18n",
+       "shortDescription": {
+        "text": "Internationalisation defect"
+       },
+       "fullDescription": {
+        "text": "Internationalisation defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "i18n"
+        ]
+       }
+      },
+      {
+       "id": "vmd/logic",
+       "name": "logic",
+       "shortDescription": {
+        "text": "Logic error"
+       },
+       "fullDescription": {
+        "text": "Logic error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "logic"
+        ]
+       }
+      },
+      {
+       "id": "vmd/security",
+       "name": "security",
+       "shortDescription": {
+        "text": "Security defect"
+       },
+       "fullDescription": {
+        "text": "Security defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "security"
+        ]
+       }
+      },
+      {
+       "id": "vmd/state",
+       "name": "state",
+       "shortDescription": {
+        "text": "Wrong state handling"
+       },
+       "fullDescription": {
+        "text": "Wrong state handling, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "state"
+        ]
+       }
+      },
+      {
+       "id": "vmd/test_defect",
+       "name": "test_defect",
+       "shortDescription": {
+        "text": "Defect in a test"
+       },
+       "fullDescription": {
+        "text": "Defect in a test, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "test_defect"
+        ]
+       }
+      },
+      {
+       "id": "vmd/timezone",
+       "name": "timezone",
+       "shortDescription": {
+        "text": "Time zone or clock error"
+       },
+       "fullDescription": {
+        "text": "Time zone or clock error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "timezone"
+        ]
+       }
+      },
+      {
+       "id": "vmd/uiux",
+       "name": "uiux",
+       "shortDescription": {
+        "text": "User interface defect"
+       },
+       "fullDescription": {
+        "text": "User interface defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "uiux"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "automationDetails": {
+    "id": "vibemaster-debug/"
+   },
+   "columnKind": "unicodeCodePoints",
+   "results": [
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "next(bar) on a tty progress bar never advances pos, so the bar stays at 0%. Trigger: Inside a `with click.progressbar(items) as bar:` block on an interactive terminal (isatty True), the caller advances the bar with `next(bar)` instead of a for loop, e.g. `while True: try: item = next(bar) except StopIteration: break`. Every call to next(bar) runs the body of the loop only once per item.. Impact: The displayed bar and bar.pos/bar.pct stay at 0 for the whole manual loop (finished is never set by that loop), so the user sees no progress even though all items are processed. No exception and no data loss; only the progress display is wrong. The existing test test_progressbar_is_iterator (tests/test_termui.py:238-250) only asserts that no exception occurs, so it does not catch this."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 134
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 377
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "8a74d7b057b6cc4293fa1f92de0d86ff8046e597"
+     },
+     "properties": {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "ProgressBar.__next__ (src/click/_termui_impl.py:134-140) returns next(iter(self)). __iter__ (line 128-132) builds a new self.generator() on every call. On a tty, generator() (line 377 ff.) yields rv and only then calls self.update(1). That generator is dropped after its first yield, so update(1) never runs, and _completed_intervals and pos stay 0 for every item. Each next() call also calls render_progress twice (in __iter__ and at line 373), so the bar is redrawn at 0% for each item. One part of the stated impact is wrong. The finder says finished is never set. In fact the final next() that raises StopIteration creates one more generator whose for loop finds self.iter empty, so it runs self.finish() and render_progress(). finished becomes True and pct reads 1.0 at the end. So the bar shows 0% for the whole loop, then jumps to 100% when the loop ends. bar.pos stays 0 throughout (it is still 0 after the loop). render_finish (line 142-149) has nothing to flush because _completed_intervals is 0. My red test confirms this: 10 items were consumed, pos=0, finished=True. Whatever the source comment at line 135-139 promises ('does what you want'), the progress is not counted. This is display-only, with no data impact, so it stays low.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 134
+             }
+            },
+            "message": {
+             "text": "entry: __next__ calls next(iter(self)). Each call creates a new generator object via __iter__ (line 132 returns self.generator())."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 376
+             }
+            },
+            "message": {
+             "text": "propagation: The new generator takes one item from self.iter, sets current_item, renders, and yields the item at line 376. The next() call returns that item to the caller."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 377
+             }
+            },
+            "message": {
+             "text": "effect: self.update(1), which increments pos and renders, is placed after the yield. The generator is unreferenced as soon as __next__ returns, so it is closed (GeneratorExit at the yield) and line 377 never runs. pos stays 0 and finish() at line 379 is never reached by this path."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "A malformed PAGER value with an unbalanced quote makes the pager helper raise ValueError instead of falling back. Trigger: The PAGER environment variable contains an unbalanced quote, for example PAGER='less \"-R' or a Windows path with an apostrophe such as C:\\Users\\O'Brien\\less.exe, and the session is a terminal on both stdin and stdout.. Impact: get_pager_file() and echo_via_pager() raise ValueError('No closing quotation') to the caller. The code's own fallback to _nullpager is skipped, so the command fails instead of printing the text without a pager. The LESS parsing path (lines 527-532) already has this fallback, and this path does not."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 467
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "c7e1ed6ce820144e9762a763de17455d2e9ad4a4"
+     },
+     "properties": {
+      "id": "U005-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/_termui_impl.py:467 calls shlex.split(os.environ.get('PAGER','')) with no try/except, after the isatty checks at :460. An unbalanced quote raises ValueError('No closing quotation') out of _pager_contextmanager, so get_pager_file (:507) and echo_via_pager (termui.py:393) raise instead of reaching the _nullpager fallback that :481-483 uses when the pager cannot be resolved. _less_uses_raw_mode (:527-532) handles the same ValueError by falling back to whitespace splitting, which shows the intended policy. The Windows example also raises: POSIX shlex reads backslashes as escapes and the apostrophe opens a quote that never closes (test_01b). The split runs before the WIN/tempfile routing, so Windows hits it too. Low severity: the env var has to be misconfigured, and the result is a clear exception, not data loss.",
+      "unit": "U005"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 393
+             }
+            },
+            "message": {
+             "text": "entry: echo_via_pager calls get_pager_file(color=color) when the caller pages output."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 505
+             }
+            },
+            "message": {
+             "text": "propagation: get_pager_file enters _pager_contextmanager(color=color), which runs when stdin and stdout are ttys."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 467
+             }
+            },
+            "message": {
+             "text": "effect: shlex.split(os.environ.get('PAGER', '')) runs with no try/except, so an unbalanced quote raises ValueError before the fallback at lines 480-484 is reached."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "_less_uses_raw_mode reads any 'r' in an attached short-option argument as a raw-mode request. Trigger: The LESS environment variable contains an attached option argument with the letter r, such as LESS='-Pprogram' (a prompt, read as -P with the value 'program') or -tRelease, and the command is plain 'less' with no -R of its own.. Impact: The function returns True, so _pipepager sets color=True. _PagerWriter then stops stripping ANSI codes, and less without -R shows the escape sequences as literal ^[[...m text. The user is shown garbage in the pager. Only output that actually contains ANSI styling is affected."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 540
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "aea723222523d77a6a9feafb2ad558a28cd39000"
+     },
+     "properties": {
+      "id": "U005-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/_termui_impl.py:540 tests for 'r' in token[1:].casefold() for any short-option token. It does not know that less options such as -P (prompt), -t (tag), -x, -y, -b, -h, -j, -k, -o/-O, -p, -T, -z, -D and -# take the rest of the token as their argument. LESS='-Pprogram' therefore returns True (seen in the test). At :580-583, color is then set to True without injecting -R, so _PagerWriter (get_pager_file :515, color=True) passes ANSI codes through to a less that does not have -R, which shows them as escaped text. The docstring (:519-525) says the goal is to detect only real raw-mode requests, so this is a gap in the stated intent, not a design choice. Impact is limited to styled output when an unusual LESS value is set.",
+      "unit": "U005"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 577
+             }
+            },
+            "message": {
+             "text": "entry: _pipepager reads the LESS environment variable when the pager command's stem is 'less' and color is not set."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 528
+             }
+            },
+            "message": {
+             "text": "propagation: shlex.split turns LESS into tokens, and the token '-Pprogram' stays as one token starting with '-'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 540
+             }
+            },
+            "message": {
+             "text": "effect: 'r' in token[1:].casefold() matches the 'r' in 'program', so the function returns True. Line 579 then sets color=True, and _PagerWriter at line 402 stops stripping ANSI."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "_pipepager swallows any BrokenPipeError raised inside the caller's block, including errors that are not from the pager. Trigger: echo_via_pager is given a generator that raises BrokenPipeError itself, for example because it reads from or writes to a pipe or socket that closed, while the pager is still running. The pager process is still alive, so the error is not caused by the pager exiting.. Impact: The generator's exception is suppressed and echo_via_pager returns normally. The user sees a silently truncated output with no error, which is data loss that the caller cannot detect."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 597
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "0c9e1b61f386fb286995383d6e0c41706004126b"
+     },
+     "properties": {
+      "id": "U005-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "echo_via_pager consumes the caller's generator inside the get_pager_file block (termui.py:393-399), so any exception the generator raises surfaces at the yield in _pipepager (:595). The except BrokenPipeError at :597-599 then swallows it without checking whether the pager process has exited (no c.poll()). With PAGER=cat and a generator that raises BrokenPipeError after one item, echo_via_pager returns normally (seen in the test). The comment at :598 says the intent covers only the pager exiting, so a generator's own error is outside that intent. Low severity: the generator has to raise BrokenPipeError itself, which is uncommon, but when it does, the output is truncated silently.",
+      "unit": "U005"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 393
+             }
+            },
+            "message": {
+             "text": "entry: echo_via_pager consumes the caller's generator inside 'with get_pager_file(...)' and writes each chunk to the pager."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 505
+             }
+            },
+            "message": {
+             "text": "propagation: get_pager_file's yield at line 513 is inside _pipepager's yield at line 596. An exception from the body is thrown into _pipepager at that yield."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 597
+             }
+            },
+            "message": {
+             "text": "effect: 'except BrokenPipeError: pass' catches every BrokenPipeError from the body, not only a write to a pager that has exited, so the caller's error is hidden."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "Editor.edit_files lets shlex.split's ValueError escape instead of raising ClickException for a malformed editor command. Trigger: The VISUAL or EDITOR environment variable (or Editor(editor=...)) holds an unbalanced quote, for example VISUAL='vim \"'. get_editor() returns that string, and shlex.split(editor) raises ValueError('No closing quotation') before the Popen call.. Impact: Editing fails with a raw Python traceback (ValueError) instead of the ClickException that edit_files uses for every other editor failure. Callers that catch ClickException, including click's own error handling, do not catch it, so the CLI prints a traceback rather than a clean error message. No data is lost, because the temp file is cleaned up in edit()'s finally block."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 728
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/_termui_impl.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 736
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "e825ac50823e86b9db2cd64986e1fb102296c68e"
+     },
+     "properties": {
+      "id": "U006-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/_termui_impl.py:728 calls shlex.split(editor) inside a try block whose only handler is `except OSError` (line 736). shlex.split raises ValueError('No closing quotation') for an unbalanced quote, so that error escapes edit_files. Line 733 raises ClickException for a non-zero exit, and line 737 does the same for OSError, so every other editor failure becomes a ClickException. get_editor (lines 694-700) returns Editor(editor=...) or VISUAL/EDITOR unchanged, so a user's malformed env var reaches this code. Editor.edit (around line 781) calls edit_files inside try/finally, so the temp file is removed and no data is lost. Elsewhere the module catches ValueError from shlex.split for LESS (lines 527-529), so handling this case fits the existing code. Command.main (core.py:1620) only catches ClickException, so the user sees a traceback. The red test runs Editor(editor='vim \"').edit('hello') and gets a raw ValueError, not a ClickException. Low severity holds: it needs a malformed editor config, and the only effect is an unclean error. Also noticed, not part of this claim: the pager at line 467 calls shlex.split(PAGER) with no ValueError handling either.",
+      "unit": "U006"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 749
+             }
+            },
+            "message": {
+             "text": "entry: Editor.edit() is called (via click.edit) and reaches edit_files() at line 781 with the temp file name."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 716
+             }
+            },
+            "message": {
+             "text": "propagation: edit_files() calls get_editor(), which returns the raw VISUAL/EDITOR string with no validation (lines 694-700)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 736
+             }
+            },
+            "message": {
+             "text": "effect: shlex.split at line 728 raises ValueError inside the try block. The only handler is 'except OSError' (line 736), so the ValueError propagates as an uncaught exception."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/data_loss",
+     "ruleIndex": 4,
+     "level": "note",
+     "message": {
+      "text": "batch() silently drops trailing values when an envvar with nargs>1 and multiple=True has a token count that is not a multiple of nargs. Trigger: An option is declared with nargs=2, multiple=True and envvar=\"PAIRS\". The environment sets PAIRS=\"a b c\" (3 tokens, one short of a full pair). Running the command without --pair on the command line.. Impact: The value 'c' is silently discarded and the command runs with pair == (('a', 'b'),). The same token count given on the command line raises \"Option '--pair' requires 2 arguments.\" so the envvar path disagrees with the CLI path and a misconfigured environment is not reported. With 4 tokens the output is (('a', 'b'), ('c', 'd')), so the truncation depends on the count of tokens."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 147
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3797
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "18cb445ddd8a8fa53650955cab3654ddf9144b23"
+     },
+     "properties": {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "batch() at src/click/core.py:147 is zip(*repeat(iter(it), n), strict=False), which drops an incomplete final group. Option.value_from_envvar (core.py:~3793-3797) calls it for multiple=True, nargs!=1 with no length check. Observed: PAIRS='a b c' -> exit 0, pair == (('a', 'b'),); PAIRS='a b c d' -> (('a','b'),('c','d')); the same shortage on the command line ('--pair a b --pair c') exits 2 with \"Option '--pair' requires 2 arguments.\" Low severity is right: misconfigured environment edge case, value silently ignored rather than reported.",
+      "unit": "U008"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3768
+             }
+            },
+            "message": {
+             "text": "entry: Option.value_from_envvar reads the environment variable through resolve_envvar_value (PAIRS=\"a b c\")."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3795
+             }
+            },
+            "message": {
+             "text": "propagation: For a multiple option with nargs != 1, the value is split with split_envvar_value into ['a','b','c'] and then passed to batch(multi_rv, self.nargs) with nargs=2."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 148
+             }
+            },
+            "message": {
+             "text": "effect: batch uses list(zip(*repeat(iter(iterable), 2), strict=False)); the zip stops at the short final group, so ('c',) is dropped and the result is [('a','b')]. No error or warning is raised."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "Nested chain-mode error message contains a double space before the group name. Trigger: A MultiCommand in chain mode (chain=True) whose source (MultiCommand.sources) returns a Group for a subcommand name, which is the error path taken from get_command.. Impact: The user-visible RuntimeError text reads \"...as subcommand to another group  'name' that is in chain mode...\" with two spaces. This is a cosmetic wording fault in an error message; behaviour is otherwise correct."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 93
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 95
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "a2c446b75dc45b302085ef294cc5c4dec4b2cfc4"
+     },
+     "properties": {
+      "id": "U008-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "core.py:94 ends with 'another group ' and core.py:95 starts with ' {base_command.name!r}', producing two spaces. The register=False branch is reached from CommandCollection.get_command (core.py:2207), iterating CommandCollection.sources (the claim says MultiCommand.sources; the class here is CommandCollection, core.py:2164). Observed message: \"Found the group 'inner' as subcommand to another group  'cc' that is in chain mode. This is not supported.\" Cosmetic only.",
+      "unit": "U008"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2195
+             }
+            },
+            "message": {
+             "text": "entry: MultiCommand.get_command iterates self.sources when the name is not in self.commands."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2207
+             }
+            },
+            "message": {
+             "text": "propagation: For a chain-mode group, a source-provided command that is a Group is passed to _check_nested_chain(self, cmd_name, rv) with register=False."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 94
+             }
+            },
+            "message": {
+             "text": "effect: The else-branch builds the message with the literal \"another group \" (line 94, trailing space) followed by the f-string \" {base_command.name!r}\" (line 95, leading space), producing a double space in the RuntimeError text."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "Context.__exit__ leaves the context on the thread-local stack when a close callback raises. Trigger: A context is used as `with ctx:` and a callback registered with call_on_close() or with_resource() raises when the outermost exit runs (for example a file flush failing on close). Reproduced: a Context with call_on_close(lambda: raise RuntimeError) used in `with ctx: pass` raises RuntimeError, and afterwards get_current_context(silent=True) is still ctx, with ctx._depth back to 0.. Impact: pop_context() is skipped, so the context stays on the thread-local stack after the failure. Code that reads the current context then sees a stale one. For example globals.resolve_color_default() reads ctx.color, so later echo/style and error-rendering decisions in a host application can follow the failed command's color setting. Each failed run in the same thread leaves one more entry on the stack. Standalone CLI runs normally exit after the exception, so the practical effect is limited to embedded use (main(standalone_mode=False), tests, long-running hosts)."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 590
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 591
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "9f952034e75da1d9fc1d4c9a72712c1798c1b798"
+     },
+     "properties": {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/core.py:587-591: Context.__exit__ calls self._close_with_exception_info() (core.py:590) with no try/finally, then pop_context() (core.py:591). _close_with_exception_info runs self._exit_stack.__exit__ (core.py:734), which re-raises when a call_on_close/with_resource callback raises, so pop_context() is skipped and the context stays on _local.stack (globals.py:44-50). Also, in that case self._exit_stack = ExitStack() (core.py:736) is skipped, but the ExitStack has already popped its callbacks, so that part has no visible effect. Reached in real use through Command.main(standalone_mode=False) (core.py:1582 `with self.make_context(...) as ctx`): a command that registers a close callback that raises leaves its context as get_current_context(silent=True). resolve_color_default (globals.py:53-67) then reads the stale ctx.color. Low is right: no data at risk; it only matters for embedded/test/long-running use in the same thread. Both tests below fail on current code.",
+      "unit": "U009"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 704
+             }
+            },
+            "message": {
+             "text": "entry: call_on_close() registers a teardown callback on the context's exit stack; a callback that raises during teardown is the trigger."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 590
+             }
+            },
+            "message": {
+             "text": "propagation: Context.__exit__ at depth 0 calls _close_with_exception_info(), which runs the exit stack; the callback's exception propagates out of this call."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 591
+             }
+            },
+            "message": {
+             "text": "effect: pop_context() is a plain statement after that call with no try/finally, so it is never reached and the context is not removed from the stack (src/click/globals.py:49-50 pops only when called)."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "Command.get_help_option caches the help option across contexts, so a shared command ignores the help_option_names of a later parent group. Trigger: One Command object is added to two groups whose context_settings set different help_option_names (for example group A keeps the default --help and group B sets [\"-h\"]). The first invocation of the command under either group creates and caches self._help_option with that group's names. A later invocation under the other group then reuses the cached option.. Impact: The configured help flag of the second group is not honoured. Running `<group B> sub -h` fails with 'No such option: -h' (exit code 2) when group A was invoked first. If group B was invoked first, `<group A> sub --help` is rejected in the same way. No data is lost, but the CLI's help-flag configuration is silently wrong for whichever group runs second, and its behaviour depends on invocation order within one process."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1229
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1238
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1248
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "44749d01499ea28e7903dec7bf4bfd5440dc1d9a"
+     },
+     "properties": {
+      "id": "U011-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "Command.get_help_option computes help_option_names from the current ctx (src/click/core.py:1229, via get_help_option_names at core.py:1200-1213 which reads ctx.help_option_names), but only builds the Option when self._help_option is None (core.py:1238) and then returns the cached object forever (core.py:1246-1248). _help_option is per Command instance (core.py:1098), not per context, so a Command added to two groups whose context_settings differ in help_option_names keeps the names from whichever context first asked. Reproduced: shared `sub` under group A (default --help) then group B (help_option_names=['-h']); `A sub --help` exits 0, then `B sub -h` exits 2 (No such option: -h). The caching comment (core.py:1234-1237) explains why caching exists (object identity for iter_params_for_processing) but not why it should ignore later contexts, so it is not an intended behaviour. Low is right: sharing one command object between differently configured groups is an uncommon setup, the effect is a wrong help flag only, no data impact.",
+      "unit": "U011"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2075
+             }
+            },
+            "message": {
+             "text": "entry: Group.invoke creates the subcommand context with make_context(parent=ctx). The parent group's context may carry help_option_names=[\"-h\"] from its context_settings."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 482
+             }
+            },
+            "message": {
+             "text": "propagation: The child Context takes help_option_names from parent.help_option_names, so the sub-context for the second group expects [\"-h\"]."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1229
+             }
+            },
+            "message": {
+             "text": "propagation: get_help_option calls get_help_option_names(ctx), which computes the names for this context (here [\"-h\"]). This result is only used when no option is cached yet."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1238
+             }
+            },
+            "message": {
+             "text": "effect: self._help_option is already set from an earlier invocation under the other group, so the freshly computed names are discarded and the check is skipped."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1248
+             }
+            },
+            "message": {
+             "text": "effect: The stale cached option (built with --help) is returned. get_params (line 1128) and make_parser (line 1250) therefore register only --help, and -h is rejected by the parser."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Group constructor accepts a nested group in chain mode, bypassing the guard that add_command enforces. Trigger: Group('outer', chain=True, commands=[inner]) where inner is a Group. __init__ stores the commands without calling _check_nested_chain, which add_command calls. The application starts with no error.. Impact: The unsupported configuration is only detected at invocation time, and then with a misleading error. Observed with a scratch probe: 'outer inner sub --n 2 other' exits with code 2 and 'Error: No such option --n', because the chain loop hands the nested group's leftover tokens to the parent. The same tree built with add_command raises RuntimeError at definition time. The nested group does work when no further chain command follows it (exit 0, 'sub ran'), so the bug is a missing early error, not a failure in every case."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1774
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1833
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "80f8d19e04d2f087284c7b07872abc2ed8eb2faa"
+     },
+     "properties": {
+      "id": "U013-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "Group.__init__ (src/click/core.py:1768-1774) stores the `commands` sequence or dict straight into self.commands. It never calls _check_nested_chain (core.py:81-98), which add_command calls at core.py:1833. Group.get_command (core.py:1982) does not check either. Only CommandCollection.get_command checks at lookup time (core.py:2206-2207). So Group('outer', chain=True, commands=[some_group]) builds without error, while the same tree built with add_command raises RuntimeError. I did not re-run the finder's runtime symptom ('No such option --n'). It is plausible because chain mode hands leftover args back to the parent loop. The impact is a missing early error on an unsupported configuration that is built through the constructor, so low is right.",
+      "unit": "U013"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1753
+             }
+            },
+            "message": {
+             "text": "entry: Group.__init__ is called with chain=True and commands containing a Group instance."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1774
+             }
+            },
+            "message": {
+             "text": "propagation: self.commands = commands stores the mapping with no call to _check_nested_chain (the only check in __init__ is for Argument params, lines 1801-1806)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2103
+             }
+            },
+            "message": {
+             "text": "effect: In the chain loop (while args at 2092), the nested group's make_context leaves its subcommand's options in sub_ctx.args; args, sub_ctx.args = sub_ctx.args, [] hands them to the parent, which then rejects them as parent options ('No such option'). The configuration is not rejected up front."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "Unknown-command error names the normalized token instead of the token the user typed. Trigger: A group is created with token_normalize_func=str.lower and has no command named 'bar'. The user runs `cli BAR`. The first lookup for 'BAR' returns None, so the normalization branch runs and cmd_name is overwritten with 'bar'. The second lookup also returns None, and the error is raised with the overwritten name.. Impact: The user is told \"No such command 'bar'.\" when they typed 'BAR'. The message points at a token they did not type, which makes the mistake harder to spot. No data or control flow is affected; the error still fires correctly."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 2122
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 2134
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "70f21f322ecb752df5d2aa92f4185eee2ecf1372"
+     },
+     "properties": {
+      "id": "U014-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/core.py:2122 reassigns cmd_name to the normalized token when the first lookup fails. When the second lookup at 2123 also fails, line 2134 raises NoSuchCommand(cmd_name), and src/click/exceptions.py:285 formats that normalized value as \"No such command {name!r}.\". The token the user typed is lost. No test in tests/test_normalization.py asserts the error text, and I found no comment or doc saying this is intended. Only the wording is wrong: exit code 2 and the error itself are correct, so the severity stays low (wrong wording). The red test shows a group with token_normalize_func=str.lower, given 'BAR', prints \"No such command 'bar'.\". Side note: line 2132 checks the normalized name for _split_opt, which is harmless for prefixes but also uses the overwritten value.",
+      "unit": "U014"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2071
+             }
+            },
+            "message": {
+             "text": "entry: Group.invoke (non-chain path) calls resolve_command with the user's first remaining token, 'BAR'. The chain path calls it at line 2093 the same way."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2121
+             }
+            },
+            "message": {
+             "text": "propagation: resolve_command: when the first get_command lookup returns None and ctx.token_normalize_func is set, the normalized name is computed and assigned to cmd_name unconditionally (line 2122), before knowing whether the normalized lookup will succeed."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2134
+             }
+            },
+            "message": {
+             "text": "effect: When the normalized lookup also fails and resilient_parsing is off, NoSuchCommand is raised with the overwritten cmd_name, so the message quotes the lowercased token rather than the original 'BAR'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "An explicit is_flag=False option without a default silently accepts a missing value (None) instead of raising 'requires an argument'. Trigger: A developer declares @click.option('--name', is_flag=False) with no default and no flag_value, and the user runs the command with '--name' and no following value (or with another option right after it, e.g. '--name --other'). Probe run: ['--name'] -> exit 0, name=None; ['--name', '--other'] -> exit 0, name=None, other=True.. Impact: The value-taking option silently receives None. The command continues with a None where a value was expected, so a later step (for example name.upper()) can crash far from the cause, or the program behaves as if the option was not given. Click's own convention for a value option without a flag value is to reject this with 'Option \\'--name\\' requires an argument.' (tests/test_options.py:2369-2376 pin this for an inferred option)."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3260
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3827
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "fa8a03cb13d388750fa90bef52426c05cb464a9c"
+     },
+     "properties": {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In Option._infer_flag_kind (src/click/core.py:3283-3286), the branch for an explicit is_flag=False sets needs_value = flag_value is not UNSET or self.default is UNSET. With no default, the `self.default is UNSET` part makes needs_value True even though no flag_value was given. The parser then emits FLAG_NEEDS_VALUE for a bare '--name'. Option.consume_value (core.py:3818-3826) has no prompt to fall back on, so it uses flag_activation_value, and that property returns None for a non-flag with UNSET flag_value (core.py:3248-3249). git history: before b64ea07 the rule was `flag_value is not None`, so only a given flag_value made the value optional. b64ea07 changed it to `self.default is UNSET`, and 8f30085/#3084 then added `flag_value is not UNSET or`. The docs (docs/options.md:783-785) and the changelog (CHANGES.md:362) promise an optional value only when flag_value is set. The same option without is_flag=False, or with an inferred non-flag, raises 'requires an argument' (tests/test_options.py:2369-2376). I reproduced the claim: ['--name'] gives exit 0 with name=None. Low is right: it is an edge-case declaration, and the result is a silent None, not data loss.",
+      "unit": "U018"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3182
+             }
+            },
+            "message": {
+             "text": "entry: Option.__init__ calls _infer_flag_kind(is_flag=False, flag_value=UNSET); self.default is also UNSET because no default was passed."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3260
+             }
+            },
+            "message": {
+             "text": "propagation: In _infer_flag_kind, the branch 'if is_flag is False and not needs_value' sets needs_value = flag_value is not UNSET or self.default is UNSET, which is True here, so _flag_needs_value becomes True."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/parser.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 438
+             }
+            },
+            "message": {
+             "text": "propagation: _get_value_from_state sees option.obj._flag_needs_value and, when no value token follows, emits FLAG_NEEDS_VALUE instead of raising BadOptionUsage (parser.py:454 does the same when the next token looks like an option)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3827
+             }
+            },
+            "message": {
+             "text": "effect: Option.consume_value replaces FLAG_NEEDS_VALUE with flag_activation_value, which is None for a non-flag option (core.py:3228-3230), so the value is None with source COMMANDLINE and no error is shown."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/docs",
+     "ruleIndex": 5,
+     "level": "note",
+     "message": {
+      "text": "An empty-string prompt is treated as a real prompt, although the docstring says only a non-empty string prompts. Trigger: A developer passes prompt='' (for example prompt=os.environ.get('NAME_PROMPT', '')), or passes prompt='' with prompt_required=False. Probe run: @click.option('--name', prompt='') with input 'abc' and no argument printed ': ' as the prompt, then name='abc'. The attribute cmd.params[0].prompt is ''.. Impact: The user is asked for a value with a blank prompt text. The option documentation (core.py:3057-3058) says prompting happens for True or a non-empty string, so a developer who relied on '' to mean no prompt gets an unexpected interactive prompt, which hangs or fails in non-interactive runs."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3175
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3850
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "1100ef82c1c88cf4ba32ad7eeed6781e39e3a223"
+     },
+     "properties": {
+      "id": "U018-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "The Option docstring (src/click/core.py:3056-3057) says 'If set to True or a non empty string then the user will be prompted'. But Option.__init__ (core.py:3170-3175) stores prompt='' unchanged, because only True and False are special-cased. Every prompt check then tests `self.prompt is not None`: _infer_flag_kind at core.py:3271, and consume_value at core.py:3820 and 3850. So '' prompts, with ': ' as the prompt text. I reproduced this: @click.option('--name', prompt='') with input 'abc' printed ': abc' and gave name='abc'. This code is long-standing and the error is in the docstring wording (category docs). Whether to fix the docstring or treat '' as no prompt is a small owner choice. Either way the documented contract is wrong today. Low is right.",
+      "unit": "U018"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3171
+             }
+            },
+            "message": {
+             "text": "entry: __init__ receives prompt='' which is neither True nor False, so the else branch stores prompt_text = '' (core.py:3173)."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3175
+             }
+            },
+            "message": {
+             "text": "propagation: self.prompt is set to '' rather than None, so later 'is not None' checks treat the option as prompting-enabled."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3244
+             }
+            },
+            "message": {
+             "text": "propagation: _infer_flag_kind uses 'self.prompt is not None' and so also treats '' as prompting-enabled."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3850
+             }
+            },
+            "message": {
+             "text": "effect: consume_value sees value UNSET, self.prompt is not None, and prompt_required True, so it calls prompt_for_value, which asks the user with an empty message (probe output ': abc')."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "A required DateTime argument is shown in usage and error text with optional-looking brackets, unlike a required Choice argument. Trigger: A command declares @click.argument(\"when\", type=click.DateTime(formats=[\"%Y-%m-%d\"])) with the default required=True (nargs=1, no default). The usage line and the 'Missing argument' error are built from make_metavar.. Impact: The usage line reads 'cli [%Y-%m-%d]' and the missing-argument hint reads '[%Y-%m-%d]', so a required argument looks optional. The same argument with a Choice type is rendered '{a|b}' in the same position, so the two required-argument renderings are inconsistent. Cosmetic: the argument is still enforced."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/core.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 3937
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/types.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 539
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "43261d815840e6d56ab04f971fbe3ae42085ae40"
+     },
+     "properties": {
+      "id": "U020-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "DateTime.get_metavar (src/click/types.py:539-540) always returns '[fmt|...]' with no check of param.required, while Choice.get_metavar (src/click/types.py:419-423) returns '{a|b}' for a required argument and '[a|b]' otherwise. Argument.make_metavar (src/click/core.py:3924-3941) only adds brackets when not required and passes the type's metavar through unchanged otherwise, so a required DateTime argument keeps the optional-looking square brackets. The comment at core.py:3930-3933 treats DateTime's brackets as the optional indicator, which is wrong when the argument is required. Reproduced: a required DateTime(formats=['%Y-%m-%d']) argument prints 'Usage: dt [OPTIONS] [%Y-%m-%d]' and \"Error: Missing argument '[%Y-%m-%d]'.\", while the same command with Choice(['a','b']) prints 'Usage: ch [OPTIONS] {a|b}' and \"Missing argument '{a|b}'\". Only the optional case has a test (tests/test_basic.py:670-680); none covers the required case. Required and optional DateTime arguments therefore look the same. This is cosmetic: the argument is still enforced. Note that the usage line includes [OPTIONS], so the claim's 'cli [%Y-%m-%d]' is really 'cli [OPTIONS] [%Y-%m-%d]'; the point does not change.",
+      "unit": "U020"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3965
+             }
+            },
+            "message": {
+             "text": "entry: Argument.get_usage_pieces returns [self.make_metavar(ctx)] to build the usage line; get_error_hint (3988) also goes through get_help_spec -> make_metavar."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3927
+             }
+            },
+            "message": {
+             "text": "propagation: make_metavar asks the type for its metavar: var = self.type.get_metavar(param=self, ctx=ctx)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 540
+             }
+            },
+            "message": {
+             "text": "propagation: DateTime.get_metavar returns f\"[{'|'.join(self.formats)}]\" unconditionally, without checking param.required, so the value is '[%Y-%m-%d]'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3934
+             }
+            },
+            "message": {
+             "text": "propagation: already_bracketed = var.startswith('[') and var.endswith(']') is True, which the code treats as the optional marker already being present."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/core.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 3937
+             }
+            },
+            "message": {
+             "text": "effect: The required argument skips the optional wrap, so make_metavar returns '[%Y-%m-%d]' (line 3941). The brackets are the DateTime enumeration brackets, but they read as 'optional'. Choice avoids this at types.py:420-421 by returning '{a|b}' when param.required and param_type_name == 'argument'; DateTime has no such branch."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Option-value completion is offered for an option-like token that sits after the \"--\" separator, where Click treats it as a positional value. Trigger: The user types `cmd -- --name <TAB>` (or `cmd -- --name=Jo<TAB>`) where `--name` is a value-taking option and the command has a positional argument with choices. Everything after `--` is positional, so the word being completed should get argument completions.. Impact: Tab completion shows the wrong candidates (value completions of --name, which for an untyped option is empty) and hides the positional argument's choices. No data or security impact; it only affects completion output after an explicit `--`."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/shell_completion.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 777
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/shell_completion.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 785
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/shell_completion.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 666
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "a0f544cf4d6ac7a3d7879d91fce8730f75ab1f0a"
+     },
+     "properties": {
+      "id": "U029-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In _resolve_incomplete (src/click/shell_completion.py:777) the '--' check only suppresses option-NAME completion; the following loop (785-787) still calls _is_incomplete_option, which (666-689) scans reversed(args) for the last option-looking token with no regard for a preceding '--'. For args ['--', '--name'] it finds '--name' in param.opts and returns the option, so value completion of --name is used. Click's parser treats '--name' after '--' as positional (verified: make_context(['--','--name']) leaves params['name'] None and sets 'a' from COMMANDLINE). Red test: completing after `cli -- --name` returns [] instead of the nargs=-1 Choice argument's ['alpha','beta']; control case `cli --` returns ['alpha','beta']. The '=' form (`-- --name=Jo`) goes through the same path since line 769 splits on '=' when the incomplete starts with an option prefix and appends the name to args. Impact limited to completion output after an explicit '--'; low is correct.",
+      "unit": "U029"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/shell_completion.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 364
+             }
+            },
+            "message": {
+             "text": "entry: ShellComplete.get_completions passes the complete args (here [\"--\", \"--name\"]) and the incomplete word to _resolve_incomplete."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/shell_completion.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 777
+             }
+            },
+            "message": {
+             "text": "propagation: The '--' guard only suppresses option-NAME completion when \"--\" is in args. It is not used to stop the option-value scan below."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/shell_completion.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 785
+             }
+            },
+            "message": {
+             "text": "propagation: The loop calls _is_incomplete_option(ctx, args, param) for every param. That helper (lines 666-688) scans args backwards and takes any token starting with an option prefix, including \"--name\" after the \"--\" separator, and does not check the separator."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/shell_completion.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 787
+             }
+            },
+            "message": {
+             "text": "effect: _resolve_incomplete returns the --name Option as the completing object, so the argument completion at lines 791-793 is never reached. The candidates come from the option, not the positional argument."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "style() drops bold when the caller also passes dim=False, because SGR 22 cancels both bold and dim. Trigger: A caller sets both flags explicitly, for example click.style('Warning', bold=True, dim=False). Such calls are plausible in theme or helper code that forwards two booleans. The bold escape (ESC[1m) is appended first, then the dim escape (ESC[22m) because dim is not None and is False.. Impact: The output contains ESC[1m followed by ESC[22m. SGR 22 means 'normal intensity (neither bold nor faint)', so the bold the caller asked for is silently cancelled. No error is raised and no test covers the combination. Only the look of the text is affected."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 747
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 749
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "81cb3eef3ca6bd67a4209ff378f764a03ab4946f"
+     },
+     "properties": {
+      "id": "U032-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "src/click/termui.py:747 appends ESC[1m for bold=True, then src/click/termui.py:749 appends ESC[22m for dim=False (dim is not None). SGR 22 resets both bold and faint, so the bold is cancelled. The style() docstring says each flag 'will enable or disable' its own mode, so bold being lost is not the documented behaviour. Only how the text looks is affected, so low is right. The test shows style('Warning', bold=True, dim=False) emits '\\x1b[1m\\x1b[22m'.",
+      "unit": "U032"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 746
+             }
+            },
+            "message": {
+             "text": "entry: The caller passes bold=True; the code at 746-747 appends \\033[1m."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 748
+             }
+            },
+            "message": {
+             "text": "propagation: The caller also passes dim=False; dim is not None, so 749 appends \\033[22m after the bold code."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 765
+             }
+            },
+            "message": {
+             "text": "effect: The bits are joined and returned as ESC[1m ESC[22m text ESC[0m. The terminal applies 22 last, so the text is not bold. The reverse order (dim=True, bold=False) is not affected."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "pause(err=True) checks stdout, not stderr, so the prompt is skipped when only stdout is redirected. Trigger: A command-line tool calls click.pause(err=True) and is run as 'tool > result.txt' from an interactive terminal, so stdin and stderr are terminals but stdout is a file.. Impact: The guard at 1009 sees a non-tty stdout and returns at once. The prompt that err=True is meant to send to stderr is not shown, and the program continues without the keypress the caller asked for. The guard tests the wrong stream: with err=True the prompt goes to stderr, so the check should use stderr."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1009
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1017
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "adbf0ca64cfa6e67d7a37eb2f6fc8c3cbcb5cf17"
+     },
+     "properties": {
+      "id": "U032-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "The guard at src/click/termui.py:1009 checks isatty(sys.stdout) whatever err is set to, but with err=True the prompt and the trailing newline go to stderr (termui.py:1015 and termui.py:1022, through echo(err=err)). So when stdout is redirected while stdin and stderr are terminals, pause(err=True) returns without prompting. Checked by patching isatty so only stdout is not a tty: neither echo nor getchar was called. The docstring says pause does nothing only when the program 'is not run through a terminal', which does not match this case. The impact is limited to one skipped interactive pause, so low.",
+      "unit": "U032"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 993
+             }
+            },
+            "message": {
+             "text": "entry: pause(info=None, err=True) is called by a user's tool; its stdout is redirected to a file while stdin and stderr are a terminal."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1009
+             }
+            },
+            "message": {
+             "text": "propagation: The condition 'not isatty(sys.stdin) or not isatty(sys.stdout)' only looks at stdin and stdout; stderr is not checked."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1010
+             }
+            },
+            "message": {
+             "text": "effect: The function returns before echo(info, err=True) at 1017 and before getchar() at 1019, so no prompt is shown and no key is awaited."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/docs",
+     "ruleIndex": 5,
+     "level": "note",
+     "message": {
+      "text": "edit() bytes overload documents require_save default False, but the implementation default is True. Trigger: A caller type-checks against the bytes overload and calls edit(b'data') without require_save, expecting the default to be False, then closes the editor without saving.. Impact: At runtime require_save is True, so the call returns None when the file is unchanged. The stub implies the original bytes come back. Type checkers still report bytes | None, so the damage is limited to a misleading signature and a caller who assumed the stub's default."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 819
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/termui.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 852
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "2c1959d98b138a00370406f15cc14f3d30d655f5"
+     },
+     "properties": {
+      "id": "U032-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "none",
+      "evidence": null,
+      "second_opinion": null,
+      "verifier_reason": "The bytes overload at src/click/termui.py:819 declares require_save: bool = False. The str overload (829), the None overload (839), the implementation (852) and Editor.__init__ (src/click/_termui_impl.py:686) all default to True. At runtime, edit(b'data') therefore returns None when the file is not saved (_termui_impl.py:783). The overload's default is wrong. The return type is still bytes | None, so only the documented default is misleading. This is a docs/typing defect, so low. Checked statically; no test was written because default values in a stub are not observable at runtime.",
+      "unit": "U032"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 815
+             }
+            },
+            "message": {
+             "text": "entry: The bytes overload of edit() is declared with require_save: bool = False at line 819."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/termui.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 852
+             }
+            },
+            "message": {
+             "text": "propagation: The real implementation of edit() declares require_save: bool = True, and line 911 passes it to Editor unchanged."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/_termui_impl.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 783
+             }
+            },
+            "message": {
+             "text": "effect: Editor.edit returns None when require_save is True and the file's mtime did not change, so the bytes-typed call returns None where the overload suggests the original data."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "FloatRange accepts NaN as in range because every NaN comparison is False. Trigger: A FloatRange(0.0, 1.0) (or any FloatRange with a min or max) option receives the value 'nan' (or '-nan'). float('nan') parses, and both range tests evaluate to False, so no error is raised.. Impact: A value that the declared range is meant to exclude reaches the application as NaN. Any later range-based logic in the application (for example a probability or timeout bound) is silently skipped, because comparisons with NaN are always False. The validation promised by FloatRange does not hold for this input."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/types.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 645
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/types.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 648
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "f2614e5be908de98059c5fbaee1b2966eb407ea8"
+     },
+     "properties": {
+      "id": "U037-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "_NumberParamTypeBase.convert (src/click/types.py:583-584) calls float(value), and float('nan') succeeds. _NumberRangeBase.convert (src/click/types.py:645-650) computes lt_min and gt_max with operator.lt/le/gt/ge, and every comparison with NaN is False, so both flags are False. The clamp branch (652-657) and the fail branch (659) are skipped, and NaN is returned at line 667. I found no NaN check anywhere in types.py and no doc or test that says NaN is meant to pass. Reproduced with CliRunner: FloatRange(0.0, 1.0) with '--p nan' exits 0 and the command receives nan. The same applies when clamp=True: the value is passed through, not clamped.",
+      "unit": "U037"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 637
+             }
+            },
+            "message": {
+             "text": "entry: _NumberRangeBase.convert is called with the raw string 'nan' for a FloatRange parameter."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 642
+             }
+            },
+            "message": {
+             "text": "propagation: super().convert calls _number_class (float) on 'nan', which returns float NaN without raising, so the ValueError path at line 585 is not taken."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 645
+             }
+            },
+            "message": {
+             "text": "propagation: lt_min is computed as NaN < min, which is False for every min; the same happens at line 648 for gt_max with NaN > max."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 659
+             }
+            },
+            "message": {
+             "text": "effect: Neither lt_min nor gt_max is True, so no self.fail() is raised, and line 668 returns NaN as a valid value."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "Choice.shell_complete compares the raw typed prefix against normalized choices, so a full valid token is not completed when token_normalize_func is set. Trigger: A context with token_normalize_func=str.lower and Choice(['red', 'green']). The user types RED and presses Tab. convert() would accept RED because it normalizes the input, but the completion step matches the raw 'RED' against 'red' and finds nothing.. Impact: Tab completion returns no candidates for a value that the command accepts. The error is cosmetic (no wrong value is accepted), and it only appears when token_normalize_func is used."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/types.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 490
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/click/types.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 492
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "116d7156e01a004ad1b18bcdfa8eb2f212309366"
+     },
+     "properties": {
+      "id": "U037-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "Choice.shell_complete (src/click/types.py:490) normalizes the choices with normalize_choice (types.py:398-406, which applies ctx.token_normalize_func), but it does not normalize the incomplete value. With case_sensitive=True (the default), line 492 compares 'red'.startswith('RED') and gets False. Choice.convert (types.py:444) normalizes the input value too, so it accepts 'RED' and returns 'red'. Reproduced: convert('RED') == 'red' while shell_complete(ctx, param, 'RED') == []. This only affects completion. No wrong value is accepted.",
+      "unit": "U037"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 477
+             }
+            },
+            "message": {
+             "text": "entry: Choice.shell_complete is called with the incomplete token 'RED' while the user is typing."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 490
+             }
+            },
+            "message": {
+             "text": "propagation: The choices are normalized with ctx.token_normalize_func, giving 'red'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 492
+             }
+            },
+            "message": {
+             "text": "propagation: For case_sensitive=True the incomplete token is not normalized, so the check is 'red'.startswith('RED')."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "src/click/types.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 497
+             }
+            },
+            "message": {
+             "text": "effect: The filter yields nothing and an empty list is returned, although convert() at line 444 accepts 'RED' as 'red'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

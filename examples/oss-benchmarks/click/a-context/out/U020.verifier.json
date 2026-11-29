@@ -1,0 +1,37 @@
+{
+  "unit": "U020",
+  "verdicts": [
+    {
+      "id": "U020-01",
+      "verdict": "needs_owner",
+      "severity": "low",
+      "severity_changed_because": "docs/prompts.md:65 says prompt should not be used with multiple=True and points to prompting inside the function, so this combination is documented as unsupported. That leaves it a known limitation with a confusing failure, not a main flow that goes wrong.",
+      "reason": "The behaviour reproduces. A probe (.vmd/tmp/verify-U020/probe.py) used @click.option('--tag', multiple=True, prompt=True) under CliRunner with input 'a\\n'. The output was 'Tag: a\\nError: Value must be an iterable.\\nAborted!' with exit code 1. Path: consume_value core.py:3848-3855 calls prompt_for_value (core.py:3718-3729), whose value_proc runs process_value on the raw string 'a'. type_cast_value core.py:2767-2768 then calls check_iter('a'), which rejects a str and raises BadParameter('Value must be an iterable.') at core.py:2733, so prompt() asks again. But docs/prompts.md:65 explicitly advises against prompt with multiple=True, and _validate (core.py:3329-3345) does not reject the combination. _resolve_lazy_default (core.py:3317) even special-cases prompted multi options, so the code half-supports it. The owner has to choose: (a) support it, by wrapping or splitting the prompted string into a tuple before type_cast_value; (b) reject prompt with multiple at declaration time in _validate with a clear TypeError; or (c) keep it as documented and improve the error message.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U020-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Reproduced with the probe. @click.option('--name', multiple=True, prompt=True, prompt_required=False) run as ['--name'] with input 'x\\n' printed '(None,)' with exit code 0 and showed no prompt. The single-value control (same option without multiple) printed 'Name: x' and then 'x'. Cause: for a multiple option the parser hands over a list holding FLAG_NEEDS_VALUE, so the first branch (core.py:3820, which prompts) does not match. The second branch (core.py:3833-3844) swaps the sentinel for flag_activation_value (None here) and never checks self.prompt. The prompt branch at core.py:3848 is skipped because source is now COMMANDLINE. This contradicts CHANGES.md:1031-1033 and docs/options.md:779-781 ('providing only the option's flag without a value will either show a prompt or use its flag_value'). Severity stays low: it needs multiple combined with prompt_required=False, a combination docs/prompts.md:65 already discourages.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U020-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Reproduced with the probe. @click.argument('when', type=click.DateTime(['%Y-%m-%d'])) is required by default (core.py:3897-3901), yet --help printed 'Usage: c [OPTIONS] [%Y-%m-%d]'. That is byte-for-byte the same usage line that tests/test_basic.py:670-680 asserts for the optional (required=False) DateTime argument, so required and optional cannot be told apart. Cause: DateTime.get_metavar (types.py:539-540) always returns a bracketed string. Argument.make_metavar (core.py:3930-3938) treats outer brackets as the optional marker and skips wrapping, but it does nothing for a required argument whose metavar is already bracketed. Choice.get_metavar (types.py:418-423) avoids this by returning braces for required arguments. Only the help text is affected; parsing still enforces required.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Probe script: .vmd/tmp/verify-U020/probe.py, run as 'python3 .vmd/tmp/verify-U020/probe.py' from the project root against src/. Observed output: A exit 1 'Tag: a\\nError: Value must be an iterable.\\nAborted!\\nTag: '; B exit 0 '(None,)\\n'; B2 exit 0 \"Name: x\\n'x'\\n\"; C 'Usage: c [OPTIONS] [%Y-%m-%d]'. No project files were changed and no project tests were run.",
+  "project_left_clean": true
+}

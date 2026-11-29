@@ -1,0 +1,34 @@
+{
+  "unit": "U029",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/shell_completion.py", "start": 752, "end": 796, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U029-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "After a \"--\" marker, an incomplete \"--name=value\" is still split and completed as an option value",
+      "locations": [
+        {"file": "src/click/shell_completion.py", "line": 769, "symbol": "_resolve_incomplete"},
+        {"file": "src/click/shell_completion.py", "line": 777, "symbol": "_resolve_incomplete"},
+        {"file": "src/click/shell_completion.py", "line": 785, "symbol": "_resolve_incomplete"}
+      ],
+      "trigger": "The user has typed a command line with the \"--\" end-of-options marker, and the word being completed looks like an option with a value, e.g. `mycli -- --level=` where `--level` is a value-taking option and `mycli` also has a positional argument `name`. Click treats everything after \"--\" as a positional value, so the word is an argument value.",
+      "impact": "Completion offers the values of `--level` (or option names/values in general) instead of the positional argument's completions. The wrong candidates are shown and the argument the user is actually filling gets no completion. No crash and no data loss; limited to tab completion after \"--\".",
+      "trace": [
+        {"kind": "entry", "file": "src/click/shell_completion.py", "line": 364, "description": "get_completions passes the complete args (containing \"--\") and the incomplete word \"--level=\" to _resolve_incomplete."},
+        {"kind": "propagation", "file": "src/click/shell_completion.py", "line": 769, "description": "The \"=\" branch runs because the word starts with an option prefix: it partitions to name \"--level\" and incomplete \"\", and appends \"--level\" to args (line 771). Nothing checks whether \"--\" was already seen."},
+        {"kind": "propagation", "file": "src/click/shell_completion.py", "line": 777, "description": "The guard `\"--\" not in args` is what is meant to stop option handling after the marker, but it is False here, so the code proceeds to the option loop instead of argument completion."},
+        {"kind": "effect", "file": "src/click/shell_completion.py", "line": 785, "description": "_is_incomplete_option sees \"--level\" as the last arg and returns the `--level` Option (line 786), so its value completions are returned, not the positional argument's."}
+      ],
+      "hints": [
+        "fix idea: when \"--\" is in args, do not split on \"=\" and do not treat option-looking words as options; fall through to argument completion (e.g. only run the \"=\" split and the option checks when \"--\" not in args).",
+        "test idea: CLI with @click.option('--level') and @click.argument('name'); assert that _resolve_incomplete(ctx, ['--'], '--level=') returns the `name` argument with incomplete '--level=' (or '') and not the --level option."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: src/click/shell_completion.py lines 752-796 (_resolve_incomplete), read in full, with the helpers it calls (_start_of_option, _is_incomplete_option, _is_incomplete_argument at lines 634-688) and the caller get_completions (lines 353-365). Context also read: _resolve_context (691-749), which rebinds its own args lists and so is not affected by the mutation below. Pass 2 re-read the function for other branches: the '=' branch with incomplete == '=', the empty incomplete, the '--' guard, the param loops and the final ctx.command fallback; no other defect found.\n\nNot verified by execution: I wrote a scratch script at .vmd/tmp/U029/check_u029.py to exercise _resolve_incomplete, but running it needed a Bash approval that was not granted, so the finding rests on reading the code path (lines 769-786). The claim that Click treats everything after \"--\" as positional is from Click's documented behaviour, not checked in this session.\n\nNon-finding observation (info): _resolve_incomplete mutates the caller's args list (line 771 appends the split option name). get_completions does not reuse args afterwards, so there is no effect today.\n\nNo quoted instructions were found in the code."
+}

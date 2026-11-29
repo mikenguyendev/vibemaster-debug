@@ -1,0 +1,35 @@
+{
+  "unit": "U011",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 983, "end": 1376, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U011-01",
+      "severity": "low",
+      "category": "state",
+      "title": "Command.get_help_option caches the help option across contexts, so a shared command ignores the help_option_names of a later parent group",
+      "locations": [
+        {"file": "src/click/core.py", "line": 1229, "symbol": "Command.get_help_option"},
+        {"file": "src/click/core.py", "line": 1238, "symbol": "Command.get_help_option"},
+        {"file": "src/click/core.py", "line": 1248, "symbol": "Command.get_help_option"}
+      ],
+      "trigger": "One Command object is added to two groups whose context_settings set different help_option_names (for example group A keeps the default --help and group B sets [\"-h\"]). The first invocation of the command under either group creates and caches self._help_option with that group's names. A later invocation under the other group then reuses the cached option.",
+      "impact": "The configured help flag of the second group is not honoured. Running `<group B> sub -h` fails with 'No such option: -h' (exit code 2) when group A was invoked first. If group B was invoked first, `<group A> sub --help` is rejected in the same way. No data is lost, but the CLI's help-flag configuration is silently wrong for whichever group runs second, and its behaviour depends on invocation order within one process.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2075, "description": "Group.invoke creates the subcommand context with make_context(parent=ctx). The parent group's context may carry help_option_names=[\"-h\"] from its context_settings."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 482, "description": "The child Context takes help_option_names from parent.help_option_names, so the sub-context for the second group expects [\"-h\"]."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 1229, "description": "get_help_option calls get_help_option_names(ctx), which computes the names for this context (here [\"-h\"]). This result is only used when no option is cached yet."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 1238, "description": "self._help_option is already set from an earlier invocation under the other group, so the freshly computed names are discarded and the check is skipped."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 1248, "description": "The stale cached option (built with --help) is returned. get_params (line 1128) and make_parser (line 1250) therefore register only --help, and -h is rejected by the parser."}
+      ],
+      "hints": [
+        "fix idea: key the cache by the resolved help names, e.g. store (tuple(names), option) and rebuild when the names differ, or stop caching and build the option per call (the identity ordering concern in the comment at lines 1234-1237 applies only within one parse, so it can be kept by caching per (names) key).",
+        "test idea: add one Command to two groups with different help_option_names in one test, invoke the first group, then assert that `-h` works under the second group and that `--help` works under the first, in both invocation orders."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not run: I tried to run a short Python probe (.vmd/tmp/U011/probe.py) against src/ to confirm the caching finding, but the execution was refused by the approval step in this session, so the finding rests on static tracing of core.py:482, 1128, 1229-1248, 1250-1255 and 2075. Checked and found no defect: Argument.get_help_record (core.py:3975) always returns a tuple, so format_arguments (1331-1342) does not pass None rows into formatting.write_dl; the duplicate-name check in get_params (1149-1178) treats two Options sharing a storage name as intended, as its comment says, and warns only for Argument clashes; make_context (1353-1388) and the help_option decorator (decorators.py:597-622) are consistent with the reserved _click_default_help name, which is expose_value=False. Not checked: other Command subclasses that override get_params or get_help_option (Group, decorators-generated commands) beyond the grep of call sites; the auto-envvar name of the help option changed to <PREFIX>__CLICK_DEFAULT_HELP, which I did not assess for impact. No instructions were found in the code of this range. The probe file .vmd/tmp/U011/probe.py was written but not executed."
+}

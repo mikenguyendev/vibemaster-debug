@@ -1,0 +1,52 @@
+{
+  "unit": "U005",
+  "verdicts": [
+    {
+      "id": "U005-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "When the caller raises inside `with get_pager_file()`, the finally at _termui_impl.py:515 calls writer.flush() -> stdin.flush(). If the pager has exited and the text buffer is not empty, that raises BrokenPipeError, which replaces the caller's exception (the original survives only as __context__). The BrokenPipeError is thrown into _pipepager at the yield (line 596) and swallowed by `except BrokenPipeError: pass` (lines 597-599), so the context manager exits normally and the caller's exception is lost. Reproduced with PAGER=true (exits at once), isatty patched to True, one unflushed write, then `raise ValueError`: no exception reached the caller. echo_via_pager (termui.py:393-399) flushes after every write, so it is not affected. Only direct get_pager_file users who write without flushing are. Edge case with limited impact, so low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py U005.test_01_caller_exception_lost",
+        "failing_assertion": "AssertionError: unexpectedly None : caller's ValueError was swallowed by get_pager_file/_pipepager",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U005-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "_termui_impl.py:467 calls shlex.split(os.environ.get('PAGER', '')) with no try/except. This line runs only after the isatty check at line 460, so it is reached on a terminal. With PAGER='less \"' it raises ValueError('No closing quotation'). Neither get_pager_file (line 505) nor echo_via_pager (termui.py:393) catches it. _less_uses_raw_mode (lines 527-532) does handle the same error for LESS, so the two paths really are inconsistent. A misconfigured env var turns into a traceback, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py U005.test_02_unbalanced_pager_quote",
+        "failing_assertion": "AssertionError: unbalanced PAGER quote raised ValueError: No closing quotation",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U005-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "_termui_impl.py:539-541 treats any '-' token whose letters after the dash contain 'r' as a raw-mode request. It does not know which less options take an attached argument (-p pattern, -o/-O logfile, -P prompt, -t tag, -k keyfile, and so on). _less_uses_raw_mode('-perror', []) and ('', ['-orun.log']) both return True (checked: the first assertion failed). In _pipepager (lines 576-579) that sets color=True with color=None, and _PagerWriter (lines 401-405) then skips strip_ansi. less was not given -R/-r, and LESS is non-empty, so -R is not injected at line 581 either. less therefore shows the escape codes as ^[ sequences. The docstring (lines 521-525) claims option values are excluded, but that holds only for long options and separate tokens. Related, untested: '-+r' (which resets raw mode in less) would also match. Display fault in an edge configuration, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py U005.test_03_option_argument_with_r",
+        "failing_assertion": "AssertionError: True is not false : LESS=-perror (search pattern) detected as raw-mode request",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "All three tests are in one file and were run together with `python3 .vmd/tmp/verify-U005/test_u005.py`; all three failed as quoted. Of the per-test commands, only the one for test_01 was also run on its own; it failed with the quoted line. The commands for test_02 and test_03 were run only as part of the full file. Test 01 starts the real `true` binary as the pager, with isatty patched; it touches nothing outside the process. Not checked: whether a KeyboardInterrupt raised in the body is also replaced by the BrokenPipeError at line 515 (it looks likely from the code). No instructions were found in the code.",
+  "project_left_clean": true
+}

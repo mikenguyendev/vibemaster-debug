@@ -1,0 +1,32 @@
+{
+  "unit": "U013",
+  "verdicts": [
+    {
+      "id": "U013-01",
+      "verdict": "rejected",
+      "severity": "info",
+      "severity_changed_because": "This is how the documented API works, and the developer controls the name of the callback's first parameter, so it is not a Click defect.",
+      "reason": "src/click/core.py:2046 calls ctx.invoke(self._result_callback, value, **ctx.params). That matches the documented contract: the result callback 'is passed the list of return values as well as any parameters registered on the group' (docs/commands.md:212-215, 452-454). The developer picks the positional parameter's name in their own callback. If they reuse a group option's name, that is an error in their code. Python reports it with a clear TypeError the first time any invocation runs, so it shows up in the first manual or test run. Click cannot know the callback's chosen name without inspecting its signature, and it never promises to accept such collisions. I reproduced the behaviour: exit 1 with TypeError(\"cb() got multiple values for argument 'result'\") (probe test_01 in .vmd/tmp/verify-U013/test_u013.py prints it). The behaviour is real, but it is a programming error under a documented interface, not a defect.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U013-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Group.__init__ (src/click/core.py:1768-1774) stores the `commands` sequence or dict straight into self.commands. It never calls _check_nested_chain (core.py:81-98), which add_command calls at core.py:1833. Group.get_command (core.py:1982) does not check either. Only CommandCollection.get_command checks at lookup time (core.py:2206-2207). So Group('outer', chain=True, commands=[some_group]) builds without error, while the same tree built with add_command raises RuntimeError. I did not re-run the finder's runtime symptom ('No such option --n'). It is plausible because chain mode hands leftover args back to the parent loop. The impact is a missing early error on an unsupported configuration that is built through the constructor, so low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/test_u013.py",
+        "command": "python3 .vmd/tmp/verify-U013/test_u013.py",
+        "failing_assertion": "AssertionError: False is not true : Group(chain=True, commands=[group]) did not raise the RuntimeError that add_command raises",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "I added only .vmd/tmp/verify-U013/test_u013.py and this output file. No project source was modified. test_01 in the same file is a probe that prints the TypeError and does not assert."
+}

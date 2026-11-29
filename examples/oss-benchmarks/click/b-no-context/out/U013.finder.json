@@ -1,0 +1,56 @@
+{
+  "unit": "U013",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 1694, "end": 1752, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 1753, "end": 1774, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 1775, "end": 2042, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2043, "end": 2087, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U013-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "Group result callback raises TypeError when a group option has the same name as the callback's first parameter",
+      "locations": [
+        {"file": "src/click/core.py", "line": 2046, "symbol": "Group.invoke._process_result"}
+      ],
+      "trigger": "A group with @click.option('--result') and a result callback declared as def cb(result, **kw). The group callback and the subcommand both run, then the result callback is called with the subcommand's return value positionally and ctx.params by keyword, so 'result' is bound twice.",
+      "impact": "The invocation exits with a TypeError traceback (exit code 1) after the work has already run, so the command appears to fail even though its side effects happened. Observed with a scratch probe: TypeError(\"cb1() got multiple values for argument 'result'\"). Only groups whose option names collide with the callback's first parameter are affected, so the impact is limited.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2043, "description": "Group.invoke(ctx) runs for a group that has a result callback and an option named 'result'; ctx.params contains 'result'."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2046, "description": "_process_result calls ctx.invoke(self._result_callback, value, **ctx.params): the return value is passed positionally and every group parameter by keyword."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2046, "description": "The callback's first parameter receives the value positionally and also receives params['result'] by keyword, so Python raises TypeError: got multiple values for argument 'result'."}
+      ],
+      "hints": [
+        "fix idea: pass the result so it cannot collide with a parameter name, e.g. call the callback with the result as a positional-only argument (def cb(result, /, **kw)) by documenting this, or bind the params that are not already named by the callback signature before calling ctx.invoke.",
+        "test idea: group with @click.option('--result'), result_callback def cb(result, **kw) returning the value; expect exit 0 and the value printed."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U013-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "Group constructor accepts a nested group in chain mode, bypassing the guard that add_command enforces",
+      "locations": [
+        {"file": "src/click/core.py", "line": 1774, "symbol": "Group.__init__"},
+        {"file": "src/click/core.py", "line": 1833, "symbol": "Group.add_command"}
+      ],
+      "trigger": "Group('outer', chain=True, commands=[inner]) where inner is a Group. __init__ stores the commands without calling _check_nested_chain, which add_command calls. The application starts with no error.",
+      "impact": "The unsupported configuration is only detected at invocation time, and then with a misleading error. Observed with a scratch probe: 'outer inner sub --n 2 other' exits with code 2 and 'Error: No such option --n', because the chain loop hands the nested group's leftover tokens to the parent. The same tree built with add_command raises RuntimeError at definition time. The nested group does work when no further chain command follows it (exit 0, 'sub ran'), so the bug is a missing early error, not a failure in every case.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 1753, "description": "Group.__init__ is called with chain=True and commands containing a Group instance."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 1774, "description": "self.commands = commands stores the mapping with no call to _check_nested_chain (the only check in __init__ is for Argument params, lines 1801-1806)."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2103, "description": "In the chain loop (while args at 2092), the nested group's make_context leaves its subcommand's options in sub_ctx.args; args, sub_ctx.args = sub_ctx.args, [] hands them to the parent, which then rejects them as parent options ('No such option'). The configuration is not rejected up front."}
+      ],
+      "hints": [
+        "fix idea: in __init__, when self.chain is set, call _check_nested_chain(self, name, cmd, register=True) for each command in the resulting mapping, as add_command does.",
+        "test idea: Group('outer', chain=True, commands=[Group('inner')]) should raise RuntimeError with the same message as add_command."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "No quoted instructions were found in the reviewed range. Checked with two scratch probes in .vmd/tmp/U013/ (probe.py, probe2.py), run against src/ with the stock interpreter; no test suite was run and no other file was written. Read lines 1680-2099 of src/click/core.py (the range ends at 2087; the chain loop from 2088 was read only as cross-file context). Cross-file context read: _check_nested_chain (core.py:81-98), Command.parse_args (1390-1421), Group.get_command/resolve_command (2111-2215 region). Considered and not recorded: (a) Group.__init__ silently drops nameless commands in a sequence (1770-1771), which is a developer error that surfaces as 'No such command' and is not a user-facing defect; (b) add_command's 'name or cmd.name' fallback treats an empty string as no name; (c) the group callback runs before the subcommand's options are parsed (2074-2075), which matches Click's documented ordering. Not verified: behaviour of Context.invoke (core.py:877-884) under a callback that is not a Command beyond what probe 1 showed; behaviour of nested groups in chain mode when a sources-based group is used."
+}

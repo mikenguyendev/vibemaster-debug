@@ -1,0 +1,60 @@
+{
+  "unit": "U037",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/types.py", "start": 324, "end": 476, "verdict": "clean"},
+    {"file": "src/click/types.py", "start": 477, "end": 497, "verdict": "findings"},
+    {"file": "src/click/types.py", "start": 498, "end": 636, "verdict": "clean"},
+    {"file": "src/click/types.py", "start": 637, "end": 668, "verdict": "findings"},
+    {"file": "src/click/types.py", "start": 669, "end": 714, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U037-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "FloatRange accepts NaN as in range because every NaN comparison is False",
+      "locations": [
+        {"file": "src/click/types.py", "line": 645, "symbol": "_NumberRangeBase.convert"},
+        {"file": "src/click/types.py", "line": 648, "symbol": "_NumberRangeBase.convert"}
+      ],
+      "trigger": "A FloatRange(0.0, 1.0) (or any FloatRange with a min or max) option receives the value 'nan' (or '-nan'). float('nan') parses, and both range tests evaluate to False, so no error is raised.",
+      "impact": "A value that the declared range is meant to exclude reaches the application as NaN. Any later range-based logic in the application (for example a probability or timeout bound) is silently skipped, because comparisons with NaN are always False. The validation promised by FloatRange does not hold for this input.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/types.py", "line": 637, "description": "_NumberRangeBase.convert is called with the raw string 'nan' for a FloatRange parameter."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 642, "description": "super().convert calls _number_class (float) on 'nan', which returns float NaN without raising, so the ValueError path at line 585 is not taken."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 645, "description": "lt_min is computed as NaN < min, which is False for every min; the same happens at line 648 for gt_max with NaN > max."},
+        {"kind": "effect", "file": "src/click/types.py", "line": 659, "description": "Neither lt_min nor gt_max is True, so no self.fail() is raised, and line 668 returns NaN as a valid value."}
+      ],
+      "hints": [
+        "fix idea: in _NumberRangeBase.convert (or _NumberParamTypeBase for float), reject NaN before the range checks, e.g. if rv != rv: self.fail(...) when a min or max is set; keep inf behaviour unchanged, since the existing test expects inf to clamp.",
+        "test idea: FloatRange(0.0, 1.0).convert('nan', None, None) must raise BadParameter; add the case to tests/test_types/test_FloatRange.py, which has no NaN case today."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U037-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Choice.shell_complete compares the raw typed prefix against normalized choices, so a full valid token is not completed when token_normalize_func is set",
+      "locations": [
+        {"file": "src/click/types.py", "line": 490, "symbol": "Choice.shell_complete"},
+        {"file": "src/click/types.py", "line": 492, "symbol": "Choice.shell_complete"}
+      ],
+      "trigger": "A context with token_normalize_func=str.lower and Choice(['red', 'green']). The user types RED and presses Tab. convert() would accept RED because it normalizes the input, but the completion step matches the raw 'RED' against 'red' and finds nothing.",
+      "impact": "Tab completion returns no candidates for a value that the command accepts. The error is cosmetic (no wrong value is accepted), and it only appears when token_normalize_func is used.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/types.py", "line": 477, "description": "Choice.shell_complete is called with the incomplete token 'RED' while the user is typing."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 490, "description": "The choices are normalized with ctx.token_normalize_func, giving 'red'."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 492, "description": "For case_sensitive=True the incomplete token is not normalized, so the check is 'red'.startswith('RED')."},
+        {"kind": "effect", "file": "src/click/types.py", "line": 497, "description": "The filter yields nothing and an empty list is returned, although convert() at line 444 accepts 'RED' as 'red'."}
+      ],
+      "hints": [
+        "fix idea: apply the same normalization to incomplete before the startswith check (for example normalize_choice on the incomplete token), so completion and convert() agree.",
+        "test idea: with Context(token_normalize_func=str.lower) and Choice(['red']), shell_complete(ctx, param, 'RED') should return one item 'red'."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Static review only. I could not run the probe script: the sandbox required approval for the Python invocation, and the request was not approved, so no test was executed; both findings rest on reading the code and on Python's float comparison semantics (NaN < x and NaN > x are False). Probed by reading, no defect found: Choice.convert and normalize_choice (case folding, enum names, token_normalize_func), Choice.get_metavar, Choice.get_invalid_choice_message, DateTime.convert, _NumberRangeBase bound and open-bound logic, and IntRange/FloatRange clamp handling (IntRange._clamp at types.py:732 and FloatRange._clamp at types.py:780 read in context). Not defects, but noted: DateTime.convert passes a non-str value such as a datetime.date default straight to strptime, which raises TypeError (not BadParameter); this needs a developer error, so I did not record it. _describe_range renders an unbounded IntRange() repr as 'x<=None' (types.py:688-692); cosmetic, not recorded. Callers in core.py, parser.py and decorators were not traced beyond confirming token_normalize_func exists on Context (src/click/core.py:357). No instructions were found in the code under review."
+}

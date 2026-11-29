@@ -1,0 +1,58 @@
+{
+  "unit": "U008",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 1, "end": 92, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 93, "end": 96, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 97, "end": 146, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 147, "end": 148, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 149, "end": 235, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U008-01",
+      "severity": "low",
+      "category": "data_loss",
+      "title": "batch() silently drops trailing values when an envvar with nargs>1 and multiple=True has a token count that is not a multiple of nargs",
+      "locations": [
+        {"file": "src/click/core.py", "line": 147, "symbol": "batch"},
+        {"file": "src/click/core.py", "line": 3797, "symbol": "Option.value_from_envvar"}
+      ],
+      "trigger": "An option is declared with nargs=2, multiple=True and envvar=\"PAIRS\". The environment sets PAIRS=\"a b c\" (3 tokens, one short of a full pair). Running the command without --pair on the command line.",
+      "impact": "The value 'c' is silently discarded and the command runs with pair == (('a', 'b'),). The same token count given on the command line raises \"Option '--pair' requires 2 arguments.\" so the envvar path disagrees with the CLI path and a misconfigured environment is not reported. With 4 tokens the output is (('a', 'b'), ('c', 'd')), so the truncation depends on the count of tokens.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3768, "description": "Option.value_from_envvar reads the environment variable through resolve_envvar_value (PAIRS=\"a b c\")."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3795, "description": "For a multiple option with nargs != 1, the value is split with split_envvar_value into ['a','b','c'] and then passed to batch(multi_rv, self.nargs) with nargs=2."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 148, "description": "batch uses list(zip(*repeat(iter(iterable), 2), strict=False)); the zip stops at the short final group, so ('c',) is dropped and the result is [('a','b')]. No error or warning is raised."}
+      ],
+      "hints": [
+        "fix idea: in Option.value_from_envvar (or batch), raise a BadParameter / UsageError when the number of split tokens is not a multiple of nargs, matching the CLI path that reports \"requires 2 arguments\", instead of truncating.",
+        "test idea: CliRunner invoke of a command with nargs=2, multiple=True, envvar set to 'a b c' and asserting either an error or the full data; the current behaviour returns (('a', 'b'),) with exit code 0."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U008-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Nested chain-mode error message contains a double space before the group name",
+      "locations": [
+        {"file": "src/click/core.py", "line": 93, "symbol": "_check_nested_chain"},
+        {"file": "src/click/core.py", "line": 95, "symbol": "_check_nested_chain"}
+      ],
+      "trigger": "A MultiCommand in chain mode (chain=True) whose source (MultiCommand.sources) returns a Group for a subcommand name, which is the error path taken from get_command.",
+      "impact": "The user-visible RuntimeError text reads \"...as subcommand to another group  'name' that is in chain mode...\" with two spaces. This is a cosmetic wording fault in an error message; behaviour is otherwise correct.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2195, "description": "MultiCommand.get_command iterates self.sources when the name is not in self.commands."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2207, "description": "For a chain-mode group, a source-provided command that is a Group is passed to _check_nested_chain(self, cmd_name, rv) with register=False."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 94, "description": "The else-branch builds the message with the literal \"another group \" (line 94, trailing space) followed by the f-string \" {base_command.name!r}\" (line 95, leading space), producing a double space in the RuntimeError text."}
+      ],
+      "hints": [
+        "fix idea: remove the leading space from the f-string on line 95 (f\"{base_command.name!r}\") or the trailing space on line 94.",
+        "test idea: assert the message with a single space in a test that triggers the register=False branch."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Scope: only src/click/core.py lines 1-235 were owned. The batch() finding's effect is at line 147-148 and its call site (3797) and envvar entry (3768) lie outside the unit; I followed them read-only. No code or comment in the owned range asked for any action. Checked callers of batch, _check_nested_chain, iter_params_for_processing, _outside_click_stacklevel, _format_deprecated_label/_suffix, _complete_visible_commands, _echo_aborted, augment_usage_errors and ParameterSource ordering (grep over src and tests); no defect found in the others. Probe run: .vmd/tmp/U008/probe_batch.py against the local src (CliRunner): env 'a b c' -> (('a', 'b'),) exit 0; env 'a b c d' -> (('a', 'b'), ('c', 'd')); CLI '--pair a b --pair c' -> 'Option '--pair' requires 2 arguments.' Not checked: the envvar path for nargs values in other option types, and the test suite was not run.",
+}

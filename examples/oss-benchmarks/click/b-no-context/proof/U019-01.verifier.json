@@ -1,0 +1,31 @@
+{
+ "id": "U019-01",
+ "unit": "U019",
+ "role": "verifier",
+ "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U019/test_u019_01.py",
+ "file": ".vmd/tmp/verify-U019/test_u019_01.py",
+ "claimed_assertion": "AssertionError: envvar token 'c' silently dropped: callback got [(('a', 'b'),)]",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:38-0800",
+ "test_sha256": "dcf66cb4440aa90a28002f3c627bc9bacf12e43bed8cbdc1421132ebae430939",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F..                                                                      [100%]\n=================================== FAILURES ===================================\n_______________ test_multiple_nargs2_envvar_odd_tokens_rejected ________________\n\n    def test_multiple_nargs2_envvar_odd_tokens_rejected():\n        seen = []\n    \n        @click.command()\n        @click.option(\"--pair\", nargs=2, multiple=True, envvar=\"PAIR\")\n        def cli(pair):\n            seen.append(pair)\n    \n        r = CliRunner().invoke(cli, [], env={\"PAIR\": \"a b c\"})\n>       assert r.exit_code != 0, f\"envvar token 'c' silently dropped: callback got {seen!r}\"\nE       AssertionError: envvar token 'c' silently dropped: callback got [(('a', 'b'),)]\nE       assert 0 != 0\nE        +  where 0 = <Result okay>.exit_code\n\n.vmd/tmp/verify-U019/test_u019_01.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED .vmd/tmp/verify-U019/test_u019_01.py::test_multiple_nargs2_envvar_odd_tokens_rejected - AssertionError: envvar token 'c' silently dropped: callback got [(('a', 'b'),)]\nassert 0 != 0\n +  where 0 = <Result okay>.exit_code\n1 failed, 2 passed in 0.03s\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: envvar token 'c' silently dropped: callback got [(('a', 'b'),)]",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

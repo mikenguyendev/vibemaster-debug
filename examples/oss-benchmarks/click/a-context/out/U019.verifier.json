@@ -1,0 +1,37 @@
+{
+  "unit": "U019",
+  "verdicts": [
+    {
+      "id": "U019-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Option._pick_type (src/click/core.py:3285-3286) returns the explicit type unchanged when one is given, so is_flag=True, type=str gives a non-bool flag whose flag_value stays UNSET (core.py:3197). value_from_envvar assumes 'a non-bool flag always has one explicitly set' (core.py:3778) and returns self.flag_value (UNSET) on a truthy reading (core.py:3790) instead of self.flag_activation_value, which resolves UNSET to True (core.py:3228-3230) and is what the command line path uses. The UNSET value is then treated as missing and the callback receives None. Reproduced: '--x' gives 'True', XFLAG=1 gives None. Low is right: needs an unusual declaration (flag with explicit non-bool type and no flag_value).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U019/test_u019.py",
+        "command": "python3 .vmd/tmp/verify-U019/test_u019.py",
+        "failing_assertion": "AssertionError: 'None' != \"'True'\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U019-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "value_from_envvar splits the envvar (core.py:3794) and, for multiple=True with nargs!=1, calls batch(multi_rv, self.nargs) (core.py:3796). batch (core.py:147-148) is zip(*repeat(iter(it), n), strict=False), which drops an incomplete trailing group with no check. Nothing downstream sees the lost item: the batched tuples each have the right length, so type conversion passes. Reproduced: PAIRS='a b c' exits 0 and the function receives (('a', 'b'),), while '--pairs a b --pairs c' on the command line fails with \"Error: Option '--pairs' requires 2 arguments.\" Low: needs a misconfigured envvar and only drops the extra trailing values.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U019/test_u019.py",
+        "command": "python3 .vmd/tmp/verify-U019/test_u019.py",
+        "failing_assertion": "AssertionError: 0 == 0 : U019-02: envvar PAIRS='a b c' silently dropped trailing value: (('a', 'b'),)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both tests are in one file, and both fail on the current code; each claim quotes its own failure line. The project tree was left untouched: git status was clean after the run, and the only files written are under .vmd/.",
+  "project_left_clean": true
+}

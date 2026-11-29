@@ -1,0 +1,57 @@
+{
+  "unit": "U019",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3434, "end": 3754, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 3755, "end": 3802, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 3803, "end": 3829, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U019-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "Non-boolean flag without flag_value: an envvar that reads as true leaves the value UNSET, so the callback receives None instead of the activation value",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3790, "symbol": "Option.value_from_envvar"}
+      ],
+      "trigger": "An option declared as is_flag=True with an explicit non-boolean type and no flag_value, e.g. @click.option('--x', is_flag=True, type=str, envvar='XFLAG'), run with XFLAG=1. flag_value stays UNSET because _pick_type returns the explicit type unchanged.",
+      "impact": "The flag is not activated: the function receives None (falsy), while the same option given on the command line receives the activation value True. A truthy envvar silently does nothing.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3755, "description": "Option.value_from_envvar is called for an option whose envvar is set to '1'."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3785, "description": "For a non-bool flag, rv ('1') is compared with self.flag_value, which is the raw UNSET sentinel, so the comparison fails. str_to_bool('1') at line 3787 returns True (types.py:826 is a staticmethod, so the call is valid)."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2808, "description": "handle_parse_result -> process_value receives UNSET; process_value passes UNSET through unchanged for a non-multiple option (2808-2809) and stores it in ctx.params."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3790, "description": "The return statement uses self.flag_value (UNSET) rather than self.flag_activation_value, which resolves UNSET to True (core.py:3228-3229). The UNSET then becomes None at core.py:1407 before the callback runs, so the function gets None."}
+      ],
+      "hints": [
+        "fix idea: at line 3790 return self.flag_activation_value when parsed is truthy, matching the docstring ('the function receives flag_value') and the command-line path (add_to_parser uses flag_activation_value, consume_value uses it at line 3825).",
+        "test idea: parametrize over an is_flag=True option with type=str (and type=int) and no flag_value; assert that envvar '1' gives the same value as '--x' on the command line, and that envvar '0' gives the falsy value."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U019-02",
+      "severity": "low",
+      "category": "data_loss",
+      "title": "Multiple option with nargs > 1 read from an envvar silently drops trailing values when their count is not a multiple of nargs",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3797, "symbol": "Option.value_from_envvar"},
+        {"file": "src/click/core.py", "line": 148, "symbol": "batch"}
+      ],
+      "trigger": "An option with multiple=True and nargs=2 that has an envvar, run with the envvar set to three items, e.g. PAIRS='a b c'.",
+      "impact": "The value 'c' is discarded without any error or warning. The function receives [('a', 'b')]. A short list on the command line is rejected by the parser for the missing argument, so the environment path silently accepts input that the command-line path refuses.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3755, "description": "Option.value_from_envvar is called for an option with multiple=True, nargs=2, and envvar PAIRS set to 'a b c'."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3795, "description": "split_envvar_value splits on whitespace, giving ['a', 'b', 'c'] (value_depth is 2 > 0)."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3797, "description": "batch(multi_rv, self.nargs) is applied, and the result is returned as the envvar value."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 148, "description": "batch uses zip(..., strict=False), so the incomplete last group ('c',) is dropped silently: the result is [('a', 'b')]. No error is raised, and handle_parse_result accepts it."}
+      ],
+      "hints": [
+        "fix idea: when len(multi_rv) % nargs != 0, raise a BadParameter (or pass the incomplete group on so the nargs check rejects it), so that the env path fails the same way the command-line path does.",
+        "test idea: an option with multiple=True, nargs=2, envvar set to 'a b c' should produce a usage or bad-parameter error rather than [('a', 'b')]."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: src/click/core.py 3434-3829 (Parameter/Option methods _parse_decls, add_to_parser, get_help_spec, get_help_record, get_help_extra, prompt_for_value, resolve_envvar_value, value_from_envvar, consume_value start). Read every line in the range and the cross-file context (types.py BoolParamType.str_to_bool at 826, _describe_range at 688, parser.py _Option.process at 170-180, batch at core.py:147, UNSET handling in core.py 1401-1407, 2808-2842, 2913-2972, and the existing tests in tests/test_options.py around 2020-2125 and 584-625).\n\nNot run: I could not execute a probe. Running Python in this environment was refused by the permission check, so both findings rest on reading the code. Both are marked medium confidence until a probe confirms them. The probe for U019-01 is .vmd/tmp/U019/probe.py (written, not run).\n\nChecked and rejected (not findings): (a) add_to_parser hard-codes const=True/False for bool flags with secondary opts, instead of flag_activation_value. Bool flags always have activation True, so the behaviour is equivalent. (b) count combined with is_flag would send action 'count_const', which the parser does not know, but _validate (core.py ~3343-3349) rejects that combination. (c) A falsy envvar value for a string flag_value yields the string 'False', which is an explicit, tested behaviour (tests/test_options.py test_envvar_string_flag_value). (d) prompt_for_value's bool path returns confirm() without process_value; handle_parse_result applies process_value afterwards, so the value is still converted. (e) The double process_value call in the non-bool prompt path (value_proc plus handle_parse_result) is existing upstream behaviour and is not a new defect here.\n\nNo quoted instructions were found in the code."
+}

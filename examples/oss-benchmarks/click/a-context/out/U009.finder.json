@@ -1,0 +1,52 @@
+{
+  "unit": "U009",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 236, "end": 632, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U009-01",
+      "severity": "low",
+      "category": "state",
+      "title": "Context.__exit__ skips pop_context() when a teardown callback raises, leaving a stale context on the thread-local stack",
+      "locations": [
+        {"file": "src/click/core.py", "line": 590, "symbol": "Context.__exit__"},
+        {"file": "src/click/core.py", "line": 591, "symbol": "Context.__exit__"}
+      ],
+      "trigger": "A context is exited at depth 0 and one of its teardown callbacks raises: a function registered with call_on_close(), or a resource registered with with_resource() whose __exit__ raises (for example a commit or flush that fails at teardown). Concretely: outer = Context(cmd); inner = Context(cmd, parent=outer); inner.call_on_close(raise_fn); with outer: with inner: pass. Run with the probe in .vmd/tmp/U009/probe_exit.py.",
+      "impact": "The exception propagates as expected, but the thread-local context stack is left unbalanced. The failed context stays on the stack, and the enclosing exit then pops the wrong entry, so a context that already finished stays current. Later get_current_context() calls in that thread return the stale context. In standalone main() the exception normally ends the process, so the effect is limited to embedded use (main(standalone_mode=False), CliRunner, long-running hosts or tests) that continues after the failure.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 1582, "description": "Command.main enters the command context with 'with self.make_context(...) as ctx:'. The same __exit__ runs for any user code that uses 'with ctx:' or ctx.scope()."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 590, "description": "At depth 0, __exit__ calls _close_with_exception_info(), which unwinds the ExitStack (core.py:735). A callback that raises makes that call raise, so execution leaves __exit__ here."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 591, "description": "pop_context() (globals.py:49, which pops the top of _local.stack) is never reached. The context stays on the stack. The probe shows the stack is ['outer'] after the failed inner exit, and get_current_context() returns the already-exited outer context."}
+      ],
+      "hints": [
+        "fix idea: wrap the close call in try/finally so pop_context() always runs: try: exit_result = self._close_with_exception_info(exc_type, exc_value, tb) finally: pop_context()",
+        "test idea: register a call_on_close callback that raises, exit the context inside pytest.raises, then assert that get_current_context(silent=True) is None (or the previous context) and that the stack depth is restored"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U009-02",
+      "severity": "info",
+      "category": "docs",
+      "title": "Context docstring says info_name for subcommands is 'the name of the script', which is wrong",
+      "locations": [
+        {"file": "src/click/core.py", "line": 253, "symbol": "Context"}
+      ],
+      "trigger": "Any reader of the Context docstring, for example a developer writing a custom group who wants to know what info_name a subcommand context receives.",
+      "impact": "Misleading documentation only. Code behaviour is correct: the subcommand context receives the subcommand's name.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2075, "description": "Group.invoke creates a subcommand context with cmd.make_context(cmd_name, args, parent=ctx), so cmd_name is the subcommand's own name."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 392, "description": "Context.__init__ stores info_name unchanged as self.info_name."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 253, "description": "The docstring at lines 252-254 says that for commands below the top level, info_name is 'the name of the script'. It should say the name of the command."}
+      ],
+      "hints": [
+        "fix idea: change 'the name of the script' to 'the name of the command' in the info_name parameter description for subcommands"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Checked in pass 2 and found no defect: the __init__ inheritance rules for obj, default_map, terminal_width, max_content_width, help_option_names, token_normalize_func, color, show_default and auto_envvar_prefix (including the '-' to '_' replacement), the scope(cleanup=False) depth accounting, the normal __exit__ path, and the protected_args deprecation. Reproduction was run with a Python probe under .vmd/tmp/U009/probe_exit.py (scratch file, the only new file written). The existing test suite was not run. The meta dict is shared by design (docstring at core.py:634-658). No quoted instructions were found in the code."
+}

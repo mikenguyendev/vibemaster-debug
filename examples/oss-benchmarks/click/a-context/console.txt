@@ -1,0 +1,80 @@
+start Sun Nov 29 15:05:23 PST 2026
+running 19 finder packets with agent claude-fast, 4 at a time (18 cores); hard cap USD 25 for the whole sweep (spend so far counts)
+U004: exit 0, 102s, USD 0.023, OK U004 finder: recorded
+U005: exit 0, 114s, USD 0.028, OK U005 finder: recorded
+U006: exit 0, 112s, USD 0.027, OK U006 finder: recorded
+U008: exit 0, 74s, USD 0.024, OK U008 finder: recorded
+U009: exit 0, 77s, USD 0.025, OK U009 finder: recorded
+U010: exit 0, 78s, USD 0.023, OK U010 finder: recorded
+U011: exit 0, 93s, USD 0.026, OK U011 finder: recorded
+U012: exit 0, 144s, USD 0.036, OK U012 finder: recorded
+U013: exit 0, 132s, USD 0.036, OK U013 finder: recorded
+U014: exit 0, 82s, USD 0.022, OK U014 finder: recorded
+U015: exit 0, 130s, USD 0.044, OK U015 finder: recorded
+U016: exit 0, 174s, USD 0.060, OK U016 finder: recorded
+U017: exit 0, 25s, USD 0.010, OK U017 finder: recorded
+U018: exit 0, 101s, USD 0.029, OK U018 finder: recorded
+U019: exit 0, 137s, USD 0.043, OK U019 finder: recorded
+U020: exit 0, 227s, USD 0.145, OK U020 finder: recorded
+U029: exit 0, 60s, USD 0.018, OK U029 finder: recorded
+U032: exit 0, 34s, USD 0.013, OK U032 finder: recorded
+U037: exit 0, 97s, USD 0.025, OK U037 finder: recorded
+finder rc=0
+nothing to run
+contract rc=0
+running 19 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 25 for the whole sweep (spend so far counts)
+U004: exit 0, 42s, USD 0.413, OK U004 verifier: recorded
+U005: exit 0, 67s, USD 0.497, OK U005 verifier: recorded
+U006: exit 0, 265s, USD 0.790, OK U006 verifier: recorded
+U008: exit 0, 55s, USD 0.405, OK U008 verifier: recorded
+U009: exit 0, 42s, USD 0.346, OK U009 verifier: recorded
+U010: exit 0, 40s, USD 0.341, OK U010 verifier: recorded
+U011: exit 0, 57s, USD 0.406, OK U011 verifier: recorded
+U012: exit 0, 44s, USD 0.365, OK U012 verifier: recorded
+U013: exit 0, 38s, USD 0.343, OK U013 verifier: recorded
+U014: exit 0, 46s, USD 0.361, OK U014 verifier: recorded
+U015: no claims, nothing to verify
+U016: exit 0, 73s, USD 0.512, OK U016 verifier: recorded
+U017: no claims, nothing to verify
+U018: exit 0, 71s, USD 0.509, OK U018 verifier: recorded
+U019: exit 0, 45s, USD 0.378, OK U019 verifier: recorded
+U020: exit 0, 67s, USD 0.503, OK U020 verifier: recorded
+U029: exit 0, 34s, USD 0.319, OK U029 verifier: recorded
+U032: no claims, nothing to verify
+U037: exit 0, 47s, USD 0.375, OK U037 verifier: recorded
+verifier rc=0
+U004-01: red_observed
+U004-02: red_observed
+U005-01: red_observed
+U005-02: red_observed
+U005-03: red_observed
+U006-01: red_observed
+U006-02: red_observed
+U008-01: red_observed
+U009-01: red_observed
+U011-01: red_observed
+U011-02: red_observed
+U012-01: red_observed
+U012-02: red_observed
+U013-01: red_observed
+U014-02: red_observed
+U018-01: red_observed
+U019-01: red_observed
+U019-02: red_observed
+U029-01: red_observed
+U037-01: red_observed
+U037-02: red_observed
+21 red tests run by the driver: red_observed 21. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+30 claims, 30 unique; report: .vmd/REPORT.md, data: .vmd/findings.json
+COVERAGE OK: all 20 planned ranges (5910 lines) have a verdict.
+NOT REVIEWED: 24 ranges (6913 lines) were deferred by the budget. Do not report the sweep as covering every line.
+| Role | Agent | Models | Runs | Measured | Tokens | Output tokens | USD | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| finder | claude-fast | claude-haiku-5-5 | 19 | 19 | 19342587 | 394998 | 0.657 | 1994 |
+| verifier | claude | claude-opus-5-5 | 16 | 16 | 7470646 | 75349 | 6.863 | 1035 |
+total: 26813233 tokens, USD 7.520; 4536 tokens and USD 1.27 per 1,000 lines for 5910 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+done Sun Nov 29 15:19:22 PST 2026

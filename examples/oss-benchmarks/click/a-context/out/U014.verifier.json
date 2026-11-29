@@ -1,0 +1,31 @@
+{
+  "unit": "U014",
+  "verdicts": [
+    {
+      "id": "U014-01",
+      "verdict": "rejected",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The RuntimeError comes from _check_nested_chain (src/click/core.py:79-95). CommandCollection.get_command calls it on purpose (core.py:2207) to reject an unsupported setup: a chained collection whose source holds a nested Group. That is a mistake by the developer, not something a user can trigger, and the check is meant to fail loudly. It is not limited to completion. In a probe, `cc --help` fails with the same RuntimeError ('Found the group 'nested' as subcommand ... in chain mode. This is not supported.'), because format_commands also calls get_command on every listed name. So the CLI cannot be used at all and the developer sees the error the first time they run it. Completion failing the same way is consistent with that loud signal, not a separate defect. Plain Groups catch the same case when the command is registered (add_command with register=True). Raising earlier in CommandCollection.add_source or __init__ would be nicer, but that is a design improvement.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U014-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Group.resolve_command raises NoSuchCommand(cmd_name, possibilities=self.commands) at src/click/core.py:2134. self.commands holds only the commands registered directly on the collection. CommandCollection.list_commands (core.py:2213) and get_command (core.py:2198) also look in the sources, but the suggestion list never does. NoSuchCommand.__init__ (src/click/exceptions.py:290-296) runs get_close_matches only over the list it is given. In a probe, a plain Group printed \"Did you mean 'export'?\" for 'exprot', while a CommandCollection whose source holds the same 'export' command printed only \"No such command 'exprot'.\" The impact is a less helpful message and nothing else, so low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U014/test_u014_02.py",
+        "command": "python3 .vmd/tmp/verify-U014/test_u014_02.py",
+        "failing_assertion": "AssertionError: \"Did you mean 'export'?\" not found in \"Usage: root [OPTIONS] COMMAND [ARGS]...\\nTry 'root --help' for help.\\n\\nError: No such command 'exprot'.\\n\" : CommandCollection gave no suggestion for a source-only command",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

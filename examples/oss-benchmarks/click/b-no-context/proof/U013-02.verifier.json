@@ -1,0 +1,31 @@
+{
+ "id": "U013-02",
+ "unit": "U013",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U013/test_u013.py",
+ "file": ".vmd/tmp/verify-U013/test_u013.py",
+ "claimed_assertion": "AssertionError: False is not true : Group(chain=True, commands=[group]) did not raise the RuntimeError that add_command raises",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:38-0800",
+ "test_sha256": "4578343592aa0bf2b3fffcf70850dd089e71cdfa634859fa5414d66655281975",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "U013-01 probe: 1 TypeError(\"TestU013.test_01_result_callback_name_collision.<locals>.cb() got multiple values for argument 'result'\")\n.F\n======================================================================\nFAIL: test_02_constructor_skips_nested_chain_check (__main__.TestU013.test_02_constructor_skips_nested_chain_check)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U013/test_u013.py\", line 30, in test_02_constructor_skips_nested_chain_check\n    self.assertTrue(\nAssertionError: False is not true : Group(chain=True, commands=[group]) did not raise the RuntimeError that add_command raises\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: False is not true : Group(chain=True, commands=[group]) did not raise the RuntimeError that add_command raises",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

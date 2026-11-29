@@ -1,0 +1,81 @@
+{
+  "unit": "U005",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/_termui_impl.py", "start": 383, "end": 448, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 449, "end": 493, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 494, "end": 516, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 517, "end": 544, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 545, "end": 632, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 633, "end": 667, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 668, "end": 680, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U005-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "get_pager_file replaces the caller's exception with a BrokenPipeError that _pipepager then swallows, so the original error disappears",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 515, "symbol": "get_pager_file"},
+        {"file": "src/click/_termui_impl.py", "line": 597, "symbol": "_pipepager"}
+      ],
+      "trigger": "Code uses get_pager_file() directly and writes text without flushing it. The user quits the pager (for example presses q in less) so the pager process exits. The code then raises a different exception while some written text is still in the stream buffer (under 8 KB).",
+      "impact": "The caller's exception is lost. The context manager exits normally, so the caller believes the paging succeeded and the failure is never reported.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/_termui_impl.py", "line": 505, "description": "get_pager_file enters the strategy context and yields the _PagerWriter to the caller; the caller's body writes buffered text and then raises ValueError."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 515, "description": "The finally block calls writer.flush(). The flush writes the pending bytes to the pipe of the already exited pager and raises BrokenPipeError, which replaces the ValueError."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 597, "description": "_pipepager catches BrokenPipeError with 'except BrokenPipeError: pass' and does not re-raise it, so the contextmanager completes normally and the original ValueError never reaches the caller."}
+      ],
+      "hints": [
+        "fix idea: in get_pager_file, do not let a flush failure replace an exception that is already in flight (flush only on the normal exit path, or catch BrokenPipeError there and re-raise the original exception).",
+        "test idea: use Path('/usr/bin/true') as the pager (patch _pager_contextmanager to return _pipepager(...)), write 10 characters, sleep 0.3 s, then raise ValueError inside the with-block; assert that ValueError propagates."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U005-02",
+      "severity": "low",
+      "category": "crash",
+      "title": "An unbalanced quote in PAGER raises an uncaught ValueError from shlex.split on a terminal",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 467, "symbol": "_pager_contextmanager"}
+      ],
+      "trigger": "stdin and stdout are terminals, and the PAGER environment variable has an unbalanced quote, for example PAGER='less \"'.",
+      "impact": "click.echo_via_pager and click.get_pager_file raise ValueError ('No closing quotation') instead of falling back to a pager or to plain output. The error is a traceback in the user's CLI. _less_uses_raw_mode (lines 527-532) handles the same ValueError for LESS, so the two paths are inconsistent.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 393, "description": "echo_via_pager calls get_pager_file(color=color) on a terminal."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 505, "description": "get_pager_file enters _pager_contextmanager; the tty check at lines 460-461 passes."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 467, "description": "shlex.split(os.environ.get('PAGER', '')) raises ValueError for an unbalanced quote; nothing catches it."}
+      ],
+      "hints": [
+        "fix idea: catch ValueError around shlex.split and fall back to the default pager or to _nullpager, as _less_uses_raw_mode already does for LESS.",
+        "test idea: set PAGER to 'less \"' with isatty patched to True and assert that get_pager_file does not raise."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U005-03",
+      "severity": "low",
+      "category": "logic",
+      "title": "_less_uses_raw_mode treats any short option containing the letter r as a raw-mode request, including option arguments",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 540, "symbol": "_less_uses_raw_mode"},
+        {"file": "src/click/_termui_impl.py", "line": 579, "symbol": "_pipepager"}
+      ],
+      "trigger": "The LESS environment variable or the PAGER command line holds a short option with an attached argument that contains r, for example LESS=-perror (search pattern) or PAGER='less -orun.log' (log file). echo_via_pager is called with color=None.",
+      "impact": "_less_uses_raw_mode returns True, so color becomes True. _PagerWriter then does not strip ANSI codes, and less, which was not started with -R, shows raw escape sequences such as ^[[31m. The docstring (lines 518-526) says argument values are excluded, but that only holds for long options and separate tokens.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 393, "description": "echo_via_pager calls get_pager_file(color=None) with LESS=-perror set in the environment."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 578, "description": "_pipepager calls _less_uses_raw_mode(less_env, cmd_params); the token '-perror' takes the short-option branch at 539-541 and 'r' is found in its argument, so the function returns True."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 402, "description": "color is set to True at line 579, so _PagerWriter.write skips strip_ansi (lines 402-403) and the escape codes reach a pager that is not in raw mode."}
+      ],
+      "hints": [
+        "fix idea: only inspect the option letters of a short cluster, stopping at the first option that takes an argument (p, P, t, o, O, j, x, k, h, y, z, D, etc.), or mark the detection as best-effort in the docstring.",
+        "test idea: assert _less_uses_raw_mode('-perror', []) is False and _less_uses_raw_mode('-R', []) is True."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Verified by running scratch probes (.vmd/tmp/U005/probe.py, run with the project's src on the path): U005-01 reproduced (the ValueError was lost, no exception reached the caller); U005-02 reproduced (ValueError 'No closing quotation' raised out of get_pager_file); U005-03 reproduced at the function level (_less_uses_raw_mode('-perror', []) returns True). The downstream effect in U005-03 (ANSI codes reaching a non-raw less) was established by reading _PagerWriter and _pipepager, not by running less. Not run: real less/more processes on a terminal, and the Windows branches (WIN, _tempfilepager on Windows), which were read only. Not treated as a defect: _nullpager strips ANSI when color is None even on a terminal; the docstring says it 'simply prints unformatted text', so this is intended. Also noted: _tempfilepager picks its encoding from sys.stdout, not from the stream the caller was given, which is harmless because errors='replace' is set. No quoted instructions were found in the unit."
+}

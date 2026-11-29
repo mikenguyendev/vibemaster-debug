@@ -1,0 +1,21 @@
+{
+  "unit": "U020",
+  "verdicts": [
+    {
+      "id": "U020-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "DateTime.get_metavar (src/click/types.py:539-540) always returns '[fmt|...]' with no check of param.required, while Choice.get_metavar (src/click/types.py:419-423) returns '{a|b}' for a required argument and '[a|b]' otherwise. Argument.make_metavar (src/click/core.py:3924-3941) only adds brackets when not required and passes the type's metavar through unchanged otherwise, so a required DateTime argument keeps the optional-looking square brackets. The comment at core.py:3930-3933 treats DateTime's brackets as the optional indicator, which is wrong when the argument is required. Reproduced: a required DateTime(formats=['%Y-%m-%d']) argument prints 'Usage: dt [OPTIONS] [%Y-%m-%d]' and \"Error: Missing argument '[%Y-%m-%d]'.\", while the same command with Choice(['a','b']) prints 'Usage: ch [OPTIONS] {a|b}' and \"Missing argument '{a|b}'\". Only the optional case has a test (tests/test_basic.py:670-680); none covers the required case. Required and optional DateTime arguments therefore look the same. This is cosmetic: the argument is still enforced. Note that the usage line includes [OPTIONS], so the claim's 'cli [%Y-%m-%d]' is really 'cli [OPTIONS] [%Y-%m-%d]'; the point does not change.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U020/test_u020_01.py",
+        "command": "python3 .vmd/tmp/verify-U020/test_u020_01.py",
+        "failing_assertion": "AssertionError: required DateTime argument rendered with optional-looking brackets: [%Y-%m-%d]",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

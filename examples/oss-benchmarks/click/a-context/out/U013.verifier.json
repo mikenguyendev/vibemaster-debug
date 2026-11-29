@@ -1,0 +1,21 @@
+{
+  "unit": "U013",
+  "verdicts": [
+    {
+      "id": "U013-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Group.__init__ (src/click/core.py:1766-1774) assigns the commands mapping straight to self.commands. It only checks chain mode against optional Arguments (core.py:1800-1805) and never calls _check_nested_chain. add_command (core.py:1833) does call _check_nested_chain(register=True), and that raises RuntimeError for any Group added to a chain group (core.py:81-98). Group.get_command (core.py:1982-1986) does no check at lookup time either; only CommandCollection.get_command does (core.py:2207). The red test shows add_command raising while Group('top', chain=True, commands={'sub': sub, 'y': y}) does not. Invoking ['sub', 'x', 'y'] exits with code 2 and prints \"Error: No such command 'y'.\" under the usage line of 'top sub', because sub's chain parser took 'y'. The impact is as the finder stated. Low is the right severity: this is a developer misconfiguration that a check would reject, it fails loudly at run time, and no data is affected.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/test_u013_01.py",
+        "command": "python3 -m pytest -q .vmd/tmp/verify-U013/test_u013_01.py",
+        "failing_assertion": "AssertionError: Group(chain=True, commands=...) accepted a nested group that add_command rejects",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

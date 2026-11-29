@@ -1,0 +1,81 @@
+{
+  "unit": "U037",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/types.py", "start": 324, "end": 499, "verdict": "clean"},
+    {"file": "src/click/types.py", "start": 500, "end": 573, "verdict": "findings"},
+    {"file": "src/click/types.py", "start": 574, "end": 636, "verdict": "clean"},
+    {"file": "src/click/types.py", "start": 637, "end": 668, "verdict": "findings"},
+    {"file": "src/click/types.py", "start": 669, "end": 687, "verdict": "clean"},
+    {"file": "src/click/types.py", "start": 688, "end": 705, "verdict": "findings"},
+    {"file": "src/click/types.py", "start": 706, "end": 714, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U037-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "Bounded FloatRange accepts NaN because every comparison with NaN is False",
+      "locations": [
+        {"file": "src/click/types.py", "line": 645, "symbol": "_NumberRangeBase.convert"}
+      ],
+      "trigger": "A command declares an option or argument with type click.FloatRange(0.0, 1.0) (no clamp, no open bounds) and the user passes the value nan (for example --ratio nan). float('nan') succeeds, so no ValueError is raised.",
+      "impact": "The range check is bypassed for NaN: the command receives float NaN although the declared range is [0, 1]. Any downstream code that relies on the range (for example an if not 0 <= x <= 1 guard written with the same comparisons) also lets NaN through, and the user gets no error message. The documented contract of FloatRange ('Restrict a FLOAT value to a range of accepted values') is violated.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/types.py", "line": 584, "description": "_NumberParamTypeBase.convert calls float(value) for FloatParamType (_number_class = float, types.py:741); float('nan') returns NaN without raising ValueError."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 645, "description": "_NumberRangeBase.convert computes lt_min = operator.lt(rv, min) and gt_max = operator.gt(rv, max) (lines 645-650). With rv = NaN both comparisons return False, so lt_min and gt_max are False."},
+        {"kind": "effect", "file": "src/click/types.py", "line": 659, "description": "The 'if lt_min or gt_max' branch (659-666) is not taken and the function returns rv (NaN) at line 668. No BadParameter is raised, and the clamp branch (652-657) is skipped in the same way."}
+      ],
+      "hints": [
+        "fix idea: in _NumberRangeBase.convert, reject NaN explicitly (for example if rv != rv, fail with the same 'is not in the range' message) before the range checks, or reject NaN for float ranges only.",
+        "test idea: assert that FloatRange(0.0, 1.0).convert('nan', None, None) fails with a BadParameter-style error, and that FloatRange(0.0, 1.0, clamp=True) does not return NaN."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U037-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Unbounded IntRange/FloatRange shows 'x<=None' in help text and repr",
+      "locations": [
+        {"file": "src/click/types.py", "line": 690, "symbol": "_NumberRangeBase._describe_range"},
+        {"file": "src/click/core.py", "line": 3672, "symbol": "Option/Parameter help extra"}
+      ],
+      "trigger": "A command uses type=click.IntRange() (or FloatRange()) with neither min nor max, which the class documents as 'any value is accepted'. The user runs --help, or the type object is repr()'d.",
+      "impact": "The help line for that option shows the bracketed range [x<=None] and the repr is '<IntRange x<=None>'. Both are misleading text: 'None' is a Python artifact, and the range is not restricted at all. Help text for an unrestricted option should show no range, or nothing.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/types.py", "line": 690, "description": "_describe_range checks 'if self.min is None' (line 690) and, with min None, returns f'x{op}{self.max}' (line 692). The max branch is not taken, so the function never returns an empty string for the fully unbounded case."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3672, "description": "The help-extra code calls self.type._describe_range() for any _NumberRangeBase (guard at 3668-3671 only excludes count with default range) and stores the result in extra['range'] when it is truthy. 'x<=None' is truthy."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3588, "description": "The help record appends extra['range'] (lines 3588-3589), so the option's help shows '[x<=None]'. The repr at types.py:702-704 also includes '<IntRange x<=None>'."}
+      ],
+      "hints": [
+        "fix idea: in _describe_range return '' when both min and max are None, so the existing 'if range_str:' guard in core.py skips it; keep the repr consistent (omit the range part when empty).",
+        "test idea: IntRange() help record contains no 'range' entry; repr(IntRange()) does not contain 'None'."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U037-03",
+      "severity": "low",
+      "category": "crash",
+      "title": "DateTime.convert raises an uncaught TypeError for a date object (not str or datetime)",
+      "locations": [
+        {"file": "src/click/types.py", "line": 545, "symbol": "DateTime._try_to_convert_date"},
+        {"file": "src/click/types.py", "line": 554, "symbol": "DateTime.convert"}
+      ],
+      "trigger": "A developer writes click.option('--day', type=click.DateTime(), default=datetime.date.today()). A date (not datetime) object is passed as the default, and the user omits the option so the default is converted. Passing an int or other non-string default has the same effect.",
+      "impact": "The command fails with an uncaught TypeError ('strptime() argument 1 must be str, not datetime.date') instead of a click usage error or a successful conversion. The failure appears on every run in which the option is omitted, so the program crashes on its normal path. The bug is in the developer's default, so the impact is limited to code that uses a non-datetime default.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2716, "description": "Parameter.type_cast_value converts a non-None value (here the default date object) through self.type."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 554, "description": "DateTime.convert: isinstance(value, datetime) is False for a date object, so the loop at 554-558 calls _try_to_convert_date(value, format) for each format."},
+        {"kind": "effect", "file": "src/click/types.py", "line": 545, "description": "_try_to_convert_date calls datetime.strptime(date_obj, format), which raises TypeError. The handler at line 545 catches only ValueError, so the TypeError propagates out of convert instead of being reported as a click error."}
+      ],
+      "hints": [
+        "fix idea: in DateTime.convert, accept datetime.date by converting to datetime (or fail through self.fail for non-str values); or catch TypeError in _try_to_convert_date and fail with the normal message.",
+        "test idea: DateTime().convert(date(2020, 1, 1), None, None) either returns a datetime or raises click's BadParameter-type error, never TypeError."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Code in the unit contains no quoted instructions. Not executed: running Python was refused by the approval gate in this session, so every finding is established by reading the code, not by a run. Call site core.py:2716 (type_cast_value) was read from its signature and the def line only; that default values reach convert() through it is an assumption behind U037-03 (confidence medium). The help-record rendering around core.py:3588 was read, not executed, so the exact printed text is inferred. Observations not recorded as findings: (a) Choice.get_invalid_choice_message and shell_complete show casefolded normalized values when case_sensitive=False (for example 'foo' for a choice 'Foo'); the value is still accepted, so this is only wording, and matches the documented normalization. (b) DateTime.convert with formats that are a generator is consumed once (documented). (c) IntParamType/FloatParamType convert raise OverflowError for float('inf') passed as a non-string default; this is developer input only and not reachable from the command line. Unchecked by me: the tests directory was searched for nan only in test_options.py; no FloatRange NaN test was found, and I did not read the full test suite. Other files of the cross-file list (termui.py, exceptions.py, core.py callers of get_metavar and get_missing_message) were not read in full; their use of the methods in this unit is as quoted."
+}

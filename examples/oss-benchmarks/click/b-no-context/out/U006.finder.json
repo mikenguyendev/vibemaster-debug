@@ -1,0 +1,66 @@
+{
+ "unit": "U006",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "src/click/_termui_impl.py",
+   "start": 681,
+   "end": 970,
+   "verdict": "findings"
+  },
+  {
+   "file": "src/click/_textwrap.py",
+   "start": 1,
+   "end": 102,
+   "verdict": "clean"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U006-01",
+   "severity": "low",
+   "category": "crash",
+   "title": "Editor.edit_files lets shlex.split's ValueError escape instead of raising ClickException for a malformed editor command",
+   "locations": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "line": 728,
+     "symbol": "Editor.edit_files"
+    },
+    {
+     "file": "src/click/_termui_impl.py",
+     "line": 736,
+     "symbol": "Editor.edit_files"
+    }
+   ],
+   "trigger": "The VISUAL or EDITOR environment variable (or Editor(editor=...)) holds an unbalanced quote, for example VISUAL='vim \"'. get_editor() returns that string, and shlex.split(editor) raises ValueError('No closing quotation') before the Popen call.",
+   "impact": "Editing fails with a raw Python traceback (ValueError) instead of the ClickException that edit_files uses for every other editor failure. Callers that catch ClickException, including click's own error handling, do not catch it, so the CLI prints a traceback rather than a clean error message. No data is lost, because the temp file is cleaned up in edit()'s finally block.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "src/click/_termui_impl.py",
+     "line": 749,
+     "description": "Editor.edit() is called (via click.edit) and reaches edit_files() at line 781 with the temp file name."
+    },
+    {
+     "kind": "propagation",
+     "file": "src/click/_termui_impl.py",
+     "line": 716,
+     "description": "edit_files() calls get_editor(), which returns the raw VISUAL/EDITOR string with no validation (lines 694-700)."
+    },
+    {
+     "kind": "effect",
+     "file": "src/click/_termui_impl.py",
+     "line": 736,
+     "description": "shlex.split at line 728 raises ValueError inside the try block. The only handler is 'except OSError' (line 736), so the ValueError propagates as an uncaught exception."
+    }
+   ],
+   "hints": [
+    "fix idea: move shlex.split inside the try and catch ValueError as well, re-raising ClickException with the editor name and the parse error.",
+    "test idea: set VISUAL='vim \"' (or Editor(editor='vim \"')), call edit_files on a temp file and assert ClickException is raised, using monkeypatch for the environment."
+   ],
+   "confidence": "high"
+  }
+ ],
+ "notes": "Reproduced: running Editor().edit_files on a nonexistent path with VISUAL='vim \"' raised builtins.ValueError 'No closing quotation' (scratch probe .vmd/tmp/U006/probe2.py). Checked and found clean: _textwrap.TextWrapper._wrap_chunks matches the stdlib algorithm with term_len in place of len; 3000 random plain-text cases with break_long_words=False and break_on_hyphens=False (the configuration formatting.wrap_text uses) gave 0 mismatches against textwrap.TextWrapper (.vmd/tmp/U006/probe3.py). ANSI-styled text wraps on visible width (checked with wrap_text). The stdlib infinite loop on an indent wider than the width only happens with break_long_words=True, which wrap_text never sets, so it is not reachable through click. Not verified, no finding recorded: (a) raw_terminal() (Unix) would fail with RuntimeError 'generator didn't yield' if termios.tcgetattr raises termios.error before the yield, and it leaks the /dev/tty handle in that case; the trigger is narrow and I did not reproduce it; (b) raw_terminal() also silently swallows a termios.error raised in the caller's with-block; (c) getchar() with stdin not a tty and no controlling terminal raises OSError from open('/dev/tty'), which is a traceback, not a clean error; (d) getchar() reads up to 32 bytes, so a paste returns several characters and can split a multibyte UTF-8 character; (e) edit() raises UnicodeDecodeError if the editor saves non-UTF-8 bytes; (f) open_url passes the URL to xdg-open/open without a '--' separator, so a leading '-' is read as an option; click.launch callers are expected to pass trusted URLs or paths. Windows-only branches (msvcrt getchar, WIN open_url) were read but not run. The test suite was not run. Scratch files are under .vmd/tmp/U006/."
+}

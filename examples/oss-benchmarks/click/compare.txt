@@ -1,0 +1,22 @@
+A: run-a/.vmd/findings.json (24)  B: run-b/.vmd/findings.json (20)
+both: 12 (6 by fingerprint, 6 by symbol and category); only A: 12; only B: 8
+  only A: U004-02 low src/click/_termui_impl.py:216 format_bar raises IndexError on an indeterminate bar when update(0) is called after the first second and update_min_steps is 0
+  only A: U005-01 low src/click/_termui_impl.py:515 get_pager_file replaces the caller's exception with a BrokenPipeError that _pipepager then swallows, so the original error disappears
+  only A: U006-01 low src/click/_termui_impl.py:959 raw_terminal swallows termios.error before its yield, so getchar() fails with a RuntimeError instead of the real error
+  only A: U006-02 low src/click/_termui_impl.py:964 POSIX getchar decodes each 32-byte os.read chunk separately, so a UTF-8 character split across two reads is replaced by U+FFFD
+  only A: U011-02 low src/click/core.py:1273 Short help shows text after a form feed that the full help page hides
+  only A: U012-01 low src/click/core.py:1625 Command.main swallows a broken-pipe OSError in non-standalone mode and calls sys.exit instead of propagating it
+  only A: U012-02 low src/click/core.py:1681 isinstance and issubclass against a user subclass of the deprecated _BaseCommand match every Command
+  only A: U019-01 low src/click/core.py:3790 Non-boolean flag without flag_value: an envvar that reads as true leaves the value UNSET, so the callback receives None instead of the activation value
+  only A: U019-02 low src/click/core.py:3797 Multiple option with nargs > 1 read from an envvar silently drops trailing values when their count is not a multiple of nargs
+  only A: U020-02 low src/click/core.py:3840 A multiple option with prompt_required=False that is passed without a value uses the flag activation value instead of prompting
+  only A: U037-02 low src/click/types.py:690 Unbounded IntRange/FloatRange shows 'x<=None' in help text and repr
+  only A: U009-02 info src/click/core.py:253 Context docstring says info_name for subcommands is 'the name of the script', which is wrong
+  only B: U005-03 low src/click/_termui_impl.py:597 _pipepager swallows any BrokenPipeError raised inside the caller's block, including errors that are not from the pager
+  only B: U006-01 low src/click/_termui_impl.py:728 Editor.edit_files lets shlex.split's ValueError escape instead of raising ClickException for a malformed editor command
+  only B: U008-02 low src/click/core.py:93 Nested chain-mode error message contains a double space before the group name
+  only B: U018-02 low src/click/core.py:3175 An empty-string prompt is treated as a real prompt, although the docstring says only a non-empty string prompts
+  only B: U032-01 low src/click/termui.py:747 style() drops bold when the caller also passes dim=False, because SGR 22 cancels both bold and dim
+  only B: U032-02 low src/click/termui.py:1009 pause(err=True) checks stdout, not stderr, so the prompt is skipped when only stdout is redirected
+  only B: U032-03 low src/click/termui.py:819 edit() bytes overload documents require_save default False, but the implementation default is True
+  only B: U037-02 low src/click/types.py:490 Choice.shell_complete compares the raw typed prefix against normalized choices, so a full valid token is not completed when token_normalize_func is set

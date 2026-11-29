@@ -1,0 +1,9 @@
+{
+  "unit": "U017",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3031, "end": 3040, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Owned range is the tail of Parameter.shell_complete (method starts core.py:3017; owned range 3031-3040): the custom-callback branch converts a list of str to CompletionItem when results[0] is a str, returns the list via t.cast, and otherwise delegates to self.type.shell_complete. Checked callers: shell_completion.py:365 (obj.shell_complete) and Option/Argument inheritance; the custom callback is stored at core.py:2452 and typed at core.py:2377. Not recorded as findings, because they need user code that breaks the documented return type (docs/shell-completion.md:142 and :176 require a list of CompletionItem or a list of str): (a) a callback that returns a generator raises TypeError at results[0]; (b) a mixed list whose first item is a CompletionItem leaves later plain str items unconverted, which fails downstream on .type/.value access. No test or snippet was run; this verdict rests on reading the code and the docs."
+}

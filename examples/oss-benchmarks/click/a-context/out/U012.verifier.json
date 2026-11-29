@@ -1,0 +1,36 @@
+{
+  "unit": "U012",
+  "verdicts": [
+    {
+      "id": "U012-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:1625-1630 catches OSError with errno EPIPE without checking standalone_mode, unlike every other handler (1595, 1608, 1616, 1621), then falls through to sys.exit(exit_code=1) at 1635. The main() docstring (core.py:1533-1540) says that with standalone_mode=False exceptions 'will be propagated to the caller'. The red test raises OSError(EPIPE) from a command under main([], standalone_mode=False) and gets SystemExit(1), and sys.stdout is left as a _PacifyFlushWrapper. Low is right: it only matters for embedders that call main(standalone_mode=False) and hit a broken pipe. Upstream Click behaves the same way, so the maintainers may consider it intended. I did not run git log -S EPIPE.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/test_u012.py",
+        "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U012/test_u012.py",
+        "failing_assertion": "AssertionError: standalone_mode=False swallowed EPIPE into ('SystemExit', 1); stdout now _PacifyFlushWrapper",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U012-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "_FakeSubclassCheck (src/click/core.py:1679-1684) is the metaclass of _BaseCommand (1687) and is inherited by its subclasses. For class MyCmd(click.BaseCommand) (exported through __getattr__ at src/click/__init__.py:79-88), MyCmd.__bases__[0] is _BaseCommand. So isinstance(cmd, MyCmd) becomes isinstance(cmd, _BaseCommand), which goes through the metaclass again to isinstance(cmd, Command) and returns True for any Command. The red test shows isinstance(click.Command('plain'), MyCmd) is True. The metaclass is meant to make Command instances count as BaseCommand. Carrying that over to user subclasses is a side effect, and it only affects code that subclasses a deprecated class, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/test_u012.py",
+        "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U012/test_u012.py",
+        "failing_assertion": "AssertionError: isinstance(plain Command, MyCmd subclass of BaseCommand) returned True",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

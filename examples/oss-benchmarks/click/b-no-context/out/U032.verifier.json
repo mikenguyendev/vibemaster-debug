@@ -1,0 +1,47 @@
+{
+  "unit": "U032",
+  "verdicts": [
+    {
+      "id": "U032-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/termui.py:747 appends ESC[1m for bold=True, then src/click/termui.py:749 appends ESC[22m for dim=False (dim is not None). SGR 22 resets both bold and faint, so the bold is cancelled. The style() docstring says each flag 'will enable or disable' its own mode, so bold being lost is not the documented behaviour. Only how the text looks is affected, so low is right. The test shows style('Warning', bold=True, dim=False) emits '\\x1b[1m\\x1b[22m'.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U032/test_u032.py",
+        "command": "python3 .vmd/tmp/verify-U032/test_u032.py",
+        "failing_assertion": "AssertionError: True is not false : bold=True was cancelled by SGR 22 from dim=False: '\\x1b[1m\\x1b[22m'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U032-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The guard at src/click/termui.py:1009 checks isatty(sys.stdout) whatever err is set to, but with err=True the prompt and the trailing newline go to stderr (termui.py:1015 and termui.py:1022, through echo(err=err)). So when stdout is redirected while stdin and stderr are terminals, pause(err=True) returns without prompting. Checked by patching isatty so only stdout is not a tty: neither echo nor getchar was called. The docstring says pause does nothing only when the program 'is not run through a terminal', which does not match this case. The impact is limited to one skipped interactive pause, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U032/test_u032.py",
+        "command": "python3 .vmd/tmp/verify-U032/test_u032.py",
+        "failing_assertion": "AssertionError: [] is not true : pause(err=True) skipped although stdin and stderr are ttys",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U032-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The bytes overload at src/click/termui.py:819 declares require_save: bool = False. The str overload (829), the None overload (839), the implementation (852) and Editor.__init__ (src/click/_termui_impl.py:686) all default to True. At runtime, edit(b'data') therefore returns None when the file is not saved (_termui_impl.py:783). The overload's default is wrong. The return type is still bytes | None, so only the documented default is misleading. This is a docs/typing defect, so low. Checked statically; no test was written because default values in a stub are not observable at runtime.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both red tests are in one file (.vmd/tmp/verify-U032/test_u032.py), and each claim quotes its own assertion message. No instructions were found embedded in the code. git status showed no changes to the project.",
+  "project_left_clean": true
+}

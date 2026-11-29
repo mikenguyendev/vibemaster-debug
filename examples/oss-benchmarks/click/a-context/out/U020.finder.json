@@ -1,0 +1,79 @@
+{
+  "unit": "U020",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3830, "end": 4018, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U020-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "A multiple option with prompt=True rejects every typed value, so the prompt loops until the user enters nothing",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3854, "symbol": "Option.consume_value"},
+        {"file": "src/click/core.py", "line": 2767, "symbol": "Parameter.type_cast_value"}
+      ],
+      "trigger": "A command declares @click.option('--tag', multiple=True, prompt=True). The user runs it without --tag, so the prompt appears, and types 'a' and Enter.",
+      "impact": "Every non-empty answer is refused with 'Error: Value must be an iterable.' and the prompt is shown again. Only an empty answer (which yields the empty tuple default) gets through. An interactive user cannot complete the command, and under CliRunner with input exhausted the run ends in Abort.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3848, "description": "consume_value: value is UNSET, self.prompt is set and prompt_required defaults to True, so the prompt branch runs and calls self.prompt_for_value(ctx) at line 3854. No check on self.multiple wraps the answer."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3728, "description": "prompt_for_value passes value_proc=lambda x: self.process_value(ctx, x) to termui.prompt, so the typed string 'a' goes straight into process_value."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2767, "description": "type_cast_value: because self.multiple is set, it runs tuple(convert(x) for x in check_iter(value)) with value='a'. check_iter calls _check_iter, which raises TypeError for any str (core.py:2226-2227)."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2733, "description": "check_iter turns that TypeError into BadParameter('Value must be an iterable.'). termui.py:271-276 catches UsageError, echoes the error and continues the inner loop, so the user is asked again. No test in tests/ combines multiple with prompt (grep found none)."}
+      ],
+      "hints": [
+        "fix idea: in prompt_for_value (or in consume_value at line 3854), when self.multiple is set, wrap the prompted scalar as a one-item tuple before process_value, or prompt once per item.",
+        "test idea: @click.option('--tag', multiple=True, prompt=True) invoked with input='a\\n' must return ('a',) and must not print 'Value must be an iterable.'"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U020-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "A multiple option with prompt_required=False that is passed without a value uses the flag activation value instead of prompting",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3840, "symbol": "Option.consume_value"},
+        {"file": "src/click/core.py", "line": 3848, "symbol": "Option.consume_value"}
+      ],
+      "trigger": "A command declares @click.option('--name', multiple=True, prompt=True, prompt_required=False) and is run as 'cli --name' with nothing after the flag.",
+      "impact": "No prompt is shown. The callback receives a tuple that holds None (or the string 'None', depending on the inferred type) as if the user had typed it. This contradicts the documented prompt_required=False behaviour in CHANGES.md:1031-1033 (prompt only when no value was passed). The single-value option takes the prompt path correctly.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/parser.py", "line": 438, "description": "_get_value_from_state: no argument follows the option and option.obj._flag_needs_value is True (set by _infer_flag_kind at core.py:3182 because prompt is set and prompt_required is False), so the value is FLAG_NEEDS_VALUE."},
+        {"kind": "propagation", "file": "src/click/parser.py", "line": 175, "description": "_Option.process with action 'append' (multiple=True) stores state.opts['name'] = [FLAG_NEEDS_VALUE], so the sentinel arrives inside a list, not as a bare value."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3838, "description": "consume_value: the first branch (value is FLAG_NEEDS_VALUE) does not match. The multiple branch at 3833-3839 does, and the comprehension at 3840-3842 replaces each sentinel with self.flag_activation_value, which is None for a non-flag option (core.py:3220)."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3844, "description": "The branch sets source to COMMANDLINE and returns. Because it is an elif, the prompt branch at 3848-3855 is skipped, so no prompt is shown and the activated value goes on to process_value."}
+      ],
+      "hints": [
+        "fix idea: in the multiple branch at 3833-3844, when self.prompt is set and not ctx.resilient_parsing, call self.prompt_for_value(ctx) instead of substituting flag_activation_value (the same rule the single-value branch at 3820-3824 follows).",
+        "test idea: @click.option('--name', multiple=True, prompt=True, prompt_required=False) invoked as ['--name'] with input='typed\\n' must return ('typed',)."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U020-03",
+      "severity": "low",
+      "category": "uiux",
+      "title": "A required argument whose type returns a bracketed metavar is shown as optional",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3934, "symbol": "Argument.make_metavar"},
+        {"file": "src/click/types.py", "line": 539, "symbol": "DateTime.get_metavar"}
+      ],
+      "trigger": "A required argument is declared as @click.argument('when', type=click.DateTime(['%Y-%m-%d'])), with no default and no nargs change, so required is True.",
+      "impact": "The usage line reads 'Usage: cli [%Y-%m-%d]', so the argument looks optional. The make_metavar comment (core.py:3930-3933) says the outer brackets mean optional, and that rule does not hold here. Choice.get_metavar (types.py:415-420) uses braces for required arguments and does not have this problem.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3927, "description": "Argument.make_metavar asks the type for its metavar: var = self.type.get_metavar(param=self, ctx=ctx)."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 540, "description": "DateTime.get_metavar returns f'[{'|'.join(self.formats)}]' without checking param.required, so the result is always bracketed."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3934, "description": "already_bracketed is True, so no extra pair of brackets is added. The required flag is never consulted for this case."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3937, "description": "The required argument goes out with the optional-looking brackets, both in get_usage_pieces and in get_help_spec, which both call make_metavar."}
+      ],
+      "hints": [
+        "fix idea: in make_metavar, when self.required and the metavar is already bracketed, switch the brackets to braces (or have DateTime.get_metavar use braces when param.required, as Choice does).",
+        "test idea: a required DateTime argument's usage line must not show square brackets around its formats."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "No instructions were found in the code of this range. Not run: the Python probe I wrote at .vmd/tmp/U020/probe.py could not be executed, because the shell asked for approval for each python3 call. All three findings are therefore based on tracing the code statically, and none has a run result yet. Checked and not reported: (1) Argument(default=None) is now not required. This is intended, from commit b64ea07 ('Differentiate absence of value and value of absence for default'). (2) Argument([], expose_value=False) warns about the empty name. tests/test_arguments.py:192-196 asserts this warning. (3) Argument.get_error_hint(ctx) includes the brackets of an optional argument. That is the same display Click used before, so it is not a regression. Cross-file code outside this range (Parameter.type_cast_value, Option.prompt_for_value, termui.prompt) was read only as far as the traces needed."
+}

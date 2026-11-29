@@ -1,0 +1,7151 @@
+{
+ "version": "0.5.0",
+ "map": false,
+ "level": "full",
+ "base": null,
+ "head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "created": "2026-11-29T23:04:57Z",
+ "max_unit_lines": 400,
+ "budget_lines": 6000,
+ "analysis": {
+  "engines": {
+   "python-ast": 17
+  },
+  "unparsed": [],
+  "dynamic": [
+   {
+    "file": "src/click/_compat.py",
+    "lines": [
+     53,
+     106,
+     109,
+     119,
+     131,
+     144,
+     184,
+     202,
+     218,
+     226,
+     427,
+     474,
+     528
+    ]
+   },
+   {
+    "file": "src/click/_termui_impl.py",
+    "lines": [
+     420
+    ]
+   },
+   {
+    "file": "src/click/_winconsole.py",
+    "lines": [
+     213,
+     287
+    ]
+   },
+   {
+    "file": "src/click/core.py",
+    "lines": [
+     411
+    ]
+   },
+   {
+    "file": "src/click/parser.py",
+    "lines": [
+     520
+    ]
+   },
+   {
+    "file": "src/click/termui.py",
+    "lines": [
+     130
+    ]
+   },
+   {
+    "file": "src/click/testing.py",
+    "lines": [
+     52
+    ]
+   },
+   {
+    "file": "src/click/utils.py",
+    "lines": [
+     142,
+     216,
+     543,
+     579,
+     670
+    ]
+   }
+  ],
+  "tree_sitter_missing": []
+ },
+ "units": [
+  {
+   "id": "U001",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/__init__.py",
+     "start": 1,
+     "end": 144,
+     "lang": "python"
+    }
+   ],
+   "lines": 144,
+   "risk": 8.23,
+   "context": {
+    "uses": [
+     {
+      "symbol": "_BaseCommand",
+      "file": "src/click/core.py",
+      "line": 1687,
+      "text": "class _BaseCommand(Command, metaclass=_FakeSubclassCheck): \"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_MultiCommand",
+      "file": "src/click/core.py",
+      "line": 2157,
+      "text": "class _MultiCommand(Group, metaclass=_FakeSubclassCheck): \"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/parser.py",
+      "line": 224,
+      "text": "class _OptionParser: \"\"\"The option parser is an internal class that is ultimately used to",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_binary_stream",
+      "file": "src/click/utils.py",
+      "line": 333,
+      "text": "def _get_binary_stream(name: t.Literal[\"stdin\", \"stdout\", \"stderr\"]) -> t.BinaryIO: \"\"\"Returns a system stream for byte processing.",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_text_stream",
+      "file": "src/click/utils.py",
+      "line": 350,
+      "text": "def _get_text_stream(",
+      "via": "import"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U002",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_compat.py",
+     "start": 1,
+     "end": 373,
+     "lang": "python"
+    }
+   ],
+   "lines": 373,
+   "risk": 5.76,
+   "context": {
+    "uses": [
+     {
+      "symbol": "_get_windows_console_stream",
+      "file": "src/click/_winconsole.py",
+      "line": 272,
+      "text": "def _get_windows_console_stream(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "CYGWIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 23,
+      "text": "from ._compat import CYGWIN",
+      "via": "import"
+     },
+     {
+      "symbol": "get_best_encoding",
+      "file": "src/click/_termui_impl.py",
+      "line": 24,
+      "text": "from ._compat import get_best_encoding",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 25,
+      "text": "from ._compat import isatty",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 28,
+      "text": "from ._compat import WIN",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 112,
+      "text": "self._is_atty = isatty(self.file)",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 460,
+      "text": "if not isatty(sys.stdin) or not isatty(stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 472,
+      "text": "use_tempfile = WIN",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 477,
+      "text": "use_tempfile = WIN or sys.platform.startswith(\"os2\")",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 569,
+      "text": "if WIN:",
+      "via": "import"
+     },
+     {
+      "symbol": "get_best_encoding",
+      "file": "src/click/_termui_impl.py",
+      "line": 647,
+      "text": "encoding = get_best_encoding(sys.stdout)",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 701,
+      "text": "if WIN:",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 760,
+      "text": "if WIN:",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 820,
+      "text": "elif WIN:",
+      "via": "import"
+     },
+     {
+      "symbol": "CYGWIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 834,
+      "text": "elif CYGWIN:",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 871,
+      "text": "if ch == \"\\x04\" and not WIN:  # Unix-like, Ctrl+D",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_termui_impl.py",
+      "line": 874,
+      "text": "if ch == \"\\x1a\" and WIN:  # Windows, Ctrl+Z",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 940,
+      "text": "if not isatty(sys.stdin):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_best_encoding",
+      "file": "src/click/_termui_impl.py",
+      "line": 964,
+      "text": "ch = os.read(fd, 32).decode(get_best_encoding(sys.stdin), \"replace\")",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 966,
+      "text": "if echo and isatty(sys.stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "_NonClosingTextIOWrapper",
+      "file": "src/click/_winconsole.py",
+      "line": 33,
+      "text": "from ._compat import _NonClosingTextIOWrapper",
+      "via": "import"
+     },
+     {
+      "symbol": "_NonClosingTextIOWrapper",
+      "file": "src/click/_winconsole.py",
+      "line": 223,
+      "text": "text_stream = _NonClosingTextIOWrapper(",
+      "via": "import"
+     },
+     {
+      "symbol": "_NonClosingTextIOWrapper",
+      "file": "src/click/_winconsole.py",
+      "line": 233,
+      "text": "text_stream = _NonClosingTextIOWrapper(",
+      "via": "import"
+     },
+     {
+      "symbol": "_NonClosingTextIOWrapper",
+      "file": "src/click/_winconsole.py",
+      "line": 243,
+      "text": "text_stream = _NonClosingTextIOWrapper(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_text_stderr",
+      "file": "src/click/exceptions.py",
+      "line": 8,
+      "text": "from ._compat import get_text_stderr",
+      "via": "import"
+     },
+     {
+      "symbol": "get_text_stderr",
+      "file": "src/click/exceptions.py",
+      "line": 59,
+      "text": "file = get_text_stderr()",
+      "via": "import"
+     },
+     {
+      "symbol": "get_text_stderr",
+      "file": "src/click/exceptions.py",
+      "line": 89,
+      "text": "file = get_text_stderr()",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/termui.py",
+      "line": 16,
+      "text": "from ._compat import isatty",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/termui.py",
+      "line": 609,
+      "text": "if not isatty(sys.stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/termui.py",
+      "line": 1009,
+      "text": "if not isatty(sys.stdin) or not isatty(sys.stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "_find_binary_reader",
+      "file": "src/click/testing.py",
+      "line": 18,
+      "text": "from ._compat import _find_binary_reader",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U003",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_compat.py",
+     "start": 374,
+     "end": 590,
+     "lang": "python"
+    }
+   ],
+   "lines": 217,
+   "risk": 7.5,
+   "context": {
+    "uses": [],
+    "used_by": [
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_termui_impl.py",
+      "line": 22,
+      "text": "from ._compat import _default_text_stdout",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 25,
+      "text": "from ._compat import isatty",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_termui_impl.py",
+      "line": 26,
+      "text": "from ._compat import strip_ansi",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_termui_impl.py",
+      "line": 27,
+      "text": "from ._compat import term_len",
+      "via": "import"
+     },
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_termui_impl.py",
+      "line": 75,
+      "text": "file = _default_text_stdout()",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 112,
+      "text": "self._is_atty = isatty(self.file)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_termui_impl.py",
+      "line": 268,
+      "text": "clutter_length = term_len(self.format_progress_line())",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_termui_impl.py",
+      "line": 282,
+      "text": "line_len = term_len(line)",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_termui_impl.py",
+      "line": 403,
+      "text": "text = strip_ansi(text)",
+      "via": "import"
+     },
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_termui_impl.py",
+      "line": 453,
+      "text": "stdout = _default_text_stdout()",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 460,
+      "text": "if not isatty(sys.stdin) or not isatty(stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 940,
+      "text": "if not isatty(sys.stdin):",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_termui_impl.py",
+      "line": 966,
+      "text": "if echo and isatty(sys.stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_textwrap.py",
+      "line": 7,
+      "text": "from ._compat import term_len",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_textwrap.py",
+      "line": 52,
+      "text": "width = self.width - term_len(indent)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_textwrap.py",
+      "line": 58,
+      "text": "n = term_len(chunks[-1])",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_textwrap.py",
+      "line": 67,
+      "text": "if chunks and term_len(chunks[-1]) > width:",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 7,
+      "text": "from ._compat import term_len",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 19,
+      "text": "widths[idx] = max(widths.get(idx, 0), term_len(col))",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 102,
+      "text": "orig_len = term_len(line)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 104,
+      "text": "indent = orig_len - term_len(line)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 189,
+      "text": "if text_width >= (term_len(usage_prefix) + 20):",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 191,
+      "text": "indent = \" \" * term_len(usage_prefix)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 204,
+      "text": "indent = \" \" * (max(self.current_indent, term_len(prefix)) + 4)",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 264,
+      "text": "if term_len(first) <= first_col - col_spacing:",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/formatting.py",
+      "line": 265,
+      "text": "self.write(\" \" * (first_col - term_len(first)))",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/termui.py",
+      "line": 16,
+      "text": "from ._compat import isatty",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/termui.py",
+      "line": 17,
+      "text": "from ._compat import strip_ansi",
+      "via": "import"
+     },
+     {
+      "symbol": "should_strip_ansi",
+      "file": "src/click/termui.py",
+      "line": 99,
+      "text": "if _compat.should_strip_ansi(stream, resolve_color_default()):",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/termui.py",
+      "line": 100,
+      "text": "text = strip_ansi(text)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U004",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 1,
+     "end": 382,
+     "lang": "python"
+    }
+   ],
+   "lines": 382,
+   "risk": 9.9,
+   "context": {
+    "uses": [
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_compat.py",
+      "line": 576,
+      "text": "_default_text_stdout = _make_cached_stream_func(lambda: sys.stdout, get_text_stdout)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_compat.py",
+      "line": 80,
+      "text": "def isatty(self) -> bool: # https://bitbucket.org/pypy/pypy/issue/1803",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_compat.py",
+      "line": 536,
+      "text": "def term_len(x: str) -> int:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 28,
+      "text": "from ._termui_impl import ProgressBar",
+      "via": "import"
+     },
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 419,
+      "text": ") -> ProgressBar[int]: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 440,
+      "text": ") -> ProgressBar[V]: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 460,
+      "text": ") -> ProgressBar[V]:",
+      "via": "import"
+     },
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 579,
+      "text": "from ._termui_impl import ProgressBar",
+      "via": "import"
+     },
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/termui.py",
+      "line": 582,
+      "text": "return ProgressBar(",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U005",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 383,
+     "end": 680,
+     "lang": "python"
+    }
+   ],
+   "lines": 298,
+   "risk": 12.07,
+   "context": {
+    "uses": [
+     {
+      "symbol": "WIN",
+      "file": "src/click/_compat.py",
+      "line": 14,
+      "text": "WIN = sys.platform.startswith(\"win\") # One CSI escape sequence per the ECMA-48 grammar: parameter bytes (0x30-0x3F),",
+      "via": "import"
+     },
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_compat.py",
+      "line": 576,
+      "text": "_default_text_stdout = _make_cached_stream_func(lambda: sys.stdout, get_text_stdout)",
+      "via": "import"
+     },
+     {
+      "symbol": "get_best_encoding",
+      "file": "src/click/_compat.py",
+      "line": 51,
+      "text": "def get_best_encoding(stream: t.IO[t.Any]) -> str: \"\"\"Returns the default stream encoding if not found.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_compat.py",
+      "line": 80,
+      "text": "def isatty(self) -> bool: # https://bitbucket.org/pypy/pypy/issue/1803",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 491,
+      "text": "def strip_ansi(value: str) -> str:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "get_pager_file",
+      "file": "src/click/termui.py",
+      "line": 360,
+      "text": "from ._termui_impl import get_pager_file",
+      "via": "import"
+     },
+     {
+      "symbol": "get_pager_file",
+      "file": "src/click/termui.py",
+      "line": 364,
+      "text": "return get_pager_file(color=color)",
+      "via": "import"
+     },
+     {
+      "symbol": "get_pager_file",
+      "file": "src/click/termui.py",
+      "line": 393,
+      "text": "with get_pager_file(color=color) as pager:",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U006",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 681,
+     "end": 970,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/_textwrap.py",
+     "start": 1,
+     "end": 102,
+     "lang": "python"
+    }
+   ],
+   "lines": 392,
+   "risk": 12.49,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CYGWIN",
+      "file": "src/click/_compat.py",
+      "line": 13,
+      "text": "CYGWIN = sys.platform.startswith(\"cygwin\")",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/exceptions.py",
+      "line": 35,
+      "text": "class ClickException(Exception): \"\"\"An exception that Click can handle and show to the user.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "WIN",
+      "file": "src/click/_compat.py",
+      "line": 14,
+      "text": "WIN = sys.platform.startswith(\"win\") # One CSI escape sequence per the ECMA-48 grammar: parameter bytes (0x30-0x3F),",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_best_encoding",
+      "file": "src/click/_compat.py",
+      "line": 51,
+      "text": "def get_best_encoding(stream: t.IO[t.Any]) -> str: \"\"\"Returns the default stream encoding if not found.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_compat.py",
+      "line": 80,
+      "text": "def isatty(self) -> bool: # https://bitbucket.org/pypy/pypy/issue/1803",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_compat.py",
+      "line": 536,
+      "text": "def term_len(x: str) -> int:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "TextWrapper",
+      "file": "src/click/formatting.py",
+      "line": 67,
+      "text": "from ._textwrap import TextWrapper",
+      "via": "import"
+     },
+     {
+      "symbol": "TextWrapper",
+      "file": "src/click/formatting.py",
+      "line": 72,
+      "text": "wrapper = TextWrapper(",
+      "via": "import"
+     },
+     {
+      "symbol": "extra_indent",
+      "file": "src/click/formatting.py",
+      "line": 110,
+      "text": "with wrapper.extra_indent(\" \" * indent):",
+      "via": "import"
+     },
+     {
+      "symbol": "indent_only",
+      "file": "src/click/formatting.py",
+      "line": 112,
+      "text": "rv.append(wrapper.indent_only(text))",
+      "via": "import"
+     },
+     {
+      "symbol": "getchar",
+      "file": "src/click/termui.py",
+      "line": 238,
+      "text": "return _readline_prompt(f, text, err)",
+      "via": "import"
+     },
+     {
+      "symbol": "Editor",
+      "file": "src/click/termui.py",
+      "line": 909,
+      "text": "from ._termui_impl import Editor",
+      "via": "import"
+     },
+     {
+      "symbol": "Editor",
+      "file": "src/click/termui.py",
+      "line": 911,
+      "text": "ed = Editor(editor=editor, env=env, require_save=require_save, extension=extension)",
+      "via": "import"
+     },
+     {
+      "symbol": "edit",
+      "file": "src/click/termui.py",
+      "line": 914,
+      "text": "return ed.edit(text)",
+      "via": "import"
+     },
+     {
+      "symbol": "edit_files",
+      "file": "src/click/termui.py",
+      "line": 919,
+      "text": "ed.edit_files(filenames=filename)",
+      "via": "import"
+     },
+     {
+      "symbol": "open_url",
+      "file": "src/click/termui.py",
+      "line": 947,
+      "text": "from ._termui_impl import open_url",
+      "via": "import"
+     },
+     {
+      "symbol": "open_url",
+      "file": "src/click/termui.py",
+      "line": 949,
+      "text": "return open_url(url, wait=wait, locate=locate)",
+      "via": "import"
+     },
+     {
+      "symbol": "getchar",
+      "file": "src/click/termui.py",
+      "line": 980,
+      "text": "from ._termui_impl import getchar as f",
+      "via": "import"
+     },
+     {
+      "symbol": "getchar",
+      "file": "src/click/termui.py",
+      "line": 982,
+      "text": "_getchar = f",
+      "via": "import"
+     },
+     {
+      "symbol": "raw_terminal",
+      "file": "src/click/termui.py",
+      "line": 988,
+      "text": "from ._termui_impl import raw_terminal as f",
+      "via": "import"
+     },
+     {
+      "symbol": "getchar",
+      "file": "src/click/termui.py",
+      "line": 990,
+      "text": "return f()",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U007",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_utils.py",
+     "start": 1,
+     "end": 39,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/_winconsole.py",
+     "start": 1,
+     "end": 292,
+     "lang": "python"
+    }
+   ],
+   "lines": 331,
+   "risk": 6.29,
+   "context": {
+    "uses": [
+     {
+      "symbol": "_NonClosingTextIOWrapper",
+      "file": "src/click/_compat.py",
+      "line": 59,
+      "text": "class _NonClosingTextIOWrapper(io.TextIOWrapper):",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "_get_windows_console_stream",
+      "file": "src/click/_compat.py",
+      "line": 341,
+      "text": "rv = _get_windows_console_stream(sys.stdin, encoding, errors)",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_windows_console_stream",
+      "file": "src/click/_compat.py",
+      "line": 348,
+      "text": "rv = _get_windows_console_stream(sys.stdout, encoding, errors)",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_windows_console_stream",
+      "file": "src/click/_compat.py",
+      "line": 355,
+      "text": "rv = _get_windows_console_stream(sys.stderr, encoding, errors)",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_windows_console_stream",
+      "file": "src/click/_compat.py",
+      "line": 518,
+      "text": "from ._winconsole import _get_windows_console_stream",
+      "via": "import"
+     },
+     {
+      "symbol": "FLAG_NEEDS_VALUE",
+      "file": "src/click/core.py",
+      "line": 25,
+      "text": "from ._utils import FLAG_NEEDS_VALUE",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 26,
+      "text": "from ._utils import UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 799,
+      "text": "and self.default_map[name] is not UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 923,
+      "text": "if default_value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 1407,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2410,
+      "text": "default: t.Any | t.Callable[[], t.Any] | None = UNSET,",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2448,
+      "text": "self._default_explicit = default is not UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2484,
+      "text": "return None if value is UNSET else value",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2682,
+      "text": "value = opts.get(self.name, UNSET)",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2687,
+      "text": "if value is not UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2691,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2697,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2708,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2710,
+      "text": "if default_value is not UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2782,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2808,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2820,
+      "text": "if value is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2824,
+      "text": "unset_keys = {k: None for k, v in ctx.params.items() if v is UNSET}",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2842,
+      "text": "k: UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2931,
+      "text": "existing_value = ctx.params.get(self.name, UNSET)",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2946,
+      "text": "and value is not UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2968,
+      "text": "value = UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 2972,
+      "text": "slot_empty = existing_value is UNSET",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 3142,
+      "text": "flag_value: t.Any = UNSET,",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 3199,
+      "text": "if count and self.default is UNSET:",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/core.py",
+      "line": 3228,
+      "text": "if self.flag_value is UNSET:",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U008",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1,
+     "end": 235,
+     "lang": "python"
+    }
+   ],
+   "lines": 235,
+   "risk": 15.13,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/exceptions.py",
+      "line": 114,
+      "text": "class BadParameter(UsageError): \"\"\"An exception that formats out a standardized error message for a",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/exceptions.py",
+      "line": 68,
+      "text": "class UsageError(ClickException): \"\"\"An internal exception that signals a usage error.  This typically",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "ParameterSource",
+      "file": "src/click/__init__.py",
+      "line": 17,
+      "text": "from .core import ParameterSource as ParameterSource",
+      "via": "import"
+     },
+     {
+      "symbol": "ParameterSource",
+      "file": "src/click/shell_completion.py",
+      "line": 15,
+      "text": "from .core import ParameterSource",
+      "via": "import"
+     },
+     {
+      "symbol": "ParameterSource",
+      "file": "src/click/shell_completion.py",
+      "line": 648,
+      "text": "or ctx.get_parameter_source(param.name) is not ParameterSource.COMMANDLINE",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U009",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 236,
+     "end": 632,
+     "lang": "python"
+    }
+   ],
+   "lines": 397,
+   "risk": 16.3,
+   "context": {
+    "uses": [
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/formatting.py",
+      "line": 119,
+      "text": "class HelpFormatter: \"\"\"This class helps with formatting text-based help pages.  It's",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "pop_context",
+      "file": "src/click/globals.py",
+      "line": 49,
+      "text": "def pop_context() -> None: \"\"\"Removes the top level from the stack.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "push_context",
+      "file": "src/click/globals.py",
+      "line": 44,
+      "text": "def push_context(ctx: Context) -> None: \"\"\"Pushes a new context to the current stack.\"\"\"",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Context",
+      "file": "src/click/__init__.py",
+      "line": 13,
+      "text": "from .core import Context as Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 10,
+      "text": "from .core import Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 24,
+      "text": "def pass_context(f: t.Callable[t.Concatenate[Context, P], R]) -> t.Callable[P, R]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 385,
+      "text": "def callback(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 495,
+      "text": "def callback(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 556,
+      "text": "callback: t.Callable[[Context], str],",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 579,
+      "text": "def show_version(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/decorators.py",
+      "line": 606,
+      "text": "def show_help(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 15,
+      "text": "from .core import Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 79,
+      "text": "ctx: Context | None",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 82,
+      "text": "def __init__(self, message: str, ctx: Context | None = None) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 138,
+      "text": "ctx: Context | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 176,
+      "text": "ctx: Context | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 246,
+      "text": "ctx: Context | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 282,
+      "text": "ctx: Context | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 317,
+      "text": "self, option_name: str, message: str, ctx: Context | None = None",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 333,
+      "text": "ctx: Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/exceptions.py",
+      "line": 335,
+      "text": "def __init__(self, ctx: Context) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/globals.py",
+      "line": 7,
+      "text": "from .core import Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/globals.py",
+      "line": 13,
+      "text": "def get_current_context(silent: t.Literal[False] = False) -> Context: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/globals.py",
+      "line": 17,
+      "text": "def get_current_context(silent: bool = ...) -> Context | None: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/globals.py",
+      "line": 20,
+      "text": "def get_current_context(silent: bool = False) -> Context | None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/globals.py",
+      "line": 44,
+      "text": "def push_context(ctx: Context) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/parser.py",
+      "line": 44,
+      "text": "from .core import Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/parser.py",
+      "line": 120,
+      "text": "def _normalize_opt(opt: str, ctx: Context | None) -> str:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/parser.py",
+      "line": 241,
+      "text": "def __init__(self, ctx: Context | None = None) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/shell_completion.py",
+      "line": 11,
+      "text": "from .core import Context",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/shell_completion.py",
+      "line": 634,
+      "text": "def _is_incomplete_argument(ctx: Context, param: Parameter) -> bool:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/shell_completion.py",
+      "line": 657,
+      "text": "def _start_of_option(ctx: Context, value: str) -> bool:",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/shell_completion.py",
+      "line": 666,
+      "text": "def _is_incomplete_option(ctx: Context, args: list[str], param: Parameter) -> bool:",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U010",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 633,
+     "end": 982,
+     "lang": "python"
+    }
+   ],
+   "lines": 350,
+   "risk": 14.51,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Abort",
+      "file": "src/click/exceptions.py",
+      "line": 362,
+      "text": "class Abort(RuntimeError): \"\"\"An internal signalling exception that signals Click to abort.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "Exit",
+      "file": "src/click/exceptions.py",
+      "line": 366,
+      "text": "class Exit(RuntimeError): \"\"\"An exception that indicates that the application should exit with some",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/formatting.py",
+      "line": 119,
+      "text": "class HelpFormatter: \"\"\"This class helps with formatting text-based help pages.  It's",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/exceptions.py",
+      "line": 68,
+      "text": "class UsageError(ClickException): \"\"\"An internal exception that signals a usage error.  This typically",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "abort",
+      "file": "src/click/decorators.py",
+      "line": 387,
+      "text": "ctx.abort()",
+      "via": "import"
+     },
+     {
+      "symbol": "find_root",
+      "file": "src/click/decorators.py",
+      "line": 504,
+      "text": "prog_name = ctx.find_root().info_name",
+      "via": "import"
+     },
+     {
+      "symbol": "exit",
+      "file": "src/click/decorators.py",
+      "line": 542,
+      "text": "ctx.exit()",
+      "via": "import"
+     },
+     {
+      "symbol": "exit",
+      "file": "src/click/decorators.py",
+      "line": 584,
+      "text": "ctx.exit()",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/decorators.py",
+      "line": 609,
+      "text": "echo(ctx.get_help(), color=ctx.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "exit",
+      "file": "src/click/decorators.py",
+      "line": 610,
+      "text": "ctx.exit()",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/exceptions.py",
+      "line": 336,
+      "text": "super().__init__(ctx.get_help(), ctx=ctx)",
+      "via": "import"
+     },
+     {
+      "symbol": "get_parameter_source",
+      "file": "src/click/shell_completion.py",
+      "line": 648,
+      "text": "or ctx.get_parameter_source(param.name) is not ParameterSource.COMMANDLINE",
+      "via": "import"
+     },
+     {
+      "symbol": "call_on_close",
+      "file": "src/click/types.py",
+      "line": 973,
+      "text": "ctx.call_on_close(lf.close_intelligently)",
+      "via": "import"
+     },
+     {
+      "symbol": "call_on_close",
+      "file": "src/click/types.py",
+      "line": 988,
+      "text": "ctx.call_on_close(_safecall(f.close))",
+      "via": "import"
+     },
+     {
+      "symbol": "call_on_close",
+      "file": "src/click/types.py",
+      "line": 990,
+      "text": "ctx.call_on_close(_safecall(f.flush))",
+      "via": "import"
+     },
+     {
+      "symbol": "ensure_object",
+      "file": "src/click/decorators.py",
+      "line": 78,
+      "text": "obj = ctx.ensure_object(object_type)",
+      "via": "attr"
+     },
+     {
+      "symbol": "find_object",
+      "file": "src/click/decorators.py",
+      "line": 80,
+      "text": "obj = ctx.find_object(object_type)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_usage",
+      "file": "src/click/exceptions.py",
+      "line": 106,
+      "text": "echo(f\"{self.ctx.get_usage()}\\n{hint}\", file=file, color=color)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U011",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 983,
+     "end": 1376,
+     "lang": "python"
+    }
+   ],
+   "lines": 394,
+   "risk": 15.5,
+   "context": {
+    "uses": [
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/formatting.py",
+      "line": 119,
+      "text": "class HelpFormatter: \"\"\"This class helps with formatting text-based help pages.  It's",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/parser.py",
+      "line": 224,
+      "text": "class _OptionParser: \"\"\"The option parser is an internal class that is ultimately used to",
+      "via": "import"
+     },
+     {
+      "symbol": "_make_default_short_help",
+      "file": "src/click/utils.py",
+      "line": 58,
+      "text": "def _make_default_short_help(help: str, max_length: int = 45) -> str: \"\"\"Returns a condensed version of help string.",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/decorators.py",
+      "line": 597,
+      "text": "def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]: \"\"\"Pre-configured ``--help`` option which immediately prints the help page",
+      "via": "import"
+     },
+     {
+      "symbol": "indentation",
+      "file": "src/click/formatting.py",
+      "line": 298,
+      "text": "def indentation(self) -> cabc.Generator[None]: \"\"\"A context manager that increases the indentation.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "section",
+      "file": "src/click/formatting.py",
+      "line": 283,
+      "text": "def section(self, name: str) -> cabc.Generator[None]: \"\"\"Helpful context manager that writes a paragraph, a heading,",
+      "via": "import"
+     },
+     {
+      "symbol": "write_dl",
+      "file": "src/click/formatting.py",
+      "line": 238,
+      "text": "def write_dl(",
+      "via": "import"
+     },
+     {
+      "symbol": "write_paragraph",
+      "file": "src/click/formatting.py",
+      "line": 217,
+      "text": "def write_paragraph(self) -> None: \"\"\"Writes a paragraph into the buffer.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "write_text",
+      "file": "src/click/formatting.py",
+      "line": 222,
+      "text": "def write_text(self, text: str) -> None: \"\"\"Writes re-indented text into the buffer.  This rewraps and",
+      "via": "import"
+     },
+     {
+      "symbol": "write_usage",
+      "file": "src/click/formatting.py",
+      "line": 167,
+      "text": "def write_usage(self, prog: str, args: str = \"\", prefix: str | None = None) -> None: \"\"\"Writes a usage line into the buffer.",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Command",
+      "file": "src/click/__init__.py",
+      "line": 11,
+      "text": "from .core import Command as Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 9,
+      "text": "from .core import Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 129,
+      "text": "CmdType = t.TypeVar(\"CmdType\", bound=Command)",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 161,
+      "text": ") -> t.Callable[[_AnyCallable], Command]: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 168,
+      "text": ") -> Command | t.Callable[[_AnyCallable], Command | CmdType]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 211,
+      "text": "cls = t.cast(\"type[CmdType]\", Command)",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 214,
+      "text": "if isinstance(f, Command):",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/decorators.py",
+      "line": 311,
+      "text": "if isinstance(f, Command):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/decorators.py",
+      "line": 609,
+      "text": "echo(ctx.get_help(), color=ctx.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/exceptions.py",
+      "line": 14,
+      "text": "from .core import Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/exceptions.py",
+      "line": 80,
+      "text": "cmd: t.Final[Command | None]",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/exceptions.py",
+      "line": 336,
+      "text": "super().__init__(ctx.get_help(), ctx=ctx)",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 10,
+      "text": "from .core import Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 20,
+      "text": "cli: Command,",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 301,
+      "text": "cli: Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 308,
+      "text": "cli: Command,",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 692,
+      "text": "cli: Command,",
+      "via": "import"
+     },
+     {
+      "symbol": "make_context",
+      "file": "src/click/shell_completion.py",
+      "line": 706,
+      "text": "with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/shell_completion.py",
+      "line": 754,
+      "text": ") -> tuple[Command | Parameter, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/testing.py",
+      "line": 23,
+      "text": "from .core import Command",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/testing.py",
+      "line": 411,
+      "text": "def get_default_prog_name(self, cli: Command) -> str:",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/testing.py",
+      "line": 627,
+      "text": "cli: Command,",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help_option",
+      "file": "src/click/exceptions.py",
+      "line": 94,
+      "text": "and self.ctx.command.get_help_option(self.ctx) is not None",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_help_option_names",
+      "file": "src/click/exceptions.py",
+      "line": 96,
+      "text": "help_names = self.ctx.command.get_help_option_names(self.ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_usage",
+      "file": "src/click/exceptions.py",
+      "line": 106,
+      "text": "echo(f\"{self.ctx.get_usage()}\\n{hint}\", file=file, color=color)",
+      "via": "attr"
+     },
+     {
+      "symbol": "make_context",
+      "file": "src/click/shell_completion.py",
+      "line": 719,
+      "text": "with cmd.make_context(",
+      "via": "attr"
+     },
+     {
+      "symbol": "make_context",
+      "file": "src/click/shell_completion.py",
+      "line": 733,
+      "text": "with cmd.make_context(",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_params",
+      "file": "src/click/shell_completion.py",
+      "line": 780,
+      "text": "params = ctx.command.get_params(ctx)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U012",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1377,
+     "end": 1693,
+     "lang": "python"
+    }
+   ],
+   "lines": 317,
+   "risk": 15.42,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Abort",
+      "file": "src/click/exceptions.py",
+      "line": 362,
+      "text": "class Abort(RuntimeError): \"\"\"An internal signalling exception that signals Click to abort.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/exceptions.py",
+      "line": 35,
+      "text": "class ClickException(Exception): \"\"\"An exception that Click can handle and show to the user.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "Exit",
+      "file": "src/click/exceptions.py",
+      "line": 366,
+      "text": "class Exit(RuntimeError): \"\"\"An exception that indicates that the application should exit with some",
+      "via": "import"
+     },
+     {
+      "symbol": "NoArgsIsHelpError",
+      "file": "src/click/exceptions.py",
+      "line": 332,
+      "text": "class NoArgsIsHelpError(UsageError):",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_PacifyFlushWrapper",
+      "file": "src/click/utils.py",
+      "line": 517,
+      "text": "class _PacifyFlushWrapper: \"\"\"This wrapper is used to catch and suppress BrokenPipeErrors resulting",
+      "via": "import"
+     },
+     {
+      "symbol": "_detect_program_name",
+      "file": "src/click/utils.py",
+      "line": 546,
+      "text": "def _detect_program_name(",
+      "via": "import"
+     },
+     {
+      "symbol": "_expand_args",
+      "file": "src/click/utils.py",
+      "line": 601,
+      "text": "def _expand_args(",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/termui.py",
+      "line": 641,
+      "text": "def style(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "_BaseCommand",
+      "file": "src/click/__init__.py",
+      "line": 80,
+      "text": "from .core import _BaseCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "_BaseCommand",
+      "file": "src/click/__init__.py",
+      "line": 88,
+      "text": "return _BaseCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "main",
+      "file": "src/click/testing.py",
+      "line": 725,
+      "text": "return_value = cli.main(",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U013",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1694,
+     "end": 2087,
+     "lang": "python"
+    }
+   ],
+   "lines": 394,
+   "risk": 14.59,
+   "context": {
+    "uses": [
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/formatting.py",
+      "line": 119,
+      "text": "class HelpFormatter: \"\"\"This class helps with formatting text-based help pages.  It's",
+      "via": "import"
+     },
+     {
+      "symbol": "NoArgsIsHelpError",
+      "file": "src/click/exceptions.py",
+      "line": 332,
+      "text": "class NoArgsIsHelpError(UsageError):",
+      "via": "import"
+     },
+     {
+      "symbol": "section",
+      "file": "src/click/formatting.py",
+      "line": 283,
+      "text": "def section(self, name: str) -> cabc.Generator[None]: \"\"\"Helpful context manager that writes a paragraph, a heading,",
+      "via": "import"
+     },
+     {
+      "symbol": "write_dl",
+      "file": "src/click/formatting.py",
+      "line": 238,
+      "text": "def write_dl(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Group",
+      "file": "src/click/__init__.py",
+      "line": 14,
+      "text": "from .core import Group as Group",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 11,
+      "text": "from .core import Group",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 254,
+      "text": "GrpType = t.TypeVar(\"GrpType\", bound=Group)",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 259,
+      "text": "def group(name: _AnyCallable) -> Group: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 286,
+      "text": ") -> t.Callable[[_AnyCallable], Group]: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 293,
+      "text": ") -> Group | t.Callable[[_AnyCallable], Group | GrpType]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/decorators.py",
+      "line": 302,
+      "text": "cls = t.cast(\"type[GrpType]\", Group)",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/shell_completion.py",
+      "line": 12,
+      "text": "from .core import Group",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/shell_completion.py",
+      "line": 712,
+      "text": "if isinstance(command, Group):",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U014",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2088,
+     "end": 2231,
+     "lang": "python"
+    }
+   ],
+   "lines": 144,
+   "risk": 15.12,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "NoSuchCommand",
+      "file": "src/click/exceptions.py",
+      "line": 268,
+      "text": "class NoSuchCommand(UsageError): \"\"\"Raised if Click attempted to handle a command that does not exist.",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/parser.py",
+      "line": 111,
+      "text": "def _split_opt(opt: str) -> tuple[str, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/decorators.py",
+      "line": 134,
+      "text": "def command(name: _AnyCallable) -> Command: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "group",
+      "file": "src/click/decorators.py",
+      "line": 259,
+      "text": "def group(name: _AnyCallable) -> Group: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "make_str",
+      "file": "src/click/utils.py",
+      "line": 48,
+      "text": "def make_str(value: t.Any) -> str: \"\"\"Converts a value into a valid string.\"\"\"",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "CommandCollection",
+      "file": "src/click/__init__.py",
+      "line": 12,
+      "text": "from .core import CommandCollection as CommandCollection",
+      "via": "import"
+     },
+     {
+      "symbol": "_MultiCommand",
+      "file": "src/click/__init__.py",
+      "line": 91,
+      "text": "from .core import _MultiCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "_MultiCommand",
+      "file": "src/click/__init__.py",
+      "line": 99,
+      "text": "return _MultiCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_command",
+      "file": "src/click/shell_completion.py",
+      "line": 714,
+      "text": "name, cmd, args = command.resolve_command(ctx, args)",
+      "via": "attr"
+     },
+     {
+      "symbol": "resolve_command",
+      "file": "src/click/shell_completion.py",
+      "line": 728,
+      "text": "name, cmd, args = command.resolve_command(ctx, args)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U015",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2232,
+     "end": 2631,
+     "lang": "python"
+    }
+   ],
+   "lines": 400,
+   "risk": 14.88,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/types.py",
+      "line": 65,
+      "text": "class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC): \"\"\"Represents the type of a parameter. Validates and converts values",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/parser.py",
+      "line": 111,
+      "text": "def _split_opt(opt: str) -> tuple[str, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/types.py",
+      "line": 1318,
+      "text": "def convert_type(ty: None, default: None = None) -> StringParamType: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "shell_complete",
+      "file": "src/click/shell_completion.py",
+      "line": 19,
+      "text": "def shell_complete(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 169,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str | None: \"\"\"Returns the metavar default for this param if it provides one.\"\"\"",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 408,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str | None:",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 539,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str:",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Parameter",
+      "file": "src/click/__init__.py",
+      "line": 16,
+      "text": "from .core import Parameter as Parameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 13,
+      "text": "from .core import Parameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 310,
+      "text": "def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 385,
+      "text": "def callback(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 495,
+      "text": "def callback(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 579,
+      "text": "def show_version(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/decorators.py",
+      "line": 606,
+      "text": "def show_help(ctx: Context, param: Parameter, value: bool) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/exceptions.py",
+      "line": 16,
+      "text": "from .core import Parameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/exceptions.py",
+      "line": 132,
+      "text": "param: Parameter | None",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/exceptions.py",
+      "line": 139,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/exceptions.py",
+      "line": 177,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/parser.py",
+      "line": 46,
+      "text": "from .core import Parameter as CoreParameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/parser.py",
+      "line": 221,
+      "text": "self.order: list[CoreParameter] = []",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/parser.py",
+      "line": 300,
+      "text": ") -> tuple[dict[str, t.Any], list[str], list[CoreParameter]]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/shell_completion.py",
+      "line": 14,
+      "text": "from .core import Parameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/shell_completion.py",
+      "line": 634,
+      "text": "def _is_incomplete_argument(ctx: Context, param: Parameter) -> bool:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/shell_completion.py",
+      "line": 666,
+      "text": "def _is_incomplete_option(ctx: Context, args: list[str], param: Parameter) -> bool:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/shell_completion.py",
+      "line": 754,
+      "text": ") -> tuple[Command | Parameter, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 26,
+      "text": "from .core import Parameter",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 147,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 155,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 162,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 169,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str | None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 172,
+      "text": "def get_missing_message(self, param: Parameter, ctx: Context | None) -> str | None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 180,
+      "text": "self, value: _InputT_contra, param: Parameter | None, ctx: Context | None",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 218,
+      "text": "param: Parameter | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 225,
+      "text": "self, ctx: Context, param: Parameter, incomplete: str",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 266,
+      "text": "self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 286,
+      "text": "self, value: _ValueT, param: Parameter | None, ctx: Context | None",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/types.py",
+      "line": 298,
+      "text": "self, value: t.Any, param: Parameter | None, ctx: Context | None",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U016",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2632,
+     "end": 3030,
+     "lang": "python"
+    }
+   ],
+   "lines": 399,
+   "risk": 15.39,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/exceptions.py",
+      "line": 114,
+      "text": "class BadParameter(UsageError): \"\"\"An exception that formats out a standardized error message for a",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "MissingParameter",
+      "file": "src/click/exceptions.py",
+      "line": 159,
+      "text": "class MissingParameter(BadParameter): \"\"\"Raised if click required an option or argument but it was not",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/parser.py",
+      "line": 224,
+      "text": "class _OptionParser: \"\"\"The option parser is an internal class that is ultimately used to",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/termui.py",
+      "line": 641,
+      "text": "def style(",
+      "via": "import"
+     },
+     {
+      "symbol": "split_envvar_value",
+      "file": "src/click/types.py",
+      "line": 205,
+      "text": "def split_envvar_value(self, rv: str) -> cabc.Sequence[str]: \"\"\"Given a value from an environment variable this splits it up",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 150,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 188,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U017",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3031,
+     "end": 3040,
+     "lang": "python"
+    }
+   ],
+   "lines": 10,
+   "risk": 14.28,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U018",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3041,
+     "end": 3433,
+     "lang": "python"
+    }
+   ],
+   "lines": 393,
+   "risk": 15.1,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BoolParamType",
+      "file": "src/click/types.py",
+      "line": 790,
+      "text": "class BoolParamType(ParamType[bool]):",
+      "via": "import"
+     },
+     {
+      "symbol": "IntRange",
+      "file": "src/click/types.py",
+      "line": 715,
+      "text": "class IntRange(_NumberRangeBase[int, int], IntParamType): \"\"\"Restrict an :data:`click.INT` value to a range of accepted",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/types.py",
+      "line": 65,
+      "text": "class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC): \"\"\"Represents the type of a parameter. Validates and converts values",
+      "via": "import"
+     },
+     {
+      "symbol": "StringParamType",
+      "file": "src/click/types.py",
+      "line": 294,
+      "text": "class StringParamType(ParamType[str]):",
+      "via": "import"
+     },
+     {
+      "symbol": "UNPROCESSED",
+      "file": "src/click/types.py",
+      "line": 1382,
+      "text": "#: .. versionadded:: 4.0 UNPROCESSED: t.Final[UnprocessedParamType] = UnprocessedParamType()",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/types.py",
+      "line": 1318,
+      "text": "def convert_type(ty: None, default: None = None) -> StringParamType: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/termui.py",
+      "line": 139,
+      "text": "def prompt(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Option",
+      "file": "src/click/__init__.py",
+      "line": 15,
+      "text": "from .core import Option as Option",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/decorators.py",
+      "line": 12,
+      "text": "from .core import Option",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/decorators.py",
+      "line": 349,
+      "text": "*param_decls: str, cls: type[Option] | None = None, **attrs: t.Any",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/decorators.py",
+      "line": 367,
+      "text": "cls = Option",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/parser.py",
+      "line": 45,
+      "text": "from .core import Option as CoreOption",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/parser.py",
+      "line": 130,
+      "text": "obj: CoreOption,",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/parser.py",
+      "line": 267,
+      "text": "obj: CoreOption,",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/shell_completion.py",
+      "line": 13,
+      "text": "from .core import Option",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/shell_completion.py",
+      "line": 672,
+      "text": "if not isinstance(param, Option):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 150,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 188,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U019",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3434,
+     "end": 3829,
+     "lang": "python"
+    }
+   ],
+   "lines": 396,
+   "risk": 15.7,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BoolParamType",
+      "file": "src/click/types.py",
+      "line": 790,
+      "text": "class BoolParamType(ParamType[bool]):",
+      "via": "import"
+     },
+     {
+      "symbol": "FLAG_NEEDS_VALUE",
+      "file": "src/click/_utils.py",
+      "line": 28,
+      "text": "FLAG_NEEDS_VALUE: t.Literal[Sentinel.FLAG_NEEDS_VALUE] = Sentinel.FLAG_NEEDS_VALUE \"\"\"Sentinel used to indicate an option was passed as a flag without a",
+      "via": "import"
+     },
+     {
+      "symbol": "OptionHelpExtra",
+      "file": "src/click/types.py",
+      "line": 1404,
+      "text": "class OptionHelpExtra(t.TypedDict, total=False):",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_NumberRangeBase",
+      "file": "src/click/types.py",
+      "line": 603,
+      "text": "class _NumberRangeBase(",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/parser.py",
+      "line": 224,
+      "text": "class _OptionParser: \"\"\"The option parser is an internal class that is ultimately used to",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/parser.py",
+      "line": 111,
+      "text": "def _split_opt(opt: str) -> tuple[str, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "add_option",
+      "file": "src/click/parser.py",
+      "line": 265,
+      "text": "def add_option(",
+      "via": "import"
+     },
+     {
+      "symbol": "confirm",
+      "file": "src/click/termui.py",
+      "line": 289,
+      "text": "def confirm(",
+      "via": "import"
+     },
+     {
+      "symbol": "join_options",
+      "file": "src/click/formatting.py",
+      "line": 311,
+      "text": "def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]: \"\"\"Given a list of option strings this joins them in the most appropriate",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/termui.py",
+      "line": 139,
+      "text": "def prompt(",
+      "via": "import"
+     },
+     {
+      "symbol": "_describe_range",
+      "file": "src/click/types.py",
+      "line": 688,
+      "text": "def _describe_range(self) -> str: \"\"\"Describe the range for use in help text.\"\"\"",
+      "via": "attr"
+     },
+     {
+      "symbol": "split_envvar_value",
+      "file": "src/click/types.py",
+      "line": 205,
+      "text": "def split_envvar_value(self, rv: str) -> cabc.Sequence[str]: \"\"\"Given a value from an environment variable this splits it up",
+      "via": "attr"
+     },
+     {
+      "symbol": "str_to_bool",
+      "file": "src/click/types.py",
+      "line": 827,
+      "text": "def str_to_bool(value: str | bool) -> bool | None: \"\"\"Convert a string to a boolean value.",
+      "via": "attr"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U020",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3830,
+     "end": 4018,
+     "lang": "python"
+    }
+   ],
+   "lines": 189,
+   "risk": 15.76,
+   "context": {
+    "uses": [
+     {
+      "symbol": "FLAG_NEEDS_VALUE",
+      "file": "src/click/_utils.py",
+      "line": 28,
+      "text": "FLAG_NEEDS_VALUE: t.Literal[Sentinel.FLAG_NEEDS_VALUE] = Sentinel.FLAG_NEEDS_VALUE \"\"\"Sentinel used to indicate an option was passed as a flag without a",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/parser.py",
+      "line": 224,
+      "text": "class _OptionParser: \"\"\"The option parser is an internal class that is ultimately used to",
+      "via": "import"
+     },
+     {
+      "symbol": "add_argument",
+      "file": "src/click/parser.py",
+      "line": 290,
+      "text": "def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int = 1) -> None: \"\"\"Adds a positional argument named `dest` to the parser.",
+      "via": "import"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 169,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str | None: \"\"\"Returns the metavar default for this param if it provides one.\"\"\"",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 408,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str | None:",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/types.py",
+      "line": 539,
+      "text": "def get_metavar(self, param: Parameter, ctx: Context) -> str:",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Argument",
+      "file": "src/click/__init__.py",
+      "line": 10,
+      "text": "from .core import Argument as Argument",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/decorators.py",
+      "line": 8,
+      "text": "from .core import Argument",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/decorators.py",
+      "line": 321,
+      "text": "*param_decls: str, cls: type[Argument] | None = None, **attrs: t.Any",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/decorators.py",
+      "line": 339,
+      "text": "cls = Argument",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/parser.py",
+      "line": 43,
+      "text": "from .core import Argument as CoreArgument",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/parser.py",
+      "line": 186,
+      "text": "def __init__(self, obj: CoreArgument, dest: str | None, nargs: int = 1):",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/parser.py",
+      "line": 290,
+      "text": "def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int = 1) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/shell_completion.py",
+      "line": 9,
+      "text": "from .core import Argument",
+      "via": "import"
+     },
+     {
+      "symbol": "Argument",
+      "file": "src/click/shell_completion.py",
+      "line": 642,
+      "text": "if not isinstance(param, Argument):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 150,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/exceptions.py",
+      "line": 188,
+      "text": "param_hint = self.param.get_error_hint(self.ctx)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U021",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/decorators.py",
+     "start": 1,
+     "end": 399,
+     "lang": "python"
+    }
+   ],
+   "lines": 399,
+   "risk": 4.47,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Argument",
+      "file": "src/click/core.py",
+      "line": 3874,
+      "text": "class Argument(Parameter): \"\"\"Arguments are positional parameters to a command.  They generally",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/core.py",
+      "line": 1694,
+      "text": "class Group(Command): \"\"\"A group is a command that nests other commands (or more groups).",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/core.py",
+      "line": 3041,
+      "text": "class Option(Parameter): \"\"\"Options are usually optional values on the command line and",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "abort",
+      "file": "src/click/core.py",
+      "line": 842,
+      "text": "def abort(self) -> t.NoReturn: \"\"\"Aborts the script.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "get_current_context",
+      "file": "src/click/globals.py",
+      "line": 13,
+      "text": "def get_current_context(silent: t.Literal[False] = False) -> Context: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "ensure_object",
+      "file": "src/click/core.py",
+      "line": 779,
+      "text": "def ensure_object(self, object_type: type[V]) -> V: \"\"\"Like :meth:`find_object` but sets the innermost object to a",
+      "via": "attr"
+     },
+     {
+      "symbol": "find_object",
+      "file": "src/click/core.py",
+      "line": 767,
+      "text": "def find_object(self, object_type: type[V]) -> V | None: \"\"\"Finds the closest object of a given type.\"\"\"",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "argument",
+      "file": "src/click/__init__.py",
+      "line": 18,
+      "text": "from .decorators import argument as argument",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/__init__.py",
+      "line": 19,
+      "text": "from .decorators import command as command",
+      "via": "import"
+     },
+     {
+      "symbol": "confirmation_option",
+      "file": "src/click/__init__.py",
+      "line": 20,
+      "text": "from .decorators import confirmation_option as confirmation_option",
+      "via": "import"
+     },
+     {
+      "symbol": "group",
+      "file": "src/click/__init__.py",
+      "line": 22,
+      "text": "from .decorators import group as group",
+      "via": "import"
+     },
+     {
+      "symbol": "make_pass_decorator",
+      "file": "src/click/__init__.py",
+      "line": 24,
+      "text": "from .decorators import make_pass_decorator as make_pass_decorator",
+      "via": "import"
+     },
+     {
+      "symbol": "option",
+      "file": "src/click/__init__.py",
+      "line": 25,
+      "text": "from .decorators import option as option",
+      "via": "import"
+     },
+     {
+      "symbol": "pass_context",
+      "file": "src/click/__init__.py",
+      "line": 26,
+      "text": "from .decorators import pass_context as pass_context",
+      "via": "import"
+     },
+     {
+      "symbol": "pass_obj",
+      "file": "src/click/__init__.py",
+      "line": 27,
+      "text": "from .decorators import pass_obj as pass_obj",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 77,
+      "text": "if command is not None and not command.hidden:",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 78,
+      "text": "yield name, command",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 390,
+      "text": "self.command = command",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 450,
+      "text": "allow_extra_args = command.allow_extra_args",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 459,
+      "text": "allow_interspersed_args = command.allow_interspersed_args",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 468,
+      "text": "ignore_unknown_options = command.ignore_unknown_options",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 874,
+      "text": "return type(self)(command, info_name=command.name, parent=self)",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1479,
+      "text": "CompletionItem(name, help=command.get_short_help_str())",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1815,
+      "text": "if command is None:",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1818,
+      "text": "sub_ctx = ctx._make_sub_context(command)",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1821,
+      "text": "commands[name] = command.to_info_dict(sub_ctx)",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1861,
+      "text": "from .decorators import command",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 1876,
+      "text": "cmd: Command = command(*args, **kwargs)(f)",
+      "via": "import"
+     },
+     {
+      "symbol": "group",
+      "file": "src/click/core.py",
+      "line": 1910,
+      "text": "from .decorators import group",
+      "via": "import"
+     },
+     {
+      "symbol": "group",
+      "file": "src/click/core.py",
+      "line": 1928,
+      "text": "cmd: Group = group(*args, **kwargs)(f)",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "src/click/core.py",
+      "line": 2150,
+      "text": "CompletionItem(name, help=command.get_short_help_str())",
+      "via": "import"
+     },
+     {
+      "symbol": "group",
+      "file": "src/click/core.py",
+      "line": 2194,
+      "text": "self.sources.append(group)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U022",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/decorators.py",
+     "start": 400,
+     "end": 621,
+     "lang": "python"
+    }
+   ],
+   "lines": 222,
+   "risk": 5.37,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "exit",
+      "file": "src/click/core.py",
+      "line": 846,
+      "text": "def exit(self, code: int = 0) -> t.NoReturn: \"\"\"Exits the application with a given exit code.",
+      "via": "import"
+     },
+     {
+      "symbol": "find_root",
+      "file": "src/click/core.py",
+      "line": 760,
+      "text": "def find_root(self) -> Context: \"\"\"Finds the outermost context.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/core.py",
+      "line": 862,
+      "text": "def get_help(self) -> str: \"\"\"Helper method to get formatted help page for the current",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "custom_version_option",
+      "file": "src/click/__init__.py",
+      "line": 21,
+      "text": "from .decorators import custom_version_option as custom_version_option",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/__init__.py",
+      "line": 23,
+      "text": "from .decorators import help_option as help_option",
+      "via": "import"
+     },
+     {
+      "symbol": "password_option",
+      "file": "src/click/__init__.py",
+      "line": 28,
+      "text": "from .decorators import password_option as password_option",
+      "via": "import"
+     },
+     {
+      "symbol": "version_option",
+      "file": "src/click/__init__.py",
+      "line": 29,
+      "text": "from .decorators import version_option as version_option",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/core.py",
+      "line": 1130,
+      "text": "if help_option is not None:",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/core.py",
+      "line": 1131,
+      "text": "params = [*params, help_option]",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/core.py",
+      "line": 1160,
+      "text": "if help_option in sharers:",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/core.py",
+      "line": 1240,
+      "text": "from .decorators import help_option",
+      "via": "import"
+     },
+     {
+      "symbol": "help_option",
+      "file": "src/click/core.py",
+      "line": 1245,
+      "text": "help_option(*help_option_names, _HELP_OPTION_STORAGE_NAME)(self)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U023",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/exceptions.py",
+     "start": 1,
+     "end": 378,
+     "lang": "python"
+    }
+   ],
+   "lines": 378,
+   "risk": 4.58,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/utils.py",
+      "line": 426,
+      "text": "def format_filename(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_help",
+      "file": "src/click/core.py",
+      "line": 862,
+      "text": "def get_help(self) -> str: \"\"\"Helper method to get formatted help page for the current",
+      "via": "import"
+     },
+     {
+      "symbol": "get_text_stderr",
+      "file": "src/click/_compat.py",
+      "line": 354,
+      "text": "def get_text_stderr(encoding: str | None = None, errors: str | None = None) -> t.TextIO:",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_color_default",
+      "file": "src/click/globals.py",
+      "line": 54,
+      "text": "def resolve_color_default(color: bool | None = None) -> bool | None: \"\"\"Internal helper to get the default value of the color flag.  If a",
+      "via": "import"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/core.py",
+      "line": 3007,
+      "text": "def get_error_hint(self, ctx: Context | None) -> str: \"\"\"Get a stringified version of the param for use in error messages to",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/core.py",
+      "line": 3404,
+      "text": "def get_error_hint(self, ctx: Context | None) -> str:",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_error_hint",
+      "file": "src/click/core.py",
+      "line": 3988,
+      "text": "def get_error_hint(self, ctx: Context | None) -> str:",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_help_option",
+      "file": "src/click/core.py",
+      "line": 1216,
+      "text": "def get_help_option(self, ctx: Context) -> Option | None: \"\"\"Returns the help option object.",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_help_option_names",
+      "file": "src/click/core.py",
+      "line": 1201,
+      "text": "def get_help_option_names(self, ctx: Context) -> list[str]: \"\"\"Returns the names for the help option.",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_missing_message",
+      "file": "src/click/types.py",
+      "line": 172,
+      "text": "def get_missing_message(self, param: Parameter, ctx: Context | None) -> str | None: \"\"\"Optionally might return extra information about a missing",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_missing_message",
+      "file": "src/click/types.py",
+      "line": 426,
+      "text": "def get_missing_message(self, param: Parameter, ctx: Context | None) -> str: \"\"\"",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_usage",
+      "file": "src/click/core.py",
+      "line": 856,
+      "text": "def get_usage(self) -> str: \"\"\"Helper method to get formatted usage string for the current",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_usage",
+      "file": "src/click/core.py",
+      "line": 1117,
+      "text": "def get_usage(self, ctx: Context) -> str: \"\"\"Formats the usage line into a string and returns it.",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Abort",
+      "file": "src/click/__init__.py",
+      "line": 30,
+      "text": "from .exceptions import Abort as Abort",
+      "via": "import"
+     },
+     {
+      "symbol": "BadArgumentUsage",
+      "file": "src/click/__init__.py",
+      "line": 31,
+      "text": "from .exceptions import BadArgumentUsage as BadArgumentUsage",
+      "via": "import"
+     },
+     {
+      "symbol": "BadOptionUsage",
+      "file": "src/click/__init__.py",
+      "line": 32,
+      "text": "from .exceptions import BadOptionUsage as BadOptionUsage",
+      "via": "import"
+     },
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/__init__.py",
+      "line": 33,
+      "text": "from .exceptions import BadParameter as BadParameter",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/__init__.py",
+      "line": 34,
+      "text": "from .exceptions import ClickException as ClickException",
+      "via": "import"
+     },
+     {
+      "symbol": "FileError",
+      "file": "src/click/__init__.py",
+      "line": 35,
+      "text": "from .exceptions import FileError as FileError",
+      "via": "import"
+     },
+     {
+      "symbol": "MissingParameter",
+      "file": "src/click/__init__.py",
+      "line": 36,
+      "text": "from .exceptions import MissingParameter as MissingParameter",
+      "via": "import"
+     },
+     {
+      "symbol": "NoSuchCommand",
+      "file": "src/click/__init__.py",
+      "line": 37,
+      "text": "from .exceptions import NoSuchCommand as NoSuchCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "NoSuchOption",
+      "file": "src/click/__init__.py",
+      "line": 38,
+      "text": "from .exceptions import NoSuchOption as NoSuchOption",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/__init__.py",
+      "line": 39,
+      "text": "from .exceptions import UsageError as UsageError",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/_termui_impl.py",
+      "line": 29,
+      "text": "from .exceptions import ClickException",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/_termui_impl.py",
+      "line": 733,
+      "text": "raise ClickException(",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/_termui_impl.py",
+      "line": 737,
+      "text": "raise ClickException(",
+      "via": "import"
+     },
+     {
+      "symbol": "Abort",
+      "file": "src/click/core.py",
+      "line": 27,
+      "text": "from .exceptions import Abort",
+      "via": "import"
+     },
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/core.py",
+      "line": 28,
+      "text": "from .exceptions import BadParameter",
+      "via": "import"
+     },
+     {
+      "symbol": "ClickException",
+      "file": "src/click/core.py",
+      "line": 29,
+      "text": "from .exceptions import ClickException",
+      "via": "import"
+     },
+     {
+      "symbol": "Exit",
+      "file": "src/click/core.py",
+      "line": 30,
+      "text": "from .exceptions import Exit",
+      "via": "import"
+     },
+     {
+      "symbol": "MissingParameter",
+      "file": "src/click/core.py",
+      "line": 31,
+      "text": "from .exceptions import MissingParameter",
+      "via": "import"
+     },
+     {
+      "symbol": "NoArgsIsHelpError",
+      "file": "src/click/core.py",
+      "line": 32,
+      "text": "from .exceptions import NoArgsIsHelpError",
+      "via": "import"
+     },
+     {
+      "symbol": "NoSuchCommand",
+      "file": "src/click/core.py",
+      "line": 33,
+      "text": "from .exceptions import NoSuchCommand",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/core.py",
+      "line": 34,
+      "text": "from .exceptions import UsageError",
+      "via": "import"
+     },
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/core.py",
+      "line": 158,
+      "text": "except BadParameter as e:",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/core.py",
+      "line": 164,
+      "text": "except UsageError as e:",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/core.py",
+      "line": 840,
+      "text": "raise UsageError(message, self)",
+      "via": "import"
+     },
+     {
+      "symbol": "Abort",
+      "file": "src/click/core.py",
+      "line": 844,
+      "text": "raise Abort()",
+      "via": "import"
+     },
+     {
+      "symbol": "Exit",
+      "file": "src/click/core.py",
+      "line": 854,
+      "text": "raise Exit(code)",
+      "via": "import"
+     },
+     {
+      "symbol": "NoArgsIsHelpError",
+      "file": "src/click/core.py",
+      "line": 1392,
+      "text": "raise NoArgsIsHelpError(ctx)",
+      "via": "import"
+     },
+     {
+      "symbol": "Exit",
+      "file": "src/click/core.py",
+      "line": 1594,
+      "text": "except Exit as e:",
+      "via": "import"
+     },
+     {
+      "symbol": "Abort",
+      "file": "src/click/core.py",
+      "line": 1607,
+      "text": "except Abort:",
+      "via": "import"
+     },
+     {
+      "symbol": "Abort",
+      "file": "src/click/core.py",
+      "line": 1617,
+      "text": "raise Abort() from e",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U024",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/formatting.py",
+     "start": 1,
+     "end": 329,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/globals.py",
+     "start": 1,
+     "end": 67,
+     "lang": "python"
+    }
+   ],
+   "lines": 396,
+   "risk": 5.74,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "TextWrapper",
+      "file": "src/click/_textwrap.py",
+      "line": 10,
+      "text": "class TextWrapper(textwrap.TextWrapper): \"\"\"``textwrap.TextWrapper`` variant that measures widths by visible",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/parser.py",
+      "line": 111,
+      "text": "def _split_opt(opt: str) -> tuple[str, str]:",
+      "via": "import"
+     },
+     {
+      "symbol": "extra_indent",
+      "file": "src/click/_textwrap.py",
+      "line": 79,
+      "text": "def extra_indent(self, indent: str) -> cabc.Iterator[None]:",
+      "via": "import"
+     },
+     {
+      "symbol": "indent_only",
+      "file": "src/click/_textwrap.py",
+      "line": 91,
+      "text": "def indent_only(self, text: str) -> str:",
+      "via": "import"
+     },
+     {
+      "symbol": "term_len",
+      "file": "src/click/_compat.py",
+      "line": 536,
+      "text": "def term_len(x: str) -> int:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/__init__.py",
+      "line": 40,
+      "text": "from .formatting import HelpFormatter as HelpFormatter",
+      "via": "import"
+     },
+     {
+      "symbol": "wrap_text",
+      "file": "src/click/__init__.py",
+      "line": 41,
+      "text": "from .formatting import wrap_text as wrap_text",
+      "via": "import"
+     },
+     {
+      "symbol": "get_current_context",
+      "file": "src/click/__init__.py",
+      "line": 42,
+      "text": "from .globals import get_current_context as get_current_context",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 35,
+      "text": "from .formatting import HelpFormatter",
+      "via": "import"
+     },
+     {
+      "symbol": "join_options",
+      "file": "src/click/core.py",
+      "line": 36,
+      "text": "from .formatting import join_options",
+      "via": "import"
+     },
+     {
+      "symbol": "pop_context",
+      "file": "src/click/core.py",
+      "line": 37,
+      "text": "from .globals import pop_context",
+      "via": "import"
+     },
+     {
+      "symbol": "push_context",
+      "file": "src/click/core.py",
+      "line": 38,
+      "text": "from .globals import push_context",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 338,
+      "text": "formatter_class: type[HelpFormatter] = HelpFormatter",
+      "via": "import"
+     },
+     {
+      "symbol": "push_context",
+      "file": "src/click/core.py",
+      "line": 578,
+      "text": "push_context(self)",
+      "via": "import"
+     },
+     {
+      "symbol": "pop_context",
+      "file": "src/click/core.py",
+      "line": 591,
+      "text": "pop_context()",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 661,
+      "text": "def make_formatter(self) -> HelpFormatter:",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1182,
+      "text": "def format_usage(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "write_usage",
+      "file": "src/click/core.py",
+      "line": 1188,
+      "text": "formatter.write_usage(ctx.command_path, \" \".join(pieces))",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1282,
+      "text": "def format_help(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1301,
+      "text": "def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "write_paragraph",
+      "file": "src/click/core.py",
+      "line": 1314,
+      "text": "formatter.write_paragraph()",
+      "via": "import"
+     },
+     {
+      "symbol": "indentation",
+      "file": "src/click/core.py",
+      "line": 1316,
+      "text": "with formatter.indentation():",
+      "via": "import"
+     },
+     {
+      "symbol": "write_text",
+      "file": "src/click/core.py",
+      "line": 1317,
+      "text": "formatter.write_text(text)",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1319,
+      "text": "def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "section",
+      "file": "src/click/core.py",
+      "line": 1328,
+      "text": "with formatter.section(_(\"Options\")):",
+      "via": "import"
+     },
+     {
+      "symbol": "write_dl",
+      "file": "src/click/core.py",
+      "line": 1329,
+      "text": "formatter.write_dl(opts)",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1331,
+      "text": "def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "section",
+      "file": "src/click/core.py",
+      "line": 1341,
+      "text": "with formatter.section(_(\"Positional arguments\")):",
+      "via": "import"
+     },
+     {
+      "symbol": "write_dl",
+      "file": "src/click/core.py",
+      "line": 1342,
+      "text": "formatter.write_dl([arg.get_help_record(ctx) for arg in args])",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1344,
+      "text": "def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "write_paragraph",
+      "file": "src/click/core.py",
+      "line": 1348,
+      "text": "formatter.write_paragraph()",
+      "via": "import"
+     },
+     {
+      "symbol": "indentation",
+      "file": "src/click/core.py",
+      "line": 1350,
+      "text": "with formatter.indentation():",
+      "via": "import"
+     },
+     {
+      "symbol": "write_text",
+      "file": "src/click/core.py",
+      "line": 1351,
+      "text": "formatter.write_text(epilog)",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 1997,
+      "text": "def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "HelpFormatter",
+      "file": "src/click/core.py",
+      "line": 2001,
+      "text": "def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U025",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/parser.py",
+     "start": 1,
+     "end": 223,
+     "lang": "python"
+    }
+   ],
+   "lines": 223,
+   "risk": 5.61,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BadArgumentUsage",
+      "file": "src/click/exceptions.py",
+      "line": 323,
+      "text": "class BadArgumentUsage(UsageError): \"\"\"Raised if an argument is generally supplied but the use of the argument",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreArgument",
+      "file": "src/click/core.py",
+      "line": 3874,
+      "text": "class Argument(Parameter): \"\"\"Arguments are positional parameters to a command.  They generally",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreOption",
+      "file": "src/click/core.py",
+      "line": 3041,
+      "text": "class Option(Parameter): \"\"\"Options are usually optional values on the command line and",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreParameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "T_UNSET",
+      "file": "src/click/_utils.py",
+      "line": 35,
+      "text": "T_UNSET: t.TypeAlias = t.Literal[Sentinel.UNSET] \"\"\"Type hint for the :data:`UNSET` sentinel value.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 40,
+      "text": "from .parser import _split_opt",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 2132,
+      "text": "if _split_opt(cmd_name)[0]:",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 2571,
+      "text": "return max(self.opts, key=lambda opt: len(_split_opt(opt)[0]))",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 3454,
+      "text": "possible_names.append(_split_opt(first))",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 3467,
+      "text": "possible_names.append(_split_opt(decl))",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/core.py",
+      "line": 3654,
+      "text": "default_string = _split_opt(",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/formatting.py",
+      "line": 8,
+      "text": "from .parser import _split_opt",
+      "via": "import"
+     },
+     {
+      "symbol": "_split_opt",
+      "file": "src/click/formatting.py",
+      "line": 321,
+      "text": "prefix = _split_opt(opt)[0]",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U026",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/parser.py",
+     "start": 224,
+     "end": 533,
+     "lang": "python"
+    }
+   ],
+   "lines": 310,
+   "risk": 7.1,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BadOptionUsage",
+      "file": "src/click/exceptions.py",
+      "line": 304,
+      "text": "class BadOptionUsage(UsageError): \"\"\"Raised if an option is generally supplied but the use of the option",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreArgument",
+      "file": "src/click/core.py",
+      "line": 3874,
+      "text": "class Argument(Parameter): \"\"\"Arguments are positional parameters to a command.  They generally",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreOption",
+      "file": "src/click/core.py",
+      "line": 3041,
+      "text": "class Option(Parameter): \"\"\"Options are usually optional values on the command line and",
+      "via": "import"
+     },
+     {
+      "symbol": "CoreParameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "FLAG_NEEDS_VALUE",
+      "file": "src/click/_utils.py",
+      "line": 28,
+      "text": "FLAG_NEEDS_VALUE: t.Literal[Sentinel.FLAG_NEEDS_VALUE] = Sentinel.FLAG_NEEDS_VALUE \"\"\"Sentinel used to indicate an option was passed as a flag without a",
+      "via": "import"
+     },
+     {
+      "symbol": "NoSuchOption",
+      "file": "src/click/exceptions.py",
+      "line": 232,
+      "text": "class NoSuchOption(UsageError): \"\"\"Raised if Click attempted to handle an option that does not exist.",
+      "via": "import"
+     },
+     {
+      "symbol": "T_FLAG_NEEDS_VALUE",
+      "file": "src/click/_utils.py",
+      "line": 38,
+      "text": "T_FLAG_NEEDS_VALUE: t.TypeAlias = t.Literal[Sentinel.FLAG_NEEDS_VALUE] \"\"\"Type hint for the :data:`FLAG_NEEDS_VALUE` sentinel value.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "T_UNSET",
+      "file": "src/click/_utils.py",
+      "line": 35,
+      "text": "T_UNSET: t.TypeAlias = t.Literal[Sentinel.UNSET] \"\"\"Type hint for the :data:`UNSET` sentinel value.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "UNSET",
+      "file": "src/click/_utils.py",
+      "line": 25,
+      "text": "UNSET: t.Literal[Sentinel.UNSET] = Sentinel.UNSET \"\"\"Sentinel used to indicate that a value is not set.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/exceptions.py",
+      "line": 68,
+      "text": "class UsageError(ClickException): \"\"\"An internal exception that signals a usage error.  This typically",
+      "via": "import"
+     },
+     {
+      "symbol": "split_arg_string",
+      "file": "src/click/shell_completion.py",
+      "line": 598,
+      "text": "def split_arg_string(string: str) -> list[str]: \"\"\"Split an argument string as with :func:`shlex.split`, but don't",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/__init__.py",
+      "line": 102,
+      "text": "from .parser import _OptionParser",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/__init__.py",
+      "line": 110,
+      "text": "return _OptionParser",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 39,
+      "text": "from .parser import _OptionParser",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 1250,
+      "text": "def make_parser(self, ctx: Context) -> _OptionParser:",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 1252,
+      "text": "parser = _OptionParser(ctx)",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 2666,
+      "text": "def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 3501,
+      "text": "def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "add_option",
+      "file": "src/click/core.py",
+      "line": 3513,
+      "text": "parser.add_option(",
+      "via": "import"
+     },
+     {
+      "symbol": "add_option",
+      "file": "src/click/core.py",
+      "line": 3516,
+      "text": "parser.add_option(",
+      "via": "import"
+     },
+     {
+      "symbol": "add_option",
+      "file": "src/click/core.py",
+      "line": 3524,
+      "text": "parser.add_option(",
+      "via": "import"
+     },
+     {
+      "symbol": "add_option",
+      "file": "src/click/core.py",
+      "line": 3535,
+      "text": "parser.add_option(",
+      "via": "import"
+     },
+     {
+      "symbol": "_OptionParser",
+      "file": "src/click/core.py",
+      "line": 3993,
+      "text": "def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None:",
+      "via": "import"
+     },
+     {
+      "symbol": "add_argument",
+      "file": "src/click/core.py",
+      "line": 3994,
+      "text": "parser.add_argument(dest=self.name, nargs=self.nargs, obj=self)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U027",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 1,
+     "end": 387,
+     "lang": "python"
+    }
+   ],
+   "lines": 387,
+   "risk": 8.21,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 52,
+      "text": "from .shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 1439,
+      "text": "def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 1451,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 1453,
+      "text": "results: list[CompletionItem] = []",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 1469,
+      "text": "CompletionItem(name, help=param.help)",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 1479,
+      "text": "CompletionItem(name, help=command.get_short_help_str())",
+      "via": "import"
+     },
+     {
+      "symbol": "shell_complete",
+      "file": "src/click/core.py",
+      "line": 1669,
+      "text": "from .shell_completion import shell_complete",
+      "via": "import"
+     },
+     {
+      "symbol": "shell_complete",
+      "file": "src/click/core.py",
+      "line": 1671,
+      "text": "rv = shell_complete(self, ctx_args, prog_name, complete_var, instruction)",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 2137,
+      "text": "def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 2147,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 2150,
+      "text": "CompletionItem(name, help=command.get_short_help_str())",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 2378,
+      "text": "t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 2419,
+      "text": "[Context, Parameter, str], list[CompletionItem] | list[str]",
+      "via": "import"
+     },
+     {
+      "symbol": "shell_complete",
+      "file": "src/click/core.py",
+      "line": 2452,
+      "text": "self._custom_shell_complete = shell_complete",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 3017,
+      "text": "def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 3032,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/core.py",
+      "line": 3034,
+      "text": "results = [CompletionItem(c) for c in results]",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 27,
+      "text": "from .shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 226,
+      "text": ") -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 479,
+      "text": ") -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 488,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 497,
+      "text": "return [CompletionItem(c) for c in matched]",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1002,
+      "text": ") -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1012,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1014,
+      "text": "return [CompletionItem(incomplete, type=\"file\")]",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1208,
+      "text": ") -> list[CompletionItem]:",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1219,
+      "text": "from click.shell_completion import CompletionItem",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/types.py",
+      "line": 1222,
+      "text": "return [CompletionItem(incomplete, type=type)]",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U028",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 388,
+     "end": 751,
+     "lang": "python"
+    }
+   ],
+   "lines": 364,
+   "risk": 8.88,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Argument",
+      "file": "src/click/core.py",
+      "line": 3874,
+      "text": "class Argument(Parameter): \"\"\"Arguments are positional parameters to a command.  They generally",
+      "via": "import"
+     },
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Group",
+      "file": "src/click/core.py",
+      "line": 1694,
+      "text": "class Group(Command): \"\"\"A group is a command that nests other commands (or more groups).",
+      "via": "import"
+     },
+     {
+      "symbol": "Option",
+      "file": "src/click/core.py",
+      "line": 3041,
+      "text": "class Option(Parameter): \"\"\"Options are usually optional values on the command line and",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "ParameterSource",
+      "file": "src/click/core.py",
+      "line": 197,
+      "text": "class ParameterSource(enum.IntEnum): \"\"\"This is an :class:`~enum.IntEnum` that indicates the source of a",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_parameter_source",
+      "file": "src/click/core.py",
+      "line": 964,
+      "text": "def get_parameter_source(self, name: str) -> ParameterSource | None: \"\"\"Get the source of a parameter. This indicates the location",
+      "via": "import"
+     },
+     {
+      "symbol": "make_context",
+      "file": "src/click/core.py",
+      "line": 1353,
+      "text": "def make_context(",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_command",
+      "file": "src/click/core.py",
+      "line": 2111,
+      "text": "def resolve_command(",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "split_arg_string",
+      "file": "src/click/parser.py",
+      "line": 523,
+      "text": "from .shell_completion import split_arg_string",
+      "via": "import"
+     },
+     {
+      "symbol": "split_arg_string",
+      "file": "src/click/parser.py",
+      "line": 531,
+      "text": "return split_arg_string",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U029",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 752,
+     "end": 796,
+     "lang": "python"
+    }
+   ],
+   "lines": 45,
+   "risk": 10.67,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_params",
+      "file": "src/click/core.py",
+      "line": 1126,
+      "text": "def get_params(self, ctx: Context) -> list[Parameter]:",
+      "via": "attr"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U030",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 1,
+     "end": 366,
+     "lang": "python"
+    }
+   ],
+   "lines": 366,
+   "risk": 9.27,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Abort",
+      "file": "src/click/exceptions.py",
+      "line": 362,
+      "text": "class Abort(RuntimeError): \"\"\"An internal signalling exception that signals Click to abort.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "Choice",
+      "file": "src/click/types.py",
+      "line": 324,
+      "text": "class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \"\"\"The choice type allows a value to be checked against a fixed set",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/types.py",
+      "line": 65,
+      "text": "class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC): \"\"\"Represents the type of a parameter. Validates and converts values",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageError",
+      "file": "src/click/exceptions.py",
+      "line": 68,
+      "text": "class UsageError(ClickException): \"\"\"An internal exception that signals a usage error.  This typically",
+      "via": "import"
+     },
+     {
+      "symbol": "_LazyFile",
+      "file": "src/click/utils.py",
+      "line": 99,
+      "text": "class _LazyFile: \"\"\"A lazy file works like a regular file but it does not fully open",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/types.py",
+      "line": 1318,
+      "text": "def convert_type(ty: None, default: None = None) -> StringParamType: ...",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "f",
+      "file": "src/click/_termui_impl.py",
+      "line": 885,
+      "text": "def getchar(echo: bool) -> str: # The function `getch` will return a bytes object corresponding to",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_color_default",
+      "file": "src/click/globals.py",
+      "line": 54,
+      "text": "def resolve_color_default(color: bool | None = None) -> bool | None: \"\"\"Internal helper to get the default value of the color flag.  If a",
+      "via": "import"
+     },
+     {
+      "symbol": "should_strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 502,
+      "text": "def should_strip_ansi(",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 491,
+      "text": "def strip_ansi(value: str) -> str:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "confirm",
+      "file": "src/click/__init__.py",
+      "line": 44,
+      "text": "from .termui import confirm as confirm",
+      "via": "import"
+     },
+     {
+      "symbol": "get_pager_file",
+      "file": "src/click/__init__.py",
+      "line": 47,
+      "text": "from .termui import get_pager_file as get_pager_file",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/__init__.py",
+      "line": 52,
+      "text": "from .termui import prompt as prompt",
+      "via": "import"
+     },
+     {
+      "symbol": "confirm",
+      "file": "src/click/core.py",
+      "line": 41,
+      "text": "from .termui import confirm",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 42,
+      "text": "from .termui import prompt",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3165,
+      "text": "if prompt is True:",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3170,
+      "text": "elif prompt is False:",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3173,
+      "text": "prompt_text = prompt",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3208,
+      "text": "self._validate(prompt, deprecated)",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3336,
+      "text": "if deprecated and prompt:",
+      "via": "import"
+     },
+     {
+      "symbol": "confirm",
+      "file": "src/click/core.py",
+      "line": 3710,
+      "text": "return confirm(self.prompt, default)",
+      "via": "import"
+     },
+     {
+      "symbol": "prompt",
+      "file": "src/click/core.py",
+      "line": 3718,
+      "text": "return prompt(",
+      "via": "import"
+     },
+     {
+      "symbol": "visible_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 542,
+      "text": "old_visible_prompt_func = termui.visible_prompt_func",
+      "via": "import"
+     },
+     {
+      "symbol": "hidden_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 543,
+      "text": "old_hidden_prompt_func = termui.hidden_prompt_func",
+      "via": "import"
+     },
+     {
+      "symbol": "visible_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 548,
+      "text": "termui.visible_prompt_func = visible_input",
+      "via": "import"
+     },
+     {
+      "symbol": "hidden_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 549,
+      "text": "termui.hidden_prompt_func = hidden_input",
+      "via": "import"
+     },
+     {
+      "symbol": "visible_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 617,
+      "text": "termui.visible_prompt_func = old_visible_prompt_func",
+      "via": "import"
+     },
+     {
+      "symbol": "hidden_prompt_func",
+      "file": "src/click/testing.py",
+      "line": 618,
+      "text": "termui.hidden_prompt_func = old_hidden_prompt_func",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U031",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 367,
+     "end": 640,
+     "lang": "python"
+    }
+   ],
+   "lines": 274,
+   "risk": 8.94,
+   "context": {
+    "uses": [
+     {
+      "symbol": "ProgressBar",
+      "file": "src/click/_termui_impl.py",
+      "line": 43,
+      "text": "class ProgressBar(t.Generic[V]):",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "get_pager_file",
+      "file": "src/click/_termui_impl.py",
+      "line": 495,
+      "text": "def get_pager_file(color: bool | None = None) -> t.Generator[t.TextIO, None, None]: \"\"\"Context manager.",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_compat.py",
+      "line": 80,
+      "text": "def isatty(self) -> bool: # https://bitbucket.org/pypy/pypy/issue/1803",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_color_default",
+      "file": "src/click/globals.py",
+      "line": 54,
+      "text": "def resolve_color_default(color: bool | None = None) -> bool | None: \"\"\"Internal helper to get the default value of the color flag.  If a",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "clear",
+      "file": "src/click/__init__.py",
+      "line": 43,
+      "text": "from .termui import clear as clear",
+      "via": "import"
+     },
+     {
+      "symbol": "echo_via_pager",
+      "file": "src/click/__init__.py",
+      "line": 45,
+      "text": "from .termui import echo_via_pager as echo_via_pager",
+      "via": "import"
+     },
+     {
+      "symbol": "progressbar",
+      "file": "src/click/__init__.py",
+      "line": 51,
+      "text": "from .termui import progressbar as progressbar",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U032",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 641,
+     "end": 1024,
+     "lang": "python"
+    }
+   ],
+   "lines": 384,
+   "risk": 9.47,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Editor",
+      "file": "src/click/_termui_impl.py",
+      "line": 681,
+      "text": "class Editor:",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/utils.py",
+      "line": 236,
+      "text": "def echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "edit_files",
+      "file": "src/click/_termui_impl.py",
+      "line": 711,
+      "text": "def edit_files(self, filenames: cabc.Iterable[str | os.PathLike[str]]) -> None: \"\"\"Open files in the user's editor.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "f",
+      "file": "src/click/_termui_impl.py",
+      "line": 885,
+      "text": "def getchar(echo: bool) -> str: # The function `getch` will return a bytes object corresponding to",
+      "via": "import"
+     },
+     {
+      "symbol": "isatty",
+      "file": "src/click/_compat.py",
+      "line": 80,
+      "text": "def isatty(self) -> bool: # https://bitbucket.org/pypy/pypy/issue/1803",
+      "via": "import"
+     },
+     {
+      "symbol": "open_url",
+      "file": "src/click/_termui_impl.py",
+      "line": 797,
+      "text": "def open_url(url: str, wait: bool = False, locate: bool = False) -> int:",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 491,
+      "text": "def strip_ansi(value: str) -> str:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "edit",
+      "file": "src/click/__init__.py",
+      "line": 46,
+      "text": "from .termui import edit as edit",
+      "via": "import"
+     },
+     {
+      "symbol": "getchar",
+      "file": "src/click/__init__.py",
+      "line": 48,
+      "text": "from .termui import getchar as getchar",
+      "via": "import"
+     },
+     {
+      "symbol": "launch",
+      "file": "src/click/__init__.py",
+      "line": 49,
+      "text": "from .termui import launch as launch",
+      "via": "import"
+     },
+     {
+      "symbol": "pause",
+      "file": "src/click/__init__.py",
+      "line": 50,
+      "text": "from .termui import pause as pause",
+      "via": "import"
+     },
+     {
+      "symbol": "secho",
+      "file": "src/click/__init__.py",
+      "line": 53,
+      "text": "from .termui import secho as secho",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/__init__.py",
+      "line": 54,
+      "text": "from .termui import style as style",
+      "via": "import"
+     },
+     {
+      "symbol": "unstyle",
+      "file": "src/click/__init__.py",
+      "line": 55,
+      "text": "from .termui import unstyle as unstyle",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/core.py",
+      "line": 43,
+      "text": "from .termui import style",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/core.py",
+      "line": 1434,
+      "text": "echo(style(message, fg=\"red\"), err=True)",
+      "via": "import"
+     },
+     {
+      "symbol": "style",
+      "file": "src/click/core.py",
+      "line": 2957,
+      "text": "echo(style(message, fg=\"red\"), err=True)",
+      "via": "import"
+     },
+     {
+      "symbol": "_getchar",
+      "file": "src/click/testing.py",
+      "line": 544,
+      "text": "old__getchar_func = termui._getchar",
+      "via": "import"
+     },
+     {
+      "symbol": "_getchar",
+      "file": "src/click/testing.py",
+      "line": 550,
+      "text": "termui._getchar = _getchar",
+      "via": "import"
+     },
+     {
+      "symbol": "_getchar",
+      "file": "src/click/testing.py",
+      "line": 619,
+      "text": "termui._getchar = old__getchar_func",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U033",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 1,
+     "end": 340,
+     "lang": "python"
+    }
+   ],
+   "lines": 340,
+   "risk": 7.92,
+   "context": {
+    "uses": [
+     {
+      "symbol": "_find_binary_reader",
+      "file": "src/click/_compat.py",
+      "line": 176,
+      "text": "def _find_binary_reader(stream: t.IO[t.Any]) -> t.BinaryIO | None: # We need to figure out if the given stream is already binary.",
+      "via": "import"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U034",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 341,
+     "end": 740,
+     "lang": "python"
+    }
+   ],
+   "lines": 400,
+   "risk": 7.81,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Command",
+      "file": "src/click/core.py",
+      "line": 983,
+      "text": "class Command: \"\"\"Commands are the basic building block of command line interfaces in",
+      "via": "import"
+     },
+     {
+      "symbol": "FORCED_WIDTH",
+      "file": "src/click/formatting.py",
+      "line": 11,
+      "text": "# Can force a width.  This is used by the test system FORCED_WIDTH: int | None = None",
+      "via": "import"
+     },
+     {
+      "symbol": "hidden_prompt_func",
+      "file": "src/click/termui.py",
+      "line": 79,
+      "text": "def hidden_prompt_func(prompt: str) -> str:",
+      "via": "import"
+     },
+     {
+      "symbol": "main",
+      "file": "src/click/core.py",
+      "line": 1487,
+      "text": "def main(",
+      "via": "import"
+     },
+     {
+      "symbol": "visible_prompt_func",
+      "file": "src/click/termui.py",
+      "line": 34,
+      "text": "# functions to customize how they work. visible_prompt_func: t.Callable[[str], str] = input",
+      "via": "import"
+     }
+    ],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U035",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 741,
+     "end": 840,
+     "lang": "python"
+    }
+   ],
+   "lines": 100,
+   "risk": 9.21,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U036",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 1,
+     "end": 323,
+     "lang": "python"
+    }
+   ],
+   "lines": 323,
+   "risk": 8.73,
+   "context": {
+    "uses": [
+     {
+      "symbol": "BadParameter",
+      "file": "src/click/exceptions.py",
+      "line": 114,
+      "text": "class BadParameter(UsageError): \"\"\"An exception that formats out a standardized error message for a",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_argv_encoding",
+      "file": "src/click/_compat.py",
+      "line": 520,
+      "text": "def _get_argv_encoding() -> str:",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "ParamType",
+      "file": "src/click/__init__.py",
+      "line": 64,
+      "text": "from .types import ParamType as ParamType",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 2400,
+      "text": "type: types.ParamType[t.Any] | t.Any | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 2428,
+      "text": "self.type: types.ParamType[t.Any] = types.convert_type(type, default)",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 3124,
+      "text": "type: types.ParamType[t.Any]",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 3146,
+      "text": "type: types.ParamType[t.Any] | t.Any | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 3271,
+      "text": ") -> types.ParamType[t.Any]:",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/core.py",
+      "line": 3292,
+      "text": "guessed: types.ParamType[t.Any] = types.convert_type(None, flag_value)",
+      "via": "import"
+     },
+     {
+      "symbol": "StringParamType",
+      "file": "src/click/core.py",
+      "line": 3294,
+      "text": "isinstance(guessed, types.StringParamType)",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/termui.py",
+      "line": 23,
+      "text": "from .types import ParamType",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/termui.py",
+      "line": 159,
+      "text": "type: ParamType[V, str] | type[V] | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "ParamType",
+      "file": "src/click/termui.py",
+      "line": 173,
+      "text": "type: ParamType[V, str] | type[V] | None = None,",
+      "via": "import"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/core.py",
+      "line": 2612,
+      "text": "metavar = self.type.get_metavar(param=self, ctx=ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "split_envvar_value",
+      "file": "src/click/core.py",
+      "line": 2706,
+      "text": "value = self.type.split_envvar_value(value)",
+      "via": "attr"
+     },
+     {
+      "symbol": "split_envvar_value",
+      "file": "src/click/core.py",
+      "line": 2909,
+      "text": "return self.type.split_envvar_value(rv)",
+      "via": "attr"
+     },
+     {
+      "symbol": "split_envvar_value",
+      "file": "src/click/core.py",
+      "line": 3795,
+      "text": "multi_rv = self.type.split_envvar_value(rv)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/core.py",
+      "line": 3927,
+      "text": "var = self.type.get_metavar(param=self, ctx=ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_missing_message",
+      "file": "src/click/exceptions.py",
+      "line": 201,
+      "text": "msg_extra = self.param.type.get_missing_message(",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U037",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 324,
+     "end": 714,
+     "lang": "python"
+    }
+   ],
+   "lines": 391,
+   "risk": 10.74,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Choice",
+      "file": "src/click/__init__.py",
+      "line": 57,
+      "text": "from .types import Choice as Choice",
+      "via": "import"
+     },
+     {
+      "symbol": "DateTime",
+      "file": "src/click/__init__.py",
+      "line": 58,
+      "text": "from .types import DateTime as DateTime",
+      "via": "import"
+     },
+     {
+      "symbol": "_NumberRangeBase",
+      "file": "src/click/core.py",
+      "line": 3668,
+      "text": "isinstance(self.type, types._NumberRangeBase)",
+      "via": "import"
+     },
+     {
+      "symbol": "Choice",
+      "file": "src/click/termui.py",
+      "line": 21,
+      "text": "from .types import Choice",
+      "via": "import"
+     },
+     {
+      "symbol": "Choice",
+      "file": "src/click/termui.py",
+      "line": 117,
+      "text": "if type is not None and show_choices and isinstance(type, Choice):",
+      "via": "import"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/core.py",
+      "line": 2612,
+      "text": "metavar = self.type.get_metavar(param=self, ctx=ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "_describe_range",
+      "file": "src/click/core.py",
+      "line": 3672,
+      "text": "range_str = self.type._describe_range()",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_metavar",
+      "file": "src/click/core.py",
+      "line": 3927,
+      "text": "var = self.type.get_metavar(param=self, ctx=ctx)",
+      "via": "attr"
+     },
+     {
+      "symbol": "get_missing_message",
+      "file": "src/click/exceptions.py",
+      "line": 201,
+      "text": "msg_extra = self.param.type.get_missing_message(",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": false
+  },
+  {
+   "id": "U038",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 715,
+     "end": 1029,
+     "lang": "python"
+    }
+   ],
+   "lines": 315,
+   "risk": 8.74,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "_LazyFile",
+      "file": "src/click/utils.py",
+      "line": 99,
+      "text": "class _LazyFile: \"\"\"A lazy file works like a regular file but it does not fully open",
+      "via": "import"
+     },
+     {
+      "symbol": "_safecall",
+      "file": "src/click/utils.py",
+      "line": 32,
+      "text": "def _safecall(func: t.Callable[P, R]) -> t.Callable[P, R | None]: \"\"\"Wraps a function so that it swallows exceptions.",
+      "via": "import"
+     },
+     {
+      "symbol": "call_on_close",
+      "file": "src/click/core.py",
+      "line": 704,
+      "text": "def call_on_close(self, f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]: \"\"\"Register a function to be called when the context tears down.",
+      "via": "import"
+     },
+     {
+      "symbol": "close_intelligently",
+      "file": "src/click/utils.py",
+      "line": 172,
+      "text": "def close_intelligently(self) -> None: \"\"\"This function only closes the file if it was opened by the lazy",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/utils.py",
+      "line": 426,
+      "text": "def format_filename(",
+      "via": "import"
+     },
+     {
+      "symbol": "open_stream",
+      "file": "src/click/_compat.py",
+      "line": 374,
+      "text": "def open_stream(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "File",
+      "file": "src/click/__init__.py",
+      "line": 59,
+      "text": "from .types import File as File",
+      "via": "import"
+     },
+     {
+      "symbol": "FloatRange",
+      "file": "src/click/__init__.py",
+      "line": 61,
+      "text": "from .types import FloatRange as FloatRange",
+      "via": "import"
+     },
+     {
+      "symbol": "IntRange",
+      "file": "src/click/__init__.py",
+      "line": 63,
+      "text": "from .types import IntRange as IntRange",
+      "via": "import"
+     },
+     {
+      "symbol": "BoolParamType",
+      "file": "src/click/core.py",
+      "line": 3217,
+      "text": "return self.is_flag and isinstance(self.type, types.BoolParamType)",
+      "via": "import"
+     },
+     {
+      "symbol": "IntRange",
+      "file": "src/click/core.py",
+      "line": 3283,
+      "text": "return types.IntRange(min=0)",
+      "via": "import"
+     },
+     {
+      "symbol": "BoolParamType",
+      "file": "src/click/core.py",
+      "line": 3290,
+      "text": "return types.BoolParamType()",
+      "via": "import"
+     },
+     {
+      "symbol": "BoolParamType",
+      "file": "src/click/core.py",
+      "line": 3787,
+      "text": "parsed = types.BoolParamType.str_to_bool(rv)",
+      "via": "import"
+     },
+     {
+      "symbol": "str_to_bool",
+      "file": "src/click/core.py",
+      "line": 3787,
+      "text": "parsed = types.BoolParamType.str_to_bool(rv)",
+      "via": "attr"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U039",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 1030,
+     "end": 1408,
+     "lang": "python"
+    }
+   ],
+   "lines": 379,
+   "risk": 8.59,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CompletionItem",
+      "file": "src/click/shell_completion.py",
+      "line": 67,
+      "text": "class CompletionItem(t.Generic[_ValueT_co]): \"\"\"Represents a completion value and metadata about the value. The",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "src/click/core.py",
+      "line": 236,
+      "text": "class Context: \"\"\"The context is a special internal object that holds state relevant",
+      "via": "import"
+     },
+     {
+      "symbol": "Parameter",
+      "file": "src/click/core.py",
+      "line": 2232,
+      "text": "class Parameter(ABC):",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/utils.py",
+      "line": 426,
+      "text": "def format_filename(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "BOOL",
+      "file": "src/click/__init__.py",
+      "line": 56,
+      "text": "from .types import BOOL as BOOL",
+      "via": "import"
+     },
+     {
+      "symbol": "FLOAT",
+      "file": "src/click/__init__.py",
+      "line": 60,
+      "text": "from .types import FLOAT as FLOAT",
+      "via": "import"
+     },
+     {
+      "symbol": "INT",
+      "file": "src/click/__init__.py",
+      "line": 62,
+      "text": "from .types import INT as INT",
+      "via": "import"
+     },
+     {
+      "symbol": "Path",
+      "file": "src/click/__init__.py",
+      "line": 65,
+      "text": "from .types import Path as Path",
+      "via": "import"
+     },
+     {
+      "symbol": "STRING",
+      "file": "src/click/__init__.py",
+      "line": 66,
+      "text": "from .types import STRING as STRING",
+      "via": "import"
+     },
+     {
+      "symbol": "Tuple",
+      "file": "src/click/__init__.py",
+      "line": 67,
+      "text": "from .types import Tuple as Tuple",
+      "via": "import"
+     },
+     {
+      "symbol": "UNPROCESSED",
+      "file": "src/click/__init__.py",
+      "line": 68,
+      "text": "from .types import UNPROCESSED as UNPROCESSED",
+      "via": "import"
+     },
+     {
+      "symbol": "UUID",
+      "file": "src/click/__init__.py",
+      "line": 69,
+      "text": "from .types import UUID as UUID",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/core.py",
+      "line": 2428,
+      "text": "self.type: types.ParamType[t.Any] = types.convert_type(type, default)",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/core.py",
+      "line": 3292,
+      "text": "guessed: types.ParamType[t.Any] = types.convert_type(None, flag_value)",
+      "via": "import"
+     },
+     {
+      "symbol": "UNPROCESSED",
+      "file": "src/click/core.py",
+      "line": 3301,
+      "text": "return types.UNPROCESSED",
+      "via": "import"
+     },
+     {
+      "symbol": "OptionHelpExtra",
+      "file": "src/click/core.py",
+      "line": 3599,
+      "text": "def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:",
+      "via": "import"
+     },
+     {
+      "symbol": "OptionHelpExtra",
+      "file": "src/click/core.py",
+      "line": 3600,
+      "text": "extra: types.OptionHelpExtra = {}",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/termui.py",
+      "line": 22,
+      "text": "from .types import convert_type",
+      "via": "import"
+     },
+     {
+      "symbol": "convert_type",
+      "file": "src/click/termui.py",
+      "line": 248,
+      "text": "value_proc = convert_type(type, default)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U040",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/utils.py",
+     "start": 1,
+     "end": 376,
+     "lang": "python"
+    }
+   ],
+   "lines": 376,
+   "risk": 8.02,
+   "context": {
+    "uses": [
+     {
+      "symbol": "FileError",
+      "file": "src/click/exceptions.py",
+      "line": 342,
+      "text": "class FileError(ClickException): \"\"\"Raised if a file cannot be opened.\"\"\"",
+      "via": "import"
+     },
+     {
+      "symbol": "_default_text_stderr",
+      "file": "src/click/_compat.py",
+      "line": 577,
+      "text": "_default_text_stderr = _make_cached_stream_func(lambda: sys.stderr, get_text_stderr)",
+      "via": "import"
+     },
+     {
+      "symbol": "_default_text_stdout",
+      "file": "src/click/_compat.py",
+      "line": 576,
+      "text": "_default_text_stdout = _make_cached_stream_func(lambda: sys.stdout, get_text_stdout)",
+      "via": "import"
+     },
+     {
+      "symbol": "_find_binary_writer",
+      "file": "src/click/_compat.py",
+      "line": 194,
+      "text": "def _find_binary_writer(stream: t.IO[t.Any]) -> t.BinaryIO | None: # We need to figure out if the given stream is already binary.",
+      "via": "import"
+     },
+     {
+      "symbol": "binary_streams",
+      "file": "src/click/_compat.py",
+      "line": 580,
+      "text": "binary_streams: cabc.Mapping[str, t.Callable[[], t.BinaryIO]] = {",
+      "via": "import"
+     },
+     {
+      "symbol": "open_stream",
+      "file": "src/click/_compat.py",
+      "line": 374,
+      "text": "def open_stream(",
+      "via": "import"
+     },
+     {
+      "symbol": "resolve_color_default",
+      "file": "src/click/globals.py",
+      "line": 54,
+      "text": "def resolve_color_default(color: bool | None = None) -> bool | None: \"\"\"Internal helper to get the default value of the color flag.  If a",
+      "via": "import"
+     },
+     {
+      "symbol": "should_strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 502,
+      "text": "def should_strip_ansi(",
+      "via": "import"
+     },
+     {
+      "symbol": "strip_ansi",
+      "file": "src/click/_compat.py",
+      "line": 491,
+      "text": "def strip_ansi(value: str) -> str:",
+      "via": "import"
+     },
+     {
+      "symbol": "text_streams",
+      "file": "src/click/_compat.py",
+      "line": 586,
+      "text": "text_streams: cabc.Mapping[str, t.Callable[[str | None, str | None], t.TextIO]] = {",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "echo",
+      "file": "src/click/__init__.py",
+      "line": 70,
+      "text": "from .utils import echo as echo",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_binary_stream",
+      "file": "src/click/__init__.py",
+      "line": 125,
+      "text": "from .utils import _get_binary_stream",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_binary_stream",
+      "file": "src/click/__init__.py",
+      "line": 132,
+      "text": "return _get_binary_stream",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_text_stream",
+      "file": "src/click/__init__.py",
+      "line": 135,
+      "text": "from .utils import _get_text_stream",
+      "via": "import"
+     },
+     {
+      "symbol": "_get_text_stream",
+      "file": "src/click/__init__.py",
+      "line": 142,
+      "text": "return _get_text_stream",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/_termui_impl.py",
+      "line": 30,
+      "text": "from .utils import echo",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/_termui_impl.py",
+      "line": 258,
+      "text": "echo(self.label, file=self.file, color=self.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/_termui_impl.py",
+      "line": 293,
+      "text": "echo(line, file=self.file, color=self.color, nl=False)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/_termui_impl.py",
+      "line": 916,
+      "text": "if echo:",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/_termui_impl.py",
+      "line": 966,
+      "text": "if echo and isatty(sys.stdout):",
+      "via": "import"
+     },
+     {
+      "symbol": "_make_default_short_help",
+      "file": "src/click/core.py",
+      "line": 46,
+      "text": "from .utils import _make_default_short_help",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/core.py",
+      "line": 48,
+      "text": "from .utils import echo",
+      "via": "import"
+     },
+     {
+      "symbol": "make_str",
+      "file": "src/click/core.py",
+      "line": 49,
+      "text": "from .utils import make_str",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/core.py",
+      "line": 103,
+      "text": "echo(_(\"Aborted!\"), file=sys.stderr)",
+      "via": "import"
+     },
+     {
+      "symbol": "_make_default_short_help",
+      "file": "src/click/core.py",
+      "line": 1273,
+      "text": "text = _make_default_short_help(self.help, limit)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/core.py",
+      "line": 1434,
+      "text": "echo(style(message, fg=\"red\"), err=True)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/core.py",
+      "line": 1614,
+      "text": "echo(file=sys.stderr)",
+      "via": "import"
+     },
+     {
+      "symbol": "make_str",
+      "file": "src/click/core.py",
+      "line": 2114,
+      "text": "cmd_name = make_str(args[0])",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/core.py",
+      "line": 2957,
+      "text": "echo(style(message, fg=\"red\"), err=True)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/decorators.py",
+      "line": 15,
+      "text": "from .utils import echo",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/decorators.py",
+      "line": 538,
+      "text": "echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/decorators.py",
+      "line": 583,
+      "text": "echo(callback(ctx), color=ctx.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/decorators.py",
+      "line": 609,
+      "text": "echo(ctx.get_help(), color=ctx.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/exceptions.py",
+      "line": 10,
+      "text": "from .utils import echo",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/exceptions.py",
+      "line": 61,
+      "text": "echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/exceptions.py",
+      "line": 106,
+      "text": "echo(f\"{self.ctx.get_usage()}\\n{hint}\", file=file, color=color)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/exceptions.py",
+      "line": 107,
+      "text": "echo(",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/exceptions.py",
+      "line": 339,
+      "text": "echo(self.format_message(), file=file, err=True, color=self.ctx.color)",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/shell_completion.py",
+      "line": 16,
+      "text": "from .utils import echo",
+      "via": "import"
+     },
+     {
+      "symbol": "echo",
+      "file": "src/click/shell_completion.py",
+      "line": 48,
+      "text": "echo(comp.source().encode(), nl=False)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  },
+  {
+   "id": "U041",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/utils.py",
+     "start": 377,
+     "end": 672,
+     "lang": "python"
+    }
+   ],
+   "lines": 296,
+   "risk": 7.62,
+   "context": {
+    "uses": [
+     {
+      "symbol": "WIN",
+      "file": "src/click/_compat.py",
+      "line": 14,
+      "text": "WIN = sys.platform.startswith(\"win\") # One CSI escape sequence per the ECMA-48 grammar: parameter bytes (0x30-0x3F),",
+      "via": "import"
+     },
+     {
+      "symbol": "open_stream",
+      "file": "src/click/_compat.py",
+      "line": 374,
+      "text": "def open_stream(",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "format_filename",
+      "file": "src/click/__init__.py",
+      "line": 71,
+      "text": "from .utils import format_filename as format_filename",
+      "via": "import"
+     },
+     {
+      "symbol": "get_app_dir",
+      "file": "src/click/__init__.py",
+      "line": 72,
+      "text": "from .utils import get_app_dir as get_app_dir",
+      "via": "import"
+     },
+     {
+      "symbol": "open_file",
+      "file": "src/click/__init__.py",
+      "line": 73,
+      "text": "from .utils import open_file as open_file",
+      "via": "import"
+     },
+     {
+      "symbol": "_detect_program_name",
+      "file": "src/click/core.py",
+      "line": 44,
+      "text": "from .utils import _detect_program_name",
+      "via": "import"
+     },
+     {
+      "symbol": "_expand_args",
+      "file": "src/click/core.py",
+      "line": 45,
+      "text": "from .utils import _expand_args",
+      "via": "import"
+     },
+     {
+      "symbol": "_PacifyFlushWrapper",
+      "file": "src/click/core.py",
+      "line": 47,
+      "text": "from .utils import _PacifyFlushWrapper",
+      "via": "import"
+     },
+     {
+      "symbol": "_expand_args",
+      "file": "src/click/core.py",
+      "line": 1561,
+      "text": "args = _expand_args(args)",
+      "via": "import"
+     },
+     {
+      "symbol": "_detect_program_name",
+      "file": "src/click/core.py",
+      "line": 1566,
+      "text": "prog_name = _detect_program_name()",
+      "via": "import"
+     },
+     {
+      "symbol": "_PacifyFlushWrapper",
+      "file": "src/click/core.py",
+      "line": 1629,
+      "text": "sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))",
+      "via": "import"
+     },
+     {
+      "symbol": "_PacifyFlushWrapper",
+      "file": "src/click/core.py",
+      "line": 1630,
+      "text": "sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/exceptions.py",
+      "line": 11,
+      "text": "from .utils import format_filename",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/exceptions.py",
+      "line": 353,
+      "text": "self.ui_filename = format_filename(filename)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 20,
+      "text": "from .utils import format_filename",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 995,
+      "text": "f\"'{format_filename(value)}': {e.strerror}\",",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1154,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1163,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1171,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1180,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1189,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     },
+     {
+      "symbol": "format_filename",
+      "file": "src/click/types.py",
+      "line": 1198,
+      "text": "name=self.name.title(), filename=format_filename(value)",
+      "via": "import"
+     }
+    ]
+   },
+   "deferred": true
+  }
+ ],
+ "contracts": [],
+ "skipped": [
+  {
+   "file": ".devcontainer/devcontainer.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".devcontainer/on-create-command.sh",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".editorconfig",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/bug-report.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/config.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/feature-request.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/pull_request_template.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/lock.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/nightly.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/pre-commit.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/publish.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/tests.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/zizmor.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".pre-commit-config.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".readthedocs.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CHANGES.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "LICENSE.txt",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "README.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-icon.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-logo.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-name.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/advanced.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/api.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/arguments.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/changes.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/click-concepts.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/command-line-reference.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/commands-and-groups.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/commands.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/complex.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/conf.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/contrib.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/contributing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/design-opinions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/documentation.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/entry-points.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/exceptions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/extending-click.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/faqs.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/handling-files.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/index.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/license.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/option-decorators.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/options.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/parameter-types.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/parameters.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/prompts.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/quickstart.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/setuptools.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/shell-completion.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/standalone-apps-briefcase.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/standalone-apps-nuitka.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/support-multiple-versions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/testing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/unicode-support.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/upgrade-guides.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/utils.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/virtualenv.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/why.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/wincmd.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/aliases.ini",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/aliases.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/colors.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/completion.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/cli.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/cmd_init.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/cmd_status.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/.gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/example01.jpg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/example02.jpg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/imagepipe.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/inout.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/naval.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/repo.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/termui.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/validation.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "src/click/py.typed",
+   "reason": "empty"
+  },
+  {
+   "file": "tests/conftest.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_abort_interrupt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_arguments.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_basic.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_chain.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_command_decorators.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_commands.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_compat.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_context.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_custom_classes.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_defaults.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_deprecations.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_exceptions/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_exceptions/test_FileError.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_formatting.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_imports.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_info_dict.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_normalization.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_parser.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_shell_completion.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_stream_lifecycle.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_termui.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_testing.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_Choice.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_File.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_FloatRange.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_FuncParamType.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_IntRange.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_ParamType.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_Path.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_convert_type.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_KeepOpenFile.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_LazyFile.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test__detect_program_name.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test__expand_args.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_confirm.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_echo.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_echo_via_pager.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_format_filename.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_make_default_short_help.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_open_file.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_prompt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_sentinel.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_style.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_aliased_group.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_confirmation_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_edit.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_group_kw_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_help_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_password_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_path.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_progressbar.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_prompt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_simple_example.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_version_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "uv.lock",
+   "reason": "not in config include list"
+  }
+ ]
+}

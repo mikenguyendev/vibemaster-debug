@@ -1,0 +1,37 @@
+{
+  "unit": "U018",
+  "verdicts": [
+    {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In Option._infer_flag_kind (src/click/core.py:3283-3286), the branch for an explicit is_flag=False sets needs_value = flag_value is not UNSET or self.default is UNSET. With no default, the `self.default is UNSET` part makes needs_value True even though no flag_value was given. The parser then emits FLAG_NEEDS_VALUE for a bare '--name'. Option.consume_value (core.py:3818-3826) has no prompt to fall back on, so it uses flag_activation_value, and that property returns None for a non-flag with UNSET flag_value (core.py:3248-3249). git history: before b64ea07 the rule was `flag_value is not None`, so only a given flag_value made the value optional. b64ea07 changed it to `self.default is UNSET`, and 8f30085/#3084 then added `flag_value is not UNSET or`. The docs (docs/options.md:783-785) and the changelog (CHANGES.md:362) promise an optional value only when flag_value is set. The same option without is_flag=False, or with an inferred non-flag, raises 'requires an argument' (tests/test_options.py:2369-2376). I reproduced the claim: ['--name'] gives exit 0 with name=None. Low is right: it is an edge-case declaration, and the result is a silent None, not data loss.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/test_u018.py",
+        "command": "python3 .vmd/tmp/verify-U018/test_u018.py",
+        "failing_assertion": "AssertionError: 'requires an argument' not found in 'name=None other=False\\n' : is_flag=False option without value silently accepted for ['--name']: 'name=None other=False\\n'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U018-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The Option docstring (src/click/core.py:3056-3057) says 'If set to True or a non empty string then the user will be prompted'. But Option.__init__ (core.py:3170-3175) stores prompt='' unchanged, because only True and False are special-cased. Every prompt check then tests `self.prompt is not None`: _infer_flag_kind at core.py:3271, and consume_value at core.py:3820 and 3850. So '' prompts, with ': ' as the prompt text. I reproduced this: @click.option('--name', prompt='') with input 'abc' printed ': abc' and gave name='abc'. This code is long-standing and the error is in the docstring wording (category docs). Whether to fix the docstring or treat '' as no prompt is a small owner choice. Either way the documented contract is wrong today. Low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/test_u018.py",
+        "command": "python3 .vmd/tmp/verify-U018/test_u018.py",
+        "failing_assertion": "AssertionError: \"name='abc'\" unexpectedly found in \": abc\\nname='abc'\\n\" : prompt='' prompted although docs say only non-empty string prompts: \": abc\\nname='abc'\\n\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "One test file holds both tests; each failing_assertion is unique to its test. The test imports click from ./src through sys.path. No project files were changed; I only wrote files under .vmd/."
+}

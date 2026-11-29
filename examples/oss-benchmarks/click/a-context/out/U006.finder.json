@@ -1,0 +1,74 @@
+{
+  "unit": "U006",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/_termui_impl.py", "start": 681, "end": 970, "verdict": "findings"},
+    {"file": "src/click/_textwrap.py", "start": 1, "end": 102, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U006-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "raw_terminal swallows termios.error before its yield, so getchar() fails with a RuntimeError instead of the real error",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 959, "symbol": "raw_terminal"}
+      ],
+      "trigger": "On POSIX, sys.stdin.isatty() returns True but sys.stdin.fileno() is not a terminal (a wrapped or replaced stdin that reports itself as a tty), and getchar() is called. termios.tcgetattr(fd) then raises termios.error. The same happens if tty.setraw() raises it.",
+      "impact": "The except clause is around the yield as well as the setup, so the generator returns without yielding. contextlib then raises RuntimeError(\"generator didn't yield\") at the with statement in getchar. The caller sees a misleading error and the termios failure is hidden. The code does not crash the process, and the trigger is narrow.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 990, "description": "termui.getchar calls the platform getchar (imported as f at line 980) and returns f()."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 948, "description": "raw_terminal() takes fd = sys.stdin.fileno() because isatty(sys.stdin) is True (line 940-944), then calls termios.tcgetattr(fd), which raises termios.error."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 959, "description": "The outer except termios.error: pass (line 959-960) wraps the try that contains the yield at line 952. The generator ends without yielding, so with raw_terminal() as fd in getchar (line 963) raises RuntimeError."}
+      ],
+      "hints": [
+        "fix idea: restrict the except termios.error clause to the restore step (tcsetattr in the finally), so that setup errors propagate and the generator always yields once.",
+        "test idea: monkeypatch sys.stdin with an object whose isatty() returns True and whose fileno() is an os.pipe() end, then assert that getchar() raises termios.error or a ClickException, not RuntimeError."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U006-02",
+      "severity": "low",
+      "category": "data_corruption",
+      "title": "POSIX getchar decodes each 32-byte os.read chunk separately, so a UTF-8 character split across two reads is replaced by U+FFFD",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 964, "symbol": "getchar"}
+      ],
+      "trigger": "In raw mode the user pastes, or types ahead, more than 32 bytes that include a multi-byte UTF-8 character (for example 'é' as 2 bytes or a CJK character as 3 bytes), and the character falls across the 32-byte read boundary.",
+      "impact": "The split character is returned as U+FFFD, and the continuation bytes of the next read are returned as more U+FFFD. The echo writes the replacement characters too. Input is corrupted silently, and only in this case.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 990, "description": "termui.getchar returns f(), the POSIX getchar in _termui_impl.py, for each call of a getchar-driven prompt."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 964, "description": "os.read(fd, 32) returns at most 32 bytes from the tty queue, which can end in the middle of a multi-byte UTF-8 sequence. Each chunk is decoded on its own, with errors='replace'."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 964, "description": "The incomplete trailing sequence becomes U+FFFD in this call, and the orphaned continuation bytes become U+FFFD in the next call. Neither chunk carries the partial bytes across calls, so the character is lost."}
+      ],
+      "hints": [
+        "fix idea: use an incremental decoder (codecs.getincrementaldecoder) that is kept across calls, or read a single byte at a time for the first byte of each character.",
+        "test idea: feed a fake fd of 'a' * 31 + 'é' + 'b' through a pipe in raw mode, or monkeypatch os.read to return the split bytes, and assert the result is 'é' rather than '\\ufffd'."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U006-03",
+      "severity": "low",
+      "category": "config",
+      "title": "edit_files splits the editor command with POSIX shlex on Windows, so an unquoted backslash path in VISUAL or EDITOR is mangled",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 728, "symbol": "Editor.edit_files"}
+      ],
+      "trigger": "On Windows, VISUAL or EDITOR is set to an unquoted path that contains backslashes and no spaces, for example C:\\tools\\code.cmd. (Quoted paths work, as the comment at lines 724-726 intends.)",
+      "impact": "shlex.split in POSIX mode treats the backslash as an escape character and returns 'C:toolscode.cmd'. Popen raises FileNotFoundError, which is turned into ClickException '<editor>: Editing failed', so click.edit() and click.edit_files() never open the editor on that machine.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 909, "description": "termui.edit builds Editor(editor=editor, env=env, ...) and calls ed.edit(text)."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 716, "description": "Editor.edit calls edit_files, which calls get_editor (lines 697-700), returning the raw VISUAL or EDITOR value on Windows."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 728, "description": "shlex.split(editor) (POSIX mode) strips the backslashes, so Popen receives a wrong path. The OSError is then raised as ClickException at lines 736-739."}
+      ],
+      "hints": [
+        "fix idea: on WIN, split with shlex.split(editor, posix=False) or pass a single path without splitting when it exists as a file.",
+        "test idea: on Windows, set EDITOR to C:\\\\tools\\\\editor.cmd and check that the first argument of Popen is that path."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "No instructions were found in the code, comments or docstrings of the unit. I could not run anything: running Python was declined by the approval prompt, so no probe was executed. Probe scripts were written to .vmd/tmp/U006/probe_raw.py and .vmd/tmp/U006/probe_wrap.py for a later run. All three findings are from reading the code and the stdlib behaviour (shlex escapes, os.read chunking, contextlib generator rules), so they should be run before they are treated as confirmed. Checked and not recorded: (a) _textwrap.py: the base _handle_long_word measures with len() rather than term_len, so a long word with ANSI codes could be split wrongly. formatting.py:78 sets break_long_words=False, so wrap_text never reaches that path; the class is clean for its real callers. (b) open_url passes the URL to open or xdg-open without a '--' separator, so a leading '-' could be read as an option. Callers pass URLs or file paths the application chooses, so I did not treat this as a finding. (c) POSIX getchar does not translate a Ctrl-C or Ctrl-D that arrives inside a multi-byte read; tty.setraw flushes pending input, so this is hard to reach and was not recorded. (d) explorer.exe returns non-zero on success, so open_url's return value on Windows locate mode can be misleading; this is cosmetic and not recorded. Only the unit's ranges and the quoted cross-file context were read; the test suite was not run."
+}

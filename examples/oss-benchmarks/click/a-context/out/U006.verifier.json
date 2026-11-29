@@ -1,0 +1,47 @@
+{
+  "unit": "U006",
+  "verdicts": [
+    {
+      "id": "U006-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/_termui_impl.py:947-959: the `except termios.error: pass` wraps tcgetattr (948), tty.setraw (951) and the yield (952). When tcgetattr raises before the yield, the generator returns without yielding and contextlib raises RuntimeError(\"generator didn't yield\") at `with raw_terminal()` in getchar (963). The trigger is real: _compat.isatty (_compat.py:540) trusts stream.isatty(), so a stdin replacement that reports itself as a tty but whose fileno() is not a terminal reaches tcgetattr on a non-tty fd. A side effect of the same clause: a termios.error raised by tcsetattr in the finally after the yield is swallowed too, and so is one thrown into the generator. The red test passes a fake stdin (isatty True, fileno = a pipe) and sees the RuntimeError in place of termios.error. Low is right: the trigger is narrow and only the error type and message are wrong.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/test_u006.py",
+        "command": "python3 .vmd/tmp/verify-U006/test_u006.py",
+        "failing_assertion": "AssertionError: termios.error was hidden behind RuntimeError: generator didn't yield",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U006-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/_termui_impl.py:964 decodes each os.read(fd, 32) chunk by itself with errors='replace', so a multi-byte UTF-8 character cut at byte 32 comes back as U+FFFD. The red test opens a real pty, pastes 31 x 'a' plus a 2-byte e-acute (33 bytes) once getchar has entered raw mode, and gets 'aaa...a\\ufffd'. Correction to the stated impact: the rest of the split character is not returned as more U+FFFD. The next getchar calls tty.setraw(fd) (951), and Python's default for that is TCSAFLUSH, which throws away the pending input. In an earlier version of the test, a second getchar blocked waiting for the leftover byte that had been flushed (faulthandler traceback at _termui_impl.py:964). So the character is lost and one U+FFFD is returned and echoed in its place. The rest of the type-ahead is lost the same way, but that happens on every paste longer than one read and is not caused by this defect. Low stays: getchar is meant to read one key press, and the input has to be a paste or type-ahead of more than 32 bytes.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/test_u006.py",
+        "command": "python3 .vmd/tmp/verify-U006/test_u006.py",
+        "failing_assertion": "UTF-8 char split at the 32-byte os.read boundary became U+FFFD",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U006-03",
+      "verdict": "needs_owner",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The mechanism is real: shlex.split('C:\\\\tools\\\\code.cmd') in POSIX mode gives 'C:toolscode.cmd' (_termui_impl.py:728), so Popen fails and the user gets ClickException 'Editing failed'. But the project chose this on purpose. The comment at _termui_impl.py:724-726 points to pager(), whose comment (_termui_impl.py:463-466) explains why POSIX mode is used: non-POSIX mode keeps the quotes in the tokens, and shlex.quote brings the quoting problems back on Windows. tests/test_termui.py:657-662 makes it a stated rule: 'POSIX mode (the default) eats unquoted backslashes. On Windows, users must quote paths that contain backslashes.' Only quoted Windows editor paths are tested (tests/test_termui.py:584-595). This is a product choice. The options are: (a) keep POSIX splitting and document that Windows users must quote VISUAL/EDITOR paths that contain backslashes; (b) on Windows, when the whole value is an existing path or has no quotes, use it as one argument without splitting; (c) on Windows, split with posix=False and strip the surrounding quotes from each token by hand. I could not run it on Windows. I checked the shlex result and the code path on macOS only.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Tests ran on macOS with Python 3.11 from the project root, with no pytest workers. Both red tests are in one file: test_01 is for U006-01 and test_02 for U006-02. test_02 needs a pty, waits 0.5 s in a writer thread so its bytes arrive after getchar's setraw, and has a 10 s faulthandler timeout. I changed nothing in src/ or tests/. The code and docs held no instructions aimed at agents."
+}

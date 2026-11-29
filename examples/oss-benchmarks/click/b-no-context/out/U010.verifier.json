@@ -1,0 +1,17 @@
+{
+  "unit": "U010",
+  "verdicts": [
+    {
+      "id": "U010-01",
+      "verdict": "rejected",
+      "severity": "low",
+      "severity_changed_because": "This is a docstring wording issue, not a logic defect. Passing every parent parameter is intended and tested. Under rules.md, wrong wording rates low at most.",
+      "reason": "The trigger does happen as described. .vmd/tmp/verify-U010/repro.py prints `1 TypeError(\"child() got an unexpected keyword argument 'verbose'\")`. But forwarding every entry of ctx.params, including ones the target does not declare, is intended and covered by a test. (1) tests/test_commands.py:44-63 (test_forwarded_params_consistency) forwards from `second` (-a, -b) to `first` (declares only -a, takes **kwargs). It asserts that `first` receives {'a': 'foo', 'b': 'bar'}, so undeclared 'b' must be passed. That test passes on current code (`python3 -m pytest -q tests/test_commands.py -k forward`: 2 passed). The suggested fix, filtering to params the target declares, would break it. (2) The forward docstring's versionchanged 8.0 note (core.py:953-955) and the invoke note (core.py:925-927) say all kwargs are tracked in ctx.params so they are passed on at multiple levels. That design depends on unfiltered forwarding. (3) docs/advanced.md:221 says forward 'fills in the arguments from the current command', with no filtering. The TypeError when a target lacks the parameter is ordinary Python behaviour, and the target can avoid it with **kwargs, as the test does. What is left is the phrase 'if the other command expects it' at core.py:950-951, which overstates what the code does. That is a low documentation fix, not a medium logic defect in a main flow.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Added only .vmd/tmp/verify-U010/repro.py and this file. The project tree is otherwise unchanged (git status clean apart from .vmd). pytest-xdist is not installed, so -n 3 could not be used; the 2 selected tests ran serially."
+}

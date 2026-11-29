@@ -1,0 +1,22 @@
+{
+  "unit": "U008",
+  "verdicts": [
+    {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:3794-3797: Option.value_from_envvar splits the envvar and, for multiple=True with nargs!=1, calls batch(multi_rv, self.nargs). batch (core.py:147-148) is zip(*repeat(iter(it), n), strict=False), which drops an incomplete final group. The result is a list of full tuples, so the later nargs length check (core.py:2757-2758, 'Takes {nargs} values but {len} were given.') sees only full tuples and passes. Reproduced: PAIR='a b c' with nargs=2, multiple=True gives exit 0 and pair == (('a', 'b'),). Comparisons: the same option without multiple, given the same envvar, is rejected with 'Invalid value for '--pair': Takes 2 values but 3 were given.' The same input on the command line ('--pair a b --pair c') is also rejected, but the message there is 'Option '--pair' requires 2 arguments.', not the 'Takes 2 values' message the claim quotes. I found no doc or comment saying the truncation is intended. Severity low is right: it only happens with an envvar that has an incomplete group, and the effect is one lost value.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/test_u008_01.py",
+        "command": "python3 .vmd/tmp/verify-U008/test_u008_01.py",
+        "failing_assertion": "AssertionError: envvar leftover value 'c' silently dropped: exit=0 output=\"(('a', 'b'),)\\n\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Only the test file under .vmd/tmp/verify-U008/ and this output were written. The project test suite was not run because no source was changed."
+}

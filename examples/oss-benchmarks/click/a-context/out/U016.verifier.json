@@ -1,0 +1,17 @@
+{
+  "unit": "U016",
+  "verdicts": [
+    {
+      "id": "U016-01",
+      "verdict": "rejected",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The behaviour is real but documented and intended. Reproduced: with @click.option('--tag', multiple=True, envvar=...), env 'a b' gives ('a','b') through Option.value_from_envvar (src/click/core.py:3791-3798, which splits when multiple is set), while default_map={'tag': 'a b'} exits 2 with \"Invalid value for '--tag': Value must be an iterable.\" The default_map split in Parameter.consume_value (src/click/core.py:2703-2706) only applies when nargs != 1, and _check_iter rejects str (core.py:2226), raised from type_cast_value (core.py:2726-2735, 2767-2768). That scope was chosen on purpose. Commit 3a3e035 and CHANGES.md:233-235 say it splits default_map strings 'for parameters with nargs > 1 or Tuple type', and docs/commands.md ('Multiple-value parameters') says '\"color\": \"red\",  # passed as-is for nargs=1'. A default_map entry is a default, and docs/options.md:215-216 say that for multiple options 'If set, default must be a list or tuple.' The same string as a plain default= fails the same way (my test test_plain_default_string: exit 2, 'Value must be an iterable.'). So default_map behaves like default=. Environment-variable splitting is a separate documented feature (docs/options.md:718ff). The error is loud and the fix is to write a list in the config. That is the documented contract, not a defect. Extending the split to multiple=True would be a reasonable feature request, but nothing here contradicts the documentation. Side note, not part of this claim: docs/options.md:216 says a string default 'will be interpreted as a list of characters', but the current code raises 'Value must be an iterable.', so that sentence is stale.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Repro script at .vmd/tmp/verify-U016/test_u016_01.py, run with: python3 .vmd/tmp/verify-U016/test_u016_01.py. The default_map case fails with 'AssertionError: 2 != 0 : default_map string for multiple=True option was not split like envvar: Error: Invalid value for '--tag': Value must be an iterable.' This shows the behaviour exists. It is not offered as a red test, because the behaviour matches the documented contract. No project files were changed."
+}

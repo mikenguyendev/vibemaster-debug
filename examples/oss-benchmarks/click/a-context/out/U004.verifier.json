@@ -1,0 +1,37 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "ProgressBar.__next__ (src/click/_termui_impl.py:140) returns next(iter(self)), and __iter__ (:132) builds a fresh self.generator() on every call. On a TTY, generator() (:367-377) yields rv and only calls self.update(1) after control comes back to the generator at the next resume. A generator used for one next() call is thrown away while it is suspended at `yield rv` (:376). It is closed with GeneratorExit there, so update(1) never runs. pos stays at 0 for every item. Only the final next() call, on an exhausted self.iter, reaches finish() and render_progress() (:379-380), so the bar jumps to 100%. The comment at :135-139 says next() 'does what you want'. The existing test_progressbar_is_iterator (tests/test_termui.py:242) only checks that no exception is raised, so it does not catch this. I reproduced it: after two next(bar) calls on length=3, pos is 0. Low is right: only the display is wrong, and the for-loop path works.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004.py",
+        "command": "python3 .vmd/tmp/verify-U004/test_u004.py",
+        "failing_assertion": "AssertionError: 0 != 1 : next(bar) did not advance pos (U004-01)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "With update_min_steps=0, update(0) passes the check 0 >= 0 (src/click/_termui_impl.py:339) and calls make_step(0) (:340). When at least 1 s has passed since last_eta (:301), make_step sets avg to [time - start] (:312-314), so time_per_iteration is greater than 0 while pos is still 0. render_progress (:341) then calls format_bar. When length is None and the bar is not finished, format_bar indexes chars[int((cos(0)/2 + 0.5) * width)] = chars[width] (:214-219). chars has only `width` entries, so this raises IndexError: list assignment index out of range. The error escapes update(). I reproduced it on a bar built from a generator, by shifting start and last_eta back 2 s. With the default update_min_steps=1, update(0) never calls make_step, so the trigger needs the unusual setting. Low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004.py",
+        "command": "python3 .vmd/tmp/verify-U004/test_u004.py",
+        "failing_assertion": "AssertionError: update(0) on indeterminate bar raised IndexError (U004-02): list assignment index out of range",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both claims are tested in one file, .vmd/tmp/verify-U004/test_u004.py, which uses unittest and patches click._termui_impl.isatty to act as a terminal. Both tests fail on the current code. Nothing in the project was changed.",
+  "project_left_clean": true
+}

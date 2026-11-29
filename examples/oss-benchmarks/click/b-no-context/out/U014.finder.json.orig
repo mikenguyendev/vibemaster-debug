@@ -1,0 +1,32 @@
+{
+  "unit": "U014",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 2088, "end": 2231, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U014-01",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Unknown-command error names the normalized token instead of the token the user typed",
+      "locations": [
+        {"file": "src/click/core.py", "line": 2122, "symbol": "Group.resolve_command"},
+        {"file": "src/click/core.py", "line": 2134, "symbol": "Group.resolve_command"}
+      ],
+      "trigger": "A group is created with token_normalize_func=str.lower and has no command named 'bar'. The user runs `cli BAR`. The first lookup for 'BAR' returns None, so the normalization branch runs and cmd_name is overwritten with 'bar'. The second lookup also returns None, and the error is raised with the overwritten name.",
+      "impact": "The user is told \"No such command 'bar'.\" when they typed 'BAR'. The message points at a token they did not type, which makes the mistake harder to spot. No data or control flow is affected; the error still fires correctly.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2071, "description": "Group.invoke (non-chain path) calls resolve_command with the user's first remaining token, 'BAR'. The chain path calls it at line 2093 the same way."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2121, "description": "resolve_command: when the first get_command lookup returns None and ctx.token_normalize_func is set, the normalized name is computed and assigned to cmd_name unconditionally (line 2122), before knowing whether the normalized lookup will succeed."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2134, "description": "When the normalized lookup also fails and resilient_parsing is off, NoSuchCommand is raised with the overwritten cmd_name, so the message quotes the lowercased token rather than the original 'BAR'."}
+      ],
+      "hints": [
+        "fix idea: keep the original token in a separate variable (for example original_name = cmd_name) and pass original_name to NoSuchCommand, while still returning the normalized name when the normalized lookup succeeds.",
+        "test idea: Group(token_normalize_func=str.lower) with one command 'foo'; invoke with ['BAR'] and assert exit code 2 and that the message contains 'BAR' and not 'bar'."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not run: the scratch probe at .vmd/tmp/U014/probe.py was written to check the chain and CommandCollection behaviour, but executing it was refused by the approval step, so no test or snippet was run. Every finding rests on reading the code only. Checked and not recorded as findings: (a) the chain loop at lines 2092-2103 and the nested-group case are blocked by _check_nested_chain (core.py:81-95, called at 1833 and 2207), so a chain group nested under a chain does not reach the loop; (b) the chain path creates later sub-contexts before earlier ones are invoked, and an error while creating one leaves earlier contexts unclosed (their File-type handles are only closed on context exit). This matches the non-chain ordering and has no visible user impact, so it is not recorded; (c) _check_iter (line 2222) passes bytes through as an iterable of ints. This needs a programmer to pass bytes as a multiple-value default, so it is not recorded. (d) The assert at lines 2094 and 2072 relies on resilient_parsing never reaching invoke; this holds from the code paths I read (shell completion uses make_context only), but I did not trace every caller. No quoted instructions were found in the unit's code.",
+}

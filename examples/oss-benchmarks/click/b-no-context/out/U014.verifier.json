@@ -1,0 +1,21 @@
+{
+  "unit": "U014",
+  "verdicts": [
+    {
+      "id": "U014-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:2122 reassigns cmd_name to the normalized token when the first lookup fails. When the second lookup at 2123 also fails, line 2134 raises NoSuchCommand(cmd_name), and src/click/exceptions.py:285 formats that normalized value as \"No such command {name!r}.\". The token the user typed is lost. No test in tests/test_normalization.py asserts the error text, and I found no comment or doc saying this is intended. Only the wording is wrong: exit code 2 and the error itself are correct, so the severity stays low (wrong wording). The red test shows a group with token_normalize_func=str.lower, given 'BAR', prints \"No such command 'bar'.\". Side note: line 2132 checks the normalized name for _split_opt, which is harmless for prefixes but also uses the overwritten value.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U014/test_u014_01.py",
+        "command": "python3 -m pytest -q .vmd/tmp/verify-U014/test_u014_01.py",
+        "failing_assertion": "AssertionError: error names normalized token instead of typed one: Error: No such command 'bar'.",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

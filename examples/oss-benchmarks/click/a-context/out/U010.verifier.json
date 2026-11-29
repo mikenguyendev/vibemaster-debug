@@ -1,0 +1,17 @@
+{
+  "unit": "U010",
+  "verdicts": [
+    {
+      "id": "U010-01",
+      "verdict": "rejected",
+      "severity": "low",
+      "severity_changed_because": "Forwarding every caller param is intended and pinned by a test. What remains is a docstring wording issue: 'if the other command expects it' at src/click/core.py:936-937. That counts as low (wrong wording), not medium.",
+      "reason": "The mechanics are as described. Context.forward copies every key of self.params into kwargs (src/click/core.py:946-948), and Context.invoke passes them to the callback (core.py:932). A target with a fixed signature therefore gets an unexpected keyword. This is intended behaviour, not a defect. (1) tests/test_commands.py:44-63 (test_forwarded_params_consistency) runs exactly the trigger, `second -a foo -b bar` forwarding to `first`, which declares only -a. It asserts that the target's ctx.params is {'a': 'foo', 'b': 'bar'}, so the extra param 'b' is expected to be forwarded and tracked. (2) CHANGES.md:1123-1125 (issue 1568) and the versionchanged 8.0 notes at core.py:897-899 and core.py:939-941 say all kwargs are tracked in params so that forward passes them at every nesting level. (3) docs/advanced.md:220-226 says forward 'fills in the arguments from the current command', which does not limit it to the target's params. Filtering to the target's params would break the documented and tested nested-forward behaviour. The design leaves it to the user to give the target matching params or **kwargs. The only real gap is the method docstring at core.py:936-937 ('fills in default keyword arguments from the current context if the other command expects it'). It suggests filtering that the code does not do and never did since 8.0. That is a low docs wording issue at most and does not support a medium logic finding.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Not run: a standalone repro of the TypeError (the command was not auto-approved). The TypeError follows from the code at core.py:946-948 and core.py:932, but the verdict rests on the behaviour being intended (test, changelog, docs), not on whether the error happens. No files were written apart from this output."
+}

@@ -1,0 +1,9 @@
+{
+  "unit": "U032",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/termui.py", "start": 641, "end": 1024, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Scope: src/click/termui.py 641-1024 (style, unstyle, secho, edit, launch, _getchar/getchar, raw_terminal, pause). Pass 1 read every line of the range. Pass 2 re-checked edge inputs and callers: bool colours are rejected by _interpret_color (line 623 excludes bool); secho with None or bytes skips styling; edit() with filename ignores text, as its docstring states; an empty filename iterable opens the editor with no file arguments (minor, no defect against the docs); getchar() lazily caches the implementation in the module global, and testing.py at lines 544/550/619 saves and restores that global, which is consistent. pause() checks isatty on stdin and stdout (module-level isatty in _compat.py:540 handles None and exceptions by returning False). Checked the helpers the range depends on: Editor.edit_files in _termui_impl.py raises ClickException on non-zero exit and OSError; Editor.edit at _termui_impl.py ~760 onward was not read in full because it is outside my range. Nothing was executed: I did not run the test suite or any snippet. No secrets were opened. No files other than this output were written."
+}

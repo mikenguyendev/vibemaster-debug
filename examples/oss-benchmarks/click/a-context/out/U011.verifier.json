@@ -1,0 +1,37 @@
+{
+  "unit": "U011",
+  "verdicts": [
+    {
+      "id": "U011-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Command.get_help_option (src/click/core.py:1238-1248) builds the help Option only once, from the names that get_help_option_names(ctx) (core.py:1201-1213) returns for the first context, and stores it in self._help_option. Later calls return the cached option even when ctx.help_option_names (set per context at core.py:480-487 and inherited from the parent) differs. The comment at core.py:1234-1237 shows the cache exists only to keep the object's identity stable for iter_params_for_processing. Nothing says the names should stay frozen to the first context. Reproduced: after sub was invoked directly with --help, root (help_option_names=['-h']) invoking 'sub -h' exits 2 with \"No such option '-h'\". In the reverse order it exits 0. The impact is limited to reusing one command object across contexts with different help names (tests, embedded or REPL hosts), so the severity stays low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U011/test_u011.py",
+        "command": "python3 -m pytest -q .vmd/tmp/verify-U011/test_u011.py::test_u011_01_help_option_follows_context",
+        "failing_assertion": "AssertionError: U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U011-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "format_help_text (src/click/core.py:1305) truncates the help at the first '\\f', as docs/documentation.md:274 documents (\"add the \\f escape marker to have Click truncate the help text after the marker\"). get_short_help_str (core.py:1273) passes self.help unchanged to _make_default_short_help (src/click/utils.py:58-97). That function cuts only at the first '\\n\\n' (utils.py:64), and str.split() then drops the '\\f' as whitespace. When the next word starts in lowercase, the sentence rule at utils.py:78-81 does not stop at the period, so the text after the marker reaches the group's Commands listing. Reproduced: the listing shows 'purge  Deletes the cache. wipe internal state, not for users', while the command's own page shows only 'Deletes the cache.'. The documented example puts a blank line after the \\f and is not affected, but '\\f' followed by a single newline is a realistic docstring form. The impact is help text that the docs say is hidden, so the severity stays low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U011/test_u011.py",
+        "command": "python3 -m pytest -q .vmd/tmp/verify-U011/test_u011.py::test_u011_02_short_help_stops_at_form_feed",
+        "failing_assertion": "AssertionError: U011-02: group listing shows short help text after the form feed",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "I ran the finder's scripts in .vmd/tmp/U011/ after reading them (they only import click from src and use CliRunner). Their output matched the claims. My tests run with -p no:cacheprovider locally; the driver's command may create a .pytest_cache. git status was clean after the run.",
+  "project_left_clean": true
+}

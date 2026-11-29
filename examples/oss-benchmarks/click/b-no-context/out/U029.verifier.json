@@ -1,0 +1,21 @@
+{
+  "unit": "U029",
+  "verdicts": [
+    {
+      "id": "U029-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In _resolve_incomplete (src/click/shell_completion.py:777) the '--' check only suppresses option-NAME completion; the following loop (785-787) still calls _is_incomplete_option, which (666-689) scans reversed(args) for the last option-looking token with no regard for a preceding '--'. For args ['--', '--name'] it finds '--name' in param.opts and returns the option, so value completion of --name is used. Click's parser treats '--name' after '--' as positional (verified: make_context(['--','--name']) leaves params['name'] None and sets 'a' from COMMANDLINE). Red test: completing after `cli -- --name` returns [] instead of the nargs=-1 Choice argument's ['alpha','beta']; control case `cli --` returns ['alpha','beta']. The '=' form (`-- --name=Jo`) goes through the same path since line 769 splits on '=' when the incomplete starts with an option prefix and appends the name to args. Impact limited to completion output after an explicit '--'; low is correct.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U029/test_u029_01.py",
+        "command": "python3 .vmd/tmp/verify-U029/test_u029_01.py",
+        "failing_assertion": "+ ['alpha', 'beta'] : U029: word after '-- --name' got option-value completion instead of positional choices",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

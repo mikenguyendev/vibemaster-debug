@@ -1,0 +1,31 @@
+{
+ "id": "U037-01",
+ "unit": "U037",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U037/test_u037.py",
+ "file": ".vmd/tmp/verify-U037/test_u037.py",
+ "claimed_assertion": "AssertionError: 0 == 0 : FloatRange(0,1) accepted NaN: output='nan\\n'",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:36-0800",
+ "test_sha256": "63a7ba24a32274b06ac674ae15ffe1ee2eb47b9b3b3d15b8b1ea36ea6bfdd95a",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "03: 1 TypeError('strptime() argument 1 must be str, not datetime.date')\nFF.\n======================================================================\nFAIL: test_01_nan_rejected_by_bounded_float_range (__main__.U037.test_01_nan_rejected_by_bounded_float_range)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-a/.vmd/tmp/verify-U037/test_u037.py\", line 20, in test_01_nan_rejected_by_bounded_float_range\n    self.assertNotEqual(\nAssertionError: 0 == 0 : FloatRange(0,1) accepted NaN: output='nan\\n'\n\n======================================================================\nFAIL: test_02_unbounded_range_no_none_in_help (__main__.U037.test_02_unbounded_range_no_none_in_help)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-a/.vmd/tmp/verify-U037/test_u037.py\", line 31, in test_02_unbounded_range_no_none_in_help\n    self.assertNotIn(\"None\", out, f\"unbounded IntRange help shows None: {out!r}\")\nAssertionError: 'None' unexpectedly found in 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --n INTEGER RANGE  [x<=None]\\n  --help             Show this message and exit.\\n' : unbounded IntRange help shows None: 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --n INTEGER RANGE  [x<=None]\\n  --help             Show this message and exit.\\n'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nFAILED (failures=2)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: 0 == 0 : FloatRange(0,1) accepted NaN: output='nan\\n'",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

@@ -1,0 +1,31 @@
+{
+ "id": "U006-01",
+ "unit": "U006",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U006/test_u006.py",
+ "file": ".vmd/tmp/verify-U006/test_u006.py",
+ "claimed_assertion": "AssertionError: termios.error was hidden behind RuntimeError: generator didn't yield",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:32-0800",
+ "test_sha256": "b1d06b6862b1167f64b3e1734cc67723bddfc87ad706d9c61e223e217aa083a1",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.56,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.58,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "FF\n======================================================================\nFAIL: test_01_termios_error_hidden (__main__.T.test_01_termios_error_hidden)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-a/.vmd/tmp/verify-U006/test_u006.py\", line 32, in test_01_termios_error_hidden\n    ti.getchar(False)\n  File \"<bench>/run-a/.vmd/tmp/verify-U006/../../../src/click/_termui_impl.py\", line 963, in getchar\n    with raw_terminal() as fd:\n  File \"~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py\", line 139, in __enter__\n    raise RuntimeError(\"generator didn't yield\") from None\nRuntimeError: generator didn't yield\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<bench>/run-a/.vmd/tmp/verify-U006/test_u006.py\", line 36, in test_01_termios_error_hidden\n    self.fail(f\"termios.error was hidden behind RuntimeError: {e}\")\nAssertionError: termios.error was hidden behind RuntimeError: generator didn't yield\n\n======================================================================\nFAIL: test_02_split_utf8 (__main__.T.test_02_split_utf8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-a/.vmd/tmp/verify-U006/test_u006.py\", line 61, in test_02_split_utf8\n    self.assertNotIn(\nAssertionError: '�' unexpectedly found in 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa�' : UTF-8 char split at the 32-byte os.read boundary became U+FFFD\n\n----------------------------------------------------------------------\nRan 2 tests in 0.504s\n\nFAILED (failures=2)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: termios.error was hidden behind RuntimeError: generator didn't yield",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

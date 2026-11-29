@@ -1,0 +1,21 @@
+{
+  "unit": "U009",
+  "verdicts": [
+    {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:587-591: Context.__exit__ calls self._close_with_exception_info() (core.py:590) with no try/finally, then pop_context() (core.py:591). _close_with_exception_info runs self._exit_stack.__exit__ (core.py:734), which re-raises when a call_on_close/with_resource callback raises, so pop_context() is skipped and the context stays on _local.stack (globals.py:44-50). Also, in that case self._exit_stack = ExitStack() (core.py:736) is skipped, but the ExitStack has already popped its callbacks, so that part has no visible effect. Reached in real use through Command.main(standalone_mode=False) (core.py:1582 `with self.make_context(...) as ctx`): a command that registers a close callback that raises leaves its context as get_current_context(silent=True). resolve_color_default (globals.py:53-67) then reads the stale ctx.color. Low is right: no data at risk; it only matters for embedded/test/long-running use in the same thread. Both tests below fail on current code.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U009/test_u009_01.py",
+        "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U009/test_u009_01.py",
+        "failing_assertion": "AssertionError: main(standalone_mode=False) left failed context as current context",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

@@ -1,0 +1,141 @@
+{
+ "unit": "U018",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "src/click/core.py",
+   "start": 3041,
+   "end": 3164,
+   "verdict": "clean"
+  },
+  {
+   "file": "src/click/core.py",
+   "start": 3165,
+   "end": 3175,
+   "verdict": "findings"
+  },
+  {
+   "file": "src/click/core.py",
+   "start": 3176,
+   "end": 3243,
+   "verdict": "clean"
+  },
+  {
+   "file": "src/click/core.py",
+   "start": 3244,
+   "end": 3263,
+   "verdict": "findings"
+  },
+  {
+   "file": "src/click/core.py",
+   "start": 3264,
+   "end": 3433,
+   "verdict": "clean"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U018-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "An explicit is_flag=False option without a default silently accepts a missing value (None) instead of raising 'requires an argument'",
+   "locations": [
+    {
+     "file": "src/click/core.py",
+     "line": 3260,
+     "symbol": "Option._infer_flag_kind"
+    },
+    {
+     "file": "src/click/core.py",
+     "line": 3827,
+     "symbol": "Option.consume_value"
+    }
+   ],
+   "trigger": "A developer declares @click.option('--name', is_flag=False) with no default and no flag_value, and the user runs the command with '--name' and no following value (or with another option right after it, e.g. '--name --other'). Probe run: ['--name'] -> exit 0, name=None; ['--name', '--other'] -> exit 0, name=None, other=True.",
+   "impact": "The value-taking option silently receives None. The command continues with a None where a value was expected, so a later step (for example name.upper()) can crash far from the cause, or the program behaves as if the option was not given. Click's own convention for a value option without a flag value is to reject this with 'Option \\'--name\\' requires an argument.' (tests/test_options.py:2369-2376 pin this for an inferred option).",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "src/click/core.py",
+     "line": 3182,
+     "description": "Option.__init__ calls _infer_flag_kind(is_flag=False, flag_value=UNSET); self.default is also UNSET because no default was passed."
+    },
+    {
+     "kind": "propagation",
+     "file": "src/click/core.py",
+     "line": 3260,
+     "description": "In _infer_flag_kind, the branch 'if is_flag is False and not needs_value' sets needs_value = flag_value is not UNSET or self.default is UNSET, which is True here, so _flag_needs_value becomes True."
+    },
+    {
+     "kind": "propagation",
+     "file": "src/click/parser.py",
+     "line": 438,
+     "description": "_get_value_from_state sees option.obj._flag_needs_value and, when no value token follows, emits FLAG_NEEDS_VALUE instead of raising BadOptionUsage (parser.py:454 does the same when the next token looks like an option)."
+    },
+    {
+     "kind": "effect",
+     "file": "src/click/core.py",
+     "line": 3827,
+     "description": "Option.consume_value replaces FLAG_NEEDS_VALUE with flag_activation_value, which is None for a non-flag option (core.py:3228-3230), so the value is None with source COMMANDLINE and no error is shown."
+    }
+   ],
+   "hints": [
+    "fix idea: restrict the self.default-is-UNSET part of the needs-value rule to is_flag=None, or require flag_value to be set for is_flag=False (as the older code did: flag_value is not None), so an explicit is_flag=False option still raises 'requires an argument' when the value is missing.",
+    "test idea: parametrize tests/test_options.py with click.option('--name', is_flag=False) invoked with ['--name'] and assert exit code 2 and the 'requires an argument' message; keep the existing flag_value cases at test_options.py:3900-3930 passing."
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "U018-02",
+   "severity": "low",
+   "category": "docs",
+   "title": "An empty-string prompt is treated as a real prompt, although the docstring says only a non-empty string prompts",
+   "locations": [
+    {
+     "file": "src/click/core.py",
+     "line": 3175,
+     "symbol": "Option.__init__"
+    },
+    {
+     "file": "src/click/core.py",
+     "line": 3850,
+     "symbol": "Option.consume_value"
+    }
+   ],
+   "trigger": "A developer passes prompt='' (for example prompt=os.environ.get('NAME_PROMPT', '')), or passes prompt='' with prompt_required=False. Probe run: @click.option('--name', prompt='') with input 'abc' and no argument printed ': ' as the prompt, then name='abc'. The attribute cmd.params[0].prompt is ''.",
+   "impact": "The user is asked for a value with a blank prompt text. The option documentation (core.py:3057-3058) says prompting happens for True or a non-empty string, so a developer who relied on '' to mean no prompt gets an unexpected interactive prompt, which hangs or fails in non-interactive runs.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "src/click/core.py",
+     "line": 3171,
+     "description": "__init__ receives prompt='' which is neither True nor False, so the else branch stores prompt_text = '' (core.py:3173)."
+    },
+    {
+     "kind": "propagation",
+     "file": "src/click/core.py",
+     "line": 3175,
+     "description": "self.prompt is set to '' rather than None, so later 'is not None' checks treat the option as prompting-enabled."
+    },
+    {
+     "kind": "propagation",
+     "file": "src/click/core.py",
+     "line": 3244,
+     "description": "_infer_flag_kind uses 'self.prompt is not None' and so also treats '' as prompting-enabled."
+    },
+    {
+     "kind": "effect",
+     "file": "src/click/core.py",
+     "line": 3850,
+     "description": "consume_value sees value UNSET, self.prompt is not None, and prompt_required True, so it calls prompt_for_value, which asks the user with an empty message (probe output ': abc')."
+    }
+   ],
+   "hints": [
+    "fix idea: normalise the prompt argument at core.py:3169-3173 so that an empty string becomes None (for example 'prompt_text = prompt or None' in the else branch), matching the docstring at core.py:3057-3058.",
+    "test idea: assert that click.option('--name', prompt='') with no argument does not prompt and yields None, using CliRunner with input supplied so an unexpected prompt would show in the output."
+   ],
+   "confidence": "high"
+  }
+ ],
+ "notes": "Read every line of 3041-3433 and the surrounding code: Parameter/Option helpers, parser._get_value_from_state (parser.py:425-470), consume_value (core.py:3815-3860), _outside_click_stacklevel (core.py:106) and the call site of _check_name_is_normalized (core.py:3495). No defects found in the lazy-default, flag-activation, type-pick, to_info_dict, get_default, _validate or _check_name_is_normalized code paths within the owned range; coverage for those ranges is clean. Both findings were reproduced with scratch probes in .vmd/tmp/U018/ (probe_flag_false.py, probe_prompt_empty.py) that load src/ from the project. Not checked: the full test suite was not run; the upstream Click release was not compared (no network), so whether U018-01 is an intentional behaviour change is not settled - the comment at core.py:3258-3260 calls such options 'flag-shaped', but the 'self.default is UNSET' condition applies to every explicit is_flag=False option without a default, and I found no test that pins that case. I have not compared U018-02 with upstream Click, so I cannot say whether it is a regression or long-standing. Under python -O, _validate returns early (core.py:3334); I did not treat that as a finding."
+}

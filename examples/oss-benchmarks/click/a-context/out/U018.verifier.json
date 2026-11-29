@@ -1,0 +1,22 @@
+{
+  "unit": "U018",
+  "verdicts": [
+    {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "In src/click/core.py:3258-3261, when is_flag is False and prompt_required is not False, needs_value is set to `flag_value is not UNSET or self.default is UNSET`. For @click.option('--offset', type=int, is_flag=False) with no default, default is UNSET, so _flag_needs_value becomes True. The parser then treats the value as optional: src/click/parser.py:437-440 returns FLAG_NEEDS_VALUE instead of raising BadOptionUsage('requires an argument') when no token follows, and src/click/parser.py:452-461 refuses to take a dash-prefixed next token ('-5') as the value. flag_activation_value (core.py:3220-3230) resolves to None for a non-flag, so case (a) runs the callback with offset=None and exit code 0. Case (b) fails with \"No such option '-5'\". docs/options.md:777-787 documents optional values only for `is_flag=False, flag_value=value`, and the CHANGES.md:362 entry (issue 3084) is about options that have flag_value. Neither covers an explicit is_flag=False with no flag_value, so nothing documents this behaviour as intended. One correction to the claim's wording: 'now' is inaccurate for the latest refactor. The `self.default is UNSET` term came in with commit b64ea07 (tags 8.3.0+), and 8f30085 kept it unchanged. Compared with 8.2, where the check was `flag_value is not None`, it is a regression. Medium fits because a main parsing flow goes wrong silently in a realistic declaration.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/test_u018_01.py",
+        "command": "python3 -m pytest -q .vmd/tmp/verify-U018/test_u018_01.py",
+        "failing_assertion": "AssertionError: is_flag=False option without flag_value accepted a missing value: 'offset=None\\n'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both tests in the file fail on the current code. The second test fails with: AssertionError: is_flag=False option did not consume dash-prefixed value: \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: No such option '-5'.\\n\". No instructions were found in the code. The only files written are the test under .vmd/tmp/verify-U018/ and this output file.",
+  "project_left_clean": true
+}

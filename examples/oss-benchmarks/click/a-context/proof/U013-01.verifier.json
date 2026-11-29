@@ -1,0 +1,31 @@
+{
+ "id": "U013-01",
+ "unit": "U013",
+ "role": "verifier",
+ "command": "python3 -m pytest -q .vmd/tmp/verify-U013/test_u013_01.py",
+ "file": ".vmd/tmp/verify-U013/test_u013_01.py",
+ "claimed_assertion": "AssertionError: Group(chain=True, commands=...) accepted a nested group that add_command rejects",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:36-0800",
+ "test_sha256": "989f3a55323b64c243aff7c40ec6eb381c0b3a5cf5407670c6d7ae0b4f94145e",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________ test_constructor_rejects_nested_chain_group __________________\n\n    def test_constructor_rejects_nested_chain_group():\n        other = click.Group(\"other\", chain=True)\n        try:\n            other.add_command(sub)\n            add_raised = False\n        except RuntimeError:\n            add_raised = True\n        assert add_raised\n    \n        try:\n            top = click.Group(\"top\", chain=True, commands={\"sub\": sub, \"y\": y})\n            ctor_raised = False\n        except RuntimeError:\n            ctor_raised = True\n        if not ctor_raised:\n            r = CliRunner().invoke(top, [\"sub\", \"x\", \"y\"])\n            print(\"exit\", r.exit_code, repr(r.output))\n>       assert ctor_raised, \"Group(chain=True, commands=...) accepted a nested group that add_command rejects\"\nE       AssertionError: Group(chain=True, commands=...) accepted a nested group that add_command rejects\nE       assert False\n\n.vmd/tmp/verify-U013/test_u013_01.py:39: AssertionError\n----------------------------- Captured stdout call -----------------------------\nexit 2 \"Usage: top sub [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\\nTry 'top sub --help' for help.\\n\\nError: No such command 'y'.\\n\"\n=========================== short test summary info ============================\nFAILED .vmd/tmp/verify-U013/test_u013_01.py::test_constructor_rejects_nested_chain_group - AssertionError: Group(chain=True, commands=...) accepted a nested group that add_command rejects\nassert False\n1 failed in 0.03s\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: Group(chain=True, commands=...) accepted a nested group that add_command rejects",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

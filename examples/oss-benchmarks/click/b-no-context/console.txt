@@ -1,0 +1,77 @@
+start Sun Nov 29 15:05:23 PST 2026
+running 19 finder packets with agent claude-fast, 4 at a time (18 cores); hard cap USD 25 for the whole sweep (spend so far counts)
+U004: exit 0, 78s, USD 0.023, OK U004 finder: recorded
+U005: exit 0, 124s, USD 0.030, OK U005 finder: recorded
+U006: exit 0, 257s, USD 0.030, NOT RECORDED <bench>/run-b/.vmd/out/U006.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 33 column 1 (char 4188))
+U008: exit 0, 58s, USD 0.019, NOT RECORDED <bench>/run-b/.vmd/out/U008.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 58 column 1 (char 5524))
+U009: exit 0, 79s, USD 0.025, OK U009 finder: recorded
+U010: exit 0, 83s, USD 0.028, NOT RECORDED <bench>/run-b/.vmd/out/U010.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 34 column 1 (char 4373))
+U011: exit 0, 118s, USD 0.034, OK U011 finder: recorded
+U012: exit 0, 127s, USD 0.035, OK U012 finder: recorded
+U013: exit 0, 102s, USD 0.027, OK U013 finder: recorded
+U014: exit 0, 91s, USD 0.023, NOT RECORDED <bench>/run-b/.vmd/out/U014.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 32 column 1 (char 3699))
+U015: exit 0, 80s, USD 0.025, OK U015 finder: recorded
+U016: exit 0, 135s, USD 0.038, OK U016 finder: recorded
+U017: exit 0, 32s, USD 0.012, OK U017 finder: recorded
+U018: exit 0, 114s, USD 0.033, NOT RECORDED <bench>/run-b/.vmd/out/U018.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 60 column 1 (char 7130))
+U019: exit 0, 72s, USD 0.022, OK U019 finder: recorded
+U020: exit 0, 144s, USD 0.039, OK U020 finder: recorded
+U029: exit 0, 68s, USD 0.021, NOT RECORDED <bench>/run-b/.vmd/out/U029.finder.json: not valid JSON (Expecting property name enclosed in double quotes: line 34 column 1 (char 3942))
+U032: exit 0, 111s, USD 0.028, OK U032 finder: recorded
+U037: exit 0, 90s, USD 0.026, OK U037 finder: recorded
+finder rc=0
+running 19 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 25 for the whole sweep (spend so far counts)
+U004: exit 0, 36s, USD 0.351, OK U004 verifier: recorded
+U005: exit 0, 58s, USD 0.429, OK U005 verifier: recorded
+U006: exit 0, 39s, USD 0.354, OK U006 verifier: recorded
+U008: exit 0, 39s, USD 0.359, OK U008 verifier: recorded
+U009: exit 0, 32s, USD 0.319, OK U009 verifier: recorded
+U010: exit 0, 51s, USD 0.430, OK U010 verifier: recorded
+U011: exit 0, 31s, USD 0.291, OK U011 verifier: recorded
+U012: no claims, nothing to verify
+U013: exit 0, 46s, USD 0.360, OK U013 verifier: recorded
+U014: exit 0, 24s, USD 0.268, OK U014 verifier: recorded
+U015: no claims, nothing to verify
+U016: no claims, nothing to verify
+U017: no claims, nothing to verify
+U018: exit 0, 72s, USD 0.552, OK U018 verifier: recorded
+U019: exit 0, 35s, USD 0.317, OK U019 verifier: recorded
+U020: exit 0, 46s, USD 0.365, OK U020 verifier: recorded
+U029: exit 0, 41s, USD 0.338, OK U029 verifier: recorded
+U032: exit 0, 41s, USD 0.366, OK U032 verifier: recorded
+U037: exit 0, 46s, USD 0.379, OK U037 verifier: recorded
+verifier rc=0
+U004-01: red_observed
+U005-01: red_observed
+U005-02: red_observed
+U005-03: red_observed
+U006-01: red_observed
+U008-01: red_observed
+U008-02: red_observed
+U009-01: red_observed
+U011-01: red_observed
+U013-02: red_observed
+U014-01: red_observed
+U018-01: red_observed
+U018-02: red_observed
+U019-01: red_observed
+U020-01: red_observed
+U029-01: red_observed
+U032-01: red_observed
+U032-02: red_observed
+U037-01: red_observed
+U037-02: red_observed
+20 red tests run by the driver: red_observed 20. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+23 claims, 22 unique; report: .vmd/REPORT.md, data: .vmd/findings.json
+COVERAGE OK: all 20 planned ranges (5910 lines) have a verdict.
+NOT REVIEWED: 24 ranges (6913 lines) were deferred by the budget. Do not report the sweep as covering every line.
+| Role | Agent | Models | Runs | Measured | Tokens | Output tokens | USD | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| finder | claude-fast | claude-haiku-5-5 | 19 | 19 | 16659128 | 357444 | 0.519 | 1963 |
+| verifier | claude | claude-opus-5-5 | 15 | 15 | 5376427 | 53451 | 5.478 | 638 |
+total: 22035555 tokens, USD 5.997; 3728 tokens and USD 1.01 per 1,000 lines for 5910 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+done Sun Nov 29 15:17:06 PST 2026

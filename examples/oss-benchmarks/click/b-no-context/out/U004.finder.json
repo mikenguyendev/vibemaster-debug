@@ -1,0 +1,32 @@
+{
+  "unit": "U004",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/_termui_impl.py", "start": 1, "end": 382, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U004-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "next(bar) on a tty progress bar never advances pos, so the bar stays at 0%",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 134, "symbol": "ProgressBar.__next__"},
+        {"file": "src/click/_termui_impl.py", "line": 377, "symbol": "ProgressBar.generator"}
+      ],
+      "trigger": "Inside a `with click.progressbar(items) as bar:` block on an interactive terminal (isatty True), the caller advances the bar with `next(bar)` instead of a for loop, e.g. `while True: try: item = next(bar) except StopIteration: break`. Every call to next(bar) runs the body of the loop only once per item.",
+      "impact": "The displayed bar and bar.pos/bar.pct stay at 0 for the whole manual loop (finished is never set by that loop), so the user sees no progress even though all items are processed. No exception and no data loss; only the progress display is wrong. The existing test test_progressbar_is_iterator (tests/test_termui.py:238-250) only asserts that no exception occurs, so it does not catch this.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/_termui_impl.py", "line": 134, "description": "__next__ calls next(iter(self)). Each call creates a new generator object via __iter__ (line 132 returns self.generator())."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 376, "description": "The new generator takes one item from self.iter, sets current_item, renders, and yields the item at line 376. The next() call returns that item to the caller."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 377, "description": "self.update(1), which increments pos and renders, is placed after the yield. The generator is unreferenced as soon as __next__ returns, so it is closed (GeneratorExit at the yield) and line 377 never runs. pos stays 0 and finish() at line 379 is never reached by this path."}
+      ],
+      "hints": [
+        "fix idea: in __next__, call self.update(1) after taking the item from self.iter (e.g. fetch rv = next(self.iter), set current_item, render if needed, then self.update(1) and return rv), or document that next() does not advance the bar and remove the misleading comment at lines 134-139 and 354-360.",
+        "test idea: enter a ProgressBar with _is_atty forced True over range(3), call next() three times, and assert bar.pos == 3 after the third call; then assert that exhausting it with next() ends with bar.finished True."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Method: read all 382 owned lines (ProgressBar class, lines 1-382; the _PagerWriter class begins at line 383 and is outside this unit). Pass 2 re-checked pct and format_pct, format_bar with length 0 and width 0, format_eta with negative values, autowidth/max_width clearing in render_progress, update_min_steps pending-step handling in update/render_finish, the non-tty path in generator, and length_hint use in __init__. None of these produced a defect I could trigger in real use. Cross-file context used: tests/test_termui.py lines 225-265 (existing progress tests; the next() test only asserts no exception) and a grep of docs/ for manual next() use on progress bars (none found). I did not follow the imports of _compat and utils beyond their names. NOT RUN: the runtime probe of the next() behaviour could not execute because Bash commands needed approval in this session, so the finding is verified by reading the code only; confidence is high because the path is deterministic CPython generator semantics. No instructions were found in the code that needed to be acted on. Files written: this output file only, plus an unused scratch probe at .vmd/tmp/U004/probe_next.py."
+}

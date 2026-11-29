@@ -1,0 +1,22 @@
+{
+  "unit": "U011",
+  "verdicts": [
+    {
+      "id": "U011-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Command.get_help_option computes help_option_names from the current ctx (src/click/core.py:1229, via get_help_option_names at core.py:1200-1213 which reads ctx.help_option_names), but only builds the Option when self._help_option is None (core.py:1238) and then returns the cached object forever (core.py:1246-1248). _help_option is per Command instance (core.py:1098), not per context, so a Command added to two groups whose context_settings differ in help_option_names keeps the names from whichever context first asked. Reproduced: shared `sub` under group A (default --help) then group B (help_option_names=['-h']); `A sub --help` exits 0, then `B sub -h` exits 2 (No such option: -h). The caching comment (core.py:1234-1237) explains why caching exists (object identity for iter_params_for_processing) but not why it should ignore later contexts, so it is not an intended behaviour. Low is right: sharing one command object between differently configured groups is an uncommon setup, the effect is a wrong help flag only, no data impact.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U011/test_u011_01.py",
+        "command": "python3 .vmd/tmp/verify-U011/test_u011_01.py",
+        "failing_assertion": "AssertionError: 2 != 0 : shared command ignored group B help_option_names (cached --help from group A)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Only the new test file under .vmd/tmp/verify-U011/ and this output were written; no source files changed. Did not check the reverse order (B first, then A --help) separately; it follows from the same cache at core.py:1238."
+}

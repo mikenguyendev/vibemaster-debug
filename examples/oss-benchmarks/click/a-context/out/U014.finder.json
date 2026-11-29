@@ -1,0 +1,61 @@
+{
+  "unit": "U014",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 2088, "end": 2110, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2111, "end": 2136, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 2137, "end": 2156, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2157, "end": 2163, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2164, "end": 2195, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2196, "end": 2212, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 2213, "end": 2221, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2222, "end": 2231, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U014-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "Shell completion of a CommandCollection in chain mode raises RuntimeError when a source contains a group",
+      "locations": [
+        {"file": "src/click/core.py", "line": 2207, "symbol": "CommandCollection.get_command"},
+        {"file": "src/click/core.py", "line": 75, "symbol": "_complete_visible_commands"}
+      ],
+      "trigger": "A CommandCollection is created with chain=True and one of its sources contains a Group as a subcommand (e.g. a source group with a nested group). The user presses TAB with an empty or matching prefix that makes _complete_visible_commands list that nested group's name.",
+      "impact": "Shell completion for the whole collection fails with an exception instead of returning completions. Normal invocation of the nested group also fails, which the chain check intends, but completion of unrelated commands breaks too because one bad name aborts the generator.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2151, "description": "Group.shell_complete calls _complete_visible_commands(ctx, incomplete) for the collection."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 75, "description": "_complete_visible_commands iterates multi.list_commands(ctx), which includes source names, and calls multi.get_command(ctx, name) for each prefix match with no try/except."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2207, "description": "CommandCollection.get_command finds the source's Group and, because self.chain is True, calls _check_nested_chain(self, cmd_name, rv)."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 98, "description": "_check_nested_chain raises RuntimeError for a Group found in chain mode, so the completion generator dies and no CompletionItem list is returned."}
+      ],
+      "hints": [
+        "fix idea: in _complete_visible_commands or CommandCollection.shell_complete, skip names whose lookup raises, or only check nesting when a command is actually invoked.",
+        "test idea: CommandCollection('cc', sources=[group_with_subgroup], chain=True); assert shell_complete(ctx, '') does not raise, and that main(['subgroup']) still raises RuntimeError."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U014-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "'Did you mean' suggestions for an unknown command ignore commands that come only from CommandCollection sources",
+      "locations": [
+        {"file": "src/click/core.py", "line": 2134, "symbol": "Group.resolve_command"}
+      ],
+      "trigger": "A CommandCollection has a source group with command 'export'. The user types a near miss such as 'exprot' that is not found on the collection itself.",
+      "impact": "NoSuchCommand is built with possibilities=self.commands, which holds only the collection's own commands, so the usage error gives no 'Did you mean export?' hint for source-only commands. The user sees only 'No such command', which is less helpful than for ordinary groups.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2114, "description": "resolve_command takes the typed name 'exprot' from args[0]."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2117, "description": "self.get_command(ctx, 'exprot') on CommandCollection tries the sources, but none has 'exprot', so cmd is None."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2134, "description": "NoSuchCommand is raised with possibilities=self.commands, which excludes the source's 'export', so exceptions.py:290-293 computes no close match."}
+      ],
+      "hints": [
+        "fix idea: pass possibilities=self.list_commands(ctx) so sources are included in the suggestions.",
+        "test idea: CommandCollection with a source containing 'export'; main(['exprot']) raises UsageError whose message includes \"Did you mean 'export'?\"."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes":"Scope and limits: I read every line of 2088-2231 and the quoted helpers it uses: _complete_visible_commands (core.py:62-78), _check_nested_chain (core.py:81-98), NoSuchCommand.__init__ (exceptions.py:268-296) and _split_opt (parser.py:111-117). I checked Command has no __bool__/__len__ in core.py, so the 'cmd_name if cmd else None' truthiness at 2135 is safe. The assert at 2094 is reachable only in resilient_parsing, which does not call invoke, so I did not record it. _check_iter (2222-2229) raises a bare TypeError for str, which is intended but gives no message; I did not record it as a finding. _FakeSubclassCheck, used by _MultiCommand at 2157, was not examined. Finding U014-01 was not run: my attempts to execute a scratch script were refused by the sandbox approval gate, so its trigger is established by reading only and the confidence is medium. Finding U014-02 follows directly from the code quoted in exceptions.py. A scratch file was created at .vmd/tmp/U014/check.py for the attempted run; it is not part of the output."
+}

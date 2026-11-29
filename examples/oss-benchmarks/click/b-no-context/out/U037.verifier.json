@@ -1,0 +1,37 @@
+{
+  "unit": "U037",
+  "verdicts": [
+    {
+      "id": "U037-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "The trigger is a user deliberately typing 'nan' (or 'inf'-style special values) into a bounded float option. That is an edge case, not a realistic main flow. The impact depends on the application: the value is NaN, nothing crashes and no stored data is corrupted by click itself. That fits 'low: an edge case with limited impact' better than 'medium'.",
+      "reason": "_NumberParamTypeBase.convert (src/click/types.py:583-584) calls float(value), and float('nan') succeeds. _NumberRangeBase.convert (src/click/types.py:645-650) computes lt_min and gt_max with operator.lt/le/gt/ge, and every comparison with NaN is False, so both flags are False. The clamp branch (652-657) and the fail branch (659) are skipped, and NaN is returned at line 667. I found no NaN check anywhere in types.py and no doc or test that says NaN is meant to pass. Reproduced with CliRunner: FloatRange(0.0, 1.0) with '--p nan' exits 0 and the command receives nan. The same applies when clamp=True: the value is passed through, not clamped.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U037/test_u037.py",
+        "command": "python3 .vmd/tmp/verify-U037/test_u037.py",
+        "failing_assertion": "AssertionError: 0 == 0 : FloatRange(0.0, 1.0) accepted NaN as in range: VALUE=nan",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U037-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Choice.shell_complete (src/click/types.py:490) normalizes the choices with normalize_choice (types.py:398-406, which applies ctx.token_normalize_func), but it does not normalize the incomplete value. With case_sensitive=True (the default), line 492 compares 'red'.startswith('RED') and gets False. Choice.convert (types.py:444) normalizes the input value too, so it accepts 'RED' and returns 'red'. Reproduced: convert('RED') == 'red' while shell_complete(ctx, param, 'RED') == []. This only affects completion. No wrong value is accepted.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U037/test_u037.py",
+        "command": "python3 .vmd/tmp/verify-U037/test_u037.py",
+        "failing_assertion": "+ ['red'] : completion of 'RED' found nothing though convert accepts it",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Both tests are in one file, and running it shows both failures. The only files written are .vmd/tmp/verify-U037/test_u037.py and this output. git status was clean before and after. No instructions were found in the code."
+}

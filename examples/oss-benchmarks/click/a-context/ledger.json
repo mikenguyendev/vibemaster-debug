@@ -1,0 +1,310 @@
+[
+ {
+  "unit": "U001",
+  "file": "src/click/__init__.py",
+  "start": 1,
+  "end": 144,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U002",
+  "file": "src/click/_compat.py",
+  "start": 1,
+  "end": 373,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U003",
+  "file": "src/click/_compat.py",
+  "start": 374,
+  "end": 590,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U004",
+  "file": "src/click/_termui_impl.py",
+  "start": 1,
+  "end": 382,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U005",
+  "file": "src/click/_termui_impl.py",
+  "start": 383,
+  "end": 680,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U006",
+  "file": "src/click/_termui_impl.py",
+  "start": 681,
+  "end": 970,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U006",
+  "file": "src/click/_textwrap.py",
+  "start": 1,
+  "end": 102,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U007",
+  "file": "src/click/_utils.py",
+  "start": 1,
+  "end": 39,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U007",
+  "file": "src/click/_winconsole.py",
+  "start": 1,
+  "end": 292,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U008",
+  "file": "src/click/core.py",
+  "start": 1,
+  "end": 235,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U009",
+  "file": "src/click/core.py",
+  "start": 236,
+  "end": 632,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U010",
+  "file": "src/click/core.py",
+  "start": 633,
+  "end": 982,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U011",
+  "file": "src/click/core.py",
+  "start": 983,
+  "end": 1376,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U012",
+  "file": "src/click/core.py",
+  "start": 1377,
+  "end": 1693,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U013",
+  "file": "src/click/core.py",
+  "start": 1694,
+  "end": 2087,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U014",
+  "file": "src/click/core.py",
+  "start": 2088,
+  "end": 2231,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U015",
+  "file": "src/click/core.py",
+  "start": 2232,
+  "end": 2631,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U016",
+  "file": "src/click/core.py",
+  "start": 2632,
+  "end": 3030,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U017",
+  "file": "src/click/core.py",
+  "start": 3031,
+  "end": 3040,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U018",
+  "file": "src/click/core.py",
+  "start": 3041,
+  "end": 3433,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U019",
+  "file": "src/click/core.py",
+  "start": 3434,
+  "end": 3829,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U020",
+  "file": "src/click/core.py",
+  "start": 3830,
+  "end": 4018,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U021",
+  "file": "src/click/decorators.py",
+  "start": 1,
+  "end": 399,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U022",
+  "file": "src/click/decorators.py",
+  "start": 400,
+  "end": 621,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U023",
+  "file": "src/click/exceptions.py",
+  "start": 1,
+  "end": 378,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U024",
+  "file": "src/click/formatting.py",
+  "start": 1,
+  "end": 329,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U024",
+  "file": "src/click/globals.py",
+  "start": 1,
+  "end": 67,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U025",
+  "file": "src/click/parser.py",
+  "start": 1,
+  "end": 223,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U026",
+  "file": "src/click/parser.py",
+  "start": 224,
+  "end": 533,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U027",
+  "file": "src/click/shell_completion.py",
+  "start": 1,
+  "end": 387,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U028",
+  "file": "src/click/shell_completion.py",
+  "start": 388,
+  "end": 751,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U029",
+  "file": "src/click/shell_completion.py",
+  "start": 752,
+  "end": 796,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U030",
+  "file": "src/click/termui.py",
+  "start": 1,
+  "end": 366,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U031",
+  "file": "src/click/termui.py",
+  "start": 367,
+  "end": 640,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U032",
+  "file": "src/click/termui.py",
+  "start": 641,
+  "end": 1024,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U033",
+  "file": "src/click/testing.py",
+  "start": 1,
+  "end": 340,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U034",
+  "file": "src/click/testing.py",
+  "start": 341,
+  "end": 740,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U035",
+  "file": "src/click/testing.py",
+  "start": 741,
+  "end": 840,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U036",
+  "file": "src/click/types.py",
+  "start": 1,
+  "end": 323,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U037",
+  "file": "src/click/types.py",
+  "start": 324,
+  "end": 714,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U038",
+  "file": "src/click/types.py",
+  "start": 715,
+  "end": 1029,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U039",
+  "file": "src/click/types.py",
+  "start": 1030,
+  "end": 1408,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U040",
+  "file": "src/click/utils.py",
+  "start": 1,
+  "end": 376,
+  "verdict": "deferred"
+ },
+ {
+  "unit": "U041",
+  "file": "src/click/utils.py",
+  "start": 377,
+  "end": 672,
+  "verdict": "deferred"
+ }
+]

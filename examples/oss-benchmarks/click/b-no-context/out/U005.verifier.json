@@ -1,0 +1,52 @@
+{
+  "unit": "U005",
+  "verdicts": [
+    {
+      "id": "U005-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/_termui_impl.py:467 calls shlex.split(os.environ.get('PAGER','')) with no try/except, after the isatty checks at :460. An unbalanced quote raises ValueError('No closing quotation') out of _pager_contextmanager, so get_pager_file (:507) and echo_via_pager (termui.py:393) raise instead of reaching the _nullpager fallback that :481-483 uses when the pager cannot be resolved. _less_uses_raw_mode (:527-532) handles the same ValueError by falling back to whitespace splitting, which shows the intended policy. The Windows example also raises: POSIX shlex reads backslashes as escapes and the apostrophe opens a quote that never closes (test_01b). The split runs before the WIN/tempfile routing, so Windows hits it too. Low severity: the env var has to be misconfigured, and the result is a clear exception, not data loss.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py T.test_01_unbalanced_pager_quote",
+        "failing_assertion": "AssertionError: U005-01 unbalanced PAGER quote raised instead of falling back: No closing quotation",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U005-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/_termui_impl.py:540 tests for 'r' in token[1:].casefold() for any short-option token. It does not know that less options such as -P (prompt), -t (tag), -x, -y, -b, -h, -j, -k, -o/-O, -p, -T, -z, -D and -# take the rest of the token as their argument. LESS='-Pprogram' therefore returns True (seen in the test). At :580-583, color is then set to True without injecting -R, so _PagerWriter (get_pager_file :515, color=True) passes ANSI codes through to a less that does not have -R, which shows them as escaped text. The docstring (:519-525) says the goal is to detect only real raw-mode requests, so this is a gap in the stated intent, not a design choice. Impact is limited to styled output when an unusual LESS value is set.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py T.test_02_prompt_arg_read_as_raw",
+        "failing_assertion": "AssertionError: True is not false : U005-02 -Pprogram prompt value read as raw-mode request",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U005-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "echo_via_pager consumes the caller's generator inside the get_pager_file block (termui.py:393-399), so any exception the generator raises surfaces at the yield in _pipepager (:595). The except BrokenPipeError at :597-599 then swallows it without checking whether the pager process has exited (no c.poll()). With PAGER=cat and a generator that raises BrokenPipeError after one item, echo_via_pager returns normally (seen in the test). The comment at :598 says the intent covers only the pager exiting, so a generator's own error is outside that intent. Low severity: the generator has to raise BrokenPipeError itself, which is uncommon, but when it does, the output is truncated silently.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/test_u005.py",
+        "command": "python3 .vmd/tmp/verify-U005/test_u005.py T.test_03_generator_brokenpipe_swallowed",
+        "failing_assertion": "AssertionError: BrokenPipeError not raised : U005-03 generator BrokenPipeError swallowed by _pipepager",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "All three tests are in one file and are selected by unittest test name. Test 03 runs the real 'cat' binary as the pager, with isatty patched to True. Nothing in the project was modified outside .vmd/."
+}

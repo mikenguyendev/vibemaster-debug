@@ -1,0 +1,21 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "ProgressBar.__next__ (src/click/_termui_impl.py:134-140) returns next(iter(self)). __iter__ (line 128-132) builds a new self.generator() on every call. On a tty, generator() (line 377 ff.) yields rv and only then calls self.update(1). That generator is dropped after its first yield, so update(1) never runs, and _completed_intervals and pos stay 0 for every item. Each next() call also calls render_progress twice (in __iter__ and at line 373), so the bar is redrawn at 0% for each item. One part of the stated impact is wrong. The finder says finished is never set. In fact the final next() that raises StopIteration creates one more generator whose for loop finds self.iter empty, so it runs self.finish() and render_progress(). finished becomes True and pct reads 1.0 at the end. So the bar shows 0% for the whole loop, then jumps to 100% when the loop ends. bar.pos stays 0 throughout (it is still 0 after the loop). render_finish (line 142-149) has nothing to flush because _completed_intervals is 0. My red test confirms this: 10 items were consumed, pos=0, finished=True. Whatever the source comment at line 135-139 promises ('does what you want'), the progress is not counted. This is display-only, with no data impact, so it stays low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_01.py",
+        "command": "python3 .vmd/tmp/verify-U004/test_u004_01.py",
+        "failing_assertion": "AssertionError: next(bar) consumed 10 items but bar.pos stayed at 0 (finished=True)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

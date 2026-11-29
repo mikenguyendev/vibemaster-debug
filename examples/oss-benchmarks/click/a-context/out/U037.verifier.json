@@ -1,0 +1,46 @@
+{
+  "unit": "U037",
+  "verdicts": [
+    {
+      "id": "U037-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "_NumberParamTypeBase.convert (src/click/types.py:584-588) calls float('nan'), which succeeds. _NumberRangeBase.convert computes lt_min/gt_max with operator.lt/gt (types.py:645-650); every comparison with NaN is False, so neither flag is set, clamp is skipped and fail() at types.py:658 is not reached. Ran: FloatRange(0.0, 1.0) option with '--ratio nan' exits 0 and the callback receives nan. Low is right: an edge-case input that bypasses validation, with limited impact.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U037/test_u037.py",
+        "command": "python3 .vmd/tmp/verify-U037/test_u037.py",
+        "failing_assertion": "AssertionError: 0 == 0 : FloatRange(0,1) accepted NaN: output='nan\\n'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U037-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "_describe_range (src/click/types.py:688-691) returns f\"x<={self.max}\" when min is None, even when max is also None, so it gives 'x<=None'. core.py:3667-3675 adds it to the help extra because the string is non-empty (the only exception is the count default). Ran: IntRange() option --help shows '--n INTEGER RANGE  [x<=None]'. __repr__ (types.py:697-699) uses the same text. IntRange's docstring says that when min or max is not passed, any value is accepted in that direction, so an unbounded range is valid use and the 'None' text is wrong wording. Low: cosmetic help/repr fault.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U037/test_u037.py",
+        "command": "python3 .vmd/tmp/verify-U037/test_u037.py",
+        "failing_assertion": "AssertionError: 'None' unexpectedly found in 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --n INTEGER RANGE  [x<=None]\\n  --help             Show this message and exit.\\n' : unbounded IntRange help shows None: 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --n INTEGER RANGE  [x<=None]\\n  --help             Show this message and exit.\\n'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U037-03",
+      "verdict": "rejected",
+      "severity": "info",
+      "severity_changed_because": "Developer misuse that falls outside the type's documented contract, with no impact on end users that the developer cannot fix.",
+      "reason": "The TypeError does happen (ran: default=datetime.date(2020,1,1) gives TypeError('strptime() argument 1 must be str, not datetime.date')). But ParamType.convert's contract (src/click/types.py:185-187) says a type must accept strings from the command line and values that are already the correct type, and only 'may' convert other compatible types. DateTime handles both required cases (types.py:552-553 for datetime, strptime for str). Values from the command line, env vars and prompts are always strings, so end-user input never reaches this path. The only trigger is a developer default of the wrong type. Every number type behaves the same way: for example, INT with a list default raises an uncaught TypeError from int(). An uncaught exception for a programming error is a sound way to report it, and it shows up on the developer's first run. This is not a defect.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

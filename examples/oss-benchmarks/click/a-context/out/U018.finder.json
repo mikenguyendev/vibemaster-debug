@@ -1,0 +1,36 @@
+{
+  "unit": "U018",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3041, "end": 3257, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 3258, "end": 3261, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 3262, "end": 3433, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U018-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Explicit is_flag=False without flag_value or default now lets the parser omit the value, so a missing or dash-prefixed value is silently accepted or rejected",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3261, "symbol": "Option._infer_flag_kind"}
+      ],
+      "trigger": "An option is declared as @click.option(\"--offset\", type=int, is_flag=False) with no default and no flag_value. (a) The user runs `cli --offset` with nothing after it. (b) The user runs `cli --offset -5`, a value that starts with a dash.",
+      "impact": "Case (a): the missing argument is no longer reported (before: \"Option '--offset' requires an argument.\"); the callback receives offset=None with no error. Case (b): the value -5 is not consumed by --offset; it is parsed as an option and the command fails with a \"no such option\" error, where before offset=-5 was accepted. Both are regressions for an option that the user explicitly declared as a non-flag. The existing is_flag=False tests all pass flag_value (tests/test_options.py:1779, 1793, 3900, 3913), so this path has no coverage.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3182, "description": "Option.__init__ phase 2 calls _infer_flag_kind(is_flag=False, flag_value=UNSET). self.default is still UNSET at this point, because Parameter.__init__ stores the UNSET default when none was passed (core.py:2410, 2443) and the count-default write happens only later at core.py:3200."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3258, "description": "Branch `if is_flag is False and not needs_value` is taken, since needs_value is False for a non-prompted option."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3261, "description": "needs_value = flag_value is not UNSET or self.default is UNSET. flag_value is UNSET, but the second operand is True, so needs_value = True. The result is stored as self._flag_needs_value (core.py:3182). Before this change the expression was flag_value-only, so is_flag=False with no flag_value gave False."},
+        {"kind": "propagation", "file": "src/click/parser.py", "line": 438, "description": "_get_value_from_state sees option.obj._flag_needs_value == True. When fewer args remain than nargs (case a), it sets FLAG_NEEDS_VALUE instead of raising BadOptionUsage (parser.py:441-447)."},
+        {"kind": "propagation", "file": "src/click/parser.py", "line": 454, "description": "For nargs == 1 with a next token that starts with '-' (case b), the token is not popped; FLAG_NEEDS_VALUE is returned (parser.py:456-461), so -5 is left in the arg list and parsed as an option."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3827, "description": "Option.consume_value maps the sentinel to flag_activation_value, which for a non-flag option is None (core.py:3228-3229), with source COMMANDLINE (core.py:3828). Case (a) therefore yields offset=None without an error. Case (b) ends in a NoSuchOption error for '-5' from the parser."}
+      ],
+      "hints": [
+        "fix idea: drop the `or self.default is UNSET` clause at core.py:3261, so the line reads needs_value = flag_value is not UNSET. Check that this matches the intent of the comment at core.py:3259-3260, and that the intent for is_flag=False with no flag_value is in fact a required value.",
+        "test idea: CliRunner test with @click.option(\"--offset\", type=int, is_flag=False) (no default, no flag_value). Assert that `--offset` alone exits 2 with \"requires an argument\", and that `--offset -5` gives offset=-5."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Not executed: Bash runs in this session were refused by the approval gate, so the trace is from reading parser.py:425-470, core.py:2410-2443, core.py:3182-3261 and core.py:3820-3828 and was not run. The finding should be confirmed with a CliRunner repro before any fix. No instructions were found in the owned lines. Checked and not reported: the _validate() checks run only when __debug__ is true (core.py:3334), which matches the upstream design; the count/default ordering (core.py:3199-3200); the get_default callable handling (core.py:3400-3401); the flag_value=None behaviour, which is intended per the 8.4.0 note; and the 8.5.0 to_info_dict default semantics. Nothing in the owned range was skipped."
+}

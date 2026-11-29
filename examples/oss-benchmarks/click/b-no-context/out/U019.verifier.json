@@ -1,0 +1,21 @@
+{
+  "unit": "U019",
+  "verdicts": [
+    {
+      "id": "U019-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:3792-3797: for multiple=True and nargs!=1, Option.value_from_envvar splits the envvar and passes it to batch() (core.py:147-148), which is zip(*repeat(iter(it), n), strict=False). That drops any incomplete trailing group without error. Each resulting tuple then has exactly nargs items, so the later per-value nargs check passes. Reproduced: with PAIR='a b c', the callback receives (('a', 'b'),) and the exit code is 0. As controls, single-value nargs=2 with 'a b c' fails with 'Takes 2 values but 3 were given', and the command-line path rejects an incomplete pair. No test or doc in the repo says truncation is intended (grep tests/ and docs/options.md). Low is right: you need a misconfigured env var and an unusual nargs>1 + multiple option, and the effect is a silently dropped token, not corrupted data.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U019/test_u019_01.py",
+        "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U019/test_u019_01.py",
+        "failing_assertion": "AssertionError: envvar token 'c' silently dropped: callback got [(('a', 'b'),)]",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

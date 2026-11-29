@@ -1,0 +1,37 @@
+{
+  "unit": "U008",
+  "verdicts": [
+    {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "batch() at src/click/core.py:147 is zip(*repeat(iter(it), n), strict=False), which drops an incomplete final group. Option.value_from_envvar (core.py:~3793-3797) calls it for multiple=True, nargs!=1 with no length check. Observed: PAIRS='a b c' -> exit 0, pair == (('a', 'b'),); PAIRS='a b c d' -> (('a','b'),('c','d')); the same shortage on the command line ('--pair a b --pair c') exits 2 with \"Option '--pair' requires 2 arguments.\" Low severity is right: misconfigured environment edge case, value silently ignored rather than reported.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/test_u008.py",
+        "command": "python3 .vmd/tmp/verify-U008/test_u008.py",
+        "failing_assertion": "AssertionError: 0 == 0 : envvar token 'c' silently dropped: (('a', 'b'),)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U008-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "core.py:94 ends with 'another group ' and core.py:95 starts with ' {base_command.name!r}', producing two spaces. The register=False branch is reached from CommandCollection.get_command (core.py:2207), iterating CommandCollection.sources (the claim says MultiCommand.sources; the class here is CommandCollection, core.py:2164). Observed message: \"Found the group 'inner' as subcommand to another group  'cc' that is in chain mode. This is not supported.\" Cosmetic only.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/test_u008.py",
+        "command": "python3 .vmd/tmp/verify-U008/test_u008.py",
+        "failing_assertion": "AssertionError: '  ' unexpectedly found in \"Found the group 'inner' as subcommand to another group  'cc' that is in chain mode. This is not supported.\" : double space in nested chain message",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both tests are in one file; running it fails both, each with its own distinct assertion line. A probe script .vmd/tmp/verify-U008/probe.py was also left in .vmd/tmp. No project source files were modified.",
+  "project_left_clean": true
+}

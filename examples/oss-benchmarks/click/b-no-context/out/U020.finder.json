@@ -1,0 +1,34 @@
+{
+  "unit": "U020",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3830, "end": 4018, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U020-01",
+      "severity": "low",
+      "category": "uiux",
+      "title": "A required DateTime argument is shown in usage and error text with optional-looking brackets, unlike a required Choice argument",
+      "locations": [
+        {"file": "src/click/core.py", "line": 3937, "symbol": "Argument.make_metavar"},
+        {"file": "src/click/types.py", "line": 539, "symbol": "DateTime.get_metavar"}
+      ],
+      "trigger": "A command declares @click.argument(\"when\", type=click.DateTime(formats=[\"%Y-%m-%d\"])) with the default required=True (nargs=1, no default). The usage line and the 'Missing argument' error are built from make_metavar.",
+      "impact": "The usage line reads 'cli [%Y-%m-%d]' and the missing-argument hint reads '[%Y-%m-%d]', so a required argument looks optional. The same argument with a Choice type is rendered '{a|b}' in the same position, so the two required-argument renderings are inconsistent. Cosmetic: the argument is still enforced.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3965, "description": "Argument.get_usage_pieces returns [self.make_metavar(ctx)] to build the usage line; get_error_hint (3988) also goes through get_help_spec -> make_metavar."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3927, "description": "make_metavar asks the type for its metavar: var = self.type.get_metavar(param=self, ctx=ctx)."},
+        {"kind": "propagation", "file": "src/click/types.py", "line": 540, "description": "DateTime.get_metavar returns f\"[{'|'.join(self.formats)}]\" unconditionally, without checking param.required, so the value is '[%Y-%m-%d]'."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3934, "description": "already_bracketed = var.startswith('[') and var.endswith(']') is True, which the code treats as the optional marker already being present."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 3937, "description": "The required argument skips the optional wrap, so make_metavar returns '[%Y-%m-%d]' (line 3941). The brackets are the DateTime enumeration brackets, but they read as 'optional'. Choice avoids this at types.py:420-421 by returning '{a|b}' when param.required and param_type_name == 'argument'; DateTime has no such branch."}
+      ],
+      "hints": [
+        "fix idea: in DateTime.get_metavar, use curly braces for a required argument, as Choice.get_metavar does (types.py:420-421), or return the bare formats when the param is required.",
+        "test idea: a required DateTime argument's --help usage line contains no '[' before the format list, e.g. 'Usage: cli [OPTIONS] {%Y-%m-%d}' or equivalent, and the optional variant (tests/test_basic.py:670-680) still shows '[%Y-%m-%d]'."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Checked by reading only. Running Python (import of the local src tree, probes, and pytest on tests/test_arguments.py, tests/test_options.py and tests/test_defaults.py) was blocked: the shell requested approval for each such command, so no test or probe was run in this unit. The findings rest on static reading of the code paths cited. Items examined and not reported: (a) Argument([], expose_value=False) raises a DeprecationWarning from _check_name_is_usable (core.py:2520-2560, called at 3948). This is intended: tests/test_deprecations.py:141 expects it. (b) ParameterSource is an IntEnum with order PROMPT < COMMANDLINE < ENVIRONMENT < DEFAULT_MAP < DEFAULT (core.py:197-233), so the source comparisons at 3837 and 3849 select the intended sets. (c) FLAG_NEEDS_VALUE, UNSET, _BaseCommand and _MultiCommand used at 3820-4016 all resolve in core.py or _utils. (d) Argument with nargs=-1 and no default is not required (3900-3901); the class docstring says 'required by default', which is loose wording but matches the code's comment, so it is not reported. (e) The multiple branch at 3833-3844 calls any() and then iterates value again; this is safe because values from the parser and environment are lists, and default values never take this branch (source < DEFAULT_MAP excludes DEFAULT_MAP and DEFAULT). (f) Option.process_value at 3862-3868 passes False to the callback for an unset bool flag, which matches upstream Click's documented handling of flags."
+}

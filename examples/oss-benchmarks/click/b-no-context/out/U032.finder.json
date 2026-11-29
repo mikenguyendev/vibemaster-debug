@@ -1,0 +1,82 @@
+{
+  "unit": "U032",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/termui.py", "start": 641, "end": 765, "verdict": "findings"},
+    {"file": "src/click/termui.py", "start": 766, "end": 813, "verdict": "clean"},
+    {"file": "src/click/termui.py", "start": 814, "end": 847, "verdict": "findings"},
+    {"file": "src/click/termui.py", "start": 848, "end": 922, "verdict": "clean"},
+    {"file": "src/click/termui.py", "start": 923, "end": 986, "verdict": "clean"},
+    {"file": "src/click/termui.py", "start": 987, "end": 992, "verdict": "clean"},
+    {"file": "src/click/termui.py", "start": 993, "end": 1024, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U032-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "style() drops bold when the caller also passes dim=False, because SGR 22 cancels both bold and dim",
+      "locations": [
+        {"file": "src/click/termui.py", "line": 747, "symbol": "style"},
+        {"file": "src/click/termui.py", "line": 749, "symbol": "style"}
+      ],
+      "trigger": "A caller sets both flags explicitly, for example click.style('Warning', bold=True, dim=False). Such calls are plausible in theme or helper code that forwards two booleans. The bold escape (ESC[1m) is appended first, then the dim escape (ESC[22m) because dim is not None and is False.",
+      "impact": "The output contains ESC[1m followed by ESC[22m. SGR 22 means 'normal intensity (neither bold nor faint)', so the bold the caller asked for is silently cancelled. No error is raised and no test covers the combination. Only the look of the text is affected.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 746, "description": "The caller passes bold=True; the code at 746-747 appends \\033[1m."},
+        {"kind": "propagation", "file": "src/click/termui.py", "line": 748, "description": "The caller also passes dim=False; dim is not None, so 749 appends \\033[22m after the bold code."},
+        {"kind": "effect", "file": "src/click/termui.py", "line": 765, "description": "The bits are joined and returned as ESC[1m ESC[22m text ESC[0m. The terminal applies 22 last, so the text is not bold. The reverse order (dim=True, bold=False) is not affected."}
+      ],
+      "hints": [
+        "fix idea: emit the intensity code once. For bold/dim, compute one SGR sequence (1 for bold, 2 for dim, 22 only when neither is set to True), or emit 22 before the 1/2 codes.",
+        "test idea: assert that style('x', bold=True, dim=False) output contains \\033[1m and does not have \\033[22m after it; keep the existing bold/dim output unchanged for the other combinations."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U032-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "pause(err=True) checks stdout, not stderr, so the prompt is skipped when only stdout is redirected",
+      "locations": [
+        {"file": "src/click/termui.py", "line": 1009, "symbol": "pause"},
+        {"file": "src/click/termui.py", "line": 1017, "symbol": "pause"}
+      ],
+      "trigger": "A command-line tool calls click.pause(err=True) and is run as 'tool > result.txt' from an interactive terminal, so stdin and stderr are terminals but stdout is a file.",
+      "impact": "The guard at 1009 sees a non-tty stdout and returns at once. The prompt that err=True is meant to send to stderr is not shown, and the program continues without the keypress the caller asked for. The guard tests the wrong stream: with err=True the prompt goes to stderr, so the check should use stderr.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 993, "description": "pause(info=None, err=True) is called by a user's tool; its stdout is redirected to a file while stdin and stderr are a terminal."},
+        {"kind": "propagation", "file": "src/click/termui.py", "line": 1009, "description": "The condition 'not isatty(sys.stdin) or not isatty(sys.stdout)' only looks at stdin and stdout; stderr is not checked."},
+        {"kind": "effect", "file": "src/click/termui.py", "line": 1010, "description": "The function returns before echo(info, err=True) at 1017 and before getchar() at 1019, so no prompt is shown and no key is awaited."}
+      ],
+      "hints": [
+        "fix idea: when err is True, check isatty(sys.stderr) (and keep the stdin check) instead of stdout.",
+        "test idea: monkeypatch isatty for stdin and stderr to True and stdout to False, call pause(err=True), and assert that getchar is called and the prompt is written to stderr."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U032-03",
+      "severity": "low",
+      "category": "docs",
+      "title": "edit() bytes overload documents require_save default False, but the implementation default is True",
+      "locations": [
+        {"file": "src/click/termui.py", "line": 819, "symbol": "edit"},
+        {"file": "src/click/termui.py", "line": 852, "symbol": "edit"}
+      ],
+      "trigger": "A caller type-checks against the bytes overload and calls edit(b'data') without require_save, expecting the default to be False, then closes the editor without saving.",
+      "impact": "At runtime require_save is True, so the call returns None when the file is unchanged. The stub implies the original bytes come back. Type checkers still report bytes | None, so the damage is limited to a misleading signature and a caller who assumed the stub's default.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/termui.py", "line": 815, "description": "The bytes overload of edit() is declared with require_save: bool = False at line 819."},
+        {"kind": "propagation", "file": "src/click/termui.py", "line": 852, "description": "The real implementation of edit() declares require_save: bool = True, and line 911 passes it to Editor unchanged."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 783, "description": "Editor.edit returns None when require_save is True and the file's mtime did not change, so the bytes-typed call returns None where the overload suggests the original data."}
+      ],
+      "hints": [
+        "fix idea: make the bytes overload default require_save: bool = True, matching the implementation and the str overload.",
+        "test idea: a typing test (or mypy reveal_type on a call with no require_save) that checks the declared default matches the runtime default."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not run: I could not execute Python in this session (the shell command was refused for approval), so U032-01 rests on reading the code and on the SGR 22 meaning; it should be checked with a short run of click.style('x', bold=True, dim=False). No test in tests/ uses dim (grep found no matches). Read every line 641-1024 of src/click/termui.py and the callees it uses in src/click/_termui_impl.py (Editor, open_url, getchar, raw_terminal) and src/click/_compat.py isatty (catches Exception, so sys.stdin None is safe). Outside this unit, not verified as findings: _termui_impl.py raw_terminal() wraps the yield in 'except termios.error: pass', so an exception of that type raised inside the with-body would be swallowed; I could not find a realistic path that raises it, and this file belongs to another unit. pause() swallows KeyboardInterrupt and EOFError on purpose (termui.py:1020-1021, same as upstream Click), so I did not report it. No instructions were found in the code or comments of the unit. Claude Docs tools appeared in the session, but nothing in this packet asked for a document, so none were used."
+}

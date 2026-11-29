@@ -1,0 +1,31 @@
+{
+ "id": "U005-02",
+ "unit": "U005",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U005/test_u005.py T.test_02_prompt_arg_read_as_raw",
+ "file": ".vmd/tmp/verify-U005/test_u005.py",
+ "claimed_assertion": "AssertionError: True is not false : U005-02 -Pprogram prompt value read as raw-mode request",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:37-0800",
+ "test_sha256": "3e03fbf16f9e458a555cbaceec3a82cd42029314c7af8ecd1249a61ab730aea3",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.05,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.05,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_02_prompt_arg_read_as_raw (__main__.T.test_02_prompt_arg_read_as_raw)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U005/test_u005.py\", line 29, in test_02_prompt_arg_read_as_raw\n    self.assertFalse(\nAssertionError: True is not false : U005-02 -Pprogram prompt value read as raw-mode request\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: True is not false : U005-02 -Pprogram prompt value read as raw-mode request",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

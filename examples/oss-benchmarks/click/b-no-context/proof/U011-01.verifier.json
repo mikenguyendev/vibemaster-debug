@@ -1,0 +1,31 @@
+{
+ "id": "U011-01",
+ "unit": "U011",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U011/test_u011_01.py",
+ "file": ".vmd/tmp/verify-U011/test_u011_01.py",
+ "claimed_assertion": "AssertionError: 2 != 0 : shared command ignored group B help_option_names (cached --help from group A)",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:37-0800",
+ "test_sha256": "c211717f9cc1c65cf6385d18bde592ab7f71740fa01247df69c7cfa64aacb915",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_shared_command_honours_second_group_help_names (__main__.T.test_shared_command_honours_second_group_help_names)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U011/test_u011_01.py\", line 31, in test_shared_command_honours_second_group_help_names\n    self.assertEqual(\nAssertionError: 2 != 0 : shared command ignored group B help_option_names (cached --help from group A)\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: 2 != 0 : shared command ignored group B help_option_names (cached --help from group A)",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

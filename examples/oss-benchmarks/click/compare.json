@@ -1,0 +1,663 @@
+{
+ "a": "run-a/.vmd/findings.json",
+ "b": "run-b/.vmd/findings.json",
+ "counted": "confirmed",
+ "only_a": [
+  {
+   "id": "U004-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "format_bar raises IndexError on an indeterminate bar when update(0) is called after the first second and update_min_steps is 0",
+   "symbol": "ProgressBar.format_bar",
+   "fingerprint": "05f8ddcd09adbb99d57d3bb88d89aa4cec4cbf4f",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 216,
+    "symbol": "ProgressBar.format_bar"
+   }
+  },
+  {
+   "id": "U005-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "get_pager_file replaces the caller's exception with a BrokenPipeError that _pipepager then swallows, so the original error disappears",
+   "symbol": "get_pager_file",
+   "fingerprint": "8c8800679bca214e0cf26484e548874c879061fe",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 515,
+    "symbol": "get_pager_file"
+   }
+  },
+  {
+   "id": "U006-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "raw_terminal swallows termios.error before its yield, so getchar() fails with a RuntimeError instead of the real error",
+   "symbol": "raw_terminal",
+   "fingerprint": "07fda1a61eb3f5bba35b648717faf21b2d3cef7b",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 959,
+    "symbol": "raw_terminal"
+   }
+  },
+  {
+   "id": "U006-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "data_corruption",
+   "title": "POSIX getchar decodes each 32-byte os.read chunk separately, so a UTF-8 character split across two reads is replaced by U+FFFD",
+   "symbol": "getchar",
+   "fingerprint": "bc1eb23cb8a83b8114d47d16fce49612e363d2f3",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 964,
+    "symbol": "getchar"
+   }
+  },
+  {
+   "id": "U011-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "docs",
+   "title": "Short help shows text after a form feed that the full help page hides",
+   "symbol": "Command.get_short_help_str",
+   "fingerprint": "9a39897b0223a301d0149096fb61293821ba2117",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 1273,
+    "symbol": "Command.get_short_help_str"
+   }
+  },
+  {
+   "id": "U012-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Command.main swallows a broken-pipe OSError in non-standalone mode and calls sys.exit instead of propagating it",
+   "symbol": "Command.main",
+   "fingerprint": "78e1eda3801ad25217c2546ddc05625af0b2c3ac",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 1625,
+    "symbol": "Command.main"
+   }
+  },
+  {
+   "id": "U012-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "isinstance and issubclass against a user subclass of the deprecated _BaseCommand match every Command",
+   "symbol": "_FakeSubclassCheck.__subclasscheck__",
+   "fingerprint": "70cc19721e85daf81542153133943970dea341a2",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 1681,
+    "symbol": "_FakeSubclassCheck.__subclasscheck__"
+   }
+  },
+  {
+   "id": "U019-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Non-boolean flag without flag_value: an envvar that reads as true leaves the value UNSET, so the callback receives None instead of the activation value",
+   "symbol": "Option.value_from_envvar",
+   "fingerprint": "0219bb1cbe1e310e7c8b5c38b9282c5f4e26cc89",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 3790,
+    "symbol": "Option.value_from_envvar"
+   }
+  },
+  {
+   "id": "U019-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "data_loss",
+   "title": "Multiple option with nargs > 1 read from an envvar silently drops trailing values when their count is not a multiple of nargs",
+   "symbol": "Option.value_from_envvar",
+   "fingerprint": "56ba60caa4acd72c02a0a66d468e98f4cc963144",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 3797,
+    "symbol": "Option.value_from_envvar"
+   }
+  },
+  {
+   "id": "U020-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "A multiple option with prompt_required=False that is passed without a value uses the flag activation value instead of prompting",
+   "symbol": "Option.consume_value",
+   "fingerprint": "fd05b84cba342b3c55b416e4ce2c40c84afc153d",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 3840,
+    "symbol": "Option.consume_value"
+   }
+  },
+  {
+   "id": "U037-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Unbounded IntRange/FloatRange shows 'x<=None' in help text and repr",
+   "symbol": "_NumberRangeBase._describe_range",
+   "fingerprint": "bd556588c62e6051cb8d53a80d2f5e8809b59019",
+   "location": {
+    "file": "src/click/types.py",
+    "line": 690,
+    "symbol": "_NumberRangeBase._describe_range"
+   }
+  },
+  {
+   "id": "U009-02",
+   "verdict": "confirmed",
+   "severity": "info",
+   "category": "docs",
+   "title": "Context docstring says info_name for subcommands is 'the name of the script', which is wrong",
+   "symbol": "Context",
+   "fingerprint": "34e5e99c73558ea4605b58f80ee3f6207e90c7db",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 253,
+    "symbol": "Context"
+   }
+  }
+ ],
+ "only_b": [
+  {
+   "id": "U005-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "_pipepager swallows any BrokenPipeError raised inside the caller's block, including errors that are not from the pager",
+   "symbol": "_pipepager",
+   "fingerprint": "0c9e1b61f386fb286995383d6e0c41706004126b",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 597,
+    "symbol": "_pipepager"
+   }
+  },
+  {
+   "id": "U006-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Editor.edit_files lets shlex.split's ValueError escape instead of raising ClickException for a malformed editor command",
+   "symbol": "Editor.edit_files",
+   "fingerprint": "e825ac50823e86b9db2cd64986e1fb102296c68e",
+   "location": {
+    "file": "src/click/_termui_impl.py",
+    "line": 728,
+    "symbol": "Editor.edit_files"
+   }
+  },
+  {
+   "id": "U008-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Nested chain-mode error message contains a double space before the group name",
+   "symbol": "_check_nested_chain",
+   "fingerprint": "a2c446b75dc45b302085ef294cc5c4dec4b2cfc4",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 93,
+    "symbol": "_check_nested_chain"
+   }
+  },
+  {
+   "id": "U018-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "docs",
+   "title": "An empty-string prompt is treated as a real prompt, although the docstring says only a non-empty string prompts",
+   "symbol": "Option.__init__",
+   "fingerprint": "1100ef82c1c88cf4ba32ad7eeed6781e39e3a223",
+   "location": {
+    "file": "src/click/core.py",
+    "line": 3175,
+    "symbol": "Option.__init__"
+   }
+  },
+  {
+   "id": "U032-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "style() drops bold when the caller also passes dim=False, because SGR 22 cancels both bold and dim",
+   "symbol": "style",
+   "fingerprint": "81cb3eef3ca6bd67a4209ff378f764a03ab4946f",
+   "location": {
+    "file": "src/click/termui.py",
+    "line": 747,
+    "symbol": "style"
+   }
+  },
+  {
+   "id": "U032-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "pause(err=True) checks stdout, not stderr, so the prompt is skipped when only stdout is redirected",
+   "symbol": "pause",
+   "fingerprint": "adbf0ca64cfa6e67d7a37eb2f6fc8c3cbcb5cf17",
+   "location": {
+    "file": "src/click/termui.py",
+    "line": 1009,
+    "symbol": "pause"
+   }
+  },
+  {
+   "id": "U032-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "docs",
+   "title": "edit() bytes overload documents require_save default False, but the implementation default is True",
+   "symbol": "edit",
+   "fingerprint": "2c1959d98b138a00370406f15cc14f3d30d655f5",
+   "location": {
+    "file": "src/click/termui.py",
+    "line": 819,
+    "symbol": "edit"
+   }
+  },
+  {
+   "id": "U037-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Choice.shell_complete compares the raw typed prefix against normalized choices, so a full valid token is not completed when token_normalize_func is set",
+   "symbol": "Choice.shell_complete",
+   "fingerprint": "116d7156e01a004ad1b18bcdfa8eb2f212309366",
+   "location": {
+    "file": "src/click/types.py",
+    "line": 490,
+    "symbol": "Choice.shell_complete"
+   }
+  }
+ ],
+ "both": [
+  {
+   "a": {
+    "id": "U005-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "crash",
+    "title": "An unbalanced quote in PAGER raises an uncaught ValueError from shlex.split on a terminal",
+    "symbol": "_pager_contextmanager",
+    "fingerprint": "c7e1ed6ce820144e9762a763de17455d2e9ad4a4",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 467,
+     "symbol": "_pager_contextmanager"
+    }
+   },
+   "b": {
+    "id": "U005-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "crash",
+    "title": "A malformed PAGER value with an unbalanced quote makes the pager helper raise ValueError instead of falling back",
+    "symbol": "_pager_contextmanager",
+    "fingerprint": "c7e1ed6ce820144e9762a763de17455d2e9ad4a4",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 467,
+     "symbol": "_pager_contextmanager"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U005-03",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "_less_uses_raw_mode treats any short option containing the letter r as a raw-mode request, including option arguments",
+    "symbol": "_less_uses_raw_mode",
+    "fingerprint": "aea723222523d77a6a9feafb2ad558a28cd39000",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 540,
+     "symbol": "_less_uses_raw_mode"
+    }
+   },
+   "b": {
+    "id": "U005-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "_less_uses_raw_mode reads any 'r' in an attached short-option argument as a raw-mode request",
+    "symbol": "_less_uses_raw_mode",
+    "fingerprint": "aea723222523d77a6a9feafb2ad558a28cd39000",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 540,
+     "symbol": "_less_uses_raw_mode"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U008-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "data_loss",
+    "title": "batch() silently drops trailing values from an envvar with multiple=True and nargs>1, so no usage error is raised",
+    "symbol": "batch",
+    "fingerprint": "18cb445ddd8a8fa53650955cab3654ddf9144b23",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 147,
+     "symbol": "batch"
+    }
+   },
+   "b": {
+    "id": "U008-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "data_loss",
+    "title": "batch() silently drops trailing values when an envvar with nargs>1 and multiple=True has a token count that is not a multiple of nargs",
+    "symbol": "batch",
+    "fingerprint": "18cb445ddd8a8fa53650955cab3654ddf9144b23",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 147,
+     "symbol": "batch"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U009-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "Context.__exit__ skips pop_context() when a teardown callback raises, leaving a stale context on the thread-local stack",
+    "symbol": "Context.__exit__",
+    "fingerprint": "9f952034e75da1d9fc1d4c9a72712c1798c1b798",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 590,
+     "symbol": "Context.__exit__"
+    }
+   },
+   "b": {
+    "id": "U009-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "Context.__exit__ leaves the context on the thread-local stack when a close callback raises",
+    "symbol": "Context.__exit__",
+    "fingerprint": "9f952034e75da1d9fc1d4c9a72712c1798c1b798",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 590,
+     "symbol": "Context.__exit__"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U013-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "Group constructor accepts a group as a subcommand of a chain group, skipping the nested-chain check that add_command enforces",
+    "symbol": "Group.__init__",
+    "fingerprint": "80f8d19e04d2f087284c7b07872abc2ed8eb2faa",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 1774,
+     "symbol": "Group.__init__"
+    }
+   },
+   "b": {
+    "id": "U013-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "Group constructor accepts a nested group in chain mode, bypassing the guard that add_command enforces",
+    "symbol": "Group.__init__",
+    "fingerprint": "80f8d19e04d2f087284c7b07872abc2ed8eb2faa",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 1774,
+     "symbol": "Group.__init__"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U037-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "Bounded FloatRange accepts NaN because every comparison with NaN is False",
+    "symbol": "_NumberRangeBase.convert",
+    "fingerprint": "f2614e5be908de98059c5fbaee1b2966eb407ea8",
+    "location": {
+     "file": "src/click/types.py",
+     "line": 645,
+     "symbol": "_NumberRangeBase.convert"
+    }
+   },
+   "b": {
+    "id": "U037-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "FloatRange accepts NaN as in range because every NaN comparison is False",
+    "symbol": "_NumberRangeBase.convert",
+    "fingerprint": "f2614e5be908de98059c5fbaee1b2966eb407ea8",
+    "location": {
+     "file": "src/click/types.py",
+     "line": 645,
+     "symbol": "_NumberRangeBase.convert"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U018-01",
+    "verdict": "confirmed",
+    "severity": "medium",
+    "category": "logic",
+    "title": "Explicit is_flag=False without flag_value or default now lets the parser omit the value, so a missing or dash-prefixed value is silently accepted or rejected",
+    "symbol": "Option._infer_flag_kind",
+    "fingerprint": "fc3e85bc5f4d88ee11ddef7308ae370922d75aae",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 3261,
+     "symbol": "Option._infer_flag_kind"
+    }
+   },
+   "b": {
+    "id": "U018-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "An explicit is_flag=False option without a default silently accepts a missing value (None) instead of raising 'requires an argument'",
+    "symbol": "Option._infer_flag_kind",
+    "fingerprint": "fa8a03cb13d388750fa90bef52426c05cb464a9c",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 3260,
+     "symbol": "Option._infer_flag_kind"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U004-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "next(bar) on a terminal never advances pos, so the bar stays at 0% until the iterator is exhausted",
+    "symbol": "ProgressBar.__next__",
+    "fingerprint": "6e05f0f306f585c6028e0f7c795861d8e740864d",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 140,
+     "symbol": "ProgressBar.__next__"
+    }
+   },
+   "b": {
+    "id": "U004-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "next(bar) on a tty progress bar never advances pos, so the bar stays at 0%",
+    "symbol": "ProgressBar.__next__",
+    "fingerprint": "8a74d7b057b6cc4293fa1f92de0d86ff8046e597",
+    "location": {
+     "file": "src/click/_termui_impl.py",
+     "line": 134,
+     "symbol": "ProgressBar.__next__"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U011-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "Cached help option ignores ctx.help_option_names, so the first invocation's help flags stick to the command object",
+    "symbol": "Command.get_help_option",
+    "fingerprint": "359a1f4211f2961ea50d1301e4d1689a053ffe4e",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 1238,
+     "symbol": "Command.get_help_option"
+    }
+   },
+   "b": {
+    "id": "U011-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "Command.get_help_option caches the help option across contexts, so a shared command ignores the help_option_names of a later parent group",
+    "symbol": "Command.get_help_option",
+    "fingerprint": "44749d01499ea28e7903dec7bf4bfd5440dc1d9a",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 1229,
+     "symbol": "Command.get_help_option"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U014-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "'Did you mean' suggestions for an unknown command ignore commands that come only from CommandCollection sources",
+    "symbol": "Group.resolve_command",
+    "fingerprint": "8165b885cc41d2964a3b13a58f97b2068f228e17",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 2134,
+     "symbol": "Group.resolve_command"
+    }
+   },
+   "b": {
+    "id": "U014-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "Unknown-command error names the normalized token instead of the token the user typed",
+    "symbol": "Group.resolve_command",
+    "fingerprint": "70f21f322ecb752df5d2aa92f4185eee2ecf1372",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 2122,
+     "symbol": "Group.resolve_command"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U020-03",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "A required argument whose type returns a bracketed metavar is shown as optional",
+    "symbol": "Argument.make_metavar",
+    "fingerprint": "7e050ef326cc6eb9163522831c0b98ac9fde8d3d",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 3934,
+     "symbol": "Argument.make_metavar"
+    }
+   },
+   "b": {
+    "id": "U020-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "A required DateTime argument is shown in usage and error text with optional-looking brackets, unlike a required Choice argument",
+    "symbol": "Argument.make_metavar",
+    "fingerprint": "43261d815840e6d56ab04f971fbe3ae42085ae40",
+    "location": {
+     "file": "src/click/core.py",
+     "line": 3937,
+     "symbol": "Argument.make_metavar"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U029-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "After a \"--\" marker, an incomplete \"--name=value\" is still split and completed as an option value",
+    "symbol": "_resolve_incomplete",
+    "fingerprint": "c2d2e8e3fae191680794bbbd5f430d35c2a29c5c",
+    "location": {
+     "file": "src/click/shell_completion.py",
+     "line": 769,
+     "symbol": "_resolve_incomplete"
+    }
+   },
+   "b": {
+    "id": "U029-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "Option-value completion is offered for an option-like token that sits after the \"--\" separator, where Click treats it as a positional value",
+    "symbol": "_resolve_incomplete",
+    "fingerprint": "a0f544cf4d6ac7a3d7879d91fce8730f75ab1f0a",
+    "location": {
+     "file": "src/click/shell_completion.py",
+     "line": 777,
+     "symbol": "_resolve_incomplete"
+    }
+   },
+   "matched_by": "symbol+category"
+  }
+ ]
+}

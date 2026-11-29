@@ -1,0 +1,31 @@
+{
+  "unit": "U013",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 1694, "end": 2087, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U013-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "Group constructor accepts a group as a subcommand of a chain group, skipping the nested-chain check that add_command enforces",
+      "locations": [
+        {"file": "src/click/core.py", "line": 1774, "symbol": "Group.__init__"}
+      ],
+      "trigger": "A chain group is built with the constructor and a Group is passed in commands, e.g. top = click.Group(chain=True, commands={\"sub\": sub}) where sub is a chain group with a command x, and top also has a command y. The user runs: top sub x y.",
+      "impact": "No error is raised when the group is built, although add_command raises RuntimeError for the same configuration. At run time the outer command y is given to sub's chain parser and the run fails with 'No such command y' (exit code 2). The mistake shows up late and with a misleading message instead of at construction.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 1768, "description": "Group.__init__ with chain=True and a commands mapping: the mapping is stored directly on self.commands (line 1774) and the nested-chain check is never run for these entries."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2092, "description": "In Group.invoke chain mode, the loop calls sub.make_context(..., allow_extra_args=True) with the remaining args [x, y]; Group.parse_args (2035-2037) stores all of them in sub's _protected_args because sub is a chain group, and sub_ctx.args is empty, so the outer loop stops."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2131, "description": "When sub.invoke runs, its chain loop resolves x and then y against sub.commands only. resolve_command (2131-2134) raises NoSuchCommand for y, so the outer command y never runs. add_command (core.py:1833) would have raised RuntimeError at setup time for the same configuration."}
+      ],
+      "hints": [
+        "fix idea: run _check_nested_chain(self, name, cmd, register=True) for each entry in the constructor's commands mapping, so the constructor raises the same RuntimeError as add_command.",
+        "test idea: Group(chain=True, commands={'sub': <a Group>}) should raise RuntimeError, and the constructor path should match the add_command path."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not executed: running python was refused by the sandbox approval step in this session, so every finding and every verdict here rests on reading the code. Lines 1694-2087 were read in full, plus resolve_command (2111-2135), make_context and Command.parse_args (1353-1421), _check_nested_chain (81-97), NoSuchCommand in exceptions.py (268-293) and the git history of resolve_command. Out-of-range defect, not recorded as a finding of U013: resolve_command (src/click/core.py:2134) raises NoSuchCommand with the normalized cmd_name, not the name the user typed. Commit 831c8f0 (Apr 2026, 'Add NoSuchCommand exception...') removed original_cmd_name and the old ctx.fail(...format(name=original_cmd_name)) call. With a token_normalize_func such as str.lower, typing FOOBAR gives \"No such command 'foobar'.\" instead of 'FOOBAR'. This is low severity and belongs to whichever unit owns lines 2111-2135. Not recorded: the Sequence branch of Group.__init__ (core.py:1770-1771) silently drops unnamed commands and keeps the last of duplicate names, while add_command raises TypeError for an unnamed command. I judged this an intentional filter and not a defect. Assumption: the code runs under the click version in this repository (NoSuchCommand is marked versionadded 8.4.0). Not checked: shell_completion.py group handling (lines 700-750) beyond the quoted lines, and formatting.py HelpFormatter.section and write_dl beyond the quoted signatures."
+}

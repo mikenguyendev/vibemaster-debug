@@ -1,0 +1,9 @@
+{
+  "unit": "U015",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 2232, "end": 2631, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Scope: class Parameter header, __init_subclass__, __init__, _hide_unset, to_info_dict, __repr__, abstract _parse_decls, _check_name_is_usable, spec, human_readable_name, get_help_spec, make_metavar and the get_default overloads (lines 2232-2631). Read every line, then followed the cross-file context: UNSET sentinel (_utils.py:15-25); types.convert_type/_guess_type (types.py:1282-1365), which with default=UNSET returns type(Sentinel) and then falls through to STRING via the is_guessed branch, the same result as the old default of None; _outside_click_stacklevel and _format_deprecated_label (core.py:106-141), including the frame walk through abc.ABCMeta.__new__ for the __init_subclass__ warning; Option._parse_decls (core.py:3434-3500) and Argument._parse_decls/spec/make_metavar (core.py:3905-3975), checked for consistency with Parameter.spec's longest-prefix rule (ties resolve to the first declaration in both, so name and spec agree); parser._split_opt. Recent commits (8847720, a2b9b2f, 831a687) do not touch this range. Not verified by execution: a probe script was written to .vmd/tmp/U015/probe.py but running it needed approval, which was not granted, so every verdict rests on reading. Observations, not recorded as findings: (1) to_info_dict returns a callable default and any non-JSON default as-is; this looks like the documented raw-value contract, not a defect in this unit. (2) The required-and-deprecated and nargs checks sit under 'if __debug__' and vanish under python -O; this matches the same pattern used throughout Click, so it is not recorded. (3) Parameter.__init__ accepts a deprecated label containing user text verbatim; no injection path is visible here since it is only rendered into help text."
+}

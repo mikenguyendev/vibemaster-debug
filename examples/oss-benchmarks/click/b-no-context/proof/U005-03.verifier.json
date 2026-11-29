@@ -1,0 +1,31 @@
+{
+ "id": "U005-03",
+ "unit": "U005",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U005/test_u005.py T.test_03_generator_brokenpipe_swallowed",
+ "file": ".vmd/tmp/verify-U005/test_u005.py",
+ "claimed_assertion": "AssertionError: BrokenPipeError not raised : U005-03 generator BrokenPipeError swallowed by _pipepager",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:37-0800",
+ "test_sha256": "3e03fbf16f9e458a555cbaceec3a82cd42029314c7af8ecd1249a61ab730aea3",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.05,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.05,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "aF\n======================================================================\nFAIL: test_03_generator_brokenpipe_swallowed (__main__.T.test_03_generator_brokenpipe_swallowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U005/test_u005.py\", line 42, in test_03_generator_brokenpipe_swallowed\n    with self.assertRaises(\nAssertionError: BrokenPipeError not raised : U005-03 generator BrokenPipeError swallowed by _pipepager\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: BrokenPipeError not raised : U005-03 generator BrokenPipeError swallowed by _pipepager",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

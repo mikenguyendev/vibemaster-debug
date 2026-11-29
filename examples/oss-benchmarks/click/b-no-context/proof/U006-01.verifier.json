@@ -1,0 +1,31 @@
+{
+ "id": "U006-01",
+ "unit": "U006",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U006/test_u006_01.py",
+ "file": ".vmd/tmp/verify-U006/test_u006_01.py",
+ "claimed_assertion": "AssertionError: malformed editor command escaped as raw ValueError, not ClickException: No closing quotation",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:37-0800",
+ "test_sha256": "bdc44df7b072f6aa06e32f19b7bbe07614bfd423187d7941a2ad7533fa3668ec",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_unbalanced_quote_editor (__main__.T.test_unbalanced_quote_editor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U006/test_u006_01.py\", line 15, in test_unbalanced_quote_editor\n    Editor(editor='vim \"').edit(\"hello\")\n  File \"<bench>/run-b/.vmd/tmp/verify-U006/../../../src/click/_termui_impl.py\", line 781, in edit\n    self.edit_files((name,))\n  File \"<bench>/run-b/.vmd/tmp/verify-U006/../../../src/click/_termui_impl.py\", line 728, in edit_files\n    args=shlex.split(editor) + list(filenames),\n         ^^^^^^^^^^^^^^^^^^^\n  File \"~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/shlex.py\", line 315, in split\n    return list(lex)\n           ^^^^^^^^^\n  File \"~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/shlex.py\", line 300, in __next__\n    token = self.get_token()\n            ^^^^^^^^^^^^^^^^\n  File \"~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/shlex.py\", line 109, in get_token\n    raw = self.read_token()\n          ^^^^^^^^^^^^^^^^^\n  File \"~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/shlex.py\", line 191, in read_token\n    raise ValueError(\"No closing quotation\")\nValueError: No closing quotation\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<bench>/run-b/.vmd/tmp/verify-U006/test_u006_01.py\", line 19, in test_unbalanced_quote_editor\n    self.fail(\nAssertionError: malformed editor command escaped as raw ValueError, not ClickException: No closing quotation\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: malformed editor command escaped as raw ValueError, not ClickException: No closing quotation",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

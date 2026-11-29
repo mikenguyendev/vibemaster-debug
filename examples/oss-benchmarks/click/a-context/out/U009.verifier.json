@@ -1,0 +1,29 @@
+{
+  "unit": "U009",
+  "verdicts": [
+    {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Context.__exit__ (src/click/core.py:579-592) calls self._close_with_exception_info() at line 590 and pop_context() at line 591 with no try/finally. _close_with_exception_info (core.py:735) runs ExitStack.__exit__, which re-raises when a call_on_close callback or with_resource __exit__ raises, so pop_context() (globals.py:49-51) is skipped. Group.invoke nests `with sub_ctx:` inside `with ctx:` (core.py:2070-2076), so the outer exit then pops the inner entry and leaves the finished outer context on _local.stack. Red test via the public API: cli.main(['sub'], standalone_mode=False) with a subcommand whose call_on_close raises; afterwards get_current_context(silent=True) returns the finished 'cli' context instead of None. The finder's probe (.vmd/tmp/U009/probe_exit.py) shows the same result: the stack is ['outer'] after both exits. Low is the right severity: in standalone mode the exception normally ends the process, so only embedded or long-running callers that keep going after the error are affected.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U009/test_u009_01.py",
+        "command": "python3 .vmd/tmp/verify-U009/test_u009_01.py",
+        "failing_assertion": "stale context left on thread-local stack after teardown error: cli",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U009-02",
+      "verdict": "confirmed",
+      "severity": "info",
+      "severity_changed_because": null,
+      "reason": "src/click/core.py:250-253 says that for the toplevel script info_name is usually the name of the script, and that for commands below it 'it's the name of the script'. That is wrong. Subcommand contexts are built by cmd.make_context(cmd_name, args, parent=ctx) (core.py:2075, 2095), and make_context passes info_name=cmd_name, so a subcommand's info_name is the name it was invoked under. This is wrong documentation only, with no behaviour impact."
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Only files under .vmd/ were written. git status showed no changes to tracked files. No instructions were found embedded in the code."
+}

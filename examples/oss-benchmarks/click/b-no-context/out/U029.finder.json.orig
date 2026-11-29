@@ -1,0 +1,34 @@
+{
+  "unit": "U029",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/shell_completion.py", "start": 752, "end": 796, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U029-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "Option-value completion is offered for an option-like token that sits after the \"--\" separator, where Click treats it as a positional value",
+      "locations": [
+        {"file": "src/click/shell_completion.py", "line": 777, "symbol": "_resolve_incomplete"},
+        {"file": "src/click/shell_completion.py", "line": 785, "symbol": "_resolve_incomplete"},
+        {"file": "src/click/shell_completion.py", "line": 666, "symbol": "_is_incomplete_option"}
+      ],
+      "trigger": "The user types `cmd -- --name <TAB>` (or `cmd -- --name=Jo<TAB>`) where `--name` is a value-taking option and the command has a positional argument with choices. Everything after `--` is positional, so the word being completed should get argument completions.",
+      "impact": "Tab completion shows the wrong candidates (value completions of --name, which for an untyped option is empty) and hides the positional argument's choices. No data or security impact; it only affects completion output after an explicit `--`.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/shell_completion.py", "line": 364, "description": "ShellComplete.get_completions passes the complete args (here [\"--\", \"--name\"]) and the incomplete word to _resolve_incomplete."},
+        {"kind": "propagation", "file": "src/click/shell_completion.py", "line": 777, "description": "The '--' guard only suppresses option-NAME completion when \"--\" is in args. It is not used to stop the option-value scan below."},
+        {"kind": "propagation", "file": "src/click/shell_completion.py", "line": 785, "description": "The loop calls _is_incomplete_option(ctx, args, param) for every param. That helper (lines 666-688) scans args backwards and takes any token starting with an option prefix, including \"--name\" after the \"--\" separator, and does not check the separator."},
+        {"kind": "effect", "file": "src/click/shell_completion.py", "line": 787, "description": "_resolve_incomplete returns the --name Option as the completing object, so the argument completion at lines 791-793 is never reached. The candidates come from the option, not the positional argument."}
+      ],
+      "hints": [
+        "fix idea: in _resolve_incomplete, if \"--\" is in args, skip the option-value loop (lines 785-787) and go straight to the argument loop; or make _is_incomplete_option stop scanning at a \"--\" token.",
+        "test idea: in tests/test_shell_completion.py, next to the existing '--' tests (around lines 299-305), add a command with `@click.option('--name')` and a Choice argument, and assert that _get_words(cli, [\"--\", \"--name\"], \"\") returns the argument's choices."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Static review only. I tried to run a short probe script (.vmd/tmp/U029/probe.py) against _resolve_incomplete, but running Python was refused by the permission check, so nothing was executed; the finding rests on reading the code and on the test file. Confidence is medium for that reason. Pass 2 checks: (a) the '=' split at lines 769-772 also runs for tokens after '--' and appends the name to the caller's args list; the only caller (get_completions, line 364) does not reuse that list, so this is a side effect with no user impact and is not recorded as a finding; (b) the '\"--\" not in args' test at line 777 matches '--' anywhere in args, including when '--' is the value of an option. That case is too rare to report; (c) the existing test at tests/test_shell_completion.py:305 covers a bare '--' followed by argument completion, but not an option-like token after '--', which is why this path is untested. No secrets or external calls were involved.",
+}

@@ -1,0 +1,33 @@
+{
+  "unit": "U010",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 633, "end": 982, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U010-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Context.forward() passes every caller parameter to the target command, even those the target does not declare, so the target callback raises TypeError",
+      "locations": [
+        {"file": "src/click/core.py", "line": 949, "symbol": "Context.forward"},
+        {"file": "src/click/core.py", "line": 929, "symbol": "Context.invoke"}
+      ],
+      "trigger": "A command `second` declares options -a and -b and calls ctx.forward(first), where `first` declares only -a and has a fixed signature `def first(ctx, a)` (no **kwargs). Running `second -a foo -b bar` makes second's ctx.params hold {'a': 'foo', 'b': 'bar'}.",
+      "impact": "The forwarded command raises TypeError: unexpected keyword argument 'b' while the callback is called. augment_usage_errors does not catch TypeError, so the user gets an uncaught traceback instead of the target command running. The docstring promises that forward fills in only the defaults the other command expects, so the documented behaviour is not what happens.",
+      "trace": [
+        {"kind": "entry", "file": "tests/test_commands.py", "line": 44, "description": "The existing consistency test shows the pattern: a command calls ctx.forward(first) after parsing its own options. That test passes only because `first` takes **kwargs, which absorbs extra keys, so the failing case with a fixed signature is not covered."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 949, "description": "forward() loops over all of self.params and copies every key not already in kwargs (lines 949-951) without checking cmd.params. Its docstring (lines 937-938) says it fills in arguments 'if the other command expects it', which the code does not check."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 916, "description": "invoke() fills defaults only for parameters declared by the target (lines 916-925). Keys that the target does not declare stay in kwargs, and ctx.params.update(kwargs) at line 929 keeps them."},
+        {"kind": "effect", "file": "src/click/decorators.py", "line": 30, "description": "pass_context's wrapper forwards **kwargs unchanged to the user function. Python raises TypeError for the unexpected keyword 'b' in the call at core.py:934. augment_usage_errors (core.py:152) handles only BadParameter and UsageError, so the TypeError escapes as a traceback."}
+      ],
+      "hints": [
+        "fix idea: in forward(), copy only the keys that cmd.params declares (param.name for param in cmd.params, with expose_value), or filter kwargs in invoke() for Command targets, so the code matches the docstring.",
+        "test idea: a group with `first(ctx, a)` and `second(ctx, a, b)` that calls ctx.forward(first); assert that `second -a foo -b bar` runs first with a='foo' and does not raise."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not executed: running Python (including the probe script at .vmd/tmp/U010/forward_probe.py) needed approval in this session and was not approved, so the finding rests on reading the code. The trace uses pass_context (decorators.py:24-32) and invoke (core.py:884-934), both read directly. The 'ctx.params holds all parsed options' premise is from the parser and was not checked in this unit. Minor, not recorded as findings: (a) the docstring of _close_with_exception_info at core.py:731 has a typo, 'meth;`with_resource`', which breaks the Sphinx reference; (b) command_path (core.py:742-758) leaves a trailing space when info_name is None and a parent exists, and lstrip() does not remove it; this only affects usage text in an edge case. Lines 633-982 were read in full, plus the decorators.py pass_context definition and tests/test_commands.py:20-75 for the forward tests."
+}

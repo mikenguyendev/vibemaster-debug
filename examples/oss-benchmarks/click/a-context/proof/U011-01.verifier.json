@@ -1,0 +1,31 @@
+{
+ "id": "U011-01",
+ "unit": "U011",
+ "role": "verifier",
+ "command": "python3 -m pytest -q .vmd/tmp/verify-U011/test_u011.py::test_u011_01_help_option_follows_context",
+ "file": ".vmd/tmp/verify-U011/test_u011.py",
+ "claimed_assertion": "AssertionError: U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:35-0800",
+ "test_sha256": "cb456a7c68589e6a837654804a237869affca95e494b4a4d7ca31a6a5d6a9687",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_u011_01_help_option_follows_context ___________________\n\n    def test_u011_01_help_option_follows_context():\n        @click.command()\n        def sub():\n            click.echo(\"ran\")\n    \n        root = click.Group(context_settings={\"help_option_names\": [\"-h\"]}, commands={\"sub\": sub})\n        runner = CliRunner()\n        assert runner.invoke(sub, [\"--help\"]).exit_code == 0\n        r = runner.invoke(root, [\"sub\", \"-h\"])\n>       assert r.exit_code == 0, \"U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']\"\nE       AssertionError: U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']\nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\n.vmd/tmp/verify-U011/test_u011.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED .vmd/tmp/verify-U011/test_u011.py::test_u011_01_help_option_follows_context - AssertionError: U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']\nassert 2 == 0\n +  where 2 = <Result SystemExit(2)>.exit_code\n1 failed in 0.03s\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: U011-01: cached help option kept '--help' and ignored ctx help_option_names ['-h']",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

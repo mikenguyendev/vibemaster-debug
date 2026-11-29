@@ -1,0 +1,6 @@
+| Role | Agent | Models | Runs | Measured | Tokens | Output tokens | USD | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| finder | claude-fast | claude-haiku-5-5 | 19 | 19 | 16659128 | 357444 | 0.519 | 1963 |
+| verifier | claude | claude-opus-5-5 | 15 | 15 | 5376427 | 53451 | 5.478 | 638 |
+total: 22035555 tokens, USD 5.997; 3728 tokens and USD 1.01 per 1,000 lines for 5910 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.

@@ -1,0 +1,21 @@
+{
+  "unit": "U029",
+  "verdicts": [
+    {
+      "id": "U029-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In _resolve_incomplete, the '=' split at src/click/shell_completion.py:769-771 runs before the '--' check at :777 and does not consider whether '--' is already in args. For args=['--'], incomplete='--level=', it appends '--level' to args and sets incomplete=''. The '--' guard at :777 then correctly skips option-name completion, but the loop at :784-786 calls _is_incomplete_option (:666-688), which sees '--level' as the last arg, matches param.opts and returns the --level Option, so its values are offered. Click's parser treats every word after '--' as a positional, so the word belongs to the 'name' argument. Control in the same test: args=['--'], incomplete='--l' (no '=') goes to the argument and returns [] (no argument choice starts with '--l'), which shows the '--' guard works only when no '=' is present. The impact is limited to tab completion after '--', so low is the right severity. Related: a separate word after '--' (args=['--','--level'], incomplete='') would also reach _is_incomplete_option, because that function never checks for '--'. That case was not part of the claim and I did not test it.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U029/test_u029_01.py",
+        "command": "python3 .vmd/tmp/verify-U029/test_u029_01.py",
+        "failing_assertion": "AssertionError: after '--', '--level=' was completed as --level option value: ['debug', 'info']",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

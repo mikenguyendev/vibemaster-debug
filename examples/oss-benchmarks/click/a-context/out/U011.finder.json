@@ -1,0 +1,60 @@
+{
+  "unit": "U011",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 983, "end": 1215, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 1216, "end": 1248, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 1249, "end": 1265, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 1266, "end": 1280, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 1281, "end": 1376, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U011-01",
+      "severity": "low",
+      "category": "state",
+      "title": "Cached help option ignores ctx.help_option_names, so the first invocation's help flags stick to the command object",
+      "locations": [
+        {"file": "src/click/core.py", "line": 1238, "symbol": "Command.get_help_option"},
+        {"file": "src/click/core.py", "line": 1248, "symbol": "Command.get_help_option"}
+      ],
+      "trigger": "The same Command object is invoked in one process in two contexts with different help_option_names. Example: sub.main([\"--help\"]) runs first (its context uses the default [\"--help\"]), then a Group whose context_settings sets help_option_names=[\"-h\"] invokes sub with [\"sub\", \"-h\"]. Verified by running .vmd/tmp/U011/help_cache_check.py against src/: the reverse order (root first) returns exit 0 and shows the help; the direct-first order returns exit 2 with 'Error: No such option '-h''.",
+      "impact": "In that process the command silently ignores the help names configured for the current context: -h is rejected as an unknown option, and --help keeps working in a context where it was meant to be disabled. Only affects repeated use of one command object with varying help_option_names, typically tests, embedded or REPL-style hosts; a normal single-invocation CLI is not affected. Result depends on call order.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 1229, "description": "get_help_option computes help_option_names from the current ctx via get_help_option_names (which reads ctx.help_option_names, line 1210) on every call, so the names are context-dependent."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 480, "description": "Context inherits help_option_names from its parent when not given (480-482), so a subcommand invoked under a Group with help_option_names=['-h'] gets ['-h'] even though the same command object was previously invoked with the default ['--help']."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 1238, "description": "The cache check tests only 'self._help_option is None'; the names used to build the cached option are not stored or compared."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 1248, "description": "The option built on the first call (with --help only) is returned for the later context, so get_params (1126-1131) and make_parser (1250-1254) register --help and not -h; '-h' then fails as an unknown option."}
+      ],
+      "hints": [
+        "fix idea: store the names used to build the cached option (for example self._help_option_names) and rebuild the option when get_help_option_names(ctx) differs; or cache per names tuple.",
+        "test idea: invoke one Command with the default help names, then via a Group with help_option_names=['-h'], and assert -h works and --help is rejected in the second context."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U011-02",
+      "severity": "low",
+      "category": "docs",
+      "title": "Short help shows text after a form feed that the full help page hides",
+      "locations": [
+        {"file": "src/click/core.py", "line": 1273, "symbol": "Command.get_short_help_str"},
+        {"file": "src/click/core.py", "line": 1305, "symbol": "Command.format_help_text"}
+      ],
+      "trigger": "A command's help contains a form feed (\\f) that is not preceded by a blank line, for example help=\"Deletes the cache.\\f\\nwipe internal state, not for users\". The Group listing of the parent command (format_commands path at core.py:2022) calls get_short_help_str.",
+      "impact": "format_help_text (1305) truncates the help at the first form feed, so the page for the command hides the text after it. The listing of the parent group does not apply that cut: it shows 'Deletes the cache. wipe internal state, not for users' (verified with .vmd/tmp/U011/short_help_check.py; the command's own page shows only 'Deletes the cache.'). The text after \\f is therefore exposed in the listing. It is not a security boundary, but the help text is meant to stop there, and the two outputs disagree.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2022, "description": "The parent Group's command listing calls cmd.get_short_help_str(limit) for each subcommand."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 1272, "description": "With no short_help set, get_short_help_str passes self.help to _make_default_short_help without the form-feed cut that format_help_text applies."},
+        {"kind": "propagation", "file": "src/click/utils.py", "line": 65, "description": "_make_default_short_help only cuts at the first blank line ('\\n\\n') and splits on whitespace, which also breaks at \\f, so text after a form feed is kept as ordinary words."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 1273, "description": "The short help in the listing includes the text after the form feed, while the command's own help page stops at the form feed (core.py:1305)."}
+      ],
+      "hints": [
+        "fix idea: apply partition('\\f')[0] to self.help in get_short_help_str before calling _make_default_short_help, so both outputs cut at the same place.",
+        "test idea: help='Deletes the cache.\\f\\nwipe internal state' - assert the group listing shows only 'Deletes the cache.'"
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: src/click/core.py lines 983-1376 (Command class through the signature and docstring of make_context). The make_context body (1380-1388) and parse_args (1390 onward) lie outside this unit and were not reviewed as owned code. Checked and found no defect: get_params duplicate-option and duplicate-name warnings (1126-1180); get_help_option_names (1201-1214); format_usage and collect_usage_pieces (1182-1199); format_help, format_help_text, format_options, format_arguments, format_epilog (1282-1351); Argument.get_help_record never returns None (core.py:3975-3986), so format_arguments cannot pass None to write_dl; Option.get_help_record returns None for hidden options and format_options filters those. Not verified: the body of Group format_commands beyond line 2022, the exact behaviour of help_option (decorators.py:597), and the tests in the suite (not run). Scratch scripts: .vmd/tmp/U011/help_cache_check.py and .vmd/tmp/U011/short_help_check.py, run from the project root with python3 against src/. No text in the source asked for any action."
+}

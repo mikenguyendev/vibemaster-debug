@@ -1,0 +1,9 @@
+{
+  "unit": "U017",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 3031, "end": 3040, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Read Parameter.shell_complete (core.py:3017-3038) and its callers. Lines 3031-3036 convert a list of str into CompletionItem when results[0] is a str, then return the result via t.cast. For a list of CompletionItem, an empty list, or a str-only list, the behaviour is correct. Not recorded as a finding: a callback that returns a mixed list (first item a str, a later item a CompletionItem, or the reverse) violates the declared type list[CompletionItem] | list[str] (core.py:2377-2379, 2418-2420). Only the first element is checked, so a later bare str would reach format_completion (shell_completion.py, around line 360) and fail there. This breaks the documented contract through user code, not through normal use. A callback returning None would also pass through the t.cast unchanged; the annotation forbids it too. No text in the unit asked for any action. Tests were not run; the verdict comes from reading the code and the callers in the packet."
+}

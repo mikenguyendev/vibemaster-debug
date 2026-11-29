@@ -1,0 +1,31 @@
+{
+ "id": "U012-02",
+ "unit": "U012",
+ "role": "verifier",
+ "command": "python3 -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U012/test_u012.py",
+ "file": ".vmd/tmp/verify-U012/test_u012.py",
+ "claimed_assertion": "AssertionError: isinstance(plain Command, MyCmd subclass of BaseCommand) returned True",
+ "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T15:19:35-0800",
+ "test_sha256": "6deed2c419219d0fad46f25c965718a1b82c27475bfc32cd418c30c2d1bdf93b",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.1,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________ test_epipe_propagates_in_non_standalone ____________________\n\n    def test_epipe_propagates_in_non_standalone():\n        @click.command()\n        def cli():\n            raise OSError(errno.EPIPE, \"Broken pipe\")\n    \n        out, err = sys.stdout, sys.stderr\n        got = None\n        try:\n            cli.main([], standalone_mode=False)\n        except SystemExit as e:\n            got = (\"SystemExit\", e.code)\n        except OSError as e:\n            got = (\"OSError\", e.errno)\n        finally:\n            replaced = type(sys.stdout).__name__\n            sys.stdout, sys.stderr = out, err\n>       assert got == (\"OSError\", errno.EPIPE), (\n            f\"standalone_mode=False swallowed EPIPE into {got}; stdout now {replaced}\"\n        )\nE       AssertionError: standalone_mode=False swallowed EPIPE into ('SystemExit', 1); stdout now _PacifyFlushWrapper\nE       assert ('SystemExit', 1) == ('OSError', 32)\nE         \nE         At index 0 diff: 'SystemExit' != 'OSError'\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE           (\nE         -     'OSError',\nE         +     'SystemExit',\nE         -     32,\nE         ?     ^^\nE         +     1,\nE         ?     ^\nE           )\n\n.vmd/tmp/verify-U012/test_u012.py:25: AssertionError\n_____________________ test_basecommand_subclass_isinstance _____________________\n\n    def test_basecommand_subclass_isinstance():\n        with warnings.catch_warnings():\n            warnings.simplefilter(\"ignore\")\n            Base = click.BaseCommand\n    \n        class MyCmd(Base):\n            pass\n    \n        cmd = click.Command(\"plain\")\n>       assert not isinstance(cmd, MyCmd), (\n            \"isinstance(plain Command, MyCmd subclass of BaseCommand) returned True\"\n        )\nE       AssertionError: isinstance(plain Command, MyCmd subclass of BaseCommand) returned True\nE       assert not True\nE        +  where True = isinstance(<Command plain>, <class 'test_u012.test_basecommand_subclass_isinstance.<locals>.MyCmd'>)\n\n.vmd/tmp/verify-U012/test_u012.py:39: AssertionError\n=========================== short test summary info ============================\nFAILED .vmd/tmp/verify-U012/test_u012.py::test_epipe_propagates_in_non_standalone - AssertionError: standalone_mode=False swallowed EPIPE into ('SystemExit', 1); stdout now _PacifyFlushWrapper\nassert ('SystemExit', 1) == ('OSError', 32)\n  \n  At index 0 diff: 'SystemExit' != 'OSError'\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    (\n  -     'OSError',\n  +     'SystemExit',\n  -     32,\n  ?     ^^\n  +     1,\n  ?     ^\n    )\nFAILED .vmd/tmp/verify-U012/test_u012.py::test_basecommand_subclass_isinstance - AssertionError: isinstance(plain Command, MyCmd subclass of BaseCommand) returned True\nassert not True\n +  where True = isinstance(<Command plain>, <class 'test_u012.test_basecommand_subclass_isinstance.<locals>.MyCmd'>)\n2 failed in 0.03s\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: isinstance(plain Command, MyCmd subclass of BaseCommand) returned True",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

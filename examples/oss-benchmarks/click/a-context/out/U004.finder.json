@@ -1,0 +1,63 @@
+{
+  "unit": "U004",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/_termui_impl.py", "start": 1, "end": 127, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 128, "end": 141, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 142, "end": 212, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 213, "end": 220, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 221, "end": 317, "verdict": "clean"},
+    {"file": "src/click/_termui_impl.py", "start": 318, "end": 343, "verdict": "findings"},
+    {"file": "src/click/_termui_impl.py", "start": 344, "end": 382, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U004-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "next(bar) on a terminal never advances pos, so the bar stays at 0% until the iterator is exhausted",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 140, "symbol": "ProgressBar.__next__"},
+        {"file": "src/click/_termui_impl.py", "line": 377, "symbol": "ProgressBar.generator"}
+      ],
+      "trigger": "Inside `with progressbar(length=3) as bar:` on an interactive terminal, the caller drives the bar with `next(bar)` (for example, in a while loop) instead of a for loop.",
+      "impact": "pos, pct and the rendered bar do not move during the loop. The bar jumps straight to 100% only when StopIteration is reached. Progress output is wrong for this usage, and the code's own comment says this usage should work.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/_termui_impl.py", "line": 134, "description": "__next__ is called by next(bar) and runs next(iter(self))."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 128, "description": "__iter__ returns a fresh self.generator() object on every call. The temporary generator is discarded after its first yielded item."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 376, "description": "generator yields rv on the atty path and stays suspended at that yield, so the code after it never runs when the object is discarded."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 377, "description": "self.update(1) is skipped because the generator is never resumed. pos is never incremented, so render_progress shows 0% and the bar only completes at finish() (line 379)."}
+      ],
+      "hints": [
+        "fix idea: in __next__, call self.update(1) after the item is taken from self.iter, or keep one persistent generator object for next() calls.",
+        "test idea: subclass or fake a file whose isatty() returns True, call bar.entered = True (or use with), call next(bar) twice on a length-3 bar, and assert bar.pos == 2 after the second call."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-02",
+      "severity": "low",
+      "category": "crash",
+      "title": "format_bar raises IndexError on an indeterminate bar when update(0) is called after the first second and update_min_steps is 0",
+      "locations": [
+        {"file": "src/click/_termui_impl.py", "line": 216, "symbol": "ProgressBar.format_bar"},
+        {"file": "src/click/_termui_impl.py", "line": 342, "symbol": "ProgressBar.update"}
+      ],
+      "trigger": "A bar built without length (for example from a generator iterable) with update_min_steps=0 on a terminal. After more than one second since creation, the caller calls update(0).",
+      "impact": "update() raises IndexError from the progress rendering. The exception escapes into the caller's loop, so the program fails on a progress-display call. The trigger needs an unusual update_min_steps value, so the impact is limited.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/_termui_impl.py", "line": 318, "description": "Caller invokes update(0) on a bar with length None, update_min_steps=0, and more than 1 s since the start."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 339, "description": "0 >= update_min_steps (0) is true, so make_step(0) runs with pos still 0."},
+        {"kind": "propagation", "file": "src/click/_termui_impl.py", "line": 301, "description": "make_step passes the 1 s throttle, sets avg to [time.time() - start] (line 312) and so time_per_iteration is non-zero. It then calls render_progress via update (line 341)."},
+        {"kind": "effect", "file": "src/click/_termui_impl.py", "line": 216, "description": "format_bar builds chars of length width (line 212). With pos == 0, cos(0) == 1.0, so the index int((1.0/2 + 0.5) * width) == width is out of range and raises IndexError."}
+      ],
+      "hints": [
+        "fix idea: clamp the index to width - 1, or skip the cosine marker when pos is 0.",
+        "test idea: ProgressBar(generator, update_min_steps=0, file=fake_tty, width=30), monkeypatch time.time to advance 2 s, call update(0), and expect no exception."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Both findings are from static reading of the code and quoted cross-file context. I could not run them: the shell command to execute a small Python check in .vmd/tmp/U004/next_check.py was refused for approval in this session, so no red test or observed behaviour exists yet. Ruled out: cos(pos*time_per_iteration) returning exactly 1.0 for pos > 0 (needs a float within about 2e-8 of 2*pi*k, not a realistic trigger); the negative-ETA display when pos exceeds length (finished is set at pos >= length, which hides the ETA); the non-tty first-line empty echo for unlabelled bars (cosmetic and probably intended). I did not read tests/test_termui.py, so I cannot say whether an existing test covers next(bar). The cross-file calls (_default_text_stdout, echo, isatty, term_len, ProgressBar users in termui.py) were used only as quoted; I did not open _compat.py or utils.py.",
+  "summary": []
+}

@@ -1,0 +1,33 @@
+{
+  "unit": "U008",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 1, "end": 235, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U008-01",
+      "severity": "low",
+      "category": "data_loss",
+      "title": "batch() silently drops trailing values from an envvar with multiple=True and nargs>1, so no usage error is raised",
+      "locations": [
+        {"file": "src/click/core.py", "line": 147, "symbol": "batch"},
+        {"file": "src/click/core.py", "line": 3797, "symbol": "Option.value_from_envvar"}
+      ],
+      "trigger": "An option declared with nargs=2 and multiple=True reads its value from an environment variable set to three items, e.g. PAIR=\"a b c\". The batch size is 2, so the leftover item is not a full group.",
+      "impact": "The command runs with pair == (('a', 'b'),) and the user's third value 'c' disappears without any error or warning. The same input given on the command line, or to a non-multiple option with nargs=2, is rejected with 'Takes 2 values but 3 were given.'",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 3795, "description": "Option.value_from_envvar: the env value is split with split_envvar_value() into ['a', 'b', 'c']; because self.multiple and self.nargs != 1 the code takes the branch that batches."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 3797, "description": "The call batch(multi_rv, self.nargs) is made with nargs=2."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 148, "description": "batch() returns list(zip(*repeat(iter(iterable), batch_size), strict=False)); strict=False makes zip stop at the shortest group, so the incomplete trailing ('c',) is discarded and the result is [('a', 'b')]."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2749, "description": "The nargs>1 convert() check (len(value) != self.nargs) only sees full groups of length 2, so it never raises BadParameter. The command receives ('a', 'b') and the value 'c' is lost. Compare tests/test_arguments.py:540, where a non-multiple nargs=2 envvar with 'a b c' raises 'Takes 2 values but 3 were given.'"}
+      ],
+      "hints": [
+        "fix idea: in Option.value_from_envvar (or in batch's caller), check len(multi_rv) % self.nargs == 0 before batching and raise BadParameter with the same 'Takes {nargs} values but {len} were given.' message used for non-multiple options.",
+        "test idea: @click.option('--pair', nargs=2, multiple=True, envvar='PAIR') with env PAIR='a b c' should produce a usage error, not pair == (('a', 'b'),)."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Verdict is from reading the code and the existing tests; I did not execute a probe. A Python run of a probe script at .vmd/tmp/U008/probe_batch.py was blocked by the sandbox approval prompt, so the behaviour is not confirmed at run time. Reading the code suggests the result stated above; confidence is medium until it is run. Cosmetic, not recorded as a finding: the message in _check_nested_chain (src/click/core.py:95) has a doubled space before the group name ('group  {base_command.name!r}'). The ParameterSource member order (lines 224-233) matches the comparisons used in this file (source < DEFAULT_MAP for explicit values, at 2947 and 3837) and the docstring example at lines 207-211. The deprecated-label helpers (lines 130-144) are only called behind truthiness checks (lines 1277, 1309, 1427, 2458, 2945), so an empty-string deprecation reason cannot reach them. Lines 1-146 and 149-235 were read and show no defect."
+}

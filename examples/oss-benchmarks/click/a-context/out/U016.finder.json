@@ -1,0 +1,33 @@
+{
+  "unit": "U016",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 2632, "end": 2702, "verdict": "clean"},
+    {"file": "src/click/core.py", "start": 2703, "end": 2707, "verdict": "findings"},
+    {"file": "src/click/core.py", "start": 2708, "end": 3030, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U016-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "A string default_map value is not split for multiple=True options, unlike the same value from an environment variable",
+      "locations": [
+        {"file": "src/click/core.py", "line": 2705, "symbol": "Parameter.consume_value"}
+      ],
+      "trigger": "A command has an option declared with multiple=True (nargs left at 1), and the default_map supplied by a config file or context_settings gives it a plain string such as \"a\" (or \"a b\"). Passing the same value through an environment variable works.",
+      "impact": "The command exits with a usage error ('Invalid value for '--tag': Value must be an iterable.') instead of using the default. The user has to rewrite the config to use a list. Loud failure, no data corruption.",
+      "trace": [
+        {"kind": "entry", "file": "src/click/core.py", "line": 2698, "description": "consume_value falls back to ctx.lookup_default(self.name) when no command-line or envvar value exists; a config-supplied default_map {\"tag\": \"a\"} returns the string \"a\"."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 2705, "description": "The split is guarded by `isinstance(value, str) and self.nargs != 1`. For multiple=True with nargs=1 the guard is False, so the string is not split and is passed on unchanged. The comment above says this 'matches value_from_envvar behavior', but the envvar path also splits when multiple is set."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 2767, "description": "type_cast_value takes the `if self.multiple` branch and calls check_iter(value) on the string. check_iter (src/click/core.py:2726-2735) raises TypeError for str, which becomes BadParameter('Value must be an iterable.') and exits with code 2."}
+      ],
+      "hints": [
+        "fix idea: in consume_value, split the default_map string when `self.nargs != 1 or self.multiple`, matching Option.value_from_envvar (src/click/core.py:3793, value_depth = (nargs != 1) + multiple).",
+        "test idea: parametrize tests/test_defaults.py::test_default_map_nargs with ({\"tag\": \"a b\"}, {\"multiple\": True}, [], (\"a\", \"b\")) and check the envvar equivalent gives the same tuple."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Ran a probe script (.vmd/tmp/U016/probe2.py, run against this repo's src/click, not an installed copy) to confirm the behaviour. Results: multiple option + default_map string 'a' -> exit 2 'Value must be an iterable.'; multiple option + envvar 'a' -> ('a',); multiple option + default_map list ['a','b'] -> ('a','b'); single option + default_map 'x y' -> 'x y' (not split, correct). Not a finding: required=True with default=None is accepted silently (value_is_missing no longer treats None as missing). This is deliberate and tested: tests/test_termui.py:1554 expects None, and tests/test_arguments.py:625 says None is a value a required argument may receive. Not a finding: process_value's temporary UNSET-to-None swap around callbacks can leave None in ctx.params if a callback raises or sets a value to None. The final end-of-parse loop (src/click/core.py:1406-1407) converts UNSET to None anyway, so the net effect is nil. Unverified and judged too contrived to report: handle_parse_result (src/click/core.py:2987-2993) keeps this option's provisional source when a non-winning option finds a value in ctx.params that has no recorded source, so get_parameter_source could name the wrong source. Also unverified: shell_complete (src/click/core.py:3031-3036) checks only results[0] for str, so a mixed list of str and CompletionItem would be left unconverted; generators would fail the same subscript check. Both only apply when user code returns something outside the declared list[CompletionItem] | list[str] contract. Did not run the full test suite; only the probe scripts above."
+}

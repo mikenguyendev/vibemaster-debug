@@ -1,0 +1,34 @@
+{
+  "unit": "U010",
+  "passes": 2,
+  "coverage": [
+    {"file": "src/click/core.py", "start": 633, "end": 982, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U010-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Context.forward() passes every parent parameter to the target command, so a target that does not declare them raises TypeError although the docstring says it fills in only what the target expects",
+      "locations": [
+        {"file": "src/click/core.py", "line": 949, "symbol": "Context.forward"},
+        {"file": "src/click/core.py", "line": 934, "symbol": "Context.invoke"}
+      ],
+      "trigger": "A group callback with its own option (for example --verbose) calls ctx.forward(child) where child is a command that does not declare --verbose. Reproduced: the group is invoked with the subcommand 'child'; the group callback runs ctx.forward(child); the call fails with TypeError: child() got an unexpected keyword argument 'verbose' (exit code 1). The same forward with a target that declares --verbose works.",
+      "impact": "The command crashes with a traceback instead of running the target. Anyone who uses forward() to reuse a sibling command from a group with extra group options hits this. The documented contract (forward fills in arguments 'if the other command expects it') is not met.",
+      "trace": [
+        {"kind": "entry", "file": ".vmd/tmp/U010/probe_forward.py", "line": 22, "description": "The group callback 'cli' (which has the option --verbose) calls ctx.forward(child); 'child' only declares --name."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 949, "description": "forward() loops over every entry of self.params (the group's params, including 'verbose') and copies each one not already in kwargs into kwargs, with no check against cmd.params."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 953, "description": "forward() delegates to self.invoke(cmd, **kwargs) with the extra 'verbose' key still present."},
+        {"kind": "propagation", "file": "src/click/core.py", "line": 916, "description": "invoke() fills defaults only for the target's own params; the extra 'verbose' key is not removed from kwargs and goes on to the call."},
+        {"kind": "effect", "file": "src/click/core.py", "line": 934, "description": "callback(*args, **kwargs) calls child(name=..., verbose=False); child() does not accept 'verbose', so Python raises TypeError. Observed in the probe: exit code 1, TypeError(\"child() got an unexpected keyword argument 'verbose'\")."}
+      ],
+      "hints": [
+        "fix idea: in forward(), copy only the keys that cmd.params declares (param.name for each param in cmd.params) unless cmd's callback accepts **kwargs, or make the docstring match the current behaviour",
+        "test idea: group with --verbose forwards to a command without --verbose; assert no exception and the target runs. Keep tests/test_commands.py::test_forwarded_params_consistency passing, since its callee takes **kwargs."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Reproduced with a scratch script at .vmd/tmp/U010/probe_forward.py (run with python3, imports from src/). Matching case (target declares the parent's option) passes, and invoke() with keyword overrides and defaults behaves as documented. Existing tests tests/test_commands.py::test_other_command_forward and test_forwarded_params_consistency pass parameters only through targets that declare them or take **kwargs, so they do not cover the crash. Docs (docs/advanced.md ~217-241) describe forward as filling in arguments 'from the current command' without the 'if expected' condition; the docstring at core.py:936-944 has the condition. I treated the docstring as the contract, which is why this is reported. Reviewed without finding defects: meta sharing, make_formatter, with_resource/call_on_close/close/exit, scope() depth accounting, _close_with_exception_info, find_object/ensure_object, _default_map_has and lookup_default, command_path, fail/abort, and the set/get_parameter_source pair. Not checked: the full test suite was not run; I did not check whether a parent-level callback with **kwargs changes the outcome in every version; call sites of forward() outside tests and docs were not searched for in full. No source files were edited.",
+}

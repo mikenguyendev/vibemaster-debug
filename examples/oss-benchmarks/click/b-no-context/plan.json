@@ -1,0 +1,1534 @@
+{
+ "version": "0.5.0",
+ "map": false,
+ "level": "full",
+ "base": null,
+ "head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "created": "2026-11-29T23:04:57Z",
+ "max_unit_lines": 400,
+ "budget_lines": 6000,
+ "analysis": {
+  "engines": {
+   "python-ast": 17
+  },
+  "unparsed": [],
+  "dynamic": [
+   {
+    "file": "src/click/_compat.py",
+    "lines": [
+     53,
+     106,
+     109,
+     119,
+     131,
+     144,
+     184,
+     202,
+     218,
+     226,
+     427,
+     474,
+     528
+    ]
+   },
+   {
+    "file": "src/click/_termui_impl.py",
+    "lines": [
+     420
+    ]
+   },
+   {
+    "file": "src/click/_winconsole.py",
+    "lines": [
+     213,
+     287
+    ]
+   },
+   {
+    "file": "src/click/core.py",
+    "lines": [
+     411
+    ]
+   },
+   {
+    "file": "src/click/parser.py",
+    "lines": [
+     520
+    ]
+   },
+   {
+    "file": "src/click/termui.py",
+    "lines": [
+     130
+    ]
+   },
+   {
+    "file": "src/click/testing.py",
+    "lines": [
+     52
+    ]
+   },
+   {
+    "file": "src/click/utils.py",
+    "lines": [
+     142,
+     216,
+     543,
+     579,
+     670
+    ]
+   }
+  ],
+  "tree_sitter_missing": []
+ },
+ "units": [
+  {
+   "id": "U001",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/__init__.py",
+     "start": 1,
+     "end": 144,
+     "lang": "python"
+    }
+   ],
+   "lines": 144,
+   "risk": 8.23,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U002",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_compat.py",
+     "start": 1,
+     "end": 373,
+     "lang": "python"
+    }
+   ],
+   "lines": 373,
+   "risk": 5.76,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U003",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_compat.py",
+     "start": 374,
+     "end": 590,
+     "lang": "python"
+    }
+   ],
+   "lines": 217,
+   "risk": 7.5,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U004",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 1,
+     "end": 382,
+     "lang": "python"
+    }
+   ],
+   "lines": 382,
+   "risk": 9.9,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U005",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 383,
+     "end": 680,
+     "lang": "python"
+    }
+   ],
+   "lines": 298,
+   "risk": 12.07,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U006",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_termui_impl.py",
+     "start": 681,
+     "end": 970,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/_textwrap.py",
+     "start": 1,
+     "end": 102,
+     "lang": "python"
+    }
+   ],
+   "lines": 392,
+   "risk": 12.49,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U007",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/_utils.py",
+     "start": 1,
+     "end": 39,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/_winconsole.py",
+     "start": 1,
+     "end": 292,
+     "lang": "python"
+    }
+   ],
+   "lines": 331,
+   "risk": 6.29,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U008",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1,
+     "end": 235,
+     "lang": "python"
+    }
+   ],
+   "lines": 235,
+   "risk": 15.13,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U009",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 236,
+     "end": 632,
+     "lang": "python"
+    }
+   ],
+   "lines": 397,
+   "risk": 16.3,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U010",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 633,
+     "end": 982,
+     "lang": "python"
+    }
+   ],
+   "lines": 350,
+   "risk": 14.51,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U011",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 983,
+     "end": 1376,
+     "lang": "python"
+    }
+   ],
+   "lines": 394,
+   "risk": 15.5,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U012",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1377,
+     "end": 1693,
+     "lang": "python"
+    }
+   ],
+   "lines": 317,
+   "risk": 15.42,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U013",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 1694,
+     "end": 2087,
+     "lang": "python"
+    }
+   ],
+   "lines": 394,
+   "risk": 14.59,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U014",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2088,
+     "end": 2231,
+     "lang": "python"
+    }
+   ],
+   "lines": 144,
+   "risk": 15.12,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U015",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2232,
+     "end": 2631,
+     "lang": "python"
+    }
+   ],
+   "lines": 400,
+   "risk": 14.88,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U016",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 2632,
+     "end": 3030,
+     "lang": "python"
+    }
+   ],
+   "lines": 399,
+   "risk": 15.39,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U017",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3031,
+     "end": 3040,
+     "lang": "python"
+    }
+   ],
+   "lines": 10,
+   "risk": 14.28,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U018",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3041,
+     "end": 3433,
+     "lang": "python"
+    }
+   ],
+   "lines": 393,
+   "risk": 15.1,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U019",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3434,
+     "end": 3829,
+     "lang": "python"
+    }
+   ],
+   "lines": 396,
+   "risk": 15.7,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U020",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/core.py",
+     "start": 3830,
+     "end": 4018,
+     "lang": "python"
+    }
+   ],
+   "lines": 189,
+   "risk": 15.76,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U021",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/decorators.py",
+     "start": 1,
+     "end": 399,
+     "lang": "python"
+    }
+   ],
+   "lines": 399,
+   "risk": 4.47,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U022",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/decorators.py",
+     "start": 400,
+     "end": 621,
+     "lang": "python"
+    }
+   ],
+   "lines": 222,
+   "risk": 5.37,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U023",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/exceptions.py",
+     "start": 1,
+     "end": 378,
+     "lang": "python"
+    }
+   ],
+   "lines": 378,
+   "risk": 4.58,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U024",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/formatting.py",
+     "start": 1,
+     "end": 329,
+     "lang": "python"
+    },
+    {
+     "file": "src/click/globals.py",
+     "start": 1,
+     "end": 67,
+     "lang": "python"
+    }
+   ],
+   "lines": 396,
+   "risk": 5.74,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U025",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/parser.py",
+     "start": 1,
+     "end": 223,
+     "lang": "python"
+    }
+   ],
+   "lines": 223,
+   "risk": 5.61,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U026",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/parser.py",
+     "start": 224,
+     "end": 533,
+     "lang": "python"
+    }
+   ],
+   "lines": 310,
+   "risk": 7.1,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U027",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 1,
+     "end": 387,
+     "lang": "python"
+    }
+   ],
+   "lines": 387,
+   "risk": 8.21,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U028",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 388,
+     "end": 751,
+     "lang": "python"
+    }
+   ],
+   "lines": 364,
+   "risk": 8.88,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U029",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/shell_completion.py",
+     "start": 752,
+     "end": 796,
+     "lang": "python"
+    }
+   ],
+   "lines": 45,
+   "risk": 10.67,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U030",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 1,
+     "end": 366,
+     "lang": "python"
+    }
+   ],
+   "lines": 366,
+   "risk": 9.27,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U031",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 367,
+     "end": 640,
+     "lang": "python"
+    }
+   ],
+   "lines": 274,
+   "risk": 8.94,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U032",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/termui.py",
+     "start": 641,
+     "end": 1024,
+     "lang": "python"
+    }
+   ],
+   "lines": 384,
+   "risk": 9.47,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U033",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 1,
+     "end": 340,
+     "lang": "python"
+    }
+   ],
+   "lines": 340,
+   "risk": 7.92,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U034",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 341,
+     "end": 740,
+     "lang": "python"
+    }
+   ],
+   "lines": 400,
+   "risk": 7.81,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U035",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/testing.py",
+     "start": 741,
+     "end": 840,
+     "lang": "python"
+    }
+   ],
+   "lines": 100,
+   "risk": 9.21,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U036",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 1,
+     "end": 323,
+     "lang": "python"
+    }
+   ],
+   "lines": 323,
+   "risk": 8.73,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U037",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 324,
+     "end": 714,
+     "lang": "python"
+    }
+   ],
+   "lines": 391,
+   "risk": 10.74,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": false
+  },
+  {
+   "id": "U038",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 715,
+     "end": 1029,
+     "lang": "python"
+    }
+   ],
+   "lines": 315,
+   "risk": 8.74,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U039",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/types.py",
+     "start": 1030,
+     "end": 1408,
+     "lang": "python"
+    }
+   ],
+   "lines": 379,
+   "risk": 8.59,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U040",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/utils.py",
+     "start": 1,
+     "end": 376,
+     "lang": "python"
+    }
+   ],
+   "lines": 376,
+   "risk": 8.02,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  },
+  {
+   "id": "U041",
+   "folder": "src/click",
+   "ranges": [
+    {
+     "file": "src/click/utils.py",
+     "start": 377,
+     "end": 672,
+     "lang": "python"
+    }
+   ],
+   "lines": 296,
+   "risk": 7.62,
+   "context": {
+    "uses": [],
+    "used_by": []
+   },
+   "deferred": true
+  }
+ ],
+ "contracts": [],
+ "skipped": [
+  {
+   "file": ".devcontainer/devcontainer.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".devcontainer/on-create-command.sh",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".editorconfig",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/bug-report.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/config.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/ISSUE_TEMPLATE/feature-request.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/pull_request_template.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/lock.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/nightly.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/pre-commit.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/publish.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/tests.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/zizmor.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".pre-commit-config.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".readthedocs.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CHANGES.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "LICENSE.txt",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "README.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-icon.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-logo.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/_static/click-name.svg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/advanced.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/api.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/arguments.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/changes.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/click-concepts.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/command-line-reference.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/commands-and-groups.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/commands.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/complex.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/conf.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/contrib.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/contributing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/design-opinions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/documentation.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/entry-points.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/exceptions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/extending-click.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/faqs.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/handling-files.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/index.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/license.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/option-decorators.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/options.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/parameter-types.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/parameters.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/prompts.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/quickstart.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/setuptools.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/shell-completion.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/standalone-apps-briefcase.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/standalone-apps-nuitka.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/support-multiple-versions.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/testing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/unicode-support.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/upgrade-guides.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/utils.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/virtualenv.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/why.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/wincmd.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/aliases.ini",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/aliases.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/aliases/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/colors.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/colors/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/completion.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/completion/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/cli.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/cmd_init.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/complex/commands/cmd_status.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/complex/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/.gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/example01.jpg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/example02.jpg",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/imagepipe.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/imagepipe/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/inout.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/inout/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/naval.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/naval/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/repo/repo.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/termui/termui.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/README",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "examples/validation/validation.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "pyproject.toml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "src/click/py.typed",
+   "reason": "empty"
+  },
+  {
+   "file": "tests/conftest.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_abort_interrupt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_arguments.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_basic.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_chain.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_command_decorators.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_commands.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_compat.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_context.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_custom_classes.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_defaults.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_deprecations.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_exceptions/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_exceptions/test_FileError.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_formatting.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_imports.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_info_dict.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_normalization.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_parser.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_shell_completion.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_stream_lifecycle.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_termui.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_testing.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_Choice.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_File.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_FloatRange.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_FuncParamType.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_IntRange.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_ParamType.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_Path.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_types/test_convert_type.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/__init__.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_KeepOpenFile.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_LazyFile.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test__detect_program_name.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test__expand_args.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_confirm.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_echo.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_echo_via_pager.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_format_filename.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_make_default_short_help.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_open_file.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_prompt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_sentinel.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/test_utils/test_style.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_aliased_group.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_confirmation_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_edit.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_group_kw_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_help_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_options.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_password_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_path.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_progressbar.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_prompt.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_simple_example.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tests/typing/typing_version_option.py",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "uv.lock",
+   "reason": "not in config include list"
+  }
+ ]
+}
