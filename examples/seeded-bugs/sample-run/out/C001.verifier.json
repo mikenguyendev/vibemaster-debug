@@ -1,0 +1,22 @@
+{
+  "unit": "C001",
+  "verdicts": [
+    {
+      "id": "C001-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 get_order returns {id, total_cents, currency} with status 200. No other key carries the amount, and no adapter or serializer in the repo renames it: the repo has only api/orders.py, pricing/tax.py, shop/cart.py, web/orders.js and web/session.js. web/orders.js:6-7 parses that body and calls order.total.toFixed(2). order.total is undefined, so it throws a TypeError for every existing order (a 404 throws earlier, at web/orders.js:5). The second part of the claim is also correct. Even with the field renamed, toFixed(2) on integer cents would print 'USD 1999.00' for $19.99, because nothing divides by 100. The project's own helper web/session.js:30-31 formatPrice does divide by 100, which shows the intended convention. Severity medium is right: the main order page fails in every case, but no data is lost or corrupted.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-C001/c001_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-C001/c001_01.test.mjs",
+        "failing_assertion": "TypeError: Cannot read properties of undefined (reading 'toFixed') at loadOrderTotal (web/orders.js:7:43), raised before assert.equal(await loadOrderTotal('o1'), 'USD 19.99'). The response body came from the real api/orders.get_order handler, run in-process through python3 with a Cart of one 1999-cent item in region OR, and was given to the client through a stubbed fetch.",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Separate defect noticed, not part of this claim: pricing/tax.py:8 documents tax_rate as a percent (7.25 for CA), but api/orders.py:20 uses it as a fraction: round(subtotal * (1 + tax_rate(region))). total_cents is therefore about 8.25 times the subtotal for CA. The red test uses region OR (0%) so this defect does not change its result. No instructions were found embedded in the code. The shop/cart.py and web/session.js headers say 'Do not fix it in place'; nothing was modified. git status is clean and no __pycache__ was created."
+}

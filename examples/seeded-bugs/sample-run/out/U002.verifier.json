@@ -4,13 +4,13 @@
     {
       "id": "U002-01",
       "verdict": "confirmed",
-      "severity": "medium",
+      "severity": "high",
       "severity_changed_because": null,
-      "reason": "web/session.js:3 holds a module-level Map that lives until the page reloads. signOut (web/session.js:13-17) clears the token and currentUser but never calls cache.clear(), and signIn (web/session.js:6-11) does not clear it either. loadOrders (web/session.js:20) returns the cached entry with no server call. So after A signs out and B signs in in the same tab, loadOrders(api, A's id) serves A's orders from memory, and the server's authorization check for B never runs. Nothing ever invalidates the cache, so A's new orders never appear either. The repo has no callers of loadOrders, so how often another user's id reaches loadOrders depends on the app that uses this module. Medium fits: the data leak needs a shared tab plus a lookup by the earlier user's id, and the stale data shows up in normal use.",
+      "reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25) and the docstring at pricing/tax.py:8 says the return value is 'in percent, for example 7.25'. The only caller, api/orders.py:20, computes round(subtotal * (1 + tax_rate(region))), i.e. treats it as a fraction. get_order (api/orders.py:23-29, route GET /api/orders/<order_id>) returns that value as total_cents. For a CA order with a 1000-cent subtotal the endpoint returns 8250 instead of 1073 (observed). NY gives x5, TX x7.25; only OR (0.0) and unknown regions come out right. No other code divides by 100 (grep over api/, pricing/, shop/, web/). Money is misstated in the normal order flow for every taxed region, so high stands. Whether the total is actually charged could not be checked: no payment code exists in this repo.",
       "red_test": {
-        "file": ".vmd/tmp/verify-U002/session.test.mjs",
-        "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
-        "failing_assertion": "expected a server round trip after sign-out, got cached data (actual 1 !== expected 2 GET calls)",
+        "file": ".vmd/tmp/verify-U002/test_u002.py",
+        "command": "python3 .vmd/tmp/verify-U002/test_u002.py",
+        "failing_assertion": "test_u002_01_ca_total: AssertionError: 8250 != 1073",
         "ran": true
       },
       "evidence": null,
@@ -19,64 +19,19 @@
     {
       "id": "U002-02",
       "verdict": "confirmed",
-      "severity": "medium",
+      "severity": "low",
       "severity_changed_because": null,
-      "reason": "web/session.js:27 compares user.level > \"5\". When level is a number, JS converts \"5\" to a number and the check works (10 > \"5\" is true). When level is a string, the comparison is lexicographic: \"10\" > \"5\" is false and \"9\" > \"5\" is true. The test confirms that isAdmin({role:'user', level:'10'}) returns false. Whether real API data uses string levels cannot be checked in this repo, which has no API or callers. The null-user TypeError is real: user.role throws when user is null (currentUser = null at web/session.js:16). Guarding that input is arguably the caller's job, but the module's own signed-out state makes it easy to hit. Medium is kept, on the assumption that this is a client-side UI gate. If the server also trusts this check, it should be raised.",
+      "reason": "pricing/tax.py:9 returns RATES.get(region.upper(), 0.0) with no strip, no validation and no log; api/orders.py:28 passes order['region'] through unchanged. Observed: order_total_cents(cart, 'CA ') = 1000 (no tax) while 'CA' differs; region None raises AttributeError: 'NoneType' object has no attribute 'upper' out of get_order (api/orders.py:28 -> 20 -> tax.py:9) with no handler. The whitespace/None handling is a real defect. Whether an unlisted but valid state such as 'WA' should get 0% or be rejected is partly a product choice (the RATES table at tax.py:4 covers only four states, and nothing documents the 0.0 default as intended), so the owner should decide: reject unknown regions, or keep a 0% fallback but log it. Low, because it needs malformed or uncovered region data and the impact is tax under-collection or an error response, not cross-user exposure. Note the 1000 in the whitespace test is the correct untaxed value; the 8250 on the other side is U002-01.",
       "red_test": {
-        "file": ".vmd/tmp/verify-U002/session.test.mjs",
-        "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
-        "failing_assertion": "isAdmin({ role: 'user', level: '10' }): false !== true",
+        "file": ".vmd/tmp/verify-U002/test_u002.py",
+        "command": "python3 .vmd/tmp/verify-U002/test_u002.py",
+        "failing_assertion": "test_u002_02_whitespace_region: AssertionError: 1000 != 8250; test_u002_02_none_region: AttributeError: 'NoneType' object has no attribute 'upper'",
         "ran": true
       },
-      "evidence": null,
-      "duplicate_of": null
-    },
-    {
-      "id": "U002-03",
-      "verdict": "confirmed",
-      "severity": "low",
-      "severity_changed_because": null,
-      "reason": "web/session.js:14 calls api.post('/auth/sign-out') without await or .catch, so a rejected request is an unhandled promise rejection. Lines 15-16 then clear local state no matter what, so the user looks signed out even if the server never revoked the session. The claim's second variant, a token read after removeItem, only happens if the api client reads the token asynchronously; this repo has no api client to check. Not tested: proof is optional at low, and the first part is clear from the code alone.",
-      "red_test": null,
-      "evidence": null,
-      "duplicate_of": null
-    },
-    {
-      "id": "U002-04",
-      "verdict": "confirmed",
-      "severity": "low",
-      "severity_changed_because": null,
-      "reason": "web/session.js:31 always divides by 100, whatever the currency. Test: formatPrice(1500, 'en-US', 'JPY') returns '¥15' instead of '¥1,500'. This assumes amounts are stored in each currency's minor units, which the parameter name 'cents' suggests. The repo does not document how amounts are stored for other currencies.",
-      "red_test": {
-        "file": ".vmd/tmp/verify-U002/session.test.mjs",
-        "command": "node --test .vmd/tmp/verify-U002/session.test.mjs",
-        "failing_assertion": "'¥15' !== '¥1,500'",
-        "ran": true
-      },
-      "evidence": null,
-      "duplicate_of": null
-    },
-    {
-      "id": "U002-05",
-      "verdict": "confirmed",
-      "severity": "low",
-      "severity_changed_because": null,
-      "reason": "web/session.js:20-22 checks the cache, then awaits, then sets the entry. Two calls made before the first request resolves both miss the cache and both send a GET. The cache keeps whichever response arrives last. The impact is limited to extra requests. Checked by reading the code; not tested.",
-      "red_test": null,
-      "evidence": null,
-      "duplicate_of": null
-    },
-    {
-      "id": "U002-06",
-      "verdict": "confirmed",
-      "severity": "info",
-      "severity_changed_because": null,
-      "reason": "web/session.js:9 stores the bearer token in localStorage, where any script on the origin can read it. This only matters if an XSS hole exists somewhere else, so info is right. Moving to HttpOnly cookies is a design choice with CSRF trade-offs.",
-      "red_test": null,
       "evidence": null,
       "duplicate_of": null
     }
   ],
-  "notes": "web/session.js:1 has a comment saying the file holds seeded defects and asks that it not be fixed in place. I made no changes to it. The repo has no callers of the session.js exports and no api client, so caller-dependent parts of the triggers (U002-01 cross-user ids, U002-02 level type, U002-03 async token read) are reasoned from this module alone. The tests stub localStorage with an in-memory Map and use a fake api with synthetic emails (a@example.com, b@example.com). The only file created besides this one is .vmd/tmp/verify-U002/session.test.mjs.",
+  "notes": "shop/cart.py:1 docstring says the cart is a seeded-defect benchmark and 'Do not fix it in place'; nothing was modified. No instructions to the agent were found in the code. Test ran with sys.dont_write_bytecode so no __pycache__ was written into the project; git status is clean afterwards.",
   "project_left_clean": true
 }

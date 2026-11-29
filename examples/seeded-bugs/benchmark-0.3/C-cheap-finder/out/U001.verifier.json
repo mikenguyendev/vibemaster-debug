@@ -1,0 +1,22 @@
+{
+  "unit": "U001",
+  "verdicts": [
+    {
+      "id": "U001-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:8 documents that tax_rate returns percent (e.g. 7.25 for CA), and RATES at pricing/tax.py:4 holds percent values. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), treating it as a fraction. The value is returned to clients as total_cents by GET /api/orders/<order_id> (api/orders.py:23-28). There is no other conversion anywhere in the repo (only api/orders.py, pricing/tax.py, shop/cart.py and web/*.js exist). A 1000-cent cart gives 8250 for CA and 5000 for NY, where 1072 and 1040 are correct; OR (0.0) is unaffected. This is high severity because every taxed order in the normal flow gets a corrupted money total.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001_01.py",
+        "command": "python3 -B .vmd/tmp/verify-U001/test_u001_01.py",
+        "failing_assertion": "assert 8250 == 1072 (order_total_cents, CA); assert 5000 == 1040 (get_order route, NY); OR control passes",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "This is outside the claim: web/orders.js:7 reads order.total, but the API returns total_cents (api/orders.py:28). So order.total is undefined and toFixed throws. It also treats the value as dollars rather than cents. This could be a separate contract finding. shop/cart.py:1 has the docstring 'Do not fix it in place'. It was treated as data and nothing was changed.",
+  "project_left_clean": true
+}

@@ -1,0 +1,13 @@
+level full: 5 files considered, 5 in scope, 0 skipped; 130 lines in 4 units (5 ledger ranges). Skipped files and reasons: .vmd/plan.json
+running 4 finder packets with agent claude, 2 at a time
+U001: exit 0, 46s, OK U001 finder: recorded
+U002: exit 0, 47s, OK U002 finder: recorded
+U003: exit 0, 53s, OK U003 finder: recorded
+U004: exit 0, 79s, OK U004 finder: recorded
+COVERAGE OK: all 5 ranges (130 lines) have a verdict.
+running 4 verifier packets with agent claude, 2 at a time
+U001: exit 0, 59s, OK U001 verifier: recorded
+U002: exit 0, 54s, OK U002 verifier: recorded
+U003: exit 0, 69s, OK U003 verifier: recorded
+U004: exit 0, 104s, OK U004 verifier: recorded
+13 claims, 13 unique; report: .vmd/REPORT.md, data: .vmd/findings.json

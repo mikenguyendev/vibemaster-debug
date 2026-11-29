@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+Where cost is controlled, cross-file context that does not bloat packets, and measured before/after figures.
+
+- **Hard spending cap:** `vmd run --max-cost USD` and `--max-tokens N` start no new packet once the whole sweep (all roles, earlier runs included) has spent that much. Stopped packets leave their lines without a verdict, so coverage stays incomplete; `vmd run` exits with code 3 and lists them.
+- **Real spend:** every agent run is recorded in `.vmd/spend.jsonl` with the tokens and cost the agent reported (the Claude examples now pass `--output-format json`; JSON usage objects from other agents are read too), or an estimate marked as one. New command `vmd spend`: totals per role and agent, per 1,000 planned lines. `REPORT.md` carries the total.
+- **Cross-file context is quoted, not pointed at:** each entry now carries the line itself and the comment or docstring line next to it, where units and conventions are written, so the finder rarely needs to open another file. Generic verbs (`get`, `set`, `load`, ...) and comment lines no longer produce false matches.
+- **Seeded example:** 10 defects, two across a boundary (S9 web page vs. API response, S10 percent vs. fraction between two modules); `answers.json` accepts other locations of the same defect (`also`).
+- **Measured benchmark** in `examples/seeded-bugs/benchmark-0.3/`: driver 0.1 vs. 0.3 vs. 0.3 with a cheap finder, cost as reported by the agent. Same recall (10/10); the cheap finder cut the finder's cost by 95 % and the sweep's by 27 % against 0.1. The page also says what this example cannot show.
+- **Large codebases:** `docs/LARGE-PROJECTS.md`, a field report of machine load during a 12-lane fix phase on an 18-core laptop, and how to size lanes and test runners. The skill and the fixer brief now cap lanes and test workers.
+- Verifier brief: make races, clocks and services testable first (barriers, fixed clocks, stubs) before falling back to evidence without a test.
+- README shows what is new, badges, the new commands and the measured figures.
+
 ## 0.2.0
 
 Cost, cross-file blind spots, hard-to-test bugs, and evidence.

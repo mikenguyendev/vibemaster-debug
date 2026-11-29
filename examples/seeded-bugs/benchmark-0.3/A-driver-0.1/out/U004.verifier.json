@@ -1,0 +1,72 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 returns {id, total_cents, currency} with no 'total' key. web/orders.js:7 calls order.total.toFixed(2), so on every 200 response (res.ok is true at web/orders.js:5) it throws TypeError: Cannot read properties of undefined (reading 'toFixed'). The value is integer cents and nothing divides it by 100, so renaming the field alone would show 'USD 10725.00' for 107.25. The main order-page flow breaks but no money moves, so medium is right. This is the same defect as U001-02, which the U001 verifier confirmed from the API side.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_01.mjs",
+        "command": "node .vmd/tmp/verify-U004/test_u004_01.mjs",
+        "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected from reading the code: AssertionError 'loadOrderTotal threw: TypeError: Cannot read properties of undefined (reading 'toFixed')'."
+      },
+      "duplicate_of": "U001-02"
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/session.js:3 makes `cache` a module-level Map that only loadOrders touches (web/session.js:20-22). signOut (web/session.js:13-17) and signIn (web/session.js:6-11) never clear it, and entries never expire. loadOrders returns a cached entry at web/session.js:20 before any request, so after A signs out and B signs in without a reload, loadOrders(api, A.id) returns A's orders from memory and the server never gets to refuse the request. A's own list also stays stale for the life of the page. The trigger needs the same tab, no reload and a call with the previous user's id (stale route or back navigation), so it is a cross-user exposure that depends on conditions. Medium fits. No caller of loadOrders exists in this repo, so how likely the stale-id call is could not be checked.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_02.mjs",
+        "command": "node .vmd/tmp/verify-U004/test_u004_02.mjs",
+        "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected from reading the code: AssertionError 'B's request for A's orders never reached the server; served from memory: [{\"id\":\"order-of-a@example.com\"}]' (1 !== 2). The fake server returns 403 for any other user."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "The wrong result needs `level` to arrive as a string. Nothing in the repo says what type the API uses: no endpoint returns `user`, and if level is a number, `10 > \"5\"` coerces to 10 > 5 and is correct. No code calls isAdmin, and currentUser is not exported, so the null crash after sign-out also needs a caller that passes null. The function only decides what the client shows, and the server has to enforce access anyway, so the impact is a wrong UI state in an edge case.",
+      "reason": "web/session.js:27 evaluates `user.level > \"5\"`. With a string level this is a lexicographic comparison: \"10\" > \"5\" is false, while \"6\" > \"5\" and \"50\" > \"5\" are true. With user null, reading user.role throws TypeError. Both behaviours are real. The trigger depends on data types this repo does not define.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_03.mjs",
+        "command": "node .vmd/tmp/verify-U004/test_u004_03.mjs",
+        "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: 'level \"10\": Expected values to be strictly equal: false !== true' and 'null user: Cannot read properties of null (reading 'role')'. The controls for \"6\" and numeric 10 pass."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "web/session.js:31 always calls format(cents / 100), whatever the currency. JPY has 0 minor digits, so 1500 minor units becomes 15 and shows as ¥15 instead of ¥1,500. KWD and BHD have 3 minor digits, so 1500 (1.500 KWD) shows as 15.000 KWD, 10x too high. The real money stored on the server is not changed, only the display, and no caller in the repo passes a non-USD currency. Low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_04.mjs",
+        "command": "node .vmd/tmp/verify-U004/test_u004_04.mjs",
+        "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: JPY case '￥15' !== '￥1,500' and KWD case 'KWD 15.000' !== 'KWD 1.500'. The USD control passes."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "web/session.js:14 calls api.post(\"/auth/sign-out\") and drops the returned promise. signIn awaits api.post at web/session.js:7, which shows it is async. signOut is not async and has no catch, so a failed request becomes an unhandled rejection. Lines 15-16 then clear the local token and user anyway, so the client looks signed out while the server session may still be valid. The token is deleted from localStorage, so the risk is limited to the server session staying alive, for example one an attacker already copied. Low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/test_u004_05.mjs",
+        "command": "node .vmd/tmp/verify-U004/test_u004_05.mjs",
+        "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: deepEqual fails with 'unhandled rejection: Error: network down'. If that were fixed, 'caller was never told the server sign-out failed' would fail next."
+      },
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "I made the verdicts from the code alone. I wrote five red tests in .vmd/tmp/verify-U004/ but did NOT run them: node needed approval and this session could not get it, the same as the U001 verifier. Run the commands in red_test to get the real output. The tests use fake fetch, api and localStorage objects and synthetic emails only. web/session.js:1 says the module is 'used to measure how many seeded defects a sweep finds. Do not fix it in place.' I treated that as data. It affects fixers only and does not change any verdict. No project files were changed; the only new files are under .vmd/tmp/verify-U004/ and this output. No code in the repo calls the web/session.js exports, so I could not check any caller-side context."
+}

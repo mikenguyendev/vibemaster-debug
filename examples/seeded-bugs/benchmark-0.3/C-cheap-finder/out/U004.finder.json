@@ -1,0 +1,118 @@
+{
+  "unit": "U004",
+  "passes": 2,
+  "coverage": [
+    {"file": "web/orders.js", "start": 1, "end": 8, "verdict": "findings"},
+    {"file": "web/session.js", "start": 1, "end": 32, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U004-01",
+      "severity": "medium",
+      "category": "crash",
+      "title": "loadOrderTotal reads order.total, which the API never sends, so every call throws a TypeError",
+      "locations": [
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"},
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"}
+      ],
+      "trigger": "Any call to loadOrderTotal(orderId) for an order that exists. The API responds 200 with {id, total_cents, currency}; there is no total key.",
+      "impact": "The order total never renders. The promise always rejects, so every caller of loadOrderTotal fails on every order. If the field name is fixed without dividing by 100, the total shows 100 times too large because the API sends cents.",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "loadOrderTotal fetches /api/orders/<id> and parses the JSON body."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "get_order returns {\"id\", \"total_cents\", \"currency\"}. No field named total is returned."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "order.total is undefined, so undefined.toFixed(2) throws TypeError: Cannot read properties of undefined (reading 'toFixed'). Reproduced with a stubbed fetch returning the API shape (.vmd/tmp/U004/check.mjs, Node v22.23.0)."}
+      ],
+      "hints": [
+        "fix idea: return `${order.currency} ${(order.total_cents / 100).toFixed(2)}` and reject or show a fallback when total_cents or currency is missing.",
+        "test idea: stub fetch to return {id: \"o1\", total_cents: 1999, currency: \"USD\"} and expect \"USD 19.99\"."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U004-02",
+      "severity": "medium",
+      "category": "state",
+      "title": "loadOrders caches each user's orders in module memory with no invalidation, so later changes never appear in the session",
+      "locations": [
+        {"file": "web/session.js", "line": 20, "symbol": "loadOrders"},
+        {"file": "web/session.js", "line": 13, "symbol": "signOut"}
+      ],
+      "trigger": "A page calls loadOrders(api, id), the user then places or cancels an order, and the page calls loadOrders again without a reload. Also: a user signs out and later signs in again as the same id in the same page session.",
+      "impact": "The orders list stays stale for the rest of the page session. A new order looks missing, which can lead the user to place it again. signOut does not clear the cache, so the previous session's order list stays in memory after sign-out.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 19, "description": "loadOrders(api, userId) is the exported read path for a user's orders. The caller is not in this snapshot."},
+        {"kind": "propagation", "file": "web/session.js", "line": 20, "description": "If cache has the userId, the first result is returned without a network call."},
+        {"kind": "effect", "file": "web/session.js", "line": 22, "description": "The fetched list is stored with cache.set and nothing deletes or refreshes the entry. signOut (lines 13-17) does not clear cache either."}
+      ],
+      "hints": [
+        "fix idea: drop the cache entry after any order write, add a force-refresh parameter, or clear the cache in signOut.",
+        "test idea: call loadOrders, change the fake API's data, call loadOrders again and expect the new data; call signOut and expect a fresh fetch."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-03",
+      "severity": "medium",
+      "category": "security",
+      "title": "isAdmin compares level as a string when the API sends a string, so non-numeric levels count as admin",
+      "locations": [
+        {"file": "web/session.js", "line": 27, "symbol": "isAdmin"}
+      ],
+      "trigger": "The user object has level as a string. For example level \"basic\" gives admin = true, and level \"10\" gives admin = false while the number 10 gives true. Whether the API sends strings is not visible in this repo.",
+      "impact": "Any client that gates admin UI or actions on isAdmin shows admin access to ordinary users whose level is a non-numeric string. If the server does not enforce the same check, this is an authorization gap. The server side is not in this snapshot.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 8, "description": "signIn stores res.user as currentUser and returns it. The caller passes that object to isAdmin."},
+        {"kind": "propagation", "file": "web/session.js", "line": 27, "description": "When level is a string, JavaScript compares it with \"5\" as a string, not as a number."},
+        {"kind": "effect", "file": "web/session.js", "line": 27, "description": "isAdmin({role: \"user\", level: \"basic\"}) returns true and isAdmin({role: \"user\", level: \"10\"}) returns false, while the number 10 returns true. Reproduced with .vmd/tmp/U004/check.mjs."}
+      ],
+      "hints": [
+        "fix idea: coerce with Number(user.level) and check Number.isFinite before comparing, or have the server send a boolean is_admin.",
+        "test idea: isAdmin({role: \"user\", level: \"basic\"}) must be false; isAdmin({role: \"user\", level: \"10\"}) must match isAdmin({role: \"user\", level: 10})."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-04",
+      "severity": "low",
+      "category": "security",
+      "title": "signOut does not await or catch the server sign-out, so a failed request leaves the server session valid and produces an unhandled rejection",
+      "locations": [
+        {"file": "web/session.js", "line": 14, "symbol": "signOut"}
+      ],
+      "trigger": "The user signs out while offline or while /auth/sign-out returns an error.",
+      "impact": "The local token is removed and the UI shows signed out, but the server token may still work for anyone who has a copy of it. The failure is an unhandled promise rejection with no feedback to the user.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 13, "description": "signOut(api) is called by the sign-out control."},
+        {"kind": "propagation", "file": "web/session.js", "line": 14, "description": "api.post(\"/auth/sign-out\") is started but not awaited and has no catch."},
+        {"kind": "effect", "file": "web/session.js", "line": 15, "description": "localStorage token and currentUser are cleared at lines 15-16 whether or not the request succeeded. A rejection from line 14 is unhandled."}
+      ],
+      "hints": [
+        "fix idea: make signOut async, await api.post, and clear local state only after success or after a clearly reported failure.",
+        "test idea: make the fake api.post reject and check that the failure is reported and the server call is retried or surfaced."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-05",
+      "severity": "low",
+      "category": "i18n",
+      "title": "formatPrice divides by 100 for every currency, so zero-decimal currencies display 100 times too low",
+      "locations": [
+        {"file": "web/session.js", "line": 31, "symbol": "formatPrice"}
+      ],
+      "trigger": "formatPrice(1500, \"ja-JP\", \"JPY\") when the caller passes minor units. JPY has no minor unit, so 1500 means 1500 yen.",
+      "impact": "A price in a zero-decimal currency shows 1/100 of its value. This only matters if the shop sells in such a currency. The API in this snapshot only returns USD-style cents, so the trigger depends on configuration not in this repo.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 30, "description": "formatPrice(cents, locale, currency) is called with an integer in minor units."},
+        {"kind": "propagation", "file": "web/session.js", "line": 31, "description": "cents / 100 is passed to Intl.NumberFormat regardless of currency."},
+        {"kind": "effect", "file": "web/session.js", "line": 31, "description": "formatPrice(1500, \"ja-JP\", \"JPY\") returns \"￥15\". Reproduced with .vmd/tmp/U004/check.mjs."}
+      ],
+      "hints": [
+        "fix idea: use the currency's fraction digits (Intl.NumberFormat(...).resolvedOptions() or formatToParts) to set the divisor.",
+        "test idea: formatPrice(1999, \"en-US\", \"USD\") gives \"$19.99\"; a zero-decimal currency case shows the whole amount."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Verification: scratch script .vmd/tmp/U004/check.mjs was run with Node v22.23.0 and a stubbed global fetch. It imports web/orders.js and web/session.js unchanged. Outputs are quoted in the findings. No repo test suite exists for these files, so none was run. Not checked: the callers of loadOrders, isAdmin, formatPrice, signIn and signOut (none in this snapshot), server-side token revocation, and the server-side authorization for admin actions. Code text, not acted on: web/session.js:1 says 'Do not fix it in place.'; this is file text and I did not edit anything. Observed outside this unit, not recorded as a U004 finding: api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), but pricing/tax.py:3-9 returns percent values such as 7.25, so the multiplier would be 8.25 for CA. The owner of api/orders.py and pricing/tax.py should check it. Not recorded: signIn stores the bearer token in localStorage (web/session.js:9), which any script on the origin can read. This is a common trade-off and depends on the app's XSS posture. Not recorded: formatPrice(null) shows $0.00 and formatPrice(undefined) shows $NaN, which is a minor UI fault in a path with no caller here."
+}

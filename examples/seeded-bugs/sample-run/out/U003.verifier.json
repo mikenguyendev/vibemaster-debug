@@ -1,0 +1,82 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:33-34 subtracts the discount from each item's price_cents on every call; coupon_applied is set at :35 but never read anywhere (grep over api/shop/web/pricing). The docstring at :32 says calling twice must not discount twice. Because price_cents is changed in place, subtotal_cents() (:29) and therefore order_total_cents() (api/orders.py:19-20, served by GET /api/orders/<id> at :23-29) report the compounded price. No caller of apply_coupon exists in the repo, so the retry scenario depends on future callers, but the method contract itself is broken and the result is lost money, so high stands.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003.py",
+        "failing_assertion": "test_01_coupon_twice: AssertionError: 810 != 900 (second apply_coupon); test_01b_subtotal_after_two_calls: AssertionError: 810 != 900 (subtotal_cents)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:39 documents a 1-based page number, but :40 computes start = number * size, so page(1) starts at index size. Page 1 of a 3-item cart is empty and the first `size` items can never be reached with a valid page number. No caller in the repo (web/ was grepped for .page(), with no match).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003.py",
+        "failing_assertion": "test_02_page_one: AssertionError: Lists differ: [] != ['a', 'b', 'c']",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:45 says a coupon is valid up to and including its expiry day; :47 uses now.date() < expires_on, which returns False on the expiry day itself.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003.py",
+        "failing_assertion": "test_03_expiry_day: coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12,0,tzinfo=utc)) -> AssertionError: False is not true",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-04",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:46 uses naive datetime.now() (the server's local time), and an aware `now` is used through .date() at :47 without converting to UTC, although :45 states the shop's time zone is UTC. `timezone` is imported at :5 and never used. Correction to the finder's trigger: the example given (Los Angeles, 2026-11-29 18:00 local = 11-30 02:00 UTC, coupon expiring 11-29) currently returns False, which happens to be the right answer, because the U003-03 off-by-one (<) cancels the one-day lag of zones west of UTC. The defect does show in zones east of UTC: a Tokyo server at 2026-11-30 05:00 local (= 11-29 20:00 UTC) rejects a coupon expiring 11-29 that is valid in UTC, and keeps rejecting it even after U003-03 is fixed. Once U003-03 is fixed, west-of-UTC servers would also accept coupons for hours after the UTC expiry. So this is a separate defect from U003-03, not a duplicate.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003.py",
+        "failing_assertion": "test_04a_now_none_uses_local_clock (datetime patched: local 2026-11-30 05:00, UTC 2026-11-29 20:00): AssertionError: False is not true; test_04b_aware_now_not_converted (now=2026-11-30 05:00+09:00): AssertionError: False is not true",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:52 returns paid_cents * returned // bought with no clamp or validation. The docstring at :51 says 'never more than was paid', but returned > bought gives more than was paid, bought == 0 raises ZeroDivisionError, and a negative `returned` gives a negative refund. refund_cents has no caller in the repo, so whether upstream validation exists cannot be checked. The function's own guarantee is violated and the result is lost money, so medium is kept.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003.py",
+        "failing_assertion": "test_05a_over_refund: AssertionError: 1500 not less than or equal to 1000; test_05b_zero_bought: ZeroDivisionError: integer division or modulo by zero (shop/cart.py:52)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "shop/cart.py:1 says it is a seeded-defect benchmark file and asks not to fix it in place. I did not modify it. No instructions in the code were acted on. All tests are in .vmd/tmp/verify-U003/test_u003.py; they import the project read-only and patch shop.cart.datetime only inside the test process.",
+  "project_left_clean": true
+}

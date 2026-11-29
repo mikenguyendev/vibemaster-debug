@@ -1,0 +1,18 @@
+level full: 5 files considered, 5 in scope, 0 skipped; 130 lines in 4 units (5 ledger ranges). Skipped files and reasons: .vmd/plan.json
+1 contract units (API routes with their callers, and spec files): run them with --role contract.
+running 4 finder packets with agent claude, 2 at a time
+U001: exit 0, 50s, USD 0.268, OK U001 finder: recorded
+U002: exit 0, 50s, USD 0.254, OK U002 finder: recorded
+U003: exit 0, 55s, USD 0.323, OK U003 finder: recorded
+U004: exit 0, 75s, USD 0.389, OK U004 finder: recorded
+running 1 contract packets with agent claude, 2 at a time
+C001: exit 0, 36s, USD 0.255, OK C001 contract: recorded
+COVERAGE OK: all 5 planned ranges (130 lines) have a verdict.
+running 5 verifier packets with agent claude, 2 at a time
+U001: exit 0, 61s, USD 0.357, OK U001 verifier: recorded
+U002: exit 0, 45s, USD 0.311, OK U002 verifier: recorded
+U003: exit 0, 87s, USD 0.458, OK U003 verifier: recorded
+U004: exit 0, 80s, USD 0.448, OK U004 verifier: recorded
+C001: exit 0, 47s, USD 0.321, OK C001 verifier: recorded
+nothing to run
+15 claims, 13 unique; report: .vmd/REPORT.md, data: .vmd/findings.json

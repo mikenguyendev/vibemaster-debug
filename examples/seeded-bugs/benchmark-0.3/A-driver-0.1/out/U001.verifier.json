@@ -1,0 +1,33 @@
+{
+  "unit": "U001",
+  "verdicts": [
+    {
+      "id": "U001-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25) and the docstring at pricing/tax.py:8 says the value is 'in percent, for example 7.25 for California'. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), using the percentage as if it were a fraction. For a 10000-cent subtotal that gives 82500 (CA), 50000 (NY) and 72500 (TX) where 10725, 10400 and 10625 are correct. get_order (api/orders.py:28) returns this value as total_cents on the normal GET /api/orders/<id> route registered at api/orders.py:23, so every order in a region with tax gets an inflated total. OR (rate 0.0) and unknown regions are not affected. Nothing in the code divides by 100 anywhere else. Money is wrong in a normal flow, so high is the correct severity.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001_01.py",
+        "command": "python3 -B .vmd/tmp/verify-U001/test_u001_01.py",
+        "failing_assertion": "NOT RUN: this session could not get approval to run the command. Expected failures from reading the code: AssertionError: 82500 != 10725 (CA), 50000 != 10400 (NY), 72500 != 10625 (TX), and get_order body['total_cents'] 82500 != 10725."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 returns {id, total_cents, currency} and has no 'total' key. web/orders.js:7 reads order.total.toFixed(2). order.total is undefined, so the call throws 'TypeError: Cannot read properties of undefined (reading 'toFixed')' and the returned promise rejects for every existing order (the 200 path; res.ok is true at web/orders.js:5). Also correct: the client formats the value as a decimal amount with toFixed(2) and never divides by 100, so renaming the field alone would show 'USD 10725.00' for a 107.25 total (100x). The main order-page flow is broken but no money changes hands on this path, so medium is correct. Note: the page would show U001-01's inflated total once this is fixed, so the two fixes interact.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001_02.mjs",
+        "command": "node .vmd/tmp/verify-U001/test_u001_02.mjs",
+        "failing_assertion": "NOT RUN: this session could not get approval to run the command. Expected from reading the code: loadOrderTotal rejects with TypeError: Cannot read properties of undefined (reading 'toFixed') before assert.equal(text, 'USD 107.25') runs. The test uses a fake fetch that returns the exact body shape from api/orders.py:28."
+      },
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "I did not read the finder output, so my verdicts come from the code alone. Both red tests were written but NOT executed: every python3 and node invocation needed approval and could not run in this session. Run the two commands in red_test to get the actual failure output. pytest is not installed, so the Python test uses stdlib unittest. No project files were changed; the only new files are under .vmd/tmp/verify-U001/ and this output. shop/cart.py:1 says 'Do not fix it in place'. This only affects fixers and does not change these verdicts."
+}

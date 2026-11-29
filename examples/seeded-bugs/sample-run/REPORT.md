@@ -1,12 +1,12 @@
 # VibeMaster Debug report
 
-Coverage: 2 of 2 planned ranges have a verdict (complete).
+Coverage: 5 of 5 planned ranges have a verdict (complete). Spend recorded: 2815007 tokens, USD 3.38 over 10 agent runs. See `vmd spend`.
 
-Claims: 12 (0 duplicates merged).
+Claims: 15 (2 duplicates merged).
 
 | Verdict | high | medium | low | info |
 |---|---|---|---|---|
-| confirmed | 1 | 5 | 5 | 1 |
+| confirmed | 2 | 8 | 3 | 0 |
 | awaiting_second_opinion | 0 | 0 | 0 | 0 |
 | disputed | 0 | 0 | 0 | 0 |
 | needs_owner | 0 | 0 | 0 | 0 |
@@ -19,15 +19,16 @@ Every planned line was reviewed when coverage is complete. That is not a claim t
 
 | ID | Verdict | Severity | Evidence | Location | Title |
 |---|---|---|---|---|---|
-| U001-01 | confirmed | high | red_test | `shop/cart.py:34` | apply_coupon discounts again on every call, ignoring coupon_applied |
-| U001-02 | confirmed | medium | red_test | `shop/cart.py:40` | page() treats a 1-based page number as 0-based and skips the first page |
-| U001-03 | confirmed | medium | red_test | `shop/cart.py:47` | coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=) |
-| U001-05 | confirmed | medium | red_test | `shop/cart.py:52` | refund_cents can refund more than was paid when returned > bought |
-| U002-01 | confirmed | medium | red_test | `web/session.js:3` | signOut (and signIn) never clears the module-level orders cache, so one user's orders stay in memory and are served after sign-out / account switch |
-| U002-02 | confirmed | medium | red_test | `web/session.js:27` | isAdmin compares level against the string "5", so string levels compare lexicographically ("10" is not > "5", "6"-"9" are) |
-| U001-04 | confirmed | low | red_test | `shop/cart.py:46` | coupon_valid_today uses the server's local time, not the shop's UTC day |
-| U001-06 | confirmed | low | red_test | `shop/cart.py:52` | refund_cents raises ZeroDivisionError when bought is 0 |
-| U002-03 | confirmed | low |  | `web/session.js:14` | signOut does not await or handle the sign-out request, so failures are unhandled and the server session may stay valid |
-| U002-04 | confirmed | low | red_test | `web/session.js:31` | formatPrice always divides by 100, giving wrong amounts for currencies without 2 minor units (JPY, KRW, KWD, BHD) |
-| U002-05 | confirmed | low |  | `web/session.js:20` | loadOrders caches only resolved results, so concurrent calls for the same user issue duplicate requests and the last one overwrites the cache |
-| U002-06 | confirmed | info |  | `web/session.js:9` | Auth token stored in localStorage is readable by any script on the origin |
+| U001-01 | confirmed | high | red_test | `api/orders.py:20` | order_total_cents treats the tax rate (a percentage) as a fraction, multiplying the subtotal by 8.25 instead of 1.0725 for California |
+| U003-01 | confirmed | high | red_test | `shop/cart.py:34` | apply_coupon discounts again on every call because it never checks coupon_applied, and it permanently rewrites item prices |
+| C001-01 | confirmed | medium | red_test | `web/orders.js:7` | Client reads `order.total` as a decimal amount, but the server sends `total_cents` as integer cents, so every successful order load throws. |
+| U001-02 | confirmed | medium | red_test | `api/orders.py:28` | GET /api/orders response field total_cents does not match the frontend, which reads order.total and formats it as a decimal amount |
+| U003-02 | confirmed | medium | red_test | `shop/cart.py:40` | page() treats the documented 1-based page number as 0-based, skipping the first page of items |
+| U003-03 | confirmed | medium | red_test | `shop/cart.py:47` | coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=) |
+| U003-04 | confirmed | medium | red_test | `shop/cart.py:46` | coupon_valid_today uses the server's local time (datetime.now()) instead of UTC, the shop's stated time zone |
+| U003-05 | confirmed | medium | red_test | `shop/cart.py:52` | refund_cents can refund more than was paid and crashes when bought is 0 |
+| U004-02 | confirmed | medium | red_test | `web/session.js:13` | signOut does not clear the module-level orders cache, so one user's orders stay in memory and are served after sign-out or account switch |
+| U004-04 | confirmed | medium | red_test | `web/session.js:31` | formatPrice always divides by 100, which is wrong for currencies without two minor digits (JPY, KRW, KWD, BHD) |
+| U002-02 | confirmed | low | red_test | `pricing/tax.py:9` | Unknown or malformed region silently gets 0% tax instead of being rejected |
+| U004-03 | confirmed | low | red_test | `web/session.js:27` | isAdmin compares level against the string "5", which becomes a lexicographic comparison when level is a string |
+| U004-05 | confirmed | low | red_test | `web/session.js:14` | signOut fires the server sign-out without awaiting or handling it, so a failed sign-out is silent and the server session may stay valid |

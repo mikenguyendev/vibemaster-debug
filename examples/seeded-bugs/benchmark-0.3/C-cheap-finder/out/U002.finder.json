@@ -1,0 +1,33 @@
+{
+  "unit": "U002",
+  "passes": 2,
+  "coverage": [
+    {"file": "pricing/tax.py", "start": 1, "end": 9, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U002-01",
+      "severity": "high",
+      "category": "logic",
+      "title": "tax_rate returns percent (7.25 for CA) but order_total_cents uses it as a fraction, so taxed totals are multiplied by 8.25 instead of 1.0725",
+      "locations": [
+        {"file": "pricing/tax.py", "line": 9, "symbol": "tax_rate"},
+        {"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"}
+      ],
+      "trigger": "A client requests GET /api/orders/<order_id> for an order whose region is CA, NY or TX (RATES values 7.25, 4.0, 6.25). For example a cart with subtotal_cents = 10000 and region 'CA'.",
+      "impact": "Every order total for a taxed region is wrong. For CA the returned total_cents is 8.25x the subtotal (82500 instead of 10725), i.e. about 725% tax. NY and TX are overstated by 5x and 7.25x. Any downstream charge, invoice or display built on total_cents is wrong by the same factor. Only OR (0.0) is correct by accident.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "get_order() calls order_total_cents(order['cart'], order['region']) for a stored order and returns its total_cents to the client."},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate(region) returns RATES.get(region.upper(), 0.0), e.g. 7.25 for 'CA'. The docstring at pricing/tax.py:8 states the value is in percent (7.25 for California)."},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "order_total_cents computes round(subtotal * (1 + tax_rate(region))) = round(subtotal * 8.25) for CA. The formula treats the rate as a fraction, so the result is 8.25x the subtotal instead of 1.0725x."}
+      ],
+      "hints": [
+        "fix idea: pick one unit for the rate. Either tax_rate returns region percent / 100 (7.25 -> 0.0725), or order_total_cents divides by 100. Fixing it in tax_rate is the single change that covers this caller; also check that the docstring and the name match the chosen unit.",
+        "test idea: with subtotal_cents 10000 and region 'CA', order_total_cents must return 10725; with region 'OR' it must return 10000; with region 'NY' it must return 10400.",
+        "test idea: tax_rate('ca') should equal tax_rate('CA') and tax_rate('XX') should be 0.0 (unit test of pricing/tax.py)."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Scope: pricing/tax.py lines 1-9 (owned). Cross-file: a grep of the project (excluding .vmd) finds tax_rate used only at api/orders.py:4 (import) and api/orders.py:20 (call). No test references tax_rate or RATES. The arithmetic in U002-01 was verified by reading the code and the docstring; I did not execute it, because the shell command to run the snippet was not approved in this session. Not checked: shop/cart.py subtotal_cents (assumed to return cents, since the total is rounded to an int) and how ORDERS entries store 'region' (assumed to be the same region code as RATES keys). Observations not recorded as findings: (1) tax_rate calls region.upper(), which raises AttributeError if region is None; whether a None region can reach it depends on how ORDERS is populated, which I did not verify. (2) An unknown region (for example 'FL' or 'WA') silently gets 0.0 tax with no error or log. The table is a partial sample and this may be intended, so it is a design question for the owner, not a confirmed defect. No quoted instructions were found in the code."
+}

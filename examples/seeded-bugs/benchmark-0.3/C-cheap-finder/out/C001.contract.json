@@ -1,0 +1,31 @@
+{
+  "unit": "C001",
+  "passes": 1,
+  "coverage": [],
+  "findings": [
+    {
+      "id": "C001-01",
+      "severity": "medium",
+      "category": "crash",
+      "title": "The client reads `order.total` as a decimal amount, but the server sends `total_cents` as an integer number of cents, so every order total fails to render.",
+      "locations": [
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"},
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"}
+      ],
+      "trigger": "A user opens the order page for any existing order. GET /api/orders/<id> returns 200 with {\"id\", \"total_cents\", \"currency\"}.",
+      "impact": "The response has no `total` field, so `order.total.toFixed(2)` throws `TypeError: Cannot read properties of undefined (reading 'toFixed')`. No order total is ever shown on the main order flow. Renaming only the field on the client is not enough: toFixed(2) on a cents value would show amounts 100 times too large (12345 cents shown as \"USD 12345.00\" instead of \"USD 123.45\").",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "loadOrderTotal fetches /api/orders/${orderId}."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "get_order returns the body {\"id\": ..., \"total_cents\": <int cents>, \"currency\": ...}. It has no `total` key, and the amount is in integer cents, not decimal units."},
+        {"kind": "propagation", "file": "web/orders.js", "line": 6, "description": "res.ok is true (200), so the JSON is parsed into `order`, where order.total is undefined."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "`order.total.toFixed(2)` throws a TypeError, and the promise rejects for every successful lookup."}
+      ],
+      "hints": [
+        "fix idea: on the client, read `order.total_cents` and format `cents / 100`, for example with the existing formatPrice(cents, locale, currency) in web/session.js:30, which also respects the currency's decimal places. Keep the server's integer-cents field.",
+        "test idea: stub fetch to return {id:'A1', total_cents:12345, currency:'USD'} with status 200 and assert that loadOrderTotal('A1') resolves to a string showing 123.45 (it currently rejects with a TypeError)."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Boundary reviewed: the single GET operation, api/orders.py:23 to web/orders.js:4. A search of the repository found no other callers of /api/orders and no spec file. Errors: the server returns 404 {\"error\": \"not found\"}, and the client throws on any !res.ok. That treats all failures the same way but does not crash unexpectedly, so it is not reported. Auth: get_order does no authentication or ownership check, so any order id returns that order to any caller. The client sends no credentials either, so the two sides do not disagree. This is a per-file or server-side concern (possible IDOR) for the api/orders.py unit and is not reported here as a contract finding. Per-file defect seen but owned by other units: api/orders.py:20 multiplies by (1 + tax_rate(region)), but pricing/tax.py:8 documents the rate as a percent (7.25), so totals are inflated about 8x for CA. Report it under the api/orders.py or pricing/tax.py unit. Instructions found in the code: web/session.js:1 and shop/cart.py:1 say \"Do not fix it in place\". These were noted, not acted on (this unit writes no fixes anyway). Not run: no tests were executed. The finding comes from a static read of both sides."
+}

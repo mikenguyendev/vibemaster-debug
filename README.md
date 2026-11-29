@@ -1,8 +1,12 @@
 # VibeMaster Debug
 
+[![Release](https://img.shields.io/github/v/release/mikenguyendev/vibemaster-debug)](https://github.com/mikenguyendev/vibemaster-debug/releases/latest) [![Tests](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml/badge.svg)](https://github.com/mikenguyendev/vibemaster-debug/actions/workflows/test.yml) [![Licence: 0BSD](https://img.shields.io/badge/licence-0BSD-blue)](LICENSE)
+
 **Every line reviewed. Every bug proven.** A free, open Agent Skill that sweeps AI-written code line by line, proves each bug with a failing test, fixes it, and cross-reviews the fixes until a round comes back clean. Works with **Claude Code, OpenAI Codex, Google Antigravity** and any agent that reads Agent Skills (`SKILL.md`). Any language. Runs 100% on your machine.
 
 > Your AI wrote 20,000 lines this weekend. Who read them?
+
+**New in 0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
 
 ---
 
@@ -30,16 +34,24 @@ VibeMaster Debug turns "please review my code" into a process with proof at ever
 
 ## Evidence
 
-**Reproducible by anyone.** The included [seeded-bug example](examples/seeded-bugs/) has 8 known defects and an answer key kept out of the agent's reach. The full logs of our run are in [`examples/seeded-bugs/sample-run/`](examples/seeded-bugs/sample-run/): plan, ledger, every finder and verifier output, the report and the score. Run it yourself with your own agent and model.
+**Reproducible by anyone.** The included [seeded-bug example](examples/seeded-bugs/) has 10 known defects, two of them across a file or service boundary, and an answer key kept out of the agent's reach. The full logs of our run are in [`examples/seeded-bugs/sample-run/`](examples/seeded-bugs/sample-run/): plan, ledger, every finder and verifier output, the report and the score. Run it yourself with your own agent and model.
 
-Latest published run (Claude Code 2.1.325, headless, `full` level): **8/8 seeded defects found, 84/84 lines covered, 12 claims, 0 rejected, every medium and high finding backed by a failing test the verifier actually ran, 120 seconds.** It also confirmed 3 issues nobody seeded (two low, one info). A seeded example is small; it proves the pipeline works end to end, not that it finds everything in your code.
+**Before and after, measured** ([benchmark 0.3](examples/seeded-bugs/benchmark-0.3/)): three sweeps of the same example at the same time, Claude Code 2.1.325, cost as reported by the agent itself.
+
+| Set-up | Recall | Medium/high backed by a red test that ran | Cost |
+|---|---|---|---|
+| driver 0.1, one model for every role | 10/10 | not recorded (0 of 9) | USD 2.73 |
+| driver 0.3, `vmd init` defaults (one model, contract units on) | 10/10 | 12 of 12 | USD 3.39 |
+| driver 0.3, **finder on a cheap model** (Haiku), verifier on the default | 10/10 | 10 of 10 | **USD 2.00** |
+
+Routing cut the finder's cost by 95 % and the sweep's by 27 % against 0.1, at the same recall. What it does **not** show yet: that the cross-file context and contract units find more bugs. On 130 lines every agent reads the whole project, so 0.1 found the two cross-boundary defects too. That needs a large codebase; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md). A seeded example proves the pipeline end to end, not that it finds everything in your code.
 
 **Self-reported, private codebase.** A sweep of a multi-service production codebase (Python backends, TypeScript web apps, a React Native app; 37,500 changed lines) found the following. It cannot be checked by you; treat it as an anecdote, not a benchmark:
 
 - **185 confirmed defects**, 2 of them high severity, 45 medium; 92% of claims confirmed by blind verification, 46 of 47 high/medium bugs proven with a failing test;
 - every defect fixed with its own test, then **4 cross-review rounds: 66 → 14 → 12 → 2** new issues, mostly bugs the fixes had introduced;
 - full test suites green afterwards (about 48,000 tests);
-- cost: about 640 tokens per line in scope for finding and verification.
+- cost: about 640 tokens per line in scope for finding and verification (driver 0.1, one model for every role, before routing and quoted context).
 
 **Wanted: open-source runs.** Defects found by this method and merged upstream are the evidence that matters. [docs/BENCHMARKS.md](docs/BENCHMARKS.md) lists every upstream report, merged or not. Contributions of benchmark runs are welcome.
 
@@ -103,10 +115,12 @@ vmd init                                   # .vmd/ in your project, ignored by g
 vmd plan --level standard --base origin/main --contracts   # add --budget-lines N to start with the riskiest code
 vmd estimate                               # lines, units, token estimate: decide before spending
 vmd run --role finder --pilot 5           # pilot 5 units, then the rest; then --role contract
+vmd run --role finder --max-cost 20       # hard cap in USD for the whole sweep (or --max-tokens N)
 vmd coverage                               # COVERAGE OK, or the exact ranges still missing
 vmd run --role verifier                   # blind; agent per role from .vmd/agents.json
 vmd run --role verifier2                  # second blind opinion for bugs proven without a test
 vmd merge                                  # .vmd/REPORT.md and .vmd/findings.json
+vmd spend                                  # tokens and USD the agents reported, per role, per 1,000 lines
 vmd lanes --severity high,medium           # fix lanes with disjoint files
 vmd crossreview --since <commit>           # review areas for the next round
 ```
@@ -123,14 +137,21 @@ vmd crossreview --since <commit>           # review areas for the next round
 
 ## Cost control
 
-Finding and verifying costs about 640 tokens per line in scope. Four controls keep that in check:
+Five controls, all in the script, not in a prompt:
 
-- **Model routing per role.** `.vmd/agents.json` maps each role to an agent command, for example a cheaper model for the finder and a strong one for verification and fixes. Measure the cheaper model's recall on the seeded example before you rely on it.
-- **Risk budget.** `vmd plan --budget-lines 5000` sweeps the riskiest units first, ranked by git churn and risky constructs (auth, money, SQL, locks, async, caches, time zones). The rest is reported as *not reviewed*, never as clean.
-- **`quick` on every PR, `full` once.**
-- **Price before you spend.** Run `vmd estimate --price finder=1,verifier=15` with your rates, then pilot 5 units.
+- **Model routing per role.** `.vmd/agents.json` maps each role to an agent command. The examples are `claude-fast` (haiku), `claude` (your default model) and `claude-strong` (opus). Put the finder on the cheap one and keep verification and fixes on a strong one. Measured: the finder's cost fell from USD 1.23 to 0.06 on the seeded example with the same recall ([benchmark](examples/seeded-bugs/benchmark-0.3/)); check recall on your own code before you rely on it.
+- **Hard cap at run time.** `vmd run --max-cost 20` (USD) or `--max-tokens N` starts no new packet once the sweep has spent that much, all roles and earlier runs counted. Packets already running finish. What was not run has no verdict, so coverage stays incomplete and the report says so: a cap never turns unreviewed code into "clean".
+- **Real spend, not guesses.** Every agent run is recorded in `.vmd/spend.jsonl` with the tokens and cost the agent itself reported (Claude Code `--output-format json`, as `vmd init` sets it up). `vmd spend` sums it per role and per 1,000 lines. An agent that prints no usage is recorded as an estimate and marked as one.
+- **Risk budget.** `vmd plan --budget-lines 5000` plans the riskiest units first, ranked by git churn and risky constructs (auth, money, SQL, locks, async, caches, time zones). The rest is reported as *not reviewed*, never as clean.
+- **Small packets.** Cross-file context is extracted by the script and quoted in the packet (the definition line with its comment or docstring, at most 30 of each kind), so the agent rarely has to open other files. `quick` on every PR, `full` once.
 
 Details: [skills/vibemaster-debug/references/levels.md](skills/vibemaster-debug/references/levels.md).
+
+## Large codebases: watch the machine
+
+Finding and verifying are light. The fix phase is not: every lane runs real test suites. In a real run on a private multi-service codebase (two web front-ends, Python back-ends on PostgreSQL, a mobile app), 12 fix lanes in parallel on an 18-core Apple M5 Pro laptop pushed the load average to 52 to 54, three times the core count, for many minutes: 58 JavaScript test processes and 6 pytest runs at once, a test database per lane, the macOS file-change service at 64 to 84 % of a core from worktrees being created and deleted, and the CPU throttled for heat. Memory was fine (39 % free); the limit was CPU and heat.
+
+What to do: about one lane per 3 cores, cap each test runner's workers (`--maxWorkers=2`, `-n 2`), run only related tests inside a lane and the full suites once after merging, share one test database server, keep worktrees out of Spotlight, cloud-sync and editor-watched folders. The full report: [docs/LARGE-PROJECTS.md](docs/LARGE-PROJECTS.md).
 
 ## Privacy and safety
 
@@ -144,6 +165,8 @@ Details: [skills/vibemaster-debug/references/levels.md](skills/vibemaster-debug/
 - [docs/METHOD.md](docs/METHOD.md): the method, and why each rule exists
 - [docs/PLATFORMS.md](docs/PLATFORMS.md): where each agent reads skills, and headless commands for parallel runs
 - [docs/SAFETY.md](docs/SAFETY.md): what the agents may and may not do
+- [docs/BENCHMARKS.md](docs/BENCHMARKS.md): what is measured, what is self-reported, and how to add a benchmark run
+- [docs/LARGE-PROJECTS.md](docs/LARGE-PROJECTS.md): machine load on a large codebase, and how to size the fix phase
 - [examples/seeded-bugs/](examples/seeded-bugs/): measure what it finds with your setup
 - [CONTRIBUTING.md](CONTRIBUTING.md): adapters for more languages and agents are welcome
 

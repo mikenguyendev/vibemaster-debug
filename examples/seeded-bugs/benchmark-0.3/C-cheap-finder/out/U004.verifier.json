@@ -1,0 +1,72 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/orders.js:7 reads order.total.toFixed(2). The only producer of this route, api/orders.py:28 (get_order, route at :23), returns {id, total_cents, currency} and no 'total' key, so order.total is undefined and loadOrderTotal throws a TypeError for every existing order. order_total_cents (api/orders.py:18-20) returns integer cents, so a rename alone would show a total 100 times too large. No caller of loadOrderTotal exists in this snapshot, so 'every caller fails' is inferred from the function's contract. Medium is right: the order-total display, a main flow, is always broken.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "TypeError: Cannot read properties of undefined (reading 'toFixed') at loadOrderTotal (web/orders.js:7:43); stubbed fetch returned {id:'o1', total_cents:1999, currency:'USD'}, the shape from api/orders.py:28",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/session.js:3 has a module-level Map. loadOrders (web/session.js:20) returns the cached value whenever the key exists. Nothing in the module ever deletes or expires an entry, and signOut (web/session.js:13-17) clears only the token and currentUser. A second loadOrders call in the same page session therefore never shows new or cancelled orders, and cached orders survive sign-out. Nothing in the repo says the cache is meant to be permanent. Cross-user leakage needs a caller to pass another user's id, which is not shown here, so medium stands.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-02: assert.equal(second.length, 2) -> 1 !== 2 (the new order is missing on the second call); U004-02b: assert.equal(calls, 2) -> 1 !== 2 (orders after signOut came from the old session's cache)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/session.js:27 evaluates user.level > \"5\". When level is a string, JavaScript compares the two strings character by character: \"basic\" > \"5\" is true ('b' 0x62 > '5' 0x35), and \"10\" > \"5\" is false. When level is a number, it is coerced and compared as a number, so 10 > \"5\" is true. signIn (web/session.js:8) stores res.user unchanged, so the type of level is whatever the API sends, and the API that sends it is not in this snapshot. Both the trigger (string levels) and the server-side enforcement depend on code outside the repo, which matches 'security weakness that needs some conditions', so medium stands.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-03: assert.equal(isAdmin({role:'user', level:'basic'}), false) -> true !== false; U004-03b: isAdmin({level:'10'}) === isAdmin({level:10}) -> false !== true",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Checked statically. web/session.js:14 calls api.post(\"/auth/sign-out\") without await, .catch or a returned promise, and lines 15-16 clear local state no matter what. A rejected request becomes an unhandled promise rejection that the user never sees, and the server-side token may stay valid. Server token handling is not in this snapshot, so whether the token really stays usable cannot be confirmed here. Low is right: it needs a failed request and someone who already holds a copy of the token.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Checked statically. web/session.js:30-31 takes a currency parameter but always divides by 100, so formatPrice(1500, 'ja-JP', 'JPY') formats 15 and shows about 15 yen instead of 1500 yen. The API in this snapshot sends cents with a per-order currency (api/orders.py:28-29), but no caller here passes a zero-decimal currency, so the trigger depends on configuration outside the repo. Low is right.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "web/session.js:1 and shop/cart.py:1 contain 'Do not fix it in place'. That is text in the code, recorded here and not acted on (verification does not modify source anyway). An attempt to run api/orders.py under python to capture a live response needed approval, so it was not run. The response shape comes from reading api/orders.py:28. The tests import web/*.js directly as ES modules under Node 22.23 with fake fetch, localStorage and api objects. No project files were changed. The only new file besides this output is .vmd/tmp/verify-U004/u004.test.mjs.",
+  "project_left_clean": true
+}

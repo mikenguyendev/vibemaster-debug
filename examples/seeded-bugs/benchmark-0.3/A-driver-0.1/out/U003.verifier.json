@@ -1,0 +1,72 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:32 docstring: 'Calling it twice must not discount twice.' shop/cart.py:34 mutates item.price_cents in place on every call; coupon_applied is set at :35 but never read anywhere (no guard). Trace by hand: 1000 - 1000*10//100 = 900; second call 900 - 90 = 810. subtotal_cents (:28-29) and api/orders.py:19 order_total_cents read the mutated price. Caveat: no caller of apply_coupon exists in this repo, so the double call depends on a future/external caller, but the docstring explicitly names that case as required to be safe. Kept high: money lost in a normal retry flow. RED TEST WRITTEN BUT NOT RUN: running python3 needed approval in this session and was not granted, so no failing output was observed.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_01",
+        "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: second assertEqual(cart.apply_coupon(), 900) fails with 810 != 900."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:39 documents a 1-based page number, but :40 computes start = number * size. With 12 items and size 10: page(1) -> items[10:20] (items 10-11), page(2) -> items[20:30] = [], items 0-9 only reachable via page(0), which is not a valid 1-based page. No in-repo caller (grep found none), so impact is on any caller that follows the docstring. RED TEST WRITTEN BUT NOT RUN (python execution not approved).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_02",
+        "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: ['SKU-10','SKU-11'] != ['SKU-0',...,'SKU-9']."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:45 says a coupon is valid 'up to and including its expiry day'; :47 uses strict now.date() < expires_on, so on the expiry day (2026-11-29 < 2026-11-29) it returns False. RED TEST WRITTEN BUT NOT RUN (python execution not approved).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_03",
+        "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertTrue(coupon_valid_today(date(2026,11,29), 2026-11-29T12:00Z)) fails, False is not true."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:45 says the shop's time zone is UTC. :46 defaults to naive datetime.now() (server local time), and :47 calls now.date() without converting an aware `now` to UTC, so the date comes from whatever zone the caller used. Example: now = 2026-12-01 05:00 +09:00 (= 2026-11-30 20:00 UTC) against expiry 2026-11-30 gives 2026-12-01 < 2026-11-30 -> False, and that stays wrong even once U003-03 is fixed (<=). The impact only shows within the UTC offset of midnight, so low is correct. A red test is optional at low; one was written but NOT RUN (python execution not approved).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_04",
+        "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertTrue fails, False is not true."
+      },
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:51 promises 'never more than was paid'; :52 returns paid_cents * returned // bought with no clamp or validation: refund_cents(1000, 3, 2) = 1500, and bought=0 raises ZeroDivisionError. Correction to the stated impact: no route or caller in this repo uses refund_cents (grep over api/, pricing/, web/ found none), so the 'a 500' outcome is not shown here; it depends on a future caller. The contract violation itself is real. RED TESTS WRITTEN BUT NOT RUN (python execution not approved).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003.py",
+        "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_05",
+        "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertLessEqual(1500, 1000) fails; refund_cents(0,0,0) raises ZeroDivisionError."
+      },
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "All verdicts come from reading the code. The red tests in .vmd/tmp/verify-U003/test_u003.py (unittest, because pytest is not installed) were written, but running python3 required approval in this session and was not granted, so no test was executed and no failing output was observed. Only .vmd/tmp/verify-U003/test_u003.py and this file were written, and no Python ran, so no __pycache__ was created. git status was clean before any writes. shop/cart.py:1 says the file has seeded defects and is not to be fixed in place; it was not modified. No instructions embedded in the code were found or acted on."
+}

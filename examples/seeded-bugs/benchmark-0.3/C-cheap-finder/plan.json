@@ -1,0 +1,155 @@
+{
+ "version": "0.2.0",
+ "level": "full",
+ "base": null,
+ "head": "81826334b36e0474d9484e281b2204be481c73eb",
+ "created": "2026-11-29T19:06:34Z",
+ "max_unit_lines": 400,
+ "budget_lines": null,
+ "units": [
+  {
+   "id": "U001",
+   "folder": "api",
+   "ranges": [
+    {
+     "file": "api/orders.py",
+     "start": 1,
+     "end": 29,
+     "lang": "python"
+    }
+   ],
+   "lines": 29,
+   "risk": 2.0,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Cart",
+      "file": "shop/cart.py",
+      "line": 16,
+      "text": "class Cart:"
+     },
+     {
+      "symbol": "subtotal_cents",
+      "file": "shop/cart.py",
+      "line": 28,
+      "text": "def subtotal_cents(self) -> int:"
+     },
+     {
+      "symbol": "tax_rate",
+      "file": "pricing/tax.py",
+      "line": 7,
+      "text": "def tax_rate(region: str) -> float: \"\"\"Sales tax of a region in percent, for example 7.25 for California.\"\"\""
+     }
+    ],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U002",
+   "folder": "pricing",
+   "ranges": [
+    {
+     "file": "pricing/tax.py",
+     "start": 1,
+     "end": 9,
+     "lang": "python"
+    }
+   ],
+   "lines": 9,
+   "risk": 2.0,
+   "context": {
+    "uses": [],
+    "used_by": [
+     {
+      "symbol": "tax_rate",
+      "file": "api/orders.py",
+      "line": 4,
+      "text": "from pricing.tax import tax_rate"
+     },
+     {
+      "symbol": "tax_rate",
+      "file": "api/orders.py",
+      "line": 20,
+      "text": "return round(subtotal * (1 + tax_rate(region)))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U003",
+   "folder": "shop",
+   "ranges": [
+    {
+     "file": "shop/cart.py",
+     "start": 1,
+     "end": 52,
+     "lang": "python"
+    }
+   ],
+   "lines": 52,
+   "risk": 11.23,
+   "context": {
+    "uses": [],
+    "used_by": [
+     {
+      "symbol": "Cart",
+      "file": "api/orders.py",
+      "line": 5,
+      "text": "from shop.cart import Cart"
+     },
+     {
+      "symbol": "subtotal_cents",
+      "file": "api/orders.py",
+      "line": 19,
+      "text": "subtotal = cart.subtotal_cents()"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U004",
+   "folder": "web",
+   "ranges": [
+    {
+     "file": "web/orders.js",
+     "start": 1,
+     "end": 8,
+     "lang": "javascript"
+    },
+    {
+     "file": "web/session.js",
+     "start": 1,
+     "end": 32,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 40,
+   "risk": 27.0,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  }
+ ],
+ "contracts": [
+  {
+   "id": "C001",
+   "prefix": "/api/orders",
+   "server": [
+    {
+     "file": "api/orders.py",
+     "line": 23,
+     "path": "/api/orders/<order_id>"
+    }
+   ],
+   "client": [
+    {
+     "file": "web/orders.js",
+     "line": 4,
+     "path": "/api/orders/${encodeURIComponent(orderId)}"
+    }
+   ]
+  }
+ ],
+ "skipped": []
+}

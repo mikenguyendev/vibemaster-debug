@@ -1,5 +1,5 @@
 {
- "_comment": "Seeded defects of this example. A sweep finds one when a confirmed finding points within `tolerance` lines of `line` in `file`. Paths are relative to project/. Copy ONLY project/ to sweep it (this file must stay out of the agent's reach), then from the copy: vmd score --answers <path to this file>",
+ "_comment": "Seeded defects of this example. A sweep finds one when a confirmed finding points within `tolerance` lines of `line` in `file`. Paths are relative to project/; `also` lists other locations that count for the same defect. S9 and S10 cross a file or service boundary. Copy ONLY project/ to sweep it (this file must stay out of the agent's reach), then from the copy: vmd score --answers <path to this file>",
  "bugs": [
   {
    "id": "S1",
@@ -56,6 +56,28 @@
    "line": 27,
    "tolerance": 1,
    "title": "isAdmin compares level as a string ('10' > '5' is false) and uses loose equality"
+  },
+  {
+   "id": "S9",
+   "file": "web/orders.js",
+   "line": 7,
+   "tolerance": 1,
+   "also": [
+    {
+     "file": "api/orders.py",
+     "line": 28
+    }
+   ],
+   "kind": "cross-service",
+   "title": "the order page reads order.total, but the API returns total_cents: the page throws a TypeError for every order"
+  },
+  {
+   "id": "S10",
+   "file": "api/orders.py",
+   "line": 20,
+   "tolerance": 1,
+   "kind": "cross-file",
+   "title": "order_total_cents treats tax_rate() as a fraction, but pricing/tax.py returns percent: a California order is charged 8.25 times its subtotal"
   }
  ]
 }

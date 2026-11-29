@@ -1,0 +1,67 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:33-34 subtracts the discount from each Item.price_cents in place on every call; coupon_applied (cart.py:19, set at :35) is never read, so a second call discounts again. The docstring at cart.py:32 says calling twice must not discount twice. No caller in this project (grep of api/, pricing/, web/), so impact depends on future use.",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_01_apply_coupon_twice: AssertionError: 810 != 900", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:40 computes start = number * size although the docstring at :39 says the page is 1-based; page(1) of 25 items returns s10..s19. No caller in this project.",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_02_page_one_is_first: AssertionError: Lists differ: ['s10', ..., 's19'] != ['s0', ..., 's9']", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:47 uses strict now.date() < expires_on while the docstring at :45 says valid up to and including the expiry day; coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12,0)) returns False.",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_03_expiry_day_valid: AssertionError: False is not true", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:46 uses naive datetime.now() (host local time) although the docstring at :45 names UTC; timezone is imported at :5 but unused. Note: the finder's Los Angeles example (expiry check one day behind) is masked by U003-03's strict comparison for some dates; a host ahead of UTC shows it cleanly. Test patches cart.datetime to simulate an Asia/Tokyo host at 2026-11-28 20:00 UTC (local 2026-11-29 05:00): with expires_on 2026-11-29 the implicit-clock result (False) differs from the result with an explicit UTC now (True).",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_04_uses_utc: AssertionError: False != True", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:52 returns paid_cents * returned // bought with no cap or validation; the docstring at :51 says never more than was paid. refund_cents(1000, 3, 2) returns 1500. No caller exists in the project (grep of api/, pricing/, web/), so real-world reach depends on a future caller's validation; kept at medium because the function's own contract is the money safeguard.",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_05_refund_capped: AssertionError: 1500 not less than or equal to 1000", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-06",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:52 divides by bought with no guard; refund_cents(1000, 1, 0) raises ZeroDivisionError. No caller in the project, so the 500-response impact is hypothetical.",
+      "red_test": {"file": ".vmd/tmp/verify-U003/test_u003.py", "command": "python3 .vmd/tmp/verify-U003/test_u003.py", "failing_assertion": "test_06_zero_bought: AssertionError: ZeroDivisionError: integer division or modulo by zero", "ran": true},
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The module docstring at shop/cart.py:1 says the cart holds seeded defects and must not be fixed in place; I treated that as context and changed nothing. None of apply_coupon, page, coupon_valid_today or refund_cents has a caller in api/, pricing/ or web/. All six tests are in one file and ran together; each fails on its own assertion.",
+  "project_left_clean": true
+}

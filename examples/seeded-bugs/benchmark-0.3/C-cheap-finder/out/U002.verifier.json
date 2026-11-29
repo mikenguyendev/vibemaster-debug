@@ -1,0 +1,22 @@
+{
+  "unit": "U002",
+  "verdicts": [
+    {
+      "id": "U002-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:4 stores rates as percents (CA 7.25, NY 4.0, TX 6.25, OR 0.0), and the docstring at pricing/tax.py:8 says the function returns percent ('7.25 for California'). api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), treating that value as a fraction. get_order (api/orders.py:23-29, registered as GET /api/orders/<order_id>) returns this as total_cents. No other code divides by 100 (repo: api/orders.py, pricing/tax.py, shop/cart.py, web/*.js). For CA with subtotal 10000 the total is 82500 (8.25x) instead of 10725. NY is 5x and TX 7.25x. OR is correct only because its rate is 0. This is a money total corrupted in the normal order flow, so high is the right severity. One correction to the impact: the effect is on the API response total_cents. Whether a charge is made from it depends on code that is not in this repo (there is no payment code here).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U002/test_u002_01.py",
+        "command": "python3 .vmd/tmp/verify-U002/test_u002_01.py",
+        "failing_assertion": "AssertionError: assert 82500 == 10725",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "The test uses only in-memory ORDERS and a synthetic cart. No project files were changed and no __pycache__ was left in api/, pricing/ or shop/. shop/cart.py:1 says the module holds seeded defects and must not be fixed in place. That is a note to whoever fixes the code and was not acted on."
+}

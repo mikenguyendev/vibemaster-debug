@@ -1,0 +1,80 @@
+{
+ "_comment": "Commands that start ONE headless agent run. Placeholders: {packet} (path), {prompt} (packet text), {root} (project). 'stdin': true sends the packet text on standard input. Check every flag against your CLI's --help before use; these are examples, not guarantees.",
+ "roles": {
+  "finder": "claude",
+  "contract": "claude",
+  "verifier": "claude",
+  "verifier2": "claude",
+  "crossreview": "claude",
+  "fixer": "claude",
+  "reviewer": "claude"
+ },
+ "_roles_comment": "Which entry each role uses with --agent auto (the default). Route cheap work to a cheaper model and keep precision work (verifier, verifier2, fixer) on a strong one; measure recall on examples/seeded-bugs before you change the finder's model.",
+ "_claude_comment": "--output-format json makes Claude Code report its real tokens and cost, which vmd records in .vmd/spend.jsonl (see `vmd spend`, `vmd run --max-cost`). acceptEdits lets the agent write its output and test files; --allowedTools lets it run the usual test commands and read git history without asking. Add your project's own test command if it is different. Without them a headless run cannot run its red tests.",
+ "claude": {
+  "cmd": [
+   "claude",
+   "-p",
+   "--output-format",
+   "json",
+   "--permission-mode",
+   "acceptEdits",
+   "--allowedTools",
+   "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
+  ],
+  "stdin": true,
+  "timeout": 3600
+ },
+ "claude-fast": {
+  "cmd": [
+   "claude",
+   "-p",
+   "--output-format",
+   "json",
+   "--model",
+   "haiku",
+   "--permission-mode",
+   "acceptEdits",
+   "--allowedTools",
+   "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
+  ],
+  "stdin": true,
+  "timeout": 3600
+ },
+ "claude-strong": {
+  "cmd": [
+   "claude",
+   "-p",
+   "--output-format",
+   "json",
+   "--model",
+   "opus",
+   "--permission-mode",
+   "acceptEdits",
+   "--allowedTools",
+   "Bash(pytest *) Bash(python -m pytest *) Bash(python3 -m pytest *) Bash(python3 -m unittest *) Bash(python -m unittest *) Bash(python3 .vmd/tmp/*) Bash(python .vmd/tmp/*) Bash(python3 -B .vmd/tmp/*) Bash(python -B .vmd/tmp/*) Bash(node .vmd/tmp/*) Bash(npx jest *) Bash(npx vitest *) Bash(node --test *) Bash(go test *) Bash(cargo test *) Bash(git diff *) Bash(git log *) Bash(git show *)"
+  ],
+  "stdin": true,
+  "timeout": 3600
+ },
+ "codex": {
+  "cmd": [
+   "codex",
+   "exec",
+   "--sandbox",
+   "workspace-write",
+   "{prompt}"
+  ],
+  "stdin": false,
+  "timeout": 3600
+ },
+ "gemini": {
+  "cmd": [
+   "gemini",
+   "-p",
+   "{prompt}"
+  ],
+  "stdin": false,
+  "timeout": 3600
+ }
+}

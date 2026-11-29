@@ -1,0 +1,82 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 returns {id, total_cents, currency} with no 'total' key; web/orders.js:7 calls order.total.toFixed(2), so every 200 response throws TypeError and the total is never shown. total_cents is an int in minor units (shop/cart.py:11,29; api/orders.py:20), so a rename alone would also show the amount 100x too large.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "TypeError: Cannot read properties of undefined (reading 'toFixed') at loadOrderTotal (web/orders.js:7:43)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "cache (web/session.js:3) is module-level, keyed only by userId, never expires, and signOut (web/session.js:13-17) does not clear it. After A signs in, loads orders, signs out and B signs in in the same page, loadOrders(api, 'A') returns A's cached orders (web/session.js:20) without a server call. No callers exist in the repo, so exposure to B needs code that passes A's id; staleness for A after re-sign-in happens in the normal flow. Medium (needs same-tab SPA session) is appropriate.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "second loadOrders after sign-out must hit the server: 1 !== 2",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "The defect only appears if user.level arrives as a string; the repo has no sign-in server code showing the payload type (web/session.js:8 stores res.user as-is), and with numeric levels the comparison coerces and is correct. When it does occur it denies rather than grants admin (levels >= \"10\"), so it is not an authorization bypass. Impact correction: \"6\"-\"9\" passing is correct (they are > 5), not part of the defect. isAdmin(null) throwing needs a caller passing null; none exists in the repo.",
+      "reason": "web/session.js:27 compares user.level > \"5\"; for a string level this is a lexicographic comparison, so isAdmin({role:'user', level:'10'}) is false while level 10 (number) is true.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "isAdmin({role:'user', level:'10'}): false !== true",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-04",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/session.js:31 always divides by 100 whatever the currency; orders carry a per-order currency (api/orders.py:29) and amounts are minor units (total_cents). formatPrice(500, 'en-US', 'JPY') yields '¥5' instead of '¥500'; for 3-decimal currencies (KWD, BHD) the amount is 10x too large. No caller of formatPrice exists in the repo yet, but it is the exported price formatter and the API is multi-currency.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "'¥5' !== '¥500'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "web/session.js:14 calls api.post('/auth/sign-out') without await or catch, and signOut returns undefined, so the caller cannot detect or retry a failure; the local token and currentUser are cleared anyway (lines 15-16). With a rejecting api.post the test sees an unhandled rejection. Whether the server session stays valid depends on the server, which is not in the repo.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "failureType 'unhandledRejection', error '503' from signOut (web/session.js:14:7)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "web/session.js:1 and shop/cart.py:1 say the modules are seeded benchmark code and 'Do not fix it in place'; I did not modify anything (verifier role). I did not read the finder output. Tests were run with Node v22 and fakes for fetch, api and localStorage; no network.",
+  "project_left_clean": true
+}

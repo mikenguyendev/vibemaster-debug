@@ -1,0 +1,69 @@
+{
+ "version": "0.1.0",
+ "level": "full",
+ "base": null,
+ "head": "81826334b36e0474d9484e281b2204be481c73eb",
+ "created": "2026-11-29T19:06:34Z",
+ "max_unit_lines": 400,
+ "units": [
+  {
+   "id": "U001",
+   "folder": "api",
+   "ranges": [
+    {
+     "file": "api/orders.py",
+     "start": 1,
+     "end": 29,
+     "lang": "python"
+    }
+   ],
+   "lines": 29
+  },
+  {
+   "id": "U002",
+   "folder": "pricing",
+   "ranges": [
+    {
+     "file": "pricing/tax.py",
+     "start": 1,
+     "end": 9,
+     "lang": "python"
+    }
+   ],
+   "lines": 9
+  },
+  {
+   "id": "U003",
+   "folder": "shop",
+   "ranges": [
+    {
+     "file": "shop/cart.py",
+     "start": 1,
+     "end": 52,
+     "lang": "python"
+    }
+   ],
+   "lines": 52
+  },
+  {
+   "id": "U004",
+   "folder": "web",
+   "ranges": [
+    {
+     "file": "web/orders.js",
+     "start": 1,
+     "end": 8,
+     "lang": "javascript"
+    },
+    {
+     "file": "web/session.js",
+     "start": 1,
+     "end": 32,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 40
+  }
+ ],
+ "skipped": []
+}

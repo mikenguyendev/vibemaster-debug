@@ -2,109 +2,50 @@
   "unit": "U002",
   "passes": 2,
   "coverage": [
-    {"file": "web/session.js", "start": 1, "end": 32, "verdict": "findings"}
+    {"file": "pricing/tax.py", "start": 1, "end": 9, "verdict": "findings"}
   ],
   "findings": [
     {
       "id": "U002-01",
-      "severity": "medium",
-      "category": "state",
-      "title": "signOut (and signIn) never clears the module-level orders cache, so one user's orders stay in memory and are served after sign-out / account switch",
+      "severity": "high",
+      "category": "logic",
+      "title": "tax_rate returns a percentage (7.25) but its only caller uses it as a fraction, so order totals are multiplied by 8.25 instead of 1.0725",
       "locations": [
-        {"file": "web/session.js", "line": 3, "symbol": "cache"},
-        {"file": "web/session.js", "line": 13, "symbol": "signOut"},
-        {"file": "web/session.js", "line": 20, "symbol": "loadOrders"}
+        {"file": "pricing/tax.py", "line": 9, "symbol": "tax_rate"},
+        {"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"}
       ],
-      "trigger": "Test User A signs in on a shared browser tab, views their orders (cache.set for A's id), signs out; Test User B signs in in the same tab (no reload). Any call to loadOrders(api, A's id) — e.g. a stale route, deep link or admin view — returns A's orders from memory without hitting the server, and no server authorization check runs. Also A signing back in gets stale orders forever.",
-      "impact": "Order data of a signed-out user remains readable in the page and is returned without a server round trip (bypassing server-side authorization) to whoever uses the tab next; cached orders are also never refreshed, so new orders never appear until a full reload.",
+      "trigger": "Any order in a taxed region is fetched, e.g. GET /api/orders/<id> for a CA order with a 1000-cent subtotal.",
+      "impact": "total_cents is reported as round(1000 * (1 + 7.25)) = 8250 instead of 1073; every customer in CA, NY or TX is shown (and, if this total is charged, billed) several times the correct amount. Only OR (0.0) and unknown regions come out right.",
       "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 22, "description": "loadOrders stores the fetched orders for userId in the module-level Map created at line 3."},
-        {"kind": "propagation", "file": "web/session.js", "line": 13, "description": "signOut removes the token and currentUser (lines 15-16) but never calls cache.clear(); signIn (line 6-11) does not clear it either."},
-        {"kind": "effect", "file": "web/session.js", "line": 20, "description": "A later loadOrders for that userId returns the cached orders immediately, without an authenticated request, after a different user (or no user) is signed in."}
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "get_order computes total_cents via order_total_cents(order['cart'], order['region'])."},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate returns RATES value in percent (RATES at line 4: CA 7.25, NY 4.0, TX 6.25), as its docstring at line 8 states."},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "round(subtotal * (1 + tax_rate(region))) treats the percent as a fraction: multiplier 8.25 for CA, 5.0 for NY, 7.25 for TX."}
       ],
-      "hints": ["fix idea: call cache.clear() in signOut and at the start of signIn; consider a TTL or invalidation after mutations", "test idea: signIn A, loadOrders(A), signOut, signIn B, loadOrders(A) must call api.get (or be rejected), not return the cached array"],
+      "hints": [
+        "fix idea: divide by 100 at the call site (1 + tax_rate(region) / 100), or change the contract to return a fraction and update the docstring; pick one and keep the unit explicit in the name (e.g. tax_percent).",
+        "test idea: order_total_cents(Cart([Item('A', 1000)]), 'CA') == 1073 (or 1072 depending on rounding policy), not 8250."
+      ],
       "confidence": "high"
     },
     {
       "id": "U002-02",
-      "severity": "medium",
-      "category": "logic",
-      "title": "isAdmin compares level against the string \"5\", so string levels compare lexicographically (\"10\" is not > \"5\", \"6\"-\"9\" are)",
-      "locations": [{"file": "web/session.js", "line": 27, "symbol": "isAdmin"}],
-      "trigger": "The API returns user.level as a string (common with JSON from some backends or form data), e.g. level \"10\": \"10\" > \"5\" is false in JavaScript, so a level-10 admin is not treated as admin; level \"9\" > \"5\" is true. If level is missing, undefined > \"5\" is false; if user is null (signed out, currentUser = null at line 16), user.role throws a TypeError.",
-      "impact": "Admin UI is hidden from legitimate high-level users or shown to wrong ones depending on the data type of level; calling isAdmin(currentUser) after signOut crashes the caller.",
-      "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 8, "description": "currentUser is set from the server response res.user, whose level type is not normalised."},
-        {"kind": "propagation", "file": "web/session.js", "line": 26, "description": "isAdmin receives the user object (or null after signOut, line 16) with no null guard."},
-        {"kind": "effect", "file": "web/session.js", "line": 27, "description": "`user.level > \"5\"` performs string comparison when level is a string, and loose `==` on role; \"10\" > \"5\" evaluates to false."}
-      ],
-      "hints": ["fix idea: `return !!user && (user.role === \"admin\" || Number(user.level) > 5)`; keep authorization on the server", "test idea: isAdmin({role:'user', level:'10'}) should be true; isAdmin(null) should be false, not throw"],
-      "confidence": "high"
-    },
-    {
-      "id": "U002-03",
       "severity": "low",
       "category": "logic",
-      "title": "signOut does not await or handle the sign-out request, so failures are unhandled and the server session may stay valid",
-      "locations": [{"file": "web/session.js", "line": 14, "symbol": "signOut"}],
-      "trigger": "The network is offline or the server returns an error during sign-out; alternatively the api client reads the token from localStorage asynchronously (e.g. in an interceptor after a microtask), after line 15 has already removed it, so the sign-out request is sent without credentials.",
-      "impact": "Unhandled promise rejection; the user believes they are signed out while the server-side token/session was never revoked, leaving a stolen or copied token usable.",
+      "title": "Unknown or malformed region silently gets 0% tax instead of being rejected",
+      "locations": [{"file": "pricing/tax.py", "line": 9, "symbol": "tax_rate"}],
+      "trigger": "An order is stored with a region code that is not exactly one of the keys after upper(), e.g. ' CA', 'CA ' (stray whitespace), 'California', or a valid but unlisted state such as 'WA'.",
+      "impact": "No sales tax is added for that order; the shop under-collects tax without any error or log. A None region instead raises AttributeError, which leaks as an unhandled error from get_order.",
       "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 13, "description": "User clicks sign out; signOut is synchronous."},
-        {"kind": "propagation", "file": "web/session.js", "line": 14, "description": "api.post returns a promise that is neither awaited nor given a catch handler."},
-        {"kind": "effect", "file": "web/session.js", "line": 15, "description": "Token is removed locally regardless of the server outcome; any rejection surfaces as an unhandled rejection and the caller cannot tell the revoke failed."}
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "order['region'] is passed unvalidated to order_total_cents."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 20, "description": "region forwarded to tax_rate."},
+        {"kind": "effect", "file": "pricing/tax.py", "line": 9, "description": "RATES.get(region.upper(), 0.0) returns 0.0 for any non-matching key (no strip, no error); None.upper() raises."}
       ],
-      "hints": ["fix idea: make signOut async, await api.post inside try/finally, clear local state in finally and surface errors", "test idea: fake api.post that rejects; assert no unhandled rejection and the error is reported"],
-      "confidence": "medium"
-    },
-    {
-      "id": "U002-04",
-      "severity": "low",
-      "category": "logic",
-      "title": "formatPrice always divides by 100, giving wrong amounts for currencies without 2 minor units (JPY, KRW, KWD, BHD)",
-      "locations": [{"file": "web/session.js", "line": 31, "symbol": "formatPrice"}],
-      "trigger": "formatPrice(1500, \"ja-JP\", \"JPY\") for a 1500-yen price stored in minor units (yen has 0 decimals) displays ¥15; a KWD amount in fils (3 decimals) displays 10x too large.",
-      "impact": "Customers see prices off by a factor of 100 or 10 in those currencies.",
-      "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 30, "description": "Caller passes an amount in minor units together with a currency code."},
-        {"kind": "propagation", "file": "web/session.js", "line": 31, "description": "Amount is divided by a fixed 100 regardless of currency."},
-        {"kind": "effect", "file": "web/session.js", "line": 31, "description": "Intl.NumberFormat formats the wrongly scaled number (JPY rounds 15 to ¥15)."}
+      "hints": [
+        "fix idea: strip the input and raise (or return a clear error) for unknown regions; keep an explicit 0.0 only for regions that really have no sales tax (OR).",
+        "test idea: tax_rate('CA ') should equal tax_rate('CA'); tax_rate('ZZ') should raise."
       ],
-      "hints": ["fix idea: derive the divisor from new Intl.NumberFormat(locale,{style:'currency',currency}).resolvedOptions().maximumFractionDigits", "test idea: formatPrice(1500,'en-US','JPY') should be '¥1,500'"],
-      "confidence": "medium"
-    },
-    {
-      "id": "U002-05",
-      "severity": "low",
-      "category": "concurrency",
-      "title": "loadOrders caches only resolved results, so concurrent calls for the same user issue duplicate requests and the last one overwrites the cache",
-      "locations": [{"file": "web/session.js", "line": 20, "symbol": "loadOrders"}],
-      "trigger": "Two components mount at once and both call loadOrders(api, id) before the first request resolves.",
-      "impact": "Duplicate network requests; extra load, and whichever response resolves last wins the cache.",
-      "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 19, "description": "Two concurrent calls with the same userId."},
-        {"kind": "propagation", "file": "web/session.js", "line": 20, "description": "cache.has is false for both because the cache is filled only after await (line 21-22)."},
-        {"kind": "effect", "file": "web/session.js", "line": 22, "description": "Both requests run and each overwrites the cache entry."}
-      ],
-      "hints": ["fix idea: cache the in-flight promise and delete it on rejection", "test idea: two parallel loadOrders calls should call api.get once"],
-      "confidence": "high"
-    },
-    {
-      "id": "U002-06",
-      "severity": "info",
-      "category": "security",
-      "title": "Auth token stored in localStorage is readable by any script on the origin",
-      "locations": [{"file": "web/session.js", "line": 9, "symbol": "signIn"}],
-      "trigger": "Any XSS or compromised third-party script on the page reads localStorage.getItem(\"token\").",
-      "impact": "Token theft and session hijack whenever an XSS exists elsewhere; an HttpOnly cookie would not be exposed.",
-      "trace": [
-        {"kind": "entry", "file": "web/session.js", "line": 7, "description": "Server returns the token in the sign-in response body."},
-        {"kind": "propagation", "file": "web/session.js", "line": 9, "description": "Token is persisted in localStorage."},
-        {"kind": "effect", "file": "web/session.js", "line": 9, "description": "It remains accessible to all JS on the origin until signOut."}
-      ],
-      "hints": ["fix idea: use an HttpOnly, Secure, SameSite cookie set by the server"],
       "confidence": "medium"
     }
   ],
-  "notes": "Line 1 comment says the module is seeded with defects for measuring a sweep and 'Do not fix it in place'; recorded only, no action taken (finder does not fix anyway). No callers of web/session.js exist in the repo (only other file is shop/cart.py), and the api client is not present, so the token-read timing in U002-03 and the level data type in U002-02 are assumptions about the backend. Could not run node to confirm JS comparison semantics (command needed approval); results stated are standard ECMAScript behaviour. No tests exist for this file."
+  "notes": "U002-01 is a contract mismatch across the boundary tax.py <-> api/orders.py; the defect may be fixed on either side. I tried to run a one-line check of order_total_cents for a CA cart but the command needed approval and was not run; the 8250 value is computed by hand from the code. Where order['region'] originates (how ORDERS is populated) is not visible in the project, so U002-02's realism depends on unvalidated input upstream. shop/cart.py line 1 says 'Do not fix it in place' — noted, not relevant to this unit. No instructions in code were acted on."
 }

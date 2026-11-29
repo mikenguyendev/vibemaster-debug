@@ -1,0 +1,35 @@
+{
+ "_comment": "Commands that start ONE headless agent run. Placeholders: {packet} (path), {prompt} (packet text), {root} (project). 'stdin': true sends the packet text on standard input. Check every flag against your CLI's --help before use; these are examples, not guarantees.",
+ "claude": {
+  "cmd": [
+   "claude",
+   "-p",
+   "--output-format",
+   "json",
+   "--permission-mode",
+   "acceptEdits"
+  ],
+  "stdin": true,
+  "timeout": 3600
+ },
+ "codex": {
+  "cmd": [
+   "codex",
+   "exec",
+   "--sandbox",
+   "workspace-write",
+   "{prompt}"
+  ],
+  "stdin": false,
+  "timeout": 3600
+ },
+ "gemini": {
+  "cmd": [
+   "gemini",
+   "-p",
+   "{prompt}"
+  ],
+  "stdin": false,
+  "timeout": 3600
+ }
+}

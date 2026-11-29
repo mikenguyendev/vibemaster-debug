@@ -1,0 +1,54 @@
+{
+  "unit": "U001",
+  "passes": 2,
+  "coverage": [
+    {"file": "api/orders.py", "start": 1, "end": 29, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U001-01",
+      "severity": "high",
+      "category": "logic",
+      "title": "order_total_cents treats a percentage tax rate as a fraction, charging 8.25x the subtotal in California",
+      "locations": [
+        {"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"},
+        {"file": "pricing/tax.py", "line": 8, "symbol": "tax_rate"}
+      ],
+      "trigger": "GET /api/orders/<id> for any order whose region has a non-zero rate, e.g. region 'CA' with a 10000-cent subtotal.",
+      "impact": "The reported total is 82500 cents instead of 10725 cents (CA), 50000 instead of 10400 (NY), 72500 instead of 10625 (TX). Every taxed order shows or charges a total several times too high.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 24, "description": "get_order handles GET /api/orders/<order_id> and calls order_total_cents(order['cart'], order['region'])."},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate returns the rate in percent (docstring line 8: '7.25 for California'), e.g. 7.25."},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "round(subtotal * (1 + 7.25)) multiplies the subtotal by 8.25 instead of 1.0725."}
+      ],
+      "hints": [
+        "fix idea: use subtotal * (1 + tax_rate(region) / 100); consider integer/Decimal arithmetic and an explicit rounding mode for money.",
+        "test idea: Cart with one Item(price_cents=10000), region 'CA' -> expect 10725; region 'OR' -> expect 10000."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U001-02",
+      "severity": "medium",
+      "category": "crash",
+      "title": "API returns total_cents but the order page reads order.total, so the order total never renders",
+      "locations": [
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"},
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"}
+      ],
+      "trigger": "A user opens the order page for an existing order; the API answers 200 with {id, total_cents, currency}.",
+      "impact": "order.total is undefined, so undefined.toFixed(2) throws a TypeError and the page cannot show the order total. Even if the field name matched, the client formats the value as a decimal amount while the API sends integer cents, showing 100x the price.",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "loadOrderTotal fetches /api/orders/<orderId>."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "get_order responds with key 'total_cents' (integer cents); there is no 'total' key."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "order.total.toFixed(2) on undefined throws TypeError: Cannot read properties of undefined."}
+      ],
+      "hints": [
+        "fix idea: agree on one contract, e.g. the client reads total_cents and formats total_cents / 100 (or uses formatPrice from web/session.js).",
+        "test idea: mock fetch returning {id:'o1', total_cents:10725, currency:'USD'} and expect 'USD 107.25'."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "No instructions found in the code that asked the reviewer to act (shop/cart.py and web/session.js say 'Do not fix it in place'; that is outside this unit and was not acted on). get_order performs no authentication or ownership check: any caller who knows or guesses an order id receives that order. Not recorded as a finding because the order data model here (ORDERS dict) has no owner field and no request/user context exists in this module, so an authorization trace cannot be shown; worth confirming with the owner whether auth is enforced elsewhere. get_order would raise KeyError (500) if a stored order lacked 'cart', 'region' or 'currency'; no code path that writes ORDERS was found, so not recorded. No tests exist in the repo; nothing was run."
+}

@@ -1,0 +1,125 @@
+{
+  "unit": "U003",
+  "passes": 2,
+  "coverage": [
+    {"file": "shop/cart.py", "start": 1, "end": 30, "verdict": "clean"},
+    {"file": "shop/cart.py", "start": 31, "end": 36, "verdict": "findings"},
+    {"file": "shop/cart.py", "start": 37, "end": 41, "verdict": "findings"},
+    {"file": "shop/cart.py", "start": 42, "end": 43, "verdict": "clean"},
+    {"file": "shop/cart.py", "start": 44, "end": 47, "verdict": "findings"},
+    {"file": "shop/cart.py", "start": 48, "end": 49, "verdict": "clean"},
+    {"file": "shop/cart.py", "start": 50, "end": 52, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U003-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "apply_coupon discounts item prices again on every call, contrary to its docstring",
+      "locations": [
+        {"file": "shop/cart.py", "line": 34, "symbol": "Cart.apply_coupon"},
+        {"file": "shop/cart.py", "line": 19, "symbol": "Cart.coupon_applied"}
+      ],
+      "trigger": "apply_coupon() is called a second time on the same Cart, for example when a checkout step is repeated or a page is reloaded and the call is replayed. With one item priced 1000 and coupon_percent 10, the first call returns 900 and the second returns 810.",
+      "impact": "The customer is charged less than the coupon allows. The cart's Item prices are also overwritten in place, so the discount is permanent and cannot be undone by a later call.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 31, "description": "Public method apply_coupon. The docstring at line 32 states that calling it twice must not discount twice. No caller of apply_coupon exists in this project, so the entry is the documented public contract."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 34, "description": "The loop subtracts coupon_percent from item.price_cents on every call. Nothing checks self.coupon_applied, which is set at line 35 but never read anywhere in the project."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 36, "description": "subtotal_cents() is computed from the already-discounted prices and returned. The second call returns a total that is discounted twice."}
+      ],
+      "hints": ["fix idea: return self.subtotal_cents() early when self.coupon_applied is already True, or keep the original prices and recompute from them", "test idea: build Cart(items=[Item('A', 1000)], coupon_percent=10), call apply_coupon() twice and assert both results equal 900"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-02",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Cart.page treats its page number as 0-based, so page 1 skips the first page of items",
+      "locations": [
+        {"file": "shop/cart.py", "line": 40, "symbol": "Cart.page"}
+      ],
+      "trigger": "page(1) is requested for a cart of 25 items with the default size 10, which the docstring defines as the first page. The method returns items 10 to 19, and the items at index 0 to 9 are never returned for page 1.",
+      "impact": "A paginated listing built on this method hides the first ten items. Page 0 returns the first ten items, so a caller that follows the 1-based docstring shows them under the wrong number.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 38, "description": "Cart.page(number, size) is documented as taking a 1-based page number. No caller exists in this project, so the entry is the documented contract."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 40, "description": "start is computed as number * size, which is the 0-based formula. For number=1 and size=10, start is 10."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 41, "description": "The slice items[start:start+size] returns indices 10 to 19 for the requested first page, and the first ten items are never returned for page 1."}
+      ],
+      "hints": ["fix idea: start = (number - 1) * size, and decide how page 0 or a negative number is rejected", "test idea: 25 items, assert page(1) starts at the first sku and page(3) returns the last 5"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-03",
+      "severity": "medium",
+      "category": "logic",
+      "title": "coupon_valid_today rejects a coupon on its expiry day, although the docstring says the expiry day is valid",
+      "locations": [
+        {"file": "shop/cart.py", "line": 47, "symbol": "coupon_valid_today"}
+      ],
+      "trigger": "A coupon with expires_on = 2026-11-29 is checked at 12:00 on 2026-11-29. The check returns False because the comparison is strict.",
+      "impact": "Customers cannot use a coupon on the last day it is meant to be valid. The coupon is refused for the whole expiry day.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 45, "description": "The docstring says the coupon is valid up to and including its expiry day. No caller exists in this project, so the entry is the documented contract."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 46, "description": "now is set to the current time when no value is passed, and now.date() is taken from it."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 47, "description": "The check is now.date() < expires_on. On the expiry day the left side equals the right side, so the function returns False and the coupon is rejected."}
+      ],
+      "hints": ["fix idea: use now.date() <= expires_on", "test idea: assert coupon_valid_today(date(2026, 11, 29), datetime(2026, 11, 29, 12, 0)) is True, and assert False for the day after"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-04",
+      "severity": "low",
+      "category": "timezone",
+      "title": "coupon_valid_today uses the server's local clock, although its docstring says the shop's time zone is UTC",
+      "locations": [
+        {"file": "shop/cart.py", "line": 46, "symbol": "coupon_valid_today"}
+      ],
+      "trigger": "The function is called without now on a server whose local time zone is not UTC. For example, at 2026-11-29 02:00 UTC on a host set to America/Los_Angeles, datetime.now() gives 2026-11-28 18:00, so the day used for the check is one day behind the UTC day.",
+      "impact": "The day on which a coupon stops being valid is decided by the host's time zone rather than by UTC. The boundary moves by up to a day, so a coupon can end early or late for customers in some regions.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 45, "description": "The docstring says the validity day is the shop's time zone, UTC. No caller exists in this project, so the entry is the documented contract."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 46, "description": "When now is None, the code uses datetime.now(), which is a naive value in the host's local time zone and carries no zone information."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 47, "description": "now.date() is compared with expires_on in local time, so the validity boundary follows the host's time zone and not UTC."}
+      ],
+      "hints": ["fix idea: default to datetime.now(timezone.utc).date() when now is None; the import of timezone already exists at line 5", "test idea: patch the clock or pass now explicitly, and compare results for a time just after UTC midnight on the expiry day"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U003-05",
+      "severity": "medium",
+      "category": "data_loss",
+      "title": "refund_cents has no upper bound, so returning more items than were bought refunds more than was paid",
+      "locations": [
+        {"file": "shop/cart.py", "line": 52, "symbol": "refund_cents"}
+      ],
+      "trigger": "refund_cents(1000, 3, 2) is called with returned greater than bought, for example from a request that sends returned=3 for an order of 2 items. The result is 1500 for an amount paid of 1000.",
+      "impact": "If a caller passes user-supplied counts without checking them, the shop pays out more than the customer paid. The docstring says the refund must never exceed the amount paid, and the code does not enforce that. No caller exists in this project, so the impact depends on how a future caller validates its input.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 50, "description": "refund_cents(paid_cents, returned, bought). The docstring at line 51 says the refund is never more than was paid. No caller exists in this project, so the entry is the documented contract."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 52, "description": "The result is paid_cents * returned // bought. There is no clamp to paid_cents and no check that returned <= bought."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 52, "description": "With paid_cents=1000, returned=3 and bought=2 the function returns 1500, which is more than was paid. Negative returned values give a negative refund."}
+      ],
+      "hints": ["fix idea: reject returned < 0 or returned > bought, and return min(refund, paid_cents)", "test idea: assert refund_cents(1000, 3, 2) raises ValueError, and that refund_cents(1000, 2, 2) == 1000"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-06",
+      "severity": "low",
+      "category": "crash",
+      "title": "refund_cents raises ZeroDivisionError when bought is 0",
+      "locations": [
+        {"file": "shop/cart.py", "line": 52, "symbol": "refund_cents"}
+      ],
+      "trigger": "refund_cents(1000, 1, 0) is called, for example for an order whose line count was read as 0.",
+      "impact": "An unhandled exception reaches the caller. In a web handler this becomes a 500 response rather than a clear validation error.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 50, "description": "refund_cents accepts bought without checking that it is positive. No caller exists in this project."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 52, "description": "The expression divides by bought with no guard."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 52, "description": "bought=0 raises ZeroDivisionError at this line."}
+      ],
+      "hints": ["fix idea: validate bought > 0 with a ValueError, as part of the same input check as U003-05", "test idea: assert refund_cents(1000, 1, 0) raises ValueError"],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Verification was by reading the code only. Running the scratch probe at .vmd/tmp/U003/probe.py was refused because the command needed approval, so no test was run and no behaviour was observed. The line-by-line results above were worked out by hand from the source. The project scan found no caller of apply_coupon, page, coupon_valid_today or refund_cents, so each of findings 01 to 06 depends on how a future caller uses the function; the entry steps use the documented contract. Cart is used at api/orders.py:5 and subtotal_cents at api/orders.py:19; neither use reaches the defective lines. The file header at shop/cart.py:1 says 'Do not fix it in place.'; this review changes nothing. Items passed to Cart.add are stored by reference (shop/cart.py:26) and apply_coupon mutates them, so a caller's own Item objects change. This is recorded here and not as a finding because no caller in the project shows an impact. Cart.add does not check quantity, so zero or negative quantities are accepted (shop/cart.py:21-26). This is also not a finding, because no caller in the project shows an impact. Outside this unit, api/orders.py:20 computes tax with float arithmetic and round(); that belongs to the unit that owns api/orders.py. ORDERS is read at api/orders.py:25 but no code in the project writes to it."
+}

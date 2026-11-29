@@ -1,0 +1,32 @@
+{
+  "unit": "U002",
+  "passes": 2,
+  "coverage": [
+    {"file": "pricing/tax.py", "start": 1, "end": 9, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U002-01",
+      "severity": "high",
+      "category": "logic",
+      "title": "tax_rate returns a percentage (7.25) but order_total_cents uses it as a fraction, multiplying totals by 8.25 instead of 1.0725",
+      "locations": [
+        {"file": "pricing/tax.py", "line": 9, "symbol": "tax_rate"},
+        {"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"}
+      ],
+      "trigger": "GET /api/orders/<id> for any order whose region has a non-zero rate, e.g. a 1000-cent cart in region 'CA'.",
+      "impact": "The returned total is 8250 cents instead of 1073 cents (NY: 5x, TX: 7.25x). Customers are shown, and if charged from this value, billed many times the correct amount; only OR (0%) and unknown regions come out right.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 24, "description": "get_order handles GET /api/orders/<order_id> and calls order_total_cents(order['cart'], order['region'])."},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate returns the rate in percent (documented at line 8: '7.25 for California'), from RATES at line 4."},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "round(subtotal * (1 + tax_rate(region))) treats the percent as a fraction: 1000 * (1 + 7.25) = 8250."}
+      ],
+      "hints": [
+        "fix idea: in order_total_cents use (1 + tax_rate(region) / 100), or add a tax_fraction() helper in pricing/tax.py and use it; keep tax_rate's documented percent contract.",
+        "test idea: Cart([Item('A', 1000)]) in region 'CA' must total 1073 (or 1072 depending on rounding policy), not 8250."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "The arithmetic defect sits in api/orders.py:20 (likely another unit), but it stems from the percent contract of tax_rate in this unit, so it is recorded here with both locations; the verifier may mark it a duplicate. Hypothesis check by running a snippet was not run (command needed approval); the result follows directly from the code. Not recorded as findings, worth an owner decision: (1) tax_rate silently returns 0.0 for any region not in RATES (e.g. 'WA', a typo, or ' ca' with whitespace), so such orders are untaxed without any error; (2) tax_rate(None) raises AttributeError on .upper(), which would surface as a 500 if an order ever lacks a region; no evidence in the repo that this happens. RATES appear to be state base rates only (no local/county rates); whether that is intended could not be checked. No instructions embedded in the code were found in this unit; shop/cart.py line 1 says 'Do not fix it in place', which is not relevant to a finder."
+}

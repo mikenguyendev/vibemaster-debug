@@ -38,6 +38,8 @@ With `--budget-lines`, only the riskiest units are planned. Risk is ranked by ho
 
 **Show the estimate to the user and get their go-ahead before Phase 2.** For more than 20 units, first run a pilot of 5 units (`vmd run --role finder --pilot 5`, or do 5 units by hand). Report the real cost and the share of rejected claims, then extrapolate.
 
+If the user gives a budget, pass it to every run as a hard cap: `vmd run ... --max-cost <usd>` (or `--max-tokens N`). At the end, show `vmd spend`: the tokens and cost the agents reported.
+
 Cost control: `.vmd/agents.json` maps each role to an agent command (`roles`), so cheap passes can run on a cheaper model and precision work (verifier, verifier2, fixer) on a strong one. Measure the cheaper model's recall on the seeded-bug example before you trust it.
 
 ## Phase 2: find
@@ -70,6 +72,7 @@ Then run `vmd merge`. It joins findings and verdicts, marks duplicates across un
 Do not change code until the user asks for fixes and says which ones (for example "all high and medium", or a list of ids). Then follow [references/fixer.md](references/fixer.md):
 
 - `vmd lanes` groups the chosen findings into lanes that touch disjoint files. Lanes may run in parallel, each in its own git worktree or copy. Findings that share a file run one after the other in the same lane.
+- **Size the parallelism to the machine.** Each lane runs test suites, and test runners start a worker per core on their own. Run about one lane per 3 CPU cores at a time, cap each runner's workers (`--maxWorkers=2`, `-n 2`, `-p 2`), share one test database server, and keep worktrees out of folders watched by Spotlight, cloud sync or an editor. In a real run, 12 lanes on an 18-core laptop pushed the load to 3 times the core count.
 - For each finding:
   1. Write the regression test first; it must fail on the old code. A finding proven by evidence instead of a test still gets the closest test the project can run (an integration test, a test against a fake service), or a written reason why none can exist.
   2. Make the smallest root-cause fix.

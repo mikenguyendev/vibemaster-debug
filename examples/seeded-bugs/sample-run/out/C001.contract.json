@@ -1,0 +1,31 @@
+{
+  "unit": "C001",
+  "passes": 1,
+  "coverage": [],
+  "findings": [
+    {
+      "id": "C001-01",
+      "severity": "medium",
+      "category": "crash",
+      "title": "Client reads `order.total` as a decimal amount, but the server sends `total_cents` as integer cents, so every successful order load throws.",
+      "locations": [
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"},
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"}
+      ],
+      "trigger": "A user opens the order page for any order that exists. GET /api/orders/<id> returns 200 with {id, total_cents, currency}.",
+      "impact": "`order.total` is undefined, so `undefined.toFixed(2)` throws a TypeError and the order total never shows. This happens for every existing order. Renaming only the field would still be wrong: the client would print cents as currency units (for example 'USD 1999.00' for $19.99), because it formats the value with toFixed(2) and never divides by 100.",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "The client calls fetch(`/api/orders/${encodeURIComponent(orderId)}`)."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "get_order returns {\"id\", \"total_cents\": <int cents>, \"currency\"} with status 200. The response has no `total` field."},
+        {"kind": "propagation", "file": "web/orders.js", "line": 6, "description": "res.ok is true, and the parsed JSON has no `total` key."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "order.total is undefined, so .toFixed(2) throws a TypeError. The promise rejects and the total is not rendered."}
+      ],
+      "hints": [
+        "fix idea: in web/orders.js read `order.total_cents` and format it as cents, for example (order.total_cents / 100).toFixed(2), or use the existing formatPrice(cents, locale, currency) in web/session.js:30. Do not add a decimal `total` on the server unless the old clients need one.",
+        "test idea: stub fetch to return {id:'o1', total_cents:1999, currency:'USD'} with ok:true, and assert that loadOrderTotal('o1') resolves to 'USD 19.99'. On the current code it rejects with a TypeError."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "I checked the error path. The server returns 404 {error:'not found'} (api/orders.py:27). The client throws on !res.ok (web/orders.js:5) with the status in the message. That is a consistent generic handling, so I did not report it. Auth: neither side has any. The endpoint returns any order by id without a user or tenant check, but there is also no client-side check that disagrees with the server, so I left it out of the contract findings. The file unit should judge it. I saw one per-file issue outside this contract: api/orders.py:20 uses tax_rate(region), which returns a percent (7.25, see pricing/tax.py:8), as if it were a fraction, so totals are inflated about 8x. It belongs to the api/orders.py and pricing/tax.py file units. I did not run any tests; the crash comes from reading the code (undefined.toFixed). The scan found only this single route and caller. I found no other references to /api/orders. web/session.js calls a different path, /users/<id>/orders. Comments in web/session.js and shop/cart.py say the files are seeded benchmark modules and should not be fixed in place. I only noted these comments and did not act on them."
+}

@@ -4,18 +4,27 @@ Claims about bug finders are cheap. This page keeps the evidence apart from the 
 
 ## Reproducible: the seeded-bug example
 
-[`examples/seeded-bugs/`](../examples/seeded-bugs/) has 8 known defects in Python and JavaScript and an answer key kept outside the scanned folder. Anyone can rerun it with their own agent and model. The logs of our runs are in [`examples/seeded-bugs/sample-run/`](../examples/seeded-bugs/sample-run/): plan, ledger, every finder and verifier output, the report and the score.
+[`examples/seeded-bugs/`](../examples/seeded-bugs/) has 10 known defects in Python and JavaScript, two of them across a boundary (S9 between a web page and the API it calls, S10 between two Python modules), and an answer key kept outside the scanned folder. Anyone can rerun it with their own agent and model.
+
+- [`sample-run/`](../examples/seeded-bugs/sample-run/): one complete sweep with the `vmd init` defaults, every file the agents received and wrote.
+- [`benchmark-0.3/`](../examples/seeded-bugs/benchmark-0.3/): the same example swept three ways at the same time (driver 0.1; driver 0.3 with defaults; driver 0.3 with the finder on a cheap model), with the tokens and cost each agent run reported. All three found 10/10. Routing the finder to Haiku cut its cost from USD 1.23 to 0.06 and the sweep's from 3.39 to 2.00. Every medium and high verdict of the 0.3 runs rests on a test that ran.
+
+**What the seeded example cannot show:** whether the cross-file context and the contract units find defects that a unit-by-unit review misses. On 130 lines every agent reads the whole project, so driver 0.1 found the cross-boundary defects as well. That needs a codebase too large for one agent to read, which is the first open-source benchmark below.
 
 ## Self-reported: the private production sweep
 
 The figures in the README (185 confirmed defects in 37,500 changed lines, four cross-review rounds 66 → 14 → 12 → 2) come from a sweep of a private codebase. They are reported in good faith but cannot be checked by you, so treat them as an anecdote, not a benchmark.
+
+## Self-reported: machine load on a large codebase
+
+The fix phase of the same private sweep, 12 lanes in parallel on an 18-core laptop, is described with its figures in [LARGE-PROJECTS.md](LARGE-PROJECTS.md).
 
 ## Wanted: open-source benchmarks
 
 The strongest evidence is a defect found by this method, fixed with a failing test, and merged upstream by the maintainers of a public project. The plan:
 
 1. Pick active open-source projects with a test suite and a contribution guide, and only those that welcome external fixes.
-2. Run a `standard` or `full` sweep. Publish the plan, the ledger, the claims and the verdicts, rejected ones included.
+2. Run a `standard` or `full` sweep twice: with `--contracts` and the cross-file context, and with both switched off (`context_items: 0` in `.vmd/config.json`, no `--contracts`). Publish the plan, the ledger, the claims, the verdicts (rejected ones included) and `vmd spend` of both, and list the defects only one of them found.
 3. For each confirmed defect, check that it is not already reported. Then open an issue, or a pull request with the failing test and the fix, following the project's rules, and say how the defect was found.
 4. List every report here with its link and its outcome (merged, declined, duplicate, not a bug), not only the successes.
 

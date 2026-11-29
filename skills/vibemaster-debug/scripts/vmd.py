@@ -16,10 +16,11 @@ import re
 import shlex
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 
@@ -56,7 +57,10 @@ DEF_RE = re.compile(r"^\s*(?:export\s+)?(?:pub(?:\(\w+\))?\s+)?(?:async\s+)?(?:d
 IDENT_RE = re.compile(r"\b[A-Za-z_]\w{3,}\b")
 COMMON_WORDS = {"self", "this", "true", "false", "none", "null", "return", "import", "from", "const", "async",
                 "await", "function", "class", "string", "number", "object", "error", "value", "result", "data",
-                "list", "dict", "print", "type", "test", "args", "kwargs", "default", "export", "public", "private"}
+                "list", "dict", "print", "type", "test", "args", "kwargs", "default", "export", "public", "private",
+                "get", "set", "put", "post", "patch", "delete", "has", "add", "remove", "update", "keys", "items",
+                "values", "map", "filter", "find", "load", "save", "run", "main", "init", "start", "stop", "close",
+                "open", "read", "write", "send", "call", "apply", "next", "then", "catch", "push", "pop"}
 SERVER_ROUTE_RE = re.compile(
     r"(?:@(?:\w+\.)?(?:get|post|put|patch|delete|route|api_route|websocket)|\b(?:router|app|bp|blueprint|server)\."
     r"(?:get|post|put|patch|delete|use|route|all|HandleFunc|Handle)|\b(?:path|re_path|url|HandleFunc)|"
@@ -77,14 +81,16 @@ DEFAULT_AGENTS = {
     "_roles_comment": "Which entry each role uses with --agent auto (the default). Route cheap work to a cheaper "
                       "model and keep precision work (verifier, verifier2, fixer) on a strong one; measure recall "
                       "on examples/seeded-bugs before you change the finder's model.",
-    "_claude_comment": "acceptEdits lets the agent write its output and test files; --allowedTools lets it run the "
+    "_claude_comment": "--output-format json makes Claude Code report its real tokens and cost, which vmd records in "
+                       ".vmd/spend.jsonl (see `vmd spend`, `vmd run --max-cost`). "
+                       "acceptEdits lets the agent write its output and test files; --allowedTools lets it run the "
                        "usual test commands and read git history without asking. Add your project's own test "
                        "command if it is different. Without them a headless run cannot run its red tests.",
-    "claude": {"cmd": ["claude", "-p", "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TESTS],
+    "claude": {"cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TESTS],
                "stdin": True, "timeout": 3600},
-    "claude-fast": {"cmd": ["claude", "-p", "--model", "haiku", "--permission-mode", "acceptEdits", "--allowedTools",
+    "claude-fast": {"cmd": ["claude", "-p", "--output-format", "json", "--model", "haiku", "--permission-mode", "acceptEdits", "--allowedTools",
                              CLAUDE_TESTS], "stdin": True, "timeout": 3600},
-    "claude-strong": {"cmd": ["claude", "-p", "--model", "opus", "--permission-mode", "acceptEdits", "--allowedTools",
+    "claude-strong": {"cmd": ["claude", "-p", "--output-format", "json", "--model", "opus", "--permission-mode", "acceptEdits", "--allowedTools",
                                CLAUDE_TESTS], "stdin": True, "timeout": 3600},
     "codex": {"cmd": ["codex", "exec", "--sandbox", "workspace-write", "{prompt}"], "stdin": False, "timeout": 3600},
     "gemini": {"cmd": ["gemini", "-p", "{prompt}"], "stdin": False, "timeout": 3600},
@@ -335,6 +341,26 @@ def symbol_index(texts: dict) -> dict:
     return index
 
 
+COMMENT_START = ('"""', "'''", "#", "//", "/*", "*", "--")
+
+
+def is_comment(line: str) -> bool:
+    return line.strip().startswith(COMMENT_START)
+
+
+def quoted(lines: list, i: int) -> str:
+    """The line at index i, with the comment or docstring line right above or below it: where units, ranges
+    and conventions are usually written."""
+    text = lines[i].strip()
+    before = lines[i - 1].strip() if i > 0 else ""
+    after = lines[i + 1].strip() if i + 1 < len(lines) else ""
+    if is_comment(before) and not before.startswith("#!"):
+        text = before + " " + text
+    if is_comment(after):
+        text = text + " " + after
+    return text[:240]
+
+
 def context_map(unit: dict, texts: dict, index: dict, limit: int) -> dict:
     """Definitions in other files that this unit uses, and lines in other files that use what it defines."""
     own_files = {r["file"] for r in unit["ranges"]}
@@ -344,12 +370,13 @@ def context_map(unit: dict, texts: dict, index: dict, limit: int) -> dict:
             m = DEF_RE.match(line)
             if m:
                 defined.add(m.group(1) or m.group(2))
-            used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
+            if not is_comment(line):
+                used.update(w for w in IDENT_RE.findall(line) if w.lower() not in COMMON_WORDS)
     uses = []
     for name in sorted(used - defined):
         for f, ln in index.get(name, []):
             if f not in own_files and len(index[name]) <= 3:
-                uses.append({"symbol": name, "file": f, "line": ln})
+                uses.append({"symbol": name, "file": f, "line": ln, "text": quoted(texts[f], ln - 1)})
     callers = []
     wanted = {d for d in defined if d.lower() not in COMMON_WORDS and len(index.get(d, [])) <= 3}
     if wanted:
@@ -359,8 +386,8 @@ def context_map(unit: dict, texts: dict, index: dict, limit: int) -> dict:
                 continue
             for i, line in enumerate(lines, 1):
                 m = pat.search(line)
-                if m and not DEF_RE.match(line):
-                    callers.append({"symbol": m.group(1), "file": f, "line": i})
+                if m and not DEF_RE.match(line) and not is_comment(line):
+                    callers.append({"symbol": m.group(1), "file": f, "line": i, "text": line.strip()[:160]})
                     if len(callers) >= limit:
                         break
             if len(callers) >= limit:
@@ -574,11 +601,15 @@ def build_packet(root: Path, plan: dict, uid: str, role: str):
         parts += [f"- `{r['file']}` lines {r['start']}-{r['end']} ({r.get('lang', 'other')})" for r in u["ranges"]]
         ctx = u.get("context") or {}
         if ctx.get("uses") or ctx.get("used_by"):
-            parts += ["", "## Cross-file context (read these before you decide)", "",
-                      "Found by a symbol scan, so it can miss dynamic calls and include false matches. Follow the "
-                      "trace further where a defect may cross a file, module or service boundary.", ""]
-            parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`" for c in ctx.get("uses", [])]
-            parts += [f"- `{c['symbol']}` is used at `{c['file']}:{c['line']}`" for c in ctx.get("used_by", [])]
+            parts += ["", "## Cross-file context", "",
+                      "The lines below were extracted by a symbol scan of the whole project: the definitions this unit "
+                      "uses from other files, and the places in other files that use what it defines. Each line is "
+                      "quoted, so most questions are answered here without opening another file. Open a file only "
+                      "when a trace needs more than the quoted line. The scan can miss dynamic calls and include "
+                      "false matches.", ""]
+            q = lambda c: f": `{c['text'].replace('`', chr(39))}`" if c.get("text") else ""
+            parts += [f"- uses `{c['symbol']}` defined at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("uses", [])]
+            parts += [f"- `{c['symbol']}` used at `{c['file']}:{c['line']}`{q(c)}" for c in ctx.get("used_by", [])]
         if plan["base"] and is_git(root):
             diff = git(root, "diff", "--no-color", plan["base"], "--", *sorted({r["file"] for r in u["ranges"]}),
                        check=False)
@@ -765,6 +796,55 @@ def run_one(root: Path, agent: dict, packet: Path, log: Path) -> int:
             return 124
 
 
+def parse_usage(text: str):
+    """Real token and cost figures from an agent's output, when it prints them as JSON with a `usage` object
+    (Claude Code with --output-format json; Codex with --json prints events of the same shape)."""
+    body = text.split("\n", 1)[1] if text.startswith("$ ") else text
+    candidates = [body.strip()] + [x.strip() for x in reversed(body.splitlines())]
+    for c in candidates:
+        if not (c.startswith("{") and c.endswith("}")):
+            continue
+        try:
+            d = json.loads(c)
+        except ValueError:
+            continue
+        u = d.get("usage") if isinstance(d, dict) else None
+        if not isinstance(u, dict):
+            continue
+        n = lambda *keys: sum(int(u.get(k) or 0) for k in keys if isinstance(u.get(k), (int, float)))
+        cost = d.get("total_cost_usd")
+        return {"input_tokens": n("input_tokens", "prompt_tokens"),
+                "cache_write_tokens": n("cache_creation_input_tokens"),
+                "cache_read_tokens": n("cache_read_input_tokens", "cached_input_tokens"),
+                "output_tokens": n("output_tokens", "completion_tokens"),
+                "cost_usd": float(cost) if isinstance(cost, (int, float)) else None,
+                "models": sorted((d.get("modelUsage") or {}).keys())}
+    return None
+
+
+def spend_rows(v: Path) -> list:
+    p = v / "spend.jsonl"
+    if not p.exists():
+        return []
+    rows = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return rows
+
+
+def row_tokens(r: dict) -> int:
+    return sum(int(r.get(k) or 0) for k in ("input_tokens", "cache_write_tokens", "cache_read_tokens",
+                                            "output_tokens", "estimated_tokens"))
+
+
+def spent(v: Path) -> tuple:
+    rows = spend_rows(v)
+    return sum(row_tokens(r) for r in rows), sum(float(r.get("cost_usd") or 0) for r in rows), rows
+
+
 def ids_for(v: Path, plan: dict, role: str) -> list:
     units = [u["id"] for u in plan["units"] if not u.get("deferred")]
     areas = sorted((load_json(v / "areas.json") or {}).keys())
@@ -800,21 +880,94 @@ def cmd_run(a) -> None:
     if not ids:
         print("nothing to run")
         return
-    print(f"running {len(ids)} {a.role} packets with agent {name}, {a.jobs} at a time")
+    caps = []
+    if a.max_tokens:
+        caps.append(f"{a.max_tokens} tokens")
+    if a.max_cost:
+        caps.append(f"USD {a.max_cost:g}")
+    print(f"running {len(ids)} {a.role} packets with agent {name}, {a.jobs} at a time"
+          + (f"; hard cap {' / '.join(caps)} for the whole sweep (spend so far counts)" if caps else ""))
+    tpl = config(root)["tokens_per_line"]
+    lock = threading.Lock()
+    stopped: list = []
+
+    def over_cap() -> str:
+        tokens, cost, _ = spent(v)
+        if a.max_tokens and tokens >= a.max_tokens:
+            return f"{tokens} tokens spent >= cap {a.max_tokens}"
+        if a.max_cost and cost >= a.max_cost:
+            return f"USD {cost:.2f} spent >= cap {a.max_cost:g}"
+        return ""
 
     def work(uid: str) -> str:
+        with lock:
+            why = over_cap()
+            if why:
+                stopped.append(uid)
+                return f"{uid}: NOT RUN, budget cap reached ({why})"
         p = build_packet(root, plan, uid, a.role)
         if p is None:
             return f"{uid}: no claims, nothing to verify"
         t0 = time.time()
-        rc = run_one(root, agent, p, v / "logs" / f"{uid}.{a.role}.log")
+        log = v / "logs" / f"{uid}.{a.role}.log"
+        rc = run_one(root, agent, p, log)
+        usage = parse_usage(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
+        row = {"unit": uid, "role": a.role, "agent": name, "exit": rc, "seconds": round(time.time() - t0, 1),
+               "measured": bool(usage)}
+        if usage:
+            row.update(usage)
+        else:
+            u = next((x for x in plan["units"] if x["id"] == uid), None)
+            row["estimated_tokens"] = (tpl * u["lines"] // 2) if u else len(p.read_text(encoding="utf-8")) // 4
+        with lock:
+            with (v / "spend.jsonl").open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row) + "\n")
         ok, msg = record(root, uid, a.role) if a.role in ("finder", "contract", "verifier", "verifier2",
                                                           "crossreview") else (rc == 0, "")
-        return f"{uid}: exit {rc}, {time.time() - t0:.0f}s, {'OK' if ok else 'NOT RECORDED'} {msg}"
+        cost = f", USD {usage['cost_usd']:.3f}" if usage and usage.get("cost_usd") is not None else ""
+        return f"{uid}: exit {rc}, {time.time() - t0:.0f}s{cost}, {'OK' if ok else 'NOT RECORDED'} {msg}"
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
         for line in ex.map(work, ids):
             print(line, flush=True)
+    if stopped:
+        print(f"STOPPED BY BUDGET: {len(stopped)} packets were not run ({', '.join(stopped)}). Their lines have no "
+              f"verdict, so coverage stays incomplete until you raise the cap or narrow the plan.")
+        sys.exit(3)
+
+
+def cmd_spend(a) -> None:
+    root = Path(a.root).resolve()
+    v = vmd_dir(root)
+    plan = load_json(v / "plan.json") or {}
+    tokens, cost, rows = spent(v)
+    if not rows:
+        print("no spend recorded yet (it is recorded by `vmd run`)")
+        return
+    by: dict = {}
+    for r in rows:
+        k = (r.get("role"), r.get("agent"))
+        b = by.setdefault(k, {"runs": 0, "measured": 0, "tokens": 0, "output": 0, "cost": 0.0, "seconds": 0.0,
+                              "models": set()})
+        b["runs"] += 1
+        b["measured"] += 1 if r.get("measured") else 0
+        b["tokens"] += row_tokens(r)
+        b["output"] += int(r.get("output_tokens") or 0)
+        b["cost"] += float(r.get("cost_usd") or 0)
+        b["seconds"] += float(r.get("seconds") or 0)
+        b["models"].update(r.get("models") or [])
+    print("| Role | Agent | Models | Runs | Measured | Tokens | Output tokens | USD | Seconds |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for (role, agent), b in sorted(by.items(), key=lambda x: ROLES.index(x[0][0]) if x[0][0] in ROLES else 99):
+        print(f"| {role} | {agent} | {', '.join(sorted(b['models'])) or '-'} | {b['runs']} | {b['measured']} | "
+              f"{b['tokens']} | {b['output']} | {b['cost']:.3f} | {b['seconds']:.0f} |")
+    lines = sum(u["lines"] for u in plan.get("units", []) if not u.get("deferred"))
+    measured = all(r.get("measured") for r in rows)
+    print(f"total: {tokens} tokens, USD {cost:.3f}" + ("" if measured else " (some runs estimated: their agent "
+          "printed no usage)") + (f"; {tokens // max(1, lines)} tokens and USD {cost / max(1, lines) * 1000:.2f} "
+          f"per 1,000 lines for {lines} planned lines" if lines else ""))
+    print("Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent "
+          "reported.")
 
 
 def overlap(a_locs: list[dict], b_locs: list[dict], tol: int = 3) -> bool:
@@ -873,6 +1026,10 @@ def cmd_merge(a) -> None:
            + (" (complete)." if not gaps else f" ({gaps} ranges still missing; run `vmd coverage`)."))
     if deferred:
         cov += f" {deferred} ranges were deferred by the budget and NOT reviewed."
+    tokens, cost, rows = spent(v)
+    if rows:
+        cov += (f" Spend recorded: {tokens} tokens, USD {cost:.2f} over {len(rows)} agent runs"
+                + ("." if all(r.get("measured") for r in rows) else " (partly estimated).") + " See `vmd spend`.")
     lines = ["# VibeMaster Debug report", "", cov, "",
              f"Claims: {len(merged)} ({len(merged) - len(uniq)} duplicates merged).", "",
              "| Verdict | high | medium | low | info |", "|---|---|---|---|---|"]
@@ -950,7 +1107,8 @@ def cmd_score(a) -> None:
     hit_ids, found = set(), 0
     for bug in answers["bugs"]:
         tol = bug.get("tolerance", 3)
-        match = [f for f in pool if overlap(f.get("locations", []), [{"file": bug["file"], "line": bug["line"]}], tol)]
+        where = [{"file": bug["file"], "line": bug["line"]}] + list(bug.get("also", []))
+        match = [f for f in pool if overlap(f.get("locations", []), where, tol)]
         if match:
             found += 1
             hit_ids |= {m["id"] for m in match}
@@ -1014,7 +1172,12 @@ def main(argv=None) -> None:
     s.add_argument("--units", help="comma-separated ids")
     s.add_argument("--pilot", type=int, help="run only the first N")
     s.add_argument("--redo", action="store_true", help="also run ids that already have an output")
+    s.add_argument("--max-tokens", type=int, help="hard cap for the whole sweep: start no packet once this many "
+                   "tokens are recorded in .vmd/spend.jsonl (packets already running finish)")
+    s.add_argument("--max-cost", type=float, help="hard cap in USD for the whole sweep, from the cost the agent "
+                   "reports")
     s.set_defaults(fn=cmd_run)
+    sub.add_parser("spend", help="tokens and cost actually spent, per role and agent").set_defaults(fn=cmd_spend)
     sub.add_parser("merge", help="join findings and verdicts, mark duplicates, write REPORT.md").set_defaults(
         fn=cmd_merge)
     s = sub.add_parser("lanes", help="group chosen findings into lanes with disjoint files")

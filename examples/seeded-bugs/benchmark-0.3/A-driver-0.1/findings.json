@@ -1,0 +1,679 @@
+{
+ "findings": [
+  {
+   "id": "U001-01",
+   "severity": "high",
+   "category": "logic",
+   "title": "order_total_cents treats a percentage tax rate as a fraction, charging 8.25x the subtotal in California",
+   "locations": [
+    {
+     "file": "api/orders.py",
+     "line": 20,
+     "symbol": "order_total_cents"
+    },
+    {
+     "file": "pricing/tax.py",
+     "line": 8,
+     "symbol": "tax_rate"
+    }
+   ],
+   "trigger": "GET /api/orders/<id> for any order whose region has a non-zero rate, e.g. region 'CA' with a 10000-cent subtotal.",
+   "impact": "The reported total is 82500 cents instead of 10725 cents (CA), 50000 instead of 10400 (NY), 72500 instead of 10625 (TX). Every taxed order shows or charges a total several times too high.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "api/orders.py",
+     "line": 24,
+     "description": "get_order handles GET /api/orders/<order_id> and calls order_total_cents(order['cart'], order['region'])."
+    },
+    {
+     "kind": "propagation",
+     "file": "pricing/tax.py",
+     "line": 9,
+     "description": "tax_rate returns the rate in percent (docstring line 8: '7.25 for California'), e.g. 7.25."
+    },
+    {
+     "kind": "effect",
+     "file": "api/orders.py",
+     "line": 20,
+     "description": "round(subtotal * (1 + 7.25)) multiplies the subtotal by 8.25 instead of 1.0725."
+    }
+   ],
+   "hints": [
+    "fix idea: use subtotal * (1 + tax_rate(region) / 100); consider integer/Decimal arithmetic and an explicit rounding mode for money.",
+    "test idea: Cart with one Item(price_cents=10000), region 'CA' -> expect 10725; region 'OR' -> expect 10000."
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "high",
+   "verdict": "confirmed",
+   "verifier_reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25) and the docstring at pricing/tax.py:8 says the value is 'in percent, for example 7.25 for California'. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), using the percentage as if it were a fraction. For a 10000-cent subtotal that gives 82500 (CA), 50000 (NY) and 72500 (TX) where 10725, 10400 and 10625 are correct. get_order (api/orders.py:28) returns this value as total_cents on the normal GET /api/orders/<id> route registered at api/orders.py:23, so every order in a region with tax gets an inflated total. OR (rate 0.0) and unknown regions are not affected. Nothing in the code divides by 100 anywhere else. Money is wrong in a normal flow, so high is the correct severity.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001_01.py",
+    "command": "python3 -B .vmd/tmp/verify-U001/test_u001_01.py",
+    "failing_assertion": "NOT RUN: this session could not get approval to run the command. Expected failures from reading the code: AssertionError: 82500 != 10725 (CA), 50000 != 10400 (NY), 72500 != 10625 (TX), and get_order body['total_cents'] 82500 != 10725."
+   }
+  },
+  {
+   "id": "U002-01",
+   "severity": "high",
+   "category": "logic",
+   "title": "tax_rate returns a percentage (7.25) but order_total_cents uses it as a fraction, multiplying totals by 8.25 instead of 1.0725",
+   "locations": [
+    {
+     "file": "pricing/tax.py",
+     "line": 9,
+     "symbol": "tax_rate"
+    },
+    {
+     "file": "api/orders.py",
+     "line": 20,
+     "symbol": "order_total_cents"
+    }
+   ],
+   "trigger": "GET /api/orders/<id> for any order whose region has a non-zero rate, e.g. a 1000-cent cart in region 'CA'.",
+   "impact": "The returned total is 8250 cents instead of 1073 cents (NY: 5x, TX: 7.25x). Customers are shown, and if charged from this value, billed many times the correct amount; only OR (0%) and unknown regions come out right.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "api/orders.py",
+     "line": 24,
+     "description": "get_order handles GET /api/orders/<order_id> and calls order_total_cents(order['cart'], order['region'])."
+    },
+    {
+     "kind": "propagation",
+     "file": "pricing/tax.py",
+     "line": 9,
+     "description": "tax_rate returns the rate in percent (documented at line 8: '7.25 for California'), from RATES at line 4."
+    },
+    {
+     "kind": "effect",
+     "file": "api/orders.py",
+     "line": 20,
+     "description": "round(subtotal * (1 + tax_rate(region))) treats the percent as a fraction: 1000 * (1 + 7.25) = 8250."
+    }
+   ],
+   "hints": [
+    "fix idea: in order_total_cents use (1 + tax_rate(region) / 100), or add a tax_fraction() helper in pricing/tax.py and use it; keep tax_rate's documented percent contract.",
+    "test idea: Cart([Item('A', 1000)]) in region 'CA' must total 1073 (or 1072 depending on rounding policy), not 8250."
+   ],
+   "confidence": "high",
+   "unit": "U002",
+   "source": "finder",
+   "finder_severity": "high",
+   "verdict": "confirmed",
+   "verifier_reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25, OR 0.0) and the docstring at pricing/tax.py:8 says explicitly 'in percent, for example 7.25 for California', so percent is the intended contract of tax_rate. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))) with no /100, treating the percentage as a fraction. This is the only caller (grep for tax_rate). get_order (api/orders.py:23-29) returns that value as total_cents for every order. A 1000-cent CA cart gives round(1000 * 8.25) = 8250; NY gives 5000 (5x); TX gives 7250 (7.25x); OR and unknown regions (tax_rate falls back to 0.0, pricing/tax.py:9) give the correct 1000. Small correction to the stated impact: the correct CA total is 1072, not 1073, because 1000 * 1.0725 = 1072.5 and Python round() rounds half to even. That does not change the verdict. Severity stays high: every order total in a taxed region is wrong by a factor of 5 to 8.25 in the normal flow, and charging from this value would bill customers many times the correct amount.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U002/test_u002_01.py",
+    "command": "python3 -B -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U002/test_u002_01.py",
+    "failing_assertion": "NOT RUN: the environment refused permission to run the command. The failure below is worked out by hand from api/orders.py:20 and pricing/tax.py:4, not observed. test_ca_total_applies_7_25_percent: assert order_total_cents(cart, 'CA') == 1072 should fail with 8250 == 1072. test_get_order_endpoint_total_ny: assert body['total_cents'] == 1040 should fail with 5000 == 1040."
+   }
+  },
+  {
+   "id": "U003-01",
+   "severity": "high",
+   "category": "logic",
+   "title": "apply_coupon discounts again on every call although its docstring requires it to be idempotent; coupon_applied is set but never checked",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 34,
+     "symbol": "Cart.apply_coupon"
+    }
+   ],
+   "trigger": "A cart with coupon_percent=10 and one item of 1000 cents; apply_coupon() is called twice (e.g. a retried checkout request or a page refresh that re-applies the coupon).",
+   "impact": "First call returns 900, second returns 810: the item price is permanently mutated and the customer gets 19% instead of 10%. Revenue is lost and later totals (api/orders.py order_total_cents via subtotal_cents) use the corrupted price.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 31,
+     "description": "apply_coupon() is a public method; nothing guards against repeat calls."
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 34,
+     "description": "Each call subtracts the percentage from item.price_cents in place, without checking self.coupon_applied (set on line 35 but never read)."
+    },
+    {
+     "kind": "effect",
+     "file": "api/orders.py",
+     "line": 19,
+     "description": "order_total_cents reads cart.subtotal_cents(), which now reflects the compounded discount."
+    }
+   ],
+   "hints": [
+    "fix idea: return self.subtotal_cents() early if self.coupon_applied; better, compute the discount on the subtotal without mutating item prices.",
+    "test idea: call apply_coupon() twice on a 1000-cent item at 10% and assert both results are 900."
+   ],
+   "confidence": "high",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "high",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:32 docstring: 'Calling it twice must not discount twice.' shop/cart.py:34 mutates item.price_cents in place on every call; coupon_applied is set at :35 but never read anywhere (no guard). Trace by hand: 1000 - 1000*10//100 = 900; second call 900 - 90 = 810. subtotal_cents (:28-29) and api/orders.py:19 order_total_cents read the mutated price. Caveat: no caller of apply_coupon exists in this repo, so the double call depends on a future/external caller, but the docstring explicitly names that case as required to be safe. Kept high: money lost in a normal retry flow. RED TEST WRITTEN BUT NOT RUN: running python3 needed approval in this session and was not granted, so no failing output was observed.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U003/test_u003.py",
+    "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_01",
+    "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: second assertEqual(cart.apply_coupon(), 900) fails with 810 != 900."
+   }
+  },
+  {
+   "id": "U001-02",
+   "severity": "medium",
+   "category": "crash",
+   "title": "API returns total_cents but the order page reads order.total, so the order total never renders",
+   "locations": [
+    {
+     "file": "api/orders.py",
+     "line": 28,
+     "symbol": "get_order"
+    },
+    {
+     "file": "web/orders.js",
+     "line": 7,
+     "symbol": "loadOrderTotal"
+    }
+   ],
+   "trigger": "A user opens the order page for an existing order; the API answers 200 with {id, total_cents, currency}.",
+   "impact": "order.total is undefined, so undefined.toFixed(2) throws a TypeError and the page cannot show the order total. Even if the field name matched, the client formats the value as a decimal amount while the API sends integer cents, showing 100x the price.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/orders.js",
+     "line": 4,
+     "description": "loadOrderTotal fetches /api/orders/<orderId>."
+    },
+    {
+     "kind": "propagation",
+     "file": "api/orders.py",
+     "line": 28,
+     "description": "get_order responds with key 'total_cents' (integer cents); there is no 'total' key."
+    },
+    {
+     "kind": "effect",
+     "file": "web/orders.js",
+     "line": 7,
+     "description": "order.total.toFixed(2) on undefined throws TypeError: Cannot read properties of undefined."
+    }
+   ],
+   "hints": [
+    "fix idea: agree on one contract, e.g. the client reads total_cents and formats total_cents / 100 (or uses formatPrice from web/session.js).",
+    "test idea: mock fetch returning {id:'o1', total_cents:10725, currency:'USD'} and expect 'USD 107.25'."
+   ],
+   "confidence": "high",
+   "unit": "U001",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "api/orders.py:28-29 returns {id, total_cents, currency} and has no 'total' key. web/orders.js:7 reads order.total.toFixed(2). order.total is undefined, so the call throws 'TypeError: Cannot read properties of undefined (reading 'toFixed')' and the returned promise rejects for every existing order (the 200 path; res.ok is true at web/orders.js:5). Also correct: the client formats the value as a decimal amount with toFixed(2) and never divides by 100, so renaming the field alone would show 'USD 10725.00' for a 107.25 total (100x). The main order-page flow is broken but no money changes hands on this path, so medium is correct. Note: the page would show U001-01's inflated total once this is fixed, so the two fixes interact.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U001/test_u001_02.mjs",
+    "command": "node .vmd/tmp/verify-U001/test_u001_02.mjs",
+    "failing_assertion": "NOT RUN: this session could not get approval to run the command. Expected from reading the code: loadOrderTotal rejects with TypeError: Cannot read properties of undefined (reading 'toFixed') before assert.equal(text, 'USD 107.25') runs. The test uses a fake fetch that returns the exact body shape from api/orders.py:28."
+   }
+  },
+  {
+   "id": "U003-02",
+   "severity": "medium",
+   "category": "logic",
+   "title": "page() treats its 1-based page number as 0-based, so page 1 returns the second page and the first page is unreachable",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 40,
+     "symbol": "Cart.page"
+    }
+   ],
+   "trigger": "A cart with 12 items; the caller requests page(1) as documented ('Items of a 1-based page').",
+   "impact": "page(1) returns items 10-11 instead of items 0-9; items 0-9 are never shown on any valid page, and the last page returns an empty list.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 38,
+     "description": "page(number) is documented on line 39 as 1-based."
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 40,
+     "description": "start = number * size uses number as 0-based (should be (number - 1) * size)."
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 41,
+     "description": "The slice skips the first page of items."
+    }
+   ],
+   "hints": [
+    "fix idea: start = (number - 1) * size, and reject number < 1.",
+    "test idea: 12 items, assert page(1) returns the first 10 and page(2) the last 2."
+   ],
+   "confidence": "high",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:39 documents a 1-based page number, but :40 computes start = number * size. With 12 items and size 10: page(1) -> items[10:20] (items 10-11), page(2) -> items[20:30] = [], items 0-9 only reachable via page(0), which is not a valid 1-based page. No in-repo caller (grep found none), so impact is on any caller that follows the docstring. RED TEST WRITTEN BUT NOT RUN (python execution not approved).",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U003/test_u003.py",
+    "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_02",
+    "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: ['SKU-10','SKU-11'] != ['SKU-0',...,'SKU-9']."
+   }
+  },
+  {
+   "id": "U003-03",
+   "severity": "medium",
+   "category": "logic",
+   "title": "coupon_valid_today rejects a coupon on its expiry day although it must be valid up to and including that day",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 47,
+     "symbol": "coupon_valid_today"
+    }
+   ],
+   "trigger": "A coupon with expires_on = 2026-11-29 used on 2026-11-29 (UTC).",
+   "impact": "The customer is told the coupon is invalid on the last day it should work; the advertised discount is refused.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 44,
+     "description": "coupon_valid_today(expires_on, now) called on the expiry day."
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 45,
+     "description": "Docstring states validity is inclusive of the expiry day."
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 47,
+     "description": "Strict comparison now.date() < expires_on returns False on the expiry day; should be <=."
+    }
+   ],
+   "hints": [
+    "fix idea: use <=.",
+    "test idea: assert coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12,tzinfo=timezone.utc)) is True."
+   ],
+   "confidence": "high",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:45 says a coupon is valid 'up to and including its expiry day'; :47 uses strict now.date() < expires_on, so on the expiry day (2026-11-29 < 2026-11-29) it returns False. RED TEST WRITTEN BUT NOT RUN (python execution not approved).",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U003/test_u003.py",
+    "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_03",
+    "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertTrue(coupon_valid_today(date(2026,11,29), 2026-11-29T12:00Z)) fails, False is not true."
+   }
+  },
+  {
+   "id": "U003-05",
+   "severity": "medium",
+   "category": "logic",
+   "title": "refund_cents can refund more than was paid when returned exceeds bought, and crashes when bought is 0",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 52,
+     "symbol": "refund_cents"
+    }
+   ],
+   "trigger": "refund_cents(1000, returned=3, bought=2) (e.g. a duplicated return request or wrong count); or refund_cents(0, 0, 0) for an empty/free line.",
+   "impact": "Returns 1500 cents for a 1000-cent purchase, violating the documented 'never more than was paid' cap and losing money; bought=0 raises ZeroDivisionError (a 500).",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 50,
+     "description": "refund_cents called with returned > bought or bought == 0."
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 51,
+     "description": "Docstring promises the refund is capped at paid_cents."
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 52,
+     "description": "No clamp or validation: paid_cents * returned // bought exceeds paid_cents, or divides by zero."
+    }
+   ],
+   "hints": [
+    "fix idea: validate 0 <= returned <= bought and bought > 0 (raise ValueError), and return min(paid_cents, ...).",
+    "test idea: assert refund_cents(1000, 3, 2) <= 1000."
+   ],
+   "confidence": "high",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:51 promises 'never more than was paid'; :52 returns paid_cents * returned // bought with no clamp or validation: refund_cents(1000, 3, 2) = 1500, and bought=0 raises ZeroDivisionError. Correction to the stated impact: no route or caller in this repo uses refund_cents (grep over api/, pricing/, web/ found none), so the 'a 500' outcome is not shown here; it depends on a future caller. The contract violation itself is real. RED TESTS WRITTEN BUT NOT RUN (python execution not approved).",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U003/test_u003.py",
+    "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_05",
+    "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertLessEqual(1500, 1000) fails; refund_cents(0,0,0) raises ZeroDivisionError."
+   }
+  },
+  {
+   "id": "U004-01",
+   "severity": "medium",
+   "category": "crash",
+   "title": "loadOrderTotal reads order.total, but the API returns total_cents, so every successful order load throws a TypeError",
+   "locations": [
+    {
+     "file": "web/orders.js",
+     "line": 7,
+     "symbol": "loadOrderTotal"
+    }
+   ],
+   "trigger": "A user opens the order page for an existing order; GET /api/orders/<id> returns 200 with {id, total_cents, currency}.",
+   "impact": "The order page never shows a total and throws 'Cannot read properties of undefined (reading toFixed)'. The main flow of the page is broken for every order. Even with the field name fixed, the value is in cents, so printing it with toFixed(2) would show it 100x too high.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "api/orders.py",
+     "line": 28,
+     "description": "get_order returns the keys 'id', 'total_cents' and 'currency'. There is no 'total' key."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/orders.js",
+     "line": 6,
+     "description": "res.json() parses that body into order; order.total is undefined."
+    },
+    {
+     "kind": "effect",
+     "file": "web/orders.js",
+     "line": 7,
+     "description": "order.total.toFixed(2) throws a TypeError, so the promise rejects."
+    }
+   ],
+   "hints": [
+    "fix idea: use (order.total_cents / 100) or a shared cents formatter that knows each currency's minor units",
+    "test idea: stub fetch to return {total_cents:1234,currency:'USD'} and expect 'USD 12.34'"
+   ],
+   "confidence": "high",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "api/orders.py:28-29 returns {id, total_cents, currency} with no 'total' key. web/orders.js:7 calls order.total.toFixed(2), so on every 200 response (res.ok is true at web/orders.js:5) it throws TypeError: Cannot read properties of undefined (reading 'toFixed'). The value is integer cents and nothing divides it by 100, so renaming the field alone would show 'USD 10725.00' for 107.25. The main order-page flow breaks but no money moves, so medium is right. This is the same defect as U001-02, which the U001 verifier confirmed from the API side.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/test_u004_01.mjs",
+    "command": "node .vmd/tmp/verify-U004/test_u004_01.mjs",
+    "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected from reading the code: AssertionError 'loadOrderTotal threw: TypeError: Cannot read properties of undefined (reading 'toFixed')'."
+   }
+  },
+  {
+   "id": "U004-02",
+   "severity": "medium",
+   "category": "state",
+   "title": "The module-level orders cache is never cleared on sign-out or user switch, so one user's orders stay readable in the same tab after the next user signs in",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 3,
+     "symbol": "cache"
+    },
+    {
+     "file": "web/session.js",
+     "line": 20,
+     "symbol": "loadOrders"
+    },
+    {
+     "file": "web/session.js",
+     "line": 13,
+     "symbol": "signOut"
+    }
+   ],
+   "trigger": "User A signs in on a shared browser and loadOrders(api, A.id) runs. A signs out and user B signs in on the same page without a reload. Any call to loadOrders(api, A.id), for example from a stale route or a back navigation, returns A's orders from memory without a server request. The cache also never expires, so A's own new orders never show up until a reload.",
+   "impact": "One user's order history can be served to another user without the server checking authorization, and the data goes stale for the rest of the page's life.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 22,
+     "description": "A's orders are stored in the module-level cache under A's userId."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 13,
+     "description": "signOut clears the token and currentUser but not the cache. signIn at line 6 does not clear it either."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 20,
+     "description": "cache.has(userId) returns A's data to B's session, and the API's authorization check never runs."
+    }
+   ],
+   "hints": [
+    "fix idea: call cache.clear() in signOut and signIn, and key the cache by session or limit how long entries live",
+    "test idea: signIn A, loadOrders(A), signOut, signIn B, loadOrders(A) must call api.get again"
+   ],
+   "confidence": "high",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:3 makes `cache` a module-level Map that only loadOrders touches (web/session.js:20-22). signOut (web/session.js:13-17) and signIn (web/session.js:6-11) never clear it, and entries never expire. loadOrders returns a cached entry at web/session.js:20 before any request, so after A signs out and B signs in without a reload, loadOrders(api, A.id) returns A's orders from memory and the server never gets to refuse the request. A's own list also stays stale for the life of the page. The trigger needs the same tab, no reload and a call with the previous user's id (stale route or back navigation), so it is a cross-user exposure that depends on conditions. Medium fits. No caller of loadOrders exists in this repo, so how likely the stale-id call is could not be checked.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/test_u004_02.mjs",
+    "command": "node .vmd/tmp/verify-U004/test_u004_02.mjs",
+    "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected from reading the code: AssertionError 'B's request for A's orders never reached the server; served from memory: [{\"id\":\"order-of-a@example.com\"}]' (1 !== 2). The fake server returns 403 for any other user."
+   }
+  },
+  {
+   "id": "U003-04",
+   "severity": "low",
+   "category": "timezone",
+   "title": "coupon_valid_today uses the server's local time, not UTC, and does not convert an aware `now` to UTC",
+   "locations": [
+    {
+     "file": "shop/cart.py",
+     "line": 46,
+     "symbol": "coupon_valid_today"
+    }
+   ],
+   "trigger": "Server runs in America/Los_Angeles; at 2026-11-29 18:00 local (2026-11-30 02:00 UTC) a coupon expiring 2026-11-29 is checked with now omitted. Or a caller passes an aware datetime in a non-UTC zone.",
+   "impact": "Validity is decided on the wrong calendar day near midnight, accepting expired coupons or rejecting valid ones depending on the server offset.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "shop/cart.py",
+     "line": 44,
+     "description": "Called without `now`, or with a non-UTC aware datetime."
+    },
+    {
+     "kind": "propagation",
+     "file": "shop/cart.py",
+     "line": 46,
+     "description": "datetime.now() returns naive local time; timezone is imported but unused."
+    },
+    {
+     "kind": "effect",
+     "file": "shop/cart.py",
+     "line": 47,
+     "description": "now.date() is the local date, not the UTC date the docstring (line 45) specifies."
+    }
+   ],
+   "hints": [
+    "fix idea: now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc) (treat naive input explicitly).",
+    "test idea: pass datetime(2026,11,29,18,tzinfo=ZoneInfo('America/Los_Angeles')) with expires_on 2026-11-29 and assert False."
+   ],
+   "confidence": "medium",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "shop/cart.py:45 says the shop's time zone is UTC. :46 defaults to naive datetime.now() (server local time), and :47 calls now.date() without converting an aware `now` to UTC, so the date comes from whatever zone the caller used. Example: now = 2026-12-01 05:00 +09:00 (= 2026-11-30 20:00 UTC) against expiry 2026-11-30 gives 2026-12-01 < 2026-11-30 -> False, and that stays wrong even once U003-03 is fixed (<=). The impact only shows within the UTC offset of midnight, so low is correct. A red test is optional at low; one was written but NOT RUN (python execution not approved).",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U003/test_u003.py",
+    "command": "python3 -I .vmd/tmp/verify-U003/test_u003.py U003_04",
+    "failing_assertion": "NOT RUN (python execution not approved). Expected by code reading: assertTrue fails, False is not true."
+   }
+  },
+  {
+   "id": "U004-03",
+   "severity": "low",
+   "category": "logic",
+   "title": "isAdmin compares level with the string \"5\", which is a lexicographic comparison when level is a string",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 27,
+     "symbol": "isAdmin"
+    }
+   ],
+   "trigger": "The API sends level as a string, for example \"10\". Then \"10\" > \"5\" is false, but \"6\" > \"5\" and \"50\" > \"5\" are true. The function also throws a TypeError when user is null, which is what currentUser is after signOut.",
+   "impact": "A high-level user is shown as not an admin, and the result does not follow the numeric meaning of level. Calling isAdmin(currentUser) after sign-out crashes. The server's authorization (not in scope) has to be the real gate.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 8,
+     "description": "currentUser comes straight from the sign-in response, with no type normalization."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 26,
+     "description": "The user object is passed to isAdmin."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 27,
+     "description": "user.level > \"5\" compares strings when level is a string, which gives the wrong role decision. user.role throws when user is null."
+    }
+   ],
+   "hints": [
+    "fix idea: return !!user && (user.role === 'admin' || Number(user.level) > 5)",
+    "test idea: isAdmin({level:'10'}) must be true; isAdmin(null) must be false"
+   ],
+   "confidence": "medium",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:27 evaluates `user.level > \"5\"`. With a string level this is a lexicographic comparison: \"10\" > \"5\" is false, while \"6\" > \"5\" and \"50\" > \"5\" are true. With user null, reading user.role throws TypeError. Both behaviours are real. The trigger depends on data types this repo does not define.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/test_u004_03.mjs",
+    "command": "node .vmd/tmp/verify-U004/test_u004_03.mjs",
+    "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: 'level \"10\": Expected values to be strictly equal: false !== true' and 'null user: Cannot read properties of null (reading 'role')'. The controls for \"6\" and numeric 10 pass."
+   }
+  },
+  {
+   "id": "U004-04",
+   "severity": "low",
+   "category": "logic",
+   "title": "formatPrice always divides by 100, so currencies with 0 or 3 minor digits are shown with the wrong value",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 31,
+     "symbol": "formatPrice"
+    }
+   ],
+   "trigger": "formatPrice(1500, 'ja-JP', 'JPY') is called with a JPY amount in minor units (1500 yen). It divides by 100 to get 15 and shows ¥15. KWD or BHD amounts, which have 3 minor digits, are shown 10x too high.",
+   "impact": "Prices shown in non-2-decimal currencies are off by a factor of 100 or 10.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 30,
+     "description": "The caller passes a currency other than USD with an amount in minor units."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 31,
+     "description": "The amount is divided by a fixed 100, whatever the currency's minor-unit exponent."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 31,
+     "description": "Intl formats the wrongly scaled number, so the user sees the wrong price."
+    }
+   ],
+   "hints": [
+    "fix idea: get the exponent from new Intl.NumberFormat(locale,{style:'currency',currency}).resolvedOptions().maximumFractionDigits and divide by 10**exp",
+    "test idea: formatPrice(1500,'en-US','JPY') must show ¥1,500"
+   ],
+   "confidence": "medium",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:31 always calls format(cents / 100), whatever the currency. JPY has 0 minor digits, so 1500 minor units becomes 15 and shows as ¥15 instead of ¥1,500. KWD and BHD have 3 minor digits, so 1500 (1.500 KWD) shows as 15.000 KWD, 10x too high. The real money stored on the server is not changed, only the display, and no caller in the repo passes a non-USD currency. Low is right.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/test_u004_04.mjs",
+    "command": "node .vmd/tmp/verify-U004/test_u004_04.mjs",
+    "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: JPY case '￥15' !== '￥1,500' and KWD case 'KWD 15.000' !== 'KWD 1.500'. The USD control passes."
+   }
+  },
+  {
+   "id": "U004-05",
+   "severity": "low",
+   "category": "security",
+   "title": "signOut neither awaits nor handles the server sign-out call, so a failed sign-out is silent and leaves an unhandled rejection",
+   "locations": [
+    {
+     "file": "web/session.js",
+     "line": 14,
+     "symbol": "signOut"
+    }
+   ],
+   "trigger": "A user signs out while the network is flaky, or the /auth/sign-out request fails.",
+   "impact": "The client looks signed out, but the server session or token can stay valid and nobody is told. The rejection is unhandled, so it shows up as a console error and may trip global error handlers.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "web/session.js",
+     "line": 13,
+     "description": "The user clicks sign-out, which calls signOut(api)."
+    },
+    {
+     "kind": "propagation",
+     "file": "web/session.js",
+     "line": 14,
+     "description": "api.post('/auth/sign-out') is fired and its promise is dropped."
+    },
+    {
+     "kind": "effect",
+     "file": "web/session.js",
+     "line": 15,
+     "description": "The local token is removed and currentUser is cleared whatever the server answered, and the failure is never noticed."
+    }
+   ],
+   "hints": [
+    "fix idea: make signOut async, clear local state in a finally block and surface or retry server failures",
+    "test idea: api.post rejects; signOut must not cause an unhandled rejection and must still clear local state"
+   ],
+   "confidence": "medium",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "web/session.js:14 calls api.post(\"/auth/sign-out\") and drops the returned promise. signIn awaits api.post at web/session.js:7, which shows it is async. signOut is not async and has no catch, so a failed request becomes an unhandled rejection. Lines 15-16 then clear the local token and user anyway, so the client looks signed out while the server session may still be valid. The token is deleted from localStorage, so the risk is limited to the server session staying alive, for example one an attacker already copied. Low is right.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/test_u004_05.mjs",
+    "command": "node .vmd/tmp/verify-U004/test_u004_05.mjs",
+    "failing_assertion": "NOT RUN: running node needed approval that this session could not get. Expected: deepEqual fails with 'unhandled rejection: Error: network down'. If that were fixed, 'caller was never told the server sign-out failed' would fail next."
+   }
+  }
+ ]
+}

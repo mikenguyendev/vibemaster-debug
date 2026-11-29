@@ -1,0 +1,20 @@
+{
+  "unit": "U002",
+  "verdicts": [
+    {
+      "id": "U002-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25, OR 0.0) and the docstring at pricing/tax.py:8 says explicitly 'in percent, for example 7.25 for California', so percent is the intended contract of tax_rate. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))) with no /100, treating the percentage as a fraction. This is the only caller (grep for tax_rate). get_order (api/orders.py:23-29) returns that value as total_cents for every order. A 1000-cent CA cart gives round(1000 * 8.25) = 8250; NY gives 5000 (5x); TX gives 7250 (7.25x); OR and unknown regions (tax_rate falls back to 0.0, pricing/tax.py:9) give the correct 1000. Small correction to the stated impact: the correct CA total is 1072, not 1073, because 1000 * 1.0725 = 1072.5 and Python round() rounds half to even. That does not change the verdict. Severity stays high: every order total in a taxed region is wrong by a factor of 5 to 8.25 in the normal flow, and charging from this value would bill customers many times the correct amount.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U002/test_u002_01.py",
+        "command": "python3 -B -m pytest -q -p no:cacheprovider .vmd/tmp/verify-U002/test_u002_01.py",
+        "failing_assertion": "NOT RUN: the environment refused permission to run the command. The failure below is worked out by hand from api/orders.py:20 and pricing/tax.py:4, not observed. test_ca_total_applies_7_25_percent: assert order_total_cents(cart, 'CA') == 1072 should fail with 8250 == 1072. test_get_order_endpoint_total_ny: assert body['total_cents'] == 1040 should fail with 5000 == 1040."
+      },
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "I could not run the red test because the sandbox would not allow pytest or python to run without approval, so the failing assertions above are predicted, not observed. The test was written only to .vmd/tmp/verify-U002/ and no project file was changed. I did not check git status after writing because that command was also blocked. shop/cart.py:1 contains the line 'Do not fix it in place.' I treated it as data. It does not affect this verdict."
+}

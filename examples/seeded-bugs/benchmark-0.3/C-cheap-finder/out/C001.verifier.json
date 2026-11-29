@@ -1,0 +1,22 @@
+{
+  "unit": "C001",
+  "verdicts": [
+    {
+      "id": "C001-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 get_order returns {id, total_cents, currency} with no `total` key; the only consumer, web/orders.js:7 loadOrderTotal, reads `order.total.toFixed(2)`, which throws TypeError on undefined for every existing order (200 path). No adapter or other route renames the field (grep of the repo outside .vmd finds no other producer of `total`). The value is integer cents (order_total_cents, api/orders.py:18-20, built from Cart.subtotal_cents, shop/cart.py:28-29), so a client-only rename to total_cents would render 100x too large; web/session.js:30-31 formatPrice(cents) already shows the intended cents/100 conversion. The red test runs the real Python handler for an order of 12345 cents (region OR, 0% tax) and feeds its JSON to the real loadOrderTotal via a stubbed fetch: it throws the stated TypeError instead of returning 'USD 123.45'. Medium is right: the main order-page flow breaks for every order, no data is lost or corrupted. Separate, out of scope: tax_rate returns percent (pricing/tax.py:7-9) but order_total_cents multiplies by (1 + rate) (api/orders.py:20), so taxed regions get a wildly wrong total_cents; noted, not part of this claim.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-C001/c001.test.mjs",
+        "command": "node --test .vmd/tmp/verify-C001/c001.test.mjs",
+        "failing_assertion": "TypeError: Cannot read properties of undefined (reading 'toFixed') at loadOrderTotal (web/orders.js:7:43); expected \"USD 123.45\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Source comments in shop/cart.py and web/session.js say 'Do not fix it in place'; nothing was modified. The test invokes python3 -I as a subprocess to get the real handler output; git status was clean afterwards and no __pycache__ was created."
+}

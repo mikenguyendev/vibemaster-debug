@@ -250,6 +250,47 @@ class BudgetContextContracts(unittest.TestCase):
         packet = Path(vmd(self.root, "packet", u["id"], "--role", "finder").stdout.strip()).read_text()
         self.assertIn("Cross-file context", packet)
         self.assertIn("data/store.py", packet)
+        self.assertIn("def load_order", packet, "the definition line itself is quoted, so the agent need not open it")
+
+    def fake_agent(self, cost=None):
+        """An agent command that records a clean finder result and, if cost is given, prints Claude-style usage."""
+        script = self.root / "fake_agent.py"
+        script.write_text(
+            "import json, re, sys\n"
+            "text = open(sys.argv[1]).read()\n"
+            "out = re.search(r'Write your result to `([^`]+)`', text).group(1)\n"
+            "unit = re.search(r'packet: finder for (\\w+)', text).group(1)\n"
+            "cov = [{'file': f, 'start': int(a), 'end': int(b), 'verdict': 'clean'}\n"
+            "       for f, a, b in re.findall(r'^- `([^`]+)` lines (\\d+)-(\\d+)', text, re.M)]\n"
+            "json.dump({'unit': unit, 'coverage': cov, 'findings': []}, open(out, 'w'))\n"
+            + (f"print(json.dumps({{'type': 'result', 'total_cost_usd': {cost}, 'usage': {{'input_tokens': 1000, "
+               f"'output_tokens': 200, 'cache_read_input_tokens': 300}}}}))\n" if cost is not None else ""))
+        agents = json.loads((self.root / ".vmd" / "agents.json").read_text())
+        agents["fake"] = {"cmd": [sys.executable, str(script), "{packet}"], "stdin": False}
+        (self.root / ".vmd" / "agents.json").write_text(json.dumps(agents))
+
+    def test_a_hard_cost_cap_stops_new_packets_and_spend_is_the_agents_own_figure(self):
+        vmd(self.root, "plan", "--level", "full", "--max-lines", "100")
+        units = self.plan()["units"]
+        self.assertGreater(len(units), 2)
+        self.fake_agent(cost=0.5)
+        r = vmd(self.root, "run", "--role", "finder", "--agent", "fake", "--jobs", "1", "--max-cost", "1", ok=False)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("STOPPED BY BUDGET", r.stdout)
+        self.assertEqual(r.stdout.count(", OK "), 2, r.stdout)
+        s = vmd(self.root, "spend").stdout
+        self.assertIn("USD 1.000", s)
+        self.assertIn("| finder | fake | - | 2 | 2 | 3000 | 400 |", s)
+        self.assertIn("COVERAGE INCOMPLETE", vmd(self.root, "coverage", ok=False).stdout.upper())
+
+    def test_an_agent_that_prints_no_usage_is_recorded_as_an_estimate(self):
+        vmd(self.root, "plan", "--level", "full")
+        self.fake_agent(cost=None)
+        vmd(self.root, "run", "--role", "finder", "--agent", "fake", "--units", self.plan()["units"][0]["id"])
+        row = json.loads((self.root / ".vmd" / "spend.jsonl").read_text().splitlines()[0])
+        self.assertFalse(row["measured"])
+        self.assertGreater(row["estimated_tokens"], 0)
+        self.assertIn("estimated", vmd(self.root, "spend").stdout)
 
     def test_contract_units_pair_a_server_route_with_its_client_call(self):
         vmd(self.root, "plan", "--level", "full", "--contracts")
