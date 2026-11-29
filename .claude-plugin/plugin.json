@@ -1,0 +1,7 @@
+{
+  "name": "vibemaster-debug",
+  "version": "0.1.0",
+  "description": "Every line reviewed, every bug proven. Line-by-line AI bug sweep for vibe-coded projects: evidence for each defect, blind verification with a failing test, fixes, and cross-review of the fixes until clean. Any language. Runs locally.",
+  "license": "0BSD",
+  "keywords": ["bug-finder", "code-review", "vibe-coding", "ai-generated-code", "audit", "regression-tests", "agent-skills"]
+}

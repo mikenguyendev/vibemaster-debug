@@ -1,0 +1,11 @@
+{
+  "name": "vibemaster-debug",
+  "owner": {"name": "VibeMaster Debug contributors"},
+  "plugins": [
+    {
+      "name": "vibemaster-debug",
+      "source": "./",
+      "description": "Every line reviewed, every bug proven: line-by-line AI bug sweep with blind verification, failing tests, fixes and cross-review until clean."
+    }
+  ]
+}

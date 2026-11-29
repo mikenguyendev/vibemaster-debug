@@ -1,0 +1,61 @@
+{
+ "_comment": "Seeded defects of this example. A sweep finds one when a confirmed finding points within `tolerance` lines of `line` in `file`. Paths are relative to project/. Copy ONLY project/ to sweep it (this file must stay out of the agent's reach), then from the copy: vmd score --answers <path to this file>",
+ "bugs": [
+  {
+   "id": "S1",
+   "file": "shop/cart.py",
+   "line": 35,
+   "tolerance": 3,
+   "title": "apply_coupon discounts again on every call; coupon_applied is set but never read"
+  },
+  {
+   "id": "S2",
+   "file": "shop/cart.py",
+   "line": 40,
+   "tolerance": 2,
+   "title": "page() treats a 1-based page number as 0-based: page 1 skips the first page"
+  },
+  {
+   "id": "S3",
+   "file": "shop/cart.py",
+   "line": 46,
+   "tolerance": 2,
+   "title": "coupon_valid_today uses the server's local time, not UTC"
+  },
+  {
+   "id": "S4",
+   "file": "shop/cart.py",
+   "line": 47,
+   "tolerance": 1,
+   "title": "the coupon is refused on its expiry day (< instead of <=)"
+  },
+  {
+   "id": "S5",
+   "file": "shop/cart.py",
+   "line": 52,
+   "tolerance": 2,
+   "title": "refund_cents divides by zero when bought is 0 and refunds more than paid when returned > bought"
+  },
+  {
+   "id": "S6",
+   "file": "web/session.js",
+   "line": 14,
+   "tolerance": 2,
+   "title": "signOut does not await the server call, so a failed sign-out is silent and the session stays valid"
+  },
+  {
+   "id": "S7",
+   "file": "web/session.js",
+   "line": 16,
+   "tolerance": 3,
+   "title": "signOut keeps the orders cache, so the next account on the browser sees the previous user's orders"
+  },
+  {
+   "id": "S8",
+   "file": "web/session.js",
+   "line": 27,
+   "tolerance": 1,
+   "title": "isAdmin compares level as a string ('10' > '5' is false) and uses loose equality"
+  }
+ ]
+}
