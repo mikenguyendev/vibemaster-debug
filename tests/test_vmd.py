@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -648,6 +649,74 @@ class Fingerprints(unittest.TestCase):
             self.assertIn("both: 1 (1 by fingerprint", r.stdout)
             res = json.loads(out.read_text())
             self.assertEqual(([x["id"] for x in res["only_a"]], [x["id"] for x in res["only_b"]]), ([], ["U001-02"]))
+
+
+PROBE = """import os, pathlib, socket, sys
+sys.path.insert(0, os.getcwd())
+from app.cart import total
+print("uid", os.getuid())
+try:
+    pathlib.Path("/src/app/x").write_text("x")
+    print("PROJECT WRITABLE")
+except OSError:
+    print("project read-only")
+try:
+    socket.create_connection(("1.1.1.1", 53), timeout=3)
+    print("NETWORK OPEN")
+except OSError:
+    print("no network")
+pathlib.Path("/src/.vmd/tmp/verify-U001/written").write_text("ok")
+got = total([1000])
+if got != 1000:
+    raise AssertionError(f"assert {got} == 1000")
+"""
+
+
+@unittest.skipUnless(os.environ.get("VMD_TEST_DOCKER") == "1", "set VMD_TEST_DOCKER=1 with Docker or Podman running")
+class SandboxContainer(unittest.TestCase):
+    """End to end in a real container: build, exec, prove --sandbox, and the isolation the docs promise."""
+
+    def test_a_red_test_runs_isolated_in_the_container_and_the_driver_observes_it(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("VMD_TEST_DOCKER_DIR")) as t:
+            root = Path(t)
+            write(root, "app/__init__.py", "")
+            write(root, "app/cart.py", "def total(items):\n    return int(sum(items) * 0.9)\n")
+            git(root, "init", "-q")
+            git(root, "add", "-A")
+            git(root, "commit", "-qm", "init")
+            vmd(root, "init", "--sandbox")
+            cfg = root / ".vmd" / "config.json"
+            data = json.loads(cfg.read_text())
+            data["sandbox"]["image"] = os.environ.get("VMD_TEST_DOCKER_IMAGE", "python:3.12-slim")
+            data["sandbox"]["engine"] = os.environ.get("VMD_TEST_DOCKER_ENGINE", "auto")
+            cfg.write_text(json.dumps(data))
+            vmd(root, "plan", "--level", "full")
+            built = vmd(root, "sandbox", "build")
+            self.assertIn("sandbox ready", built.stdout)
+            write(root, ".vmd/tmp/verify-U001/test_u001_01.py", PROBE)
+            r = vmd(root, "exec", "--", "python3", ".vmd/tmp/verify-U001/test_u001_01.py", ok=False)
+            out = r.stdout + r.stderr
+            self.assertEqual(r.returncode, 1, out)
+            self.assertIn("uid 10001", out)
+            self.assertIn("project read-only", out)
+            self.assertIn("no network", out)
+            self.assertIn("assert 900 == 1000", out)
+            self.assertTrue((root / ".vmd" / "tmp" / "verify-U001" / "written").exists())
+            self.assertFalse((root / "app" / "x").exists())
+            u = json.loads((root / ".vmd" / "plan.json").read_text())["units"][0]
+            f = finding("U001-01", "app/cart.py", 2, "medium", "Discount applied to every total")
+            (root / ".vmd" / "out" / "U001.finder.json").write_text(json.dumps(finder_out(u, [f])))
+            (root / ".vmd" / "out" / "U001.verifier.json").write_text(json.dumps({"unit": "U001", "verdicts": [
+                {"id": "U001-01", "verdict": "confirmed", "severity": "medium", "reason": "r",
+                 "red_test": {"file": ".vmd/tmp/verify-U001/test_u001_01.py",
+                              "command": "python3 .vmd/tmp/verify-U001/test_u001_01.py",
+                              "failing_assertion": "AssertionError: assert 900 == 1000", "ran": True}}]}))
+            vmd(root, "prove", "--all", "--sandbox")
+            rec = json.loads((root / ".vmd" / "proof" / "U001-01.verifier.json").read_text())
+            self.assertEqual((rec["status"], rec["where"], rec["tree"]), ("red_observed", "sandbox", "clean"))
+            vmd(root, "merge")
+            row = json.loads((root / ".vmd" / "findings.json").read_text())["findings"][0]
+            self.assertEqual((row["verdict"], row["proof"]), ("confirmed", "driver-observed"))
 
 
 class Sarif(unittest.TestCase):

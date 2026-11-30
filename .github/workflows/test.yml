@@ -25,3 +25,20 @@ jobs:
           python-version: "3.13"
       - run: pip install tree-sitter tree-sitter-javascript tree-sitter-typescript tree-sitter-go
       - run: python -m unittest discover -s tests -v
+  sandbox-linux:             # vmd sandbox build, vmd exec and vmd prove --sandbox in real containers
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: ${{ matrix.engine }} --version && ${{ matrix.engine }} pull docker.io/library/python:3.12-slim
+      - run: python -m unittest tests.test_vmd.SandboxContainer -v
+        env:
+          VMD_TEST_DOCKER: "1"
+          VMD_TEST_DOCKER_ENGINE: ${{ matrix.engine }}
+          VMD_TEST_DOCKER_IMAGE: docker.io/library/python:3.12-slim
