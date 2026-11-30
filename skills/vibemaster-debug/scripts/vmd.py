@@ -27,7 +27,7 @@ import time
 import warnings
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.6.0-rc.1"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REFS = SKILL_DIR / "references"
 
@@ -2253,7 +2253,20 @@ SANDBOX_BASES = {"python": "python:3.12-slim", "javascript": "node:22-slim", "ty
 SANDBOX_LOCKS = ("pyproject.toml", "setup.py", "setup.cfg", "uv.lock", "poetry.lock", "Pipfile.lock",
                  "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "go.sum", "Cargo.lock",
                  "Gemfile.lock", "composer.lock")
-SANDBOX_UID = "10001:10001"
+SANDBOX_UID = "10001:10001"      # the image's default user, and the user when the host user is root
+
+
+def sandbox_user(eng: str) -> list:
+    """Run as the host user (uid:gid), so a bind-mounted project keeps its permissions: the container can read
+    the project and write .vmd/tmp, and files it writes belong to you. Rootless Podman needs keep-id for the uid
+    to mean the same inside. A root host user runs as 10001 instead, never as root."""
+    uid = os.getuid() if hasattr(os, "getuid") else 0
+    if uid == 0:
+        return ["--user", SANDBOX_UID]
+    out = ["--user", f"{uid}:{os.getgid()}"]
+    if os.path.basename(eng) == "podman":
+        out = ["--userns=keep-id"] + out
+    return out
 SANDBOX_DIR = "/src"
 
 
@@ -2386,13 +2399,14 @@ def cmd_sandbox(a) -> None:
         save_json(v / "config.json", stored)
     probe = next((f for f in list_files(root) if (root / f).is_file()), None)
     if probe:
-        r = subprocess.run([eng, "run", "--rm", "--network", "none", "-v", f"{root}:{SANDBOX_DIR}:ro", tag,
-                            "test", "-f", f"{SANDBOX_DIR}/{probe}"], capture_output=True, text=True)
+        line = sandbox_run_argv(root, root, ["sh", "-c", f'test -r "{SANDBOX_DIR}/{probe}" && test -w '
+                                             f'"{SANDBOX_DIR}/.vmd/tmp"'], cfg, eng, tag)
+        r = subprocess.run(line, capture_output=True, text=True)
         if r.returncode:
-            die(f"the container does not see the project: {root} mounted at {SANDBOX_DIR} is empty. Docker Desktop, "
-                "Colima and Podman machines share only some host folders with their VM (by default your home "
-                "folder); move the project under one of them, or add this folder to the VM's shared mounts "
-                "(Colima: `colima start --mount <path>:w`).")
+            die(f"the container cannot read the project or write .vmd/tmp ({root} mounted at {SANDBOX_DIR}). Either the "
+                "engine's VM does not share this folder (Docker Desktop, Colima and Podman machines share only some "
+                "host folders, by default your home folder: move the project there, or add the folder, e.g. "
+                "`colima start --mount <path>:w`), or your user cannot read it. " + (r.stderr or "").strip()[-300:])
     save_json(d / "state.json", {"engine": eng, "tag": tag, "base": base, "kind": kind,
                                  "built": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
     print(f"sandbox ready: {eng}, image {tag}. Tests run with `vmd exec -- <command>` and `vmd prove --sandbox`: "
@@ -2404,7 +2418,7 @@ def sandbox_run_argv(root: Path, mount: Path, argv: list, cfg: dict, eng: str, t
     mount = mount.resolve()
     out = [eng, "run", "--rm", "--network", cfg.get("network") or "none", "--cap-drop", "ALL",
            "--security-opt", "no-new-privileges", "--pids-limit", str(cfg.get("pids") or 512),
-           "--memory", str(cfg.get("memory") or "4g"), "--user", SANDBOX_UID, "--read-only",
+           "--memory", str(cfg.get("memory") or "4g"), *sandbox_user(eng), "--read-only",
            "--tmpfs", "/tmp:rw,exec,size=1g", "-v", f"{mount}:{SANDBOX_DIR}:ro"]
     tmp = mount / ".vmd" / "tmp"
     if tmp.is_dir():
@@ -2563,12 +2577,12 @@ CATEGORIES = {"logic": "Logic error", "state": "Wrong state handling", "timezone
 SARIF_LEVEL = {"high": "error", "medium": "warning", "low": "note", "info": "none"}
 
 
-def sarif_location(f: dict, description: str = None) -> dict:
+def sarif_location(f: dict, description: str = None, prefix: str = "") -> dict:
     try:
         line = max(1, int(f.get("line") or 1))
     except (TypeError, ValueError):
         line = 1
-    loc = {"physicalLocation": {"artifactLocation": {"uri": re.sub(r"^(\./)+", "", str(f.get("file", "")).replace("\\", "/")),
+    loc = {"physicalLocation": {"artifactLocation": {"uri": prefix + re.sub(r"^(\./)+", "", str(f.get("file", "")).replace("\\", "/")),
                                                      "uriBaseId": "%SRCROOT%"},
                                 "region": {"startLine": line}}}
     if description:
@@ -2576,7 +2590,7 @@ def sarif_location(f: dict, description: str = None) -> dict:
     return loc
 
 
-def sarif_log(root: Path, findings: list, include: set) -> dict:
+def sarif_log(root: Path, findings: list, include: set, prefix: str = "") -> dict:
     """Paths stay relative to the project root (%SRCROOT%), which code scanning resolves against the repository."""
     rows = [f for f in findings if not f.get("duplicate_of") and f.get("verdict") in include]
     used = sorted({f.get("category") or "logic" for f in rows} | set(CATEGORIES))
@@ -2591,8 +2605,8 @@ def sarif_log(root: Path, findings: list, include: set) -> dict:
         rid = f"vmd/{f.get('category') or 'logic'}"
         r = {"ruleId": rid, "ruleIndex": index[rid], "level": SARIF_LEVEL.get(f.get("severity"), "warning"),
              "message": {"text": f"{f.get('title')}. Trigger: {f.get('trigger')}. Impact: {f.get('impact')}"},
-             "locations": [sarif_location(x) for x in (f.get("locations") or [])[:10]] or
-             [sarif_location({"file": "", "line": 1})],
+             "locations": [sarif_location(x, prefix=prefix) for x in (f.get("locations") or [])[:10]] or
+             [sarif_location({"file": "", "line": 1}, prefix=prefix)],
              "partialFingerprints": {FP_VERSION: f.get("fingerprint") or fingerprint(root, f)[0]},
              "properties": {"id": f.get("id"), "verdict": f.get("verdict"), "severity": f.get("severity"),
                             "finder_severity": f.get("finder_severity"),
@@ -2603,7 +2617,7 @@ def sarif_log(root: Path, findings: list, include: set) -> dict:
         steps = [t for t in f.get("trace") or [] if t.get("file")]
         if steps:
             r["codeFlows"] = [{"threadFlows": [{"locations": [
-                {"location": sarif_location(t, f"{t.get('kind')}: {t.get('description', '')}"),
+                {"location": sarif_location(t, f"{t.get('kind')}: {t.get('description', '')}", prefix),
                  "kinds": [str(t.get("kind"))]} for t in steps]}]}]
         results.append(r)
     run = {"tool": {"driver": {"name": "VibeMaster Debug", "version": VERSION, "semanticVersion": VERSION,
@@ -2621,7 +2635,8 @@ def cmd_export(a) -> None:
     include = {"confirmed"} | set(x for x in (a.include or "").split(",") if x)
     if "rejected" in include:
         die("rejected claims are never exported")
-    log = sarif_log(root, data.get("findings", []), include)
+    prefix = (a.uri_prefix or "").replace("\\", "/").strip("/")
+    log = sarif_log(root, data.get("findings", []), include, prefix + "/" if prefix else "")
     out = Path(a.out) if a.out else v / "vmd.sarif"
     save_json(out, log)
     print(f"{len(log['runs'][0]['results'])} results ({', '.join(sorted(include))}) in {out}. Upload to GitHub "
@@ -3290,6 +3305,8 @@ def main(argv=None) -> None:
     s.add_argument("--format", choices=("sarif",), default="sarif")
     s.add_argument("--include", help="also export these verdicts, e.g. disputed (never rejected)")
     s.add_argument("--out", help="output path (default .vmd/vmd.sarif)")
+    s.add_argument("--uri-prefix", help="folder of this project inside the repository, when the sweep ran on a "
+                   "sub-folder (e.g. services/api): paths in the SARIF then start from the repository root")
     s.set_defaults(fn=cmd_export)
     s = sub.add_parser("compare", help="match the findings of two runs by fingerprint: only in A, only in B, both")
     s.add_argument("a", help="findings.json of run A")

@@ -697,7 +697,8 @@ class SandboxContainer(unittest.TestCase):
             r = vmd(root, "exec", "--", "python3", ".vmd/tmp/verify-U001/test_u001_01.py", ok=False)
             out = r.stdout + r.stderr
             self.assertEqual(r.returncode, 1, out)
-            self.assertIn("uid 10001", out)
+            self.assertIn(f"uid {os.getuid() or 10001}", out)
+            self.assertNotIn("uid 0\n", out)
             self.assertIn("project read-only", out)
             self.assertIn("no network", out)
             self.assertIn("assert 900 == 1000", out)
@@ -760,6 +761,11 @@ class Sarif(unittest.TestCase):
             vmd(root, "export", "--include", "needs_owner")
             self.assertEqual(len(json.loads((root / ".vmd" / "vmd.sarif").read_text())["runs"][0]["results"]), 2)
             self.assertNotEqual(vmd(root, "export", "--include", "rejected", ok=False).returncode, 0)
+            vmd(root, "export", "--uri-prefix", "services/shop/")
+            r = json.loads((root / ".vmd" / "vmd.sarif").read_text())["runs"][0]["results"][0]
+            self.assertEqual(r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "services/shop/app/cart.py")
+            self.assertTrue(all(x["location"]["physicalLocation"]["artifactLocation"]["uri"].startswith("services/shop/")
+                                for x in r["codeFlows"][0]["threadFlows"][0]["locations"]))
 
 
 class Sandbox(unittest.TestCase):
@@ -774,7 +780,7 @@ class Sandbox(unittest.TestCase):
                                       dict(d.DEFAULT_CONFIG["sandbox"], cpus=2), "docker", "vmd-sandbox:abc", 3)
             joined = " ".join(line)
             for flag in ("--network none", "--cap-drop ALL", "--security-opt no-new-privileges", "--pids-limit 512",
-                         "--memory 4g", "--cpus 2", "--read-only", "--user 10001:10001",
+                         "--memory 4g", "--cpus 2", "--read-only", f"--user {os.getuid()}:{os.getgid()}",
                          f"{root.resolve()}:/src:ro", f"{(root / '.vmd' / 'tmp').resolve()}:/src/.vmd/tmp:rw",
                          "-e VMD_TEST_WORKERS=3", "-e PYTEST_ADDOPTS=-p no:cacheprovider"):
                 self.assertIn(flag, joined)
