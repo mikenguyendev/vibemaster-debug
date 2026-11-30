@@ -1,0 +1,22 @@
+{
+  "unit": "U002",
+  "verdicts": [
+    {
+      "id": "U002-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:4 stores rates as percentages (CA 7.25, NY 4.0, TX 6.25) and the docstring at pricing/tax.py:8 says the return value is in percent. api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), which treats that percentage as a fraction. get_order (api/orders.py:23-29) returns that value as total_cents. So a CA order with a 1000-cent subtotal returns 8250 instead of 1072 or 1073. Python rounds half to even, so the correct value is round(1072.5) = 1072, not the 1073 the claim gives. Totals come out 8.25x too high for CA, 5x for NY and 7.25x for TX. OR is 0%, and unknown regions default to 0.0, so those totals are unaffected. Nothing in the repo divides by 100 or says this is intended. Severity stays high: every taxed order in the normal flow gets a wrong total.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U002/test_u002_01.py",
+        "command": "python3 .vmd/tmp/verify-U002/test_u002_01.py",
+        "failing_assertion": "AssertionError: 8250 not found in (1072, 1073) : CA total 8250: percent tax rate 7.25 used as a fraction",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Small correction to the trigger: the correct CA total for a 1000-cent subtotal is 1072 under Python's round-half-even, not 1073. The test accepts either value. I could not check whether total_cents is ever charged or stored: there is no payment or persistence code in the repo, and api/orders.py only returns the value. The comment at shop/cart.py:1 says 'Do not fix it in place'. That is outside this unit, and I made no edits to project code.",
+  "project_left_clean": true
+}

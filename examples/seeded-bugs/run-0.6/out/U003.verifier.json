@@ -1,0 +1,82 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:33-35 subtracts the discount from item.price_cents on every call and sets coupon_applied but never reads it; the docstring at shop/cart.py:32 says a second call must not discount twice. Because prices are mutated, subtotal_cents (shop/cart.py:29) and thus api/orders.py:19-20 order_total_cents report the compounded price. No caller of apply_coupon exists in the repo (grep), so the trigger relies on the documented contract rather than an in-repo double call.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003_01.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003_01.py",
+        "failing_assertion": "AssertionError: 810 != 900 : apply_coupon discounted twice on second call",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:39 documents a 1-based page number but shop/cart.py:40 computes start = number * size, so page(1) starts at index 10; items 0..size-1 are unreachable for any page >= 1, and page(2) of a 15-item cart is empty. No in-repo caller (grep).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003_02.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003_02.py",
+        "failing_assertion": "AssertionError: Lists differ: ['SKU-10'] != ['SKU-0']",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "Docstring shop/cart.py:45 says valid up to and including the expiry day; shop/cart.py:47 uses now.date() < expires_on, which is False on the expiry day itself.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003_03.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003_03.py",
+        "failing_assertion": "AssertionError: False is not true : coupon rejected on its own expiry day",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:46 defaults to naive datetime.now() (host local time) and shop/cart.py:47 takes .date() of whatever zone the caller passed, never converting to UTC as the docstring (shop/cart.py:45) requires; `timezone` imported at shop/cart.py:5 is unused. Test passes an aware 2026-11-30 01:00+09:00 (= 2026-11-29 16:00 UTC) for a coupon expiring 2026-11-29: the result is False on the local date 11-30, independent of the < vs <= defect (11-30 <= 11-29 is also False). The naive-now path was checked statically only. Off by at most one day, so low is kept.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003_04.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003_04.py",
+        "failing_assertion": "AssertionError: False is not true : validity decided on caller's local day, not the UTC day",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U003-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "shop/cart.py:51 promises never more than was paid, but shop/cart.py:52 returns paid_cents * returned // bought with no clamp or validation: refund_cents(1000, 3, 2) returns 1500. bought=0 raises ZeroDivisionError at shop/cart.py:52 (static; the division is unguarded on every path, not run separately). No in-repo caller validates returned <= bought (no callers at all per grep), so the function's own guarantee is the only guard.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/test_u003_05.py",
+        "command": "python3 .vmd/tmp/verify-U003/test_u003_05.py",
+        "failing_assertion": "AssertionError: 1500 not less than or equal to 1000 : refund exceeds amount paid",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "shop/cart.py:1 says 'Do not fix it in place'; nothing was changed. Test helper .vmd/tmp/verify-U003/_path.py adds the project root to sys.path so tests import the tree's own code. git status was clean before and after.",
+  "project_left_clean": true
+}

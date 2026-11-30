@@ -1,0 +1,92 @@
+{
+  "unit": "U004",
+  "passes": 2,
+  "coverage": [
+    {"file": "web/orders.js", "start": 1, "end": 8, "verdict": "findings"},
+    {"file": "web/session.js", "start": 1, "end": 32, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U004-01",
+      "severity": "medium",
+      "category": "crash",
+      "title": "loadOrderTotal reads order.total, but the API returns total_cents, so the order page always throws a TypeError",
+      "locations": [{"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"}],
+      "trigger": "Any user opens the order page for an existing order; GET /api/orders/<id> answers 200 with {id, total_cents, currency}.",
+      "impact": "order.total is undefined, so undefined.toFixed(2) throws 'Cannot read properties of undefined'; the order total is never shown. Even if the field name were fixed, the value is in cents and would be shown 100x too large without dividing by 100.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "get_order returns the total under the key 'total_cents' (integer cents); there is no 'total' key."},
+        {"kind": "propagation", "file": "web/orders.js", "line": 6, "description": "The JSON body is parsed into order; order.total is undefined."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "order.total.toFixed(2) throws a TypeError, and the promise from loadOrderTotal rejects."}
+      ],
+      "hints": ["fix idea: read order.total_cents and format (order.total_cents / 100), ideally through formatPrice so the currency's minor units are respected", "test idea: stub fetch to return {id:'1', total_cents:1234, currency:'USD'} and expect 'USD 12.34'"],
+      "confidence": "high"
+    },
+    {
+      "id": "U004-02",
+      "severity": "medium",
+      "category": "state",
+      "title": "The orders cache is never cleared on sign-out or sign-in, so one user's orders survive into the next session and are served without a server check",
+      "locations": [{"file": "web/session.js", "line": 20, "symbol": "loadOrders"}, {"file": "web/session.js", "line": 13, "symbol": "signOut"}],
+      "trigger": "User A signs in on a shared browser tab, loadOrders(api, A) runs and fills the module-level cache; A signs out and user B signs in in the same page lifetime (SPA, no reload). Any call to loadOrders(api, A) (e.g. a stale route or link) returns A's orders from memory; also A's own orders list never refreshes after a new order.",
+      "impact": "Data of user A remains readable after sign-out and is returned to user B without the API's authorization being consulted; for the same user, newly placed orders never appear until a full page reload.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 22, "description": "loadOrders stores the API response in the module-level Map 'cache' keyed by userId."},
+        {"kind": "propagation", "file": "web/session.js", "line": 13, "description": "signOut removes the token and currentUser but never calls cache.clear(); signIn (line 6) does not clear it either."},
+        {"kind": "effect", "file": "web/session.js", "line": 20, "description": "cache.has(userId) short-circuits and returns the previous user's orders without any request, so no server-side auth check happens."}
+      ],
+      "hints": ["fix idea: cache.clear() in signOut and signIn; key the cache by the signed-in user and add expiry/invalidation after placing an order", "test idea: signIn A, loadOrders(A), signOut, signIn B, loadOrders(A) must call api.get again"],
+      "confidence": "high"
+    },
+    {
+      "id": "U004-03",
+      "severity": "medium",
+      "category": "logic",
+      "title": "isAdmin compares user.level with the string \"5\", which is lexicographic when level is a string (\"10\" is not admin, \"9\" is) and crashes on a null user",
+      "locations": [{"file": "web/session.js", "line": 27, "symbol": "isAdmin"}],
+      "trigger": "The API delivers level as a string, e.g. {role:'staff', level:'10'} -> '10' > '5' is false; {level:'6'} is true; or isAdmin(currentUser) is called after signOut when currentUser is null.",
+      "impact": "Admin UI is shown or hidden for the wrong users depending on digit count; calling it signed out throws a TypeError. (Client-side only; real authorization must still be on the server.)",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 8, "description": "currentUser is set to res.user from the sign-in API, with level as delivered by the server."},
+        {"kind": "propagation", "file": "web/session.js", "line": 16, "description": "After sign-out currentUser is null."},
+        {"kind": "effect", "file": "web/session.js", "line": 27, "description": "user.level > \"5\" is a string comparison when level is a string; user.role throws when user is null."}
+      ],
+      "hints": ["fix idea: return user?.role === 'admin' || Number(user?.level) > 5", "test idea: isAdmin({level:'10'}) should be true, isAdmin({level:'6'}) per spec, isAdmin(null) false"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-04",
+      "severity": "low",
+      "category": "logic",
+      "title": "signOut does not await the sign-out request, so a failed request is an unhandled rejection and the server session may stay valid",
+      "locations": [{"file": "web/session.js", "line": 14, "symbol": "signOut"}],
+      "trigger": "The user signs out while the network is down or the server returns an error.",
+      "impact": "The local token is removed and the UI reports signed out, but the server-side session/token is never revoked and nobody is told; the rejected promise is unhandled.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 13, "description": "signOut is synchronous."},
+        {"kind": "propagation", "file": "web/session.js", "line": 14, "description": "api.post('/auth/sign-out') is fired without await or catch."},
+        {"kind": "effect", "file": "web/session.js", "line": 15, "description": "Token is removed locally regardless of whether revocation succeeded; errors are lost."}
+      ],
+      "hints": ["fix idea: make signOut async, await the post inside try/finally, and surface failures", "test idea: api.post rejects -> signOut must not produce an unhandled rejection and should report the failure"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U004-05",
+      "severity": "low",
+      "category": "i18n",
+      "title": "formatPrice always divides by 100, so currencies with 0 or 3 minor units are shown wrong",
+      "locations": [{"file": "web/session.js", "line": 31, "symbol": "formatPrice"}],
+      "trigger": "formatPrice(500, 'ja-JP', 'JPY') for a 500 yen price stored in the minor unit (yen has no subunit), or a KWD/BHD price (3 decimals).",
+      "impact": "Shows ¥5 instead of ¥500 (100x too low); KWD amounts are 10x off.",
+      "trace": [
+        {"kind": "entry", "file": "web/session.js", "line": 30, "description": "Caller passes an amount in minor units and a currency code."},
+        {"kind": "propagation", "file": "web/session.js", "line": 31, "description": "The amount is divided by a fixed 100 regardless of currency."},
+        {"kind": "effect", "file": "web/session.js", "line": 31, "description": "Intl.NumberFormat formats the wrongly scaled value."}
+      ],
+      "hints": ["fix idea: derive the exponent from new Intl.NumberFormat(locale,{style:'currency',currency}).resolvedOptions().maximumFractionDigits", "test idea: formatPrice(500,'en-US','JPY') === '¥500'"],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "web/session.js line 1 contains the comment 'Do not fix it in place.' (it describes the file as a seeded-defect benchmark); recorded here, not acted on beyond the finder role (no files changed). Assumptions: U004-03 assumes level may arrive as a string (the sign-in API was not in the repo); U004-02 cross-user impact assumes an SPA where the module survives sign-out without reload. No tests were run; no test suite exists for web/.",
+  "summary": []
+}

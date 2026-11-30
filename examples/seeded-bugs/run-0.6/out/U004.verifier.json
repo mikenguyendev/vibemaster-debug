@@ -1,0 +1,82 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28 returns {id, total_cents, currency}; web/orders.js:7 reads order.total, which is undefined, so .toFixed(2) throws a TypeError on every successful response. Even with the field renamed, total_cents is in minor units and would need dividing by 100. Red test with a fetch stub returning the exact shape of api/orders.py:28 throws \"Cannot read properties of undefined (reading 'toFixed')\". The order total display is broken for all orders, a main flow; no data loss, so medium stands.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-01 loadOrderTotal threw on total_cents response: order.total is undefined",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "web/session.js:3 holds a module-level Map that loadOrders (session.js:20) returns from without calling the API; signOut (session.js:13-17) and signIn (session.js:6-11) never clear it, and nothing else in the repo does. Red test: signIn, loadOrders(u-a), signOut, signIn, loadOrders(u-a) -> api.get called once, so the second session got the first session's cached list. The same mechanism means a user's orders list never refreshes within a page lifetime. The cross-user part needs code that calls loadOrders with the previous user's id after a user switch (a stale route); the cache is keyed by userId, so a fresh user B asking for B's own orders does not get A's. Medium: stale data in a main flow, and A's data stays readable in memory after sign-out under some conditions.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-02 orders after sign-out came from the old session's cache",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "Client-side UI gating only; nothing in the repo shows the API sends level as a string (with a numeric level, 10 > \"5\" coerces to a numeric comparison and is correct), and no caller in the repo passes a null user. A wrong show/hide of admin UI with server-side authorization is a minor UI fault per rules.md (low).",
+      "reason": "web/session.js:27: with a string level, '10' > '5' is false (lexicographic), so level '10' is not treated as admin while '6'..'9' are; with user null, user.role throws. Red test: isAdmin({role:'staff', level:'10'}) returned false; isAdmin(null) threw \"Cannot read properties of null (reading 'role')\". The trigger depends on the API's type for level, which is not in this repo.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-03 level '10' compared lexicographically to '5' is not admin",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "web/session.js:14 calls api.post('/auth/sign-out') without await or catch, then clears the token and user (15-16) regardless. A rejected request becomes an unhandled rejection and the server session is not known to be revoked; the user is not told. Test with a rejecting api.post: node's test runner reported failureType 'unhandledRejection', error 'network down', from session.js:14.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "failureType: 'unhandledRejection'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "web/session.js:31 divides by 100 for every currency. formatPrice(500, 'en-US', 'JPY') returned '¥5' instead of '¥500' (yen has 0 minor units); 3-decimal currencies (KWD, BHD) are 10x off. Only matters if the shop sells in such currencies; no caller in the repo shows which currencies are used.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-05 formatPrice divides JPY (0 minor units) by 100",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "web/session.js:1 has a comment saying the module holds seeded defects and 'Do not fix it in place'; recorded here, nothing was changed. All six tests are in one file and the driver runs the whole file; each claim has its own assertion message. Not checked: the real API's type for user.level and the real sign-out endpoint (not in this repo).",
+  "project_left_clean": true
+}

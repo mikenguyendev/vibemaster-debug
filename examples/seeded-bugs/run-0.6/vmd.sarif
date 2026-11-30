@@ -1,0 +1,1559 @@
+{
+ "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "VibeMaster Debug",
+     "version": "0.6.0-rc.1",
+     "semanticVersion": "0.6.0-rc.1",
+     "informationUri": "https://github.com/mikenguyendev/vibemaster-debug",
+     "rules": [
+      {
+       "id": "vmd/concurrency",
+       "name": "concurrency",
+       "shortDescription": {
+        "text": "Race or concurrency error"
+       },
+       "fullDescription": {
+        "text": "Race or concurrency error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "concurrency"
+        ]
+       }
+      },
+      {
+       "id": "vmd/config",
+       "name": "config",
+       "shortDescription": {
+        "text": "Configuration error"
+       },
+       "fullDescription": {
+        "text": "Configuration error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "config"
+        ]
+       }
+      },
+      {
+       "id": "vmd/crash",
+       "name": "crash",
+       "shortDescription": {
+        "text": "Crash"
+       },
+       "fullDescription": {
+        "text": "Crash, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "crash"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_corruption",
+       "name": "data_corruption",
+       "shortDescription": {
+        "text": "Data corruption"
+       },
+       "fullDescription": {
+        "text": "Data corruption, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_corruption"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_loss",
+       "name": "data_loss",
+       "shortDescription": {
+        "text": "Data loss"
+       },
+       "fullDescription": {
+        "text": "Data loss, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_loss"
+        ]
+       }
+      },
+      {
+       "id": "vmd/docs",
+       "name": "docs",
+       "shortDescription": {
+        "text": "Documentation contradicts the code"
+       },
+       "fullDescription": {
+        "text": "Documentation contradicts the code, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "docs"
+        ]
+       }
+      },
+      {
+       "id": "vmd/i18n",
+       "name": "i18n",
+       "shortDescription": {
+        "text": "Internationalisation defect"
+       },
+       "fullDescription": {
+        "text": "Internationalisation defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "i18n"
+        ]
+       }
+      },
+      {
+       "id": "vmd/logic",
+       "name": "logic",
+       "shortDescription": {
+        "text": "Logic error"
+       },
+       "fullDescription": {
+        "text": "Logic error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "logic"
+        ]
+       }
+      },
+      {
+       "id": "vmd/security",
+       "name": "security",
+       "shortDescription": {
+        "text": "Security defect"
+       },
+       "fullDescription": {
+        "text": "Security defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "security"
+        ]
+       }
+      },
+      {
+       "id": "vmd/state",
+       "name": "state",
+       "shortDescription": {
+        "text": "Wrong state handling"
+       },
+       "fullDescription": {
+        "text": "Wrong state handling, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "state"
+        ]
+       }
+      },
+      {
+       "id": "vmd/test_defect",
+       "name": "test_defect",
+       "shortDescription": {
+        "text": "Defect in a test"
+       },
+       "fullDescription": {
+        "text": "Defect in a test, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "test_defect"
+        ]
+       }
+      },
+      {
+       "id": "vmd/timezone",
+       "name": "timezone",
+       "shortDescription": {
+        "text": "Time zone or clock error"
+       },
+       "fullDescription": {
+        "text": "Time zone or clock error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "timezone"
+        ]
+       }
+      },
+      {
+       "id": "vmd/uiux",
+       "name": "uiux",
+       "shortDescription": {
+        "text": "User interface defect"
+       },
+       "fullDescription": {
+        "text": "User interface defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "uiux"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "automationDetails": {
+    "id": "vibemaster-debug/"
+   },
+   "columnKind": "unicodeCodePoints",
+   "results": [
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "error",
+     "message": {
+      "text": "order_total_cents treats the tax rate in percent as a fraction, so a CA order is charged 8.25x its subtotal instead of 1.0725x. Trigger: Any GET /api/orders/<id> for an order whose region has a non-zero rate, e.g. a CA order with a subtotal of 10000 cents.. Impact: The reported order total is wildly wrong: 10000 cents in CA comes out as 82500 cents instead of 10725 (NY: 5x, TX: 7.25x). If this total is what gets charged or invoiced, customers are overcharged in the normal flow."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/api/orders.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 20
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "3fb6cd926a892b05d0f303c21ba7743b97001a72"
+     },
+     "properties": {
+      "id": "U001-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "finder_severity": "high",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "pricing/tax.py:8 documents tax_rate() as percent (RATES at pricing/tax.py:4: CA 7.25, NY 4.0, TX 6.25). api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), treating it as a fraction. A CA cart of 10000 cents gives 82500 instead of 10725 (NY 5x, TX 7.25x; OR is unaffected at 0). get_order (api/orders.py:28) returns this as total_cents on every GET /api/orders/<id>. Nothing else in the repo rescales the rate. Severity stays high: in the normal flow the order total, which is money, is wrong by a large factor.",
+      "unit": "U001"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 28
+             }
+            },
+            "message": {
+             "text": "entry: get_order calls order_total_cents(order['cart'], order['region']) to build the response."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/pricing/tax.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 9
+             }
+            },
+            "message": {
+             "text": "propagation: tax_rate returns the rate in percent (docstring line 8: '7.25 for California'), from RATES {'CA': 7.25, ...}."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 20
+             }
+            },
+            "message": {
+             "text": "effect: round(subtotal * (1 + tax_rate(region))) computes subtotal * 8.25 for CA; the percent should be divided by 100."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "warning",
+     "message": {
+      "text": "The order page reads `order.total` as a decimal amount, but GET /api/orders/<id> returns `total_cents` as integer cents, so every successful load throws a TypeError.. Trigger: A customer opens the order page for any order that exists. The server answers 200 with {\"id\", \"total_cents\", \"currency\"}.. Impact: `order.total` is undefined, so `order.total.toFixed(2)` throws \"Cannot read properties of undefined\". loadOrderTotal rejects and no order total is ever shown. If someone fixes only the field name and reads `total_cents`, the units still disagree: `toFixed(2)` on cents shows 1234 cents as \"USD 1234.00\" instead of \"USD 12.34\", a price 100 times too high."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/orders.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 7
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/api/orders.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 28
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "0ec6e26ea045e09d95596d60a65dd93e27dc0366"
+     },
+     "properties": {
+      "id": "C001-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "api/orders.py:28-29 get_order returns {id, total_cents, currency} with status 200; there is no field named `total`. web/orders.js:6-7 loadOrderTotal reads `order.total.toFixed(2)`, so on every 200 response `order.total` is undefined and it throws TypeError. No other code in the repo adapts the response (only files: api/orders.py, web/orders.js, web/session.js, shop/cart.py, pricing/tax.py). The unit mismatch in the impact also holds: total_cents is integer cents (order_total_cents returns round(subtotal_cents * ...), api/orders.py:18-20), while toFixed(2) formats a major-unit decimal, so a rename alone would show 1234 cents as 'USD 1234.00'; web/session.js:30-31 formatPrice shows the project's own convention of dividing cents by 100. Medium: the main order-page flow fails for every existing order, no data loss or security impact.",
+      "unit": "C001"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/orders.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 4
+             }
+            },
+            "message": {
+             "text": "entry: The client fetches /api/orders/${encodeURIComponent(orderId)}."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 23
+             }
+            },
+            "message": {
+             "text": "propagation: The route /api/orders/<order_id> dispatches to get_order."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 28
+             }
+            },
+            "message": {
+             "text": "propagation: The 200 body has the key `total_cents`, an int in cents from order_total_cents (api/orders.py:18-20). It has no `total` key."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/orders.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 6
+             }
+            },
+            "message": {
+             "text": "propagation: The client parses the JSON body; res.ok is true, so the error branch at line 5 is skipped."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/orders.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 7
+             }
+            },
+            "message": {
+             "text": "effect: `order.total` is undefined and `.toFixed(2)` throws a TypeError. The code also assumes a decimal major-unit amount, not cents."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "warning",
+     "message": {
+      "text": "The order API returns 'total_cents' but the order page reads 'order.total', so loading any order total throws. Trigger: The order page calls loadOrderTotal(orderId) for an existing order; the API answers 200 with {id, total_cents, currency}.. Impact: order.total is undefined, so order.total.toFixed(2) throws a TypeError and the order page cannot show any total. Even if the field were renamed, the value is in cents and would be shown 100x too large unless divided by 100."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/api/orders.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 28
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/orders.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 7
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "96eb652604536dc231dc4b227f53ea484cb5b3a0"
+     },
+     "properties": {
+      "id": "U001-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "get_order (api/orders.py:28-29) returns {id, total_cents, currency}. loadOrderTotal (web/orders.js:7) reads order.total.toFixed(2). order.total is undefined, so it throws a TypeError on every successful response and the order page cannot show any total. The test stubs fetch with the exact body get_order returns and sees the TypeError at web/orders.js:7:43. The secondary point also holds: total_cents is an integer in cents (api/orders.py:20), so renaming the field alone would show it 100x too large; web/session.js:31 formatPrice shows that the project's convention is to divide by 100. Severity stays medium: a main flow is broken, with no data or money at risk.",
+      "unit": "U001"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/orders.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 4
+             }
+            },
+            "message": {
+             "text": "entry: loadOrderTotal fetches /api/orders/<id>."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 28
+             }
+            },
+            "message": {
+             "text": "propagation: get_order returns the body with key 'total_cents' (integer cents) and no 'total' key."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/orders.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 7
+             }
+            },
+            "message": {
+             "text": "effect: order.total.toFixed(2) on undefined raises TypeError: Cannot read properties of undefined."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "Cart.apply_coupon discounts again on every call because it never checks coupon_applied and mutates item prices in place. Trigger: A cart with coupon_percent=10 and one item at 1000 cents; apply_coupon() is called twice (retry, double submit, re-render of the checkout step).. Impact: First call returns 900, second returns 810: the customer is discounted twice and the shop loses money. Because price_cents is overwritten, every later subtotal_cents() (used by api/orders.py order_total_cents) reports the compounded discount. The docstring explicitly says calling it twice must not discount twice."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/shop/cart.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 34
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "245613be9d34c6d52b39e6a57ac0b3fa8595de3a"
+     },
+     "properties": {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "shop/cart.py:33-35 subtracts the discount from item.price_cents on every call and sets coupon_applied but never reads it; the docstring at shop/cart.py:32 says a second call must not discount twice. Because prices are mutated, subtotal_cents (shop/cart.py:29) and thus api/orders.py:19-20 order_total_cents report the compounded price. No caller of apply_coupon exists in the repo (grep), so the trigger relies on the documented contract rather than an in-repo double call.",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 31
+             }
+            },
+            "message": {
+             "text": "entry: apply_coupon() is called on a cart; the coupon_applied flag set by a previous call is not consulted."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 34
+             }
+            },
+            "message": {
+             "text": "propagation: Each item's price_cents is reduced by coupon_percent again, compounding on the already discounted price."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 29
+             }
+            },
+            "message": {
+             "text": "propagation: subtotal_cents() sums the mutated price_cents."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/api/orders.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 19
+             }
+            },
+            "message": {
+             "text": "effect: order_total_cents reads the doubly discounted subtotal and the order total is too low."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "Cart.page treats its 1-based page number as 0-based, so page 1 skips the first page of items. Trigger: A cart with 15 items; caller requests page(1) as documented (1-based).. Impact: page(1) returns items 10-14 instead of 0-9; the first `size` items are never shown on any page, and the last page returns an empty list."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/shop/cart.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 40
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "850ebae91c00786e8120738845760dbd8da8436f"
+     },
+     "properties": {
+      "id": "U003-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "shop/cart.py:39 documents a 1-based page number but shop/cart.py:40 computes start = number * size, so page(1) starts at index 10; items 0..size-1 are unreachable for any page >= 1, and page(2) of a 15-item cart is empty. No in-repo caller (grep).",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 38
+             }
+            },
+            "message": {
+             "text": "entry: page(number=1, size=10) called per the docstring 'Items of a 1-based page'."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 40
+             }
+            },
+            "message": {
+             "text": "propagation: start = number * size = 10 instead of (number - 1) * size = 0."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 41
+             }
+            },
+            "message": {
+             "text": "effect: Slice items[10:20] is returned; items 0-9 are unreachable."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=). Trigger: Coupon with expires_on = 2026-11-29 checked at 2026-11-29 12:00 UTC.. Impact: Returns False although the docstring says the coupon is valid up to and including its expiry day; customers are refused a valid coupon on its last day."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/shop/cart.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 47
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "1b05deb8f9b2b58b9ea4d714f0b0b31972d13b18"
+     },
+     "properties": {
+      "id": "U003-03",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "Docstring shop/cart.py:45 says valid up to and including the expiry day; shop/cart.py:47 uses now.date() < expires_on, which is False on the expiry day itself.",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 44
+             }
+            },
+            "message": {
+             "text": "entry: coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12, tzinfo=UTC)) called."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 47
+             }
+            },
+            "message": {
+             "text": "propagation: Compares now.date() < expires_on, i.e. 2026-11-29 < 2026-11-29."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 47
+             }
+            },
+            "message": {
+             "text": "effect: Returns False on the expiry day."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "refund_cents can refund more than was paid when returned > bought, and crashes when bought is 0. Trigger: refund_cents(1000, returned=3, bought=2), e.g. a duplicated return request or bad input; or refund_cents(0, 0, 0).. Impact: Returns 1500 cents for a 1000-cent purchase, violating the documented 'never more than was paid' and losing money; bought=0 raises ZeroDivisionError."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/shop/cart.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 52
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "395412846e0827d0c1560eff1950e462eb9bc25d"
+     },
+     "properties": {
+      "id": "U003-05",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "shop/cart.py:51 promises never more than was paid, but shop/cart.py:52 returns paid_cents * returned // bought with no clamp or validation: refund_cents(1000, 3, 2) returns 1500. bought=0 raises ZeroDivisionError at shop/cart.py:52 (static; the division is unguarded on every path, not run separately). No in-repo caller validates returned <= bought (no callers at all per grep), so the function's own guarantee is the only guard.",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 50
+             }
+            },
+            "message": {
+             "text": "entry: refund_cents called with returned greater than bought."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 52
+             }
+            },
+            "message": {
+             "text": "propagation: paid_cents * returned // bought with no clamp or validation."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 52
+             }
+            },
+            "message": {
+             "text": "effect: Result 1500 > paid 1000 is returned as the refund."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "warning",
+     "message": {
+      "text": "The orders cache is never cleared on sign-out or sign-in, so one user's orders survive into the next session and are served without a server check. Trigger: User A signs in on a shared browser tab, loadOrders(api, A) runs and fills the module-level cache; A signs out and user B signs in in the same page lifetime (SPA, no reload). Any call to loadOrders(api, A) (e.g. a stale route or link) returns A's orders from memory; also A's own orders list never refreshes after a new order.. Impact: Data of user A remains readable after sign-out and is returned to user B without the API's authorization being consulted; for the same user, newly placed orders never appear until a full page reload."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/session.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 20
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/session.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 13
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "7c82dc795e811c22330b3a51cc06f0921febf021"
+     },
+     "properties": {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "web/session.js:3 holds a module-level Map that loadOrders (session.js:20) returns from without calling the API; signOut (session.js:13-17) and signIn (session.js:6-11) never clear it, and nothing else in the repo does. Red test: signIn, loadOrders(u-a), signOut, signIn, loadOrders(u-a) -> api.get called once, so the second session got the first session's cached list. The same mechanism means a user's orders list never refreshes within a page lifetime. The cross-user part needs code that calls loadOrders with the previous user's id after a user switch (a stale route); the cache is keyed by userId, so a fresh user B asking for B's own orders does not get A's. Medium: stale data in a main flow, and A's data stays readable in memory after sign-out under some conditions.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 22
+             }
+            },
+            "message": {
+             "text": "entry: loadOrders stores the API response in the module-level Map 'cache' keyed by userId."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 13
+             }
+            },
+            "message": {
+             "text": "propagation: signOut removes the token and currentUser but never calls cache.clear(); signIn (line 6) does not clear it either."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 20
+             }
+            },
+            "message": {
+             "text": "effect: cache.has(userId) short-circuits and returns the previous user's orders without any request, so no server-side auth check happens."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/timezone",
+     "ruleIndex": 11,
+     "level": "note",
+     "message": {
+      "text": "coupon_valid_today uses naive local datetime.now() and the caller's tz as-is instead of the shop's UTC day. Trigger: Server runs in UTC-8; at 2026-11-29 18:00 local (2026-11-30 02:00 UTC) a coupon expiring 2026-11-29 is checked with now omitted. Likewise an aware datetime in a non-UTC zone is passed.. Impact: Validity is decided on the server's local calendar day, not UTC as documented, so coupons are accepted after expiry or rejected early depending on host time zone. `timezone` is imported but unused, indicating the intended conversion is missing."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/shop/cart.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 46
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "5316d49a36729a9e91487a8e69fb6406ebfdf5a8"
+     },
+     "properties": {
+      "id": "U003-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "shop/cart.py:46 defaults to naive datetime.now() (host local time) and shop/cart.py:47 takes .date() of whatever zone the caller passed, never converting to UTC as the docstring (shop/cart.py:45) requires; `timezone` imported at shop/cart.py:5 is unused. Test passes an aware 2026-11-30 01:00+09:00 (= 2026-11-29 16:00 UTC) for a coupon expiring 2026-11-29: the result is False on the local date 11-30, independent of the < vs <= defect (11-30 <= 11-29 is also False). The naive-now path was checked statically only. Off by at most one day, so low is kept.",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 44
+             }
+            },
+            "message": {
+             "text": "entry: coupon_valid_today(expires_on) called without now."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 46
+             }
+            },
+            "message": {
+             "text": "propagation: now = datetime.now() yields naive local time, not datetime.now(timezone.utc); aware inputs are not converted to UTC."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/shop/cart.py",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 47
+             }
+            },
+            "message": {
+             "text": "effect: now.date() is the local day, so the comparison uses the wrong day near midnight UTC."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "isAdmin compares user.level with the string \"5\", which is lexicographic when level is a string (\"10\" is not admin, \"9\" is) and crashes on a null user. Trigger: The API delivers level as a string, e.g. {role:'staff', level:'10'} -> '10' > '5' is false; {level:'6'} is true; or isAdmin(currentUser) is called after signOut when currentUser is null.. Impact: Admin UI is shown or hidden for the wrong users depending on digit count; calling it signed out throws a TypeError. (Client-side only; real authorization must still be on the server.)"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/session.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 27
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "74790f9971a7289fb4022abfaf38a83a60b76243"
+     },
+     "properties": {
+      "id": "U004-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "web/session.js:27: with a string level, '10' > '5' is false (lexicographic), so level '10' is not treated as admin while '6'..'9' are; with user null, user.role throws. Red test: isAdmin({role:'staff', level:'10'}) returned false; isAdmin(null) threw \"Cannot read properties of null (reading 'role')\". The trigger depends on the API's type for level, which is not in this repo.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 8
+             }
+            },
+            "message": {
+             "text": "entry: currentUser is set to res.user from the sign-in API, with level as delivered by the server."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 16
+             }
+            },
+            "message": {
+             "text": "propagation: After sign-out currentUser is null."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 27
+             }
+            },
+            "message": {
+             "text": "effect: user.level > \"5\" is a string comparison when level is a string; user.role throws when user is null."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "signOut does not await the sign-out request, so a failed request is an unhandled rejection and the server session may stay valid. Trigger: The user signs out while the network is down or the server returns an error.. Impact: The local token is removed and the UI reports signed out, but the server-side session/token is never revoked and nobody is told; the rejected promise is unhandled."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/session.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 14
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "752f92ab90ddcda0a423a7fdb2dcb58f33e9dd53"
+     },
+     "properties": {
+      "id": "U004-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "web/session.js:14 calls api.post('/auth/sign-out') without await or catch, then clears the token and user (15-16) regardless. A rejected request becomes an unhandled rejection and the server session is not known to be revoked; the user is not told. Test with a rejecting api.post: node's test runner reported failureType 'unhandledRejection', error 'network down', from session.js:14.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 13
+             }
+            },
+            "message": {
+             "text": "entry: signOut is synchronous."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 14
+             }
+            },
+            "message": {
+             "text": "propagation: api.post('/auth/sign-out') is fired without await or catch."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 15
+             }
+            },
+            "message": {
+             "text": "effect: Token is removed locally regardless of whether revocation succeeded; errors are lost."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/i18n",
+     "ruleIndex": 6,
+     "level": "note",
+     "message": {
+      "text": "formatPrice always divides by 100, so currencies with 0 or 3 minor units are shown wrong. Trigger: formatPrice(500, 'ja-JP', 'JPY') for a 500 yen price stored in the minor unit (yen has no subunit), or a KWD/BHD price (3 decimals).. Impact: Shows ¥5 instead of ¥500 (100x too low); KWD amounts are 10x off."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/seeded-bugs/project/web/session.js",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 31
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "33a0a5750e338f7dca9f30b56fb77326f814448c"
+     },
+     "properties": {
+      "id": "U004-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "web/session.js:31 divides by 100 for every currency. formatPrice(500, 'en-US', 'JPY') returned '¥5' instead of '¥500' (yen has 0 minor units); 3-decimal currencies (KWD, BHD) are 10x off. Only matters if the shop sells in such currencies; no caller in the repo shows which currencies are used.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 30
+             }
+            },
+            "message": {
+             "text": "entry: Caller passes an amount in minor units and a currency code."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 31
+             }
+            },
+            "message": {
+             "text": "propagation: The amount is divided by a fixed 100 regardless of currency."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "examples/seeded-bugs/project/web/session.js",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 31
+             }
+            },
+            "message": {
+             "text": "effect: Intl.NumberFormat formats the wrongly scaled value."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

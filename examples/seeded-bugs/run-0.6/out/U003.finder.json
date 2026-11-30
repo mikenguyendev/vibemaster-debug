@@ -1,0 +1,92 @@
+{
+  "unit": "U003",
+  "passes": 2,
+  "coverage": [
+    {"file": "shop/cart.py", "start": 1, "end": 52, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U003-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Cart.apply_coupon discounts again on every call because it never checks coupon_applied and mutates item prices in place",
+      "locations": [{"file": "shop/cart.py", "line": 34, "symbol": "Cart.apply_coupon"}],
+      "trigger": "A cart with coupon_percent=10 and one item at 1000 cents; apply_coupon() is called twice (retry, double submit, re-render of the checkout step).",
+      "impact": "First call returns 900, second returns 810: the customer is discounted twice and the shop loses money. Because price_cents is overwritten, every later subtotal_cents() (used by api/orders.py order_total_cents) reports the compounded discount. The docstring explicitly says calling it twice must not discount twice.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 31, "description": "apply_coupon() is called on a cart; the coupon_applied flag set by a previous call is not consulted."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 34, "description": "Each item's price_cents is reduced by coupon_percent again, compounding on the already discounted price."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 29, "description": "subtotal_cents() sums the mutated price_cents."},
+        {"kind": "effect", "file": "api/orders.py", "line": 19, "description": "order_total_cents reads the doubly discounted subtotal and the order total is too low."}
+      ],
+      "hints": ["fix idea: return self.subtotal_cents() early if self.coupon_applied, or compute the discount from unmodified prices without mutating items", "test idea: apply_coupon() twice on a 1000-cent item with 10% coupon; assert both calls return 900"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-02",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Cart.page treats its 1-based page number as 0-based, so page 1 skips the first page of items",
+      "locations": [{"file": "shop/cart.py", "line": 40, "symbol": "Cart.page"}],
+      "trigger": "A cart with 15 items; caller requests page(1) as documented (1-based).",
+      "impact": "page(1) returns items 10-14 instead of 0-9; the first `size` items are never shown on any page, and the last page returns an empty list.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 38, "description": "page(number=1, size=10) called per the docstring 'Items of a 1-based page'."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 40, "description": "start = number * size = 10 instead of (number - 1) * size = 0."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 41, "description": "Slice items[10:20] is returned; items 0-9 are unreachable."}
+      ],
+      "hints": ["fix idea: start = (number - 1) * size, reject number < 1", "test idea: cart with 3 items, page(1, 2) must return skus ['0','1']"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-03",
+      "severity": "medium",
+      "category": "logic",
+      "title": "coupon_valid_today rejects a coupon on its expiry day (uses < instead of <=)",
+      "locations": [{"file": "shop/cart.py", "line": 47, "symbol": "coupon_valid_today"}],
+      "trigger": "Coupon with expires_on = 2026-11-29 checked at 2026-11-29 12:00 UTC.",
+      "impact": "Returns False although the docstring says the coupon is valid up to and including its expiry day; customers are refused a valid coupon on its last day.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 44, "description": "coupon_valid_today(date(2026,11,29), datetime(2026,11,29,12, tzinfo=UTC)) called."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 47, "description": "Compares now.date() < expires_on, i.e. 2026-11-29 < 2026-11-29."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 47, "description": "Returns False on the expiry day."}
+      ],
+      "hints": ["fix idea: now.date() <= expires_on", "test idea: same-day check must return True; day after must return False"],
+      "confidence": "high"
+    },
+    {
+      "id": "U003-04",
+      "severity": "low",
+      "category": "timezone",
+      "title": "coupon_valid_today uses naive local datetime.now() and the caller's tz as-is instead of the shop's UTC day",
+      "locations": [{"file": "shop/cart.py", "line": 46, "symbol": "coupon_valid_today"}],
+      "trigger": "Server runs in UTC-8; at 2026-11-29 18:00 local (2026-11-30 02:00 UTC) a coupon expiring 2026-11-29 is checked with now omitted. Likewise an aware datetime in a non-UTC zone is passed.",
+      "impact": "Validity is decided on the server's local calendar day, not UTC as documented, so coupons are accepted after expiry or rejected early depending on host time zone. `timezone` is imported but unused, indicating the intended conversion is missing.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 44, "description": "coupon_valid_today(expires_on) called without now."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 46, "description": "now = datetime.now() yields naive local time, not datetime.now(timezone.utc); aware inputs are not converted to UTC."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 47, "description": "now.date() is the local day, so the comparison uses the wrong day near midnight UTC."}
+      ],
+      "hints": ["fix idea: now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)", "test idea: pass datetime(2026,11,29,18,tzinfo=UTC-8) with expiry 2026-11-29; expect False (it is 11-30 in UTC)"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U003-05",
+      "severity": "medium",
+      "category": "logic",
+      "title": "refund_cents can refund more than was paid when returned > bought, and crashes when bought is 0",
+      "locations": [{"file": "shop/cart.py", "line": 52, "symbol": "refund_cents"}],
+      "trigger": "refund_cents(1000, returned=3, bought=2), e.g. a duplicated return request or bad input; or refund_cents(0, 0, 0).",
+      "impact": "Returns 1500 cents for a 1000-cent purchase, violating the documented 'never more than was paid' and losing money; bought=0 raises ZeroDivisionError.",
+      "trace": [
+        {"kind": "entry", "file": "shop/cart.py", "line": 50, "description": "refund_cents called with returned greater than bought."},
+        {"kind": "propagation", "file": "shop/cart.py", "line": 52, "description": "paid_cents * returned // bought with no clamp or validation."},
+        {"kind": "effect", "file": "shop/cart.py", "line": 52, "description": "Result 1500 > paid 1000 is returned as the refund."}
+      ],
+      "hints": ["fix idea: validate 0 <= returned <= bought and bought > 0, or clamp with min(paid_cents, ...)", "test idea: assert refund_cents(1000, 3, 2) <= 1000"],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Line 1 docstring says 'Do not fix it in place' — a seeded-defect fixture; noted, not acted on (finder does not fix anyway). No callers of apply_coupon, page, coupon_valid_today or refund_cents were found in the project (grep); traces for those start at the function itself as public API. Hypotheses were checked by reasoning only; a confirming Python snippet was not run (execution needed approval). Cart.add merges same-SKU items while keeping the first item's price and stores the caller's Item object (later mutated by apply_coupon); not recorded as findings for lack of a concrete user-facing trigger.",
+  "summary": []
+}

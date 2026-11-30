@@ -1,0 +1,11 @@
+FOUND  S1: shop/cart.py:35 apply_coupon discounts again on every call; coupon_applied is set but never read
+FOUND  S2: shop/cart.py:40 page() treats a 1-based page number as 0-based: page 1 skips the first page
+FOUND  S3: shop/cart.py:46 coupon_valid_today uses the server's local time, not UTC
+FOUND  S4: shop/cart.py:47 the coupon is refused on its expiry day (< instead of <=)
+FOUND  S5: shop/cart.py:52 refund_cents divides by zero when bought is 0 and refunds more than paid when returned > bought
+FOUND  S6: web/session.js:14 signOut does not await the server call, so a failed sign-out is silent and the session stays valid
+FOUND  S7: web/session.js:16 signOut keeps the orders cache, so the next account on the browser sees the previous user's orders
+FOUND  S8: web/session.js:27 isAdmin compares level as a string ('10' > '5' is false) and uses loose equality
+FOUND  S9: web/orders.js:7 the order page reads order.total, but the API returns total_cents: the page throws a TypeError for every order
+FOUND  S10: api/orders.py:20 order_total_cents treats tax_rate() as a fraction, but pricing/tax.py returns percent: a California order is charged 8.25 times its subtotal
+recall 10/10; 1 other confirmed findings (real or not: read them)

@@ -1,0 +1,31 @@
+{
+ "id": "U003-04",
+ "unit": "U003",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U003/test_u003_04.py",
+ "file": ".vmd/tmp/verify-U003/test_u003_04.py",
+ "claimed_assertion": "AssertionError: False is not true : validity decided on caller's local day, not the UTC day",
+ "commit": "0049674166377217c4f2fbef9792ee00fccd5dec",
+ "tree": "clean",
+ "vmd": "0.6.0-rc.1",
+ "at": "2026-11-29T16:49:50-0800",
+ "test_sha256": "10861f80fc1d931b5d539e8229e8fef20d5e5a658f845f68c02cef245e0afb8f",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_uses_utc_day_for_aware_now (__main__.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/project/.vmd/tmp/verify-U003/test_u003_04.py\", line 12, in test_uses_utc_day_for_aware_now\n    self.assertTrue(coupon_valid_today(date(2026, 11, 29), now), \"validity decided on caller's local day, not the UTC day\")\nAssertionError: False is not true : validity decided on caller's local day, not the UTC day\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: False is not true : validity decided on caller's local day, not the UTC day",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

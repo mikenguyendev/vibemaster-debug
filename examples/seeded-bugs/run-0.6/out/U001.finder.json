@@ -1,0 +1,51 @@
+{
+  "unit": "U001",
+  "passes": 2,
+  "coverage": [
+    {"file": "api/orders.py", "start": 1, "end": 29, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U001-01",
+      "severity": "high",
+      "category": "logic",
+      "title": "order_total_cents treats the tax rate in percent as a fraction, so a CA order is charged 8.25x its subtotal instead of 1.0725x",
+      "locations": [{"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"}],
+      "trigger": "Any GET /api/orders/<id> for an order whose region has a non-zero rate, e.g. a CA order with a subtotal of 10000 cents.",
+      "impact": "The reported order total is wildly wrong: 10000 cents in CA comes out as 82500 cents instead of 10725 (NY: 5x, TX: 7.25x). If this total is what gets charged or invoiced, customers are overcharged in the normal flow.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "get_order calls order_total_cents(order['cart'], order['region']) to build the response."},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate returns the rate in percent (docstring line 8: '7.25 for California'), from RATES {'CA': 7.25, ...}."},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "round(subtotal * (1 + tax_rate(region))) computes subtotal * 8.25 for CA; the percent should be divided by 100."}
+      ],
+      "hints": [
+        "fix idea: round(subtotal * (1 + tax_rate(region) / 100)); consider Decimal or integer arithmetic for cents rounding.",
+        "test idea: Cart with one Item('A', 10000) and region 'CA' must give 10725; 'OR' must give 10000."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U001-02",
+      "severity": "medium",
+      "category": "crash",
+      "title": "The order API returns 'total_cents' but the order page reads 'order.total', so loading any order total throws",
+      "locations": [
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"},
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"}
+      ],
+      "trigger": "The order page calls loadOrderTotal(orderId) for an existing order; the API answers 200 with {id, total_cents, currency}.",
+      "impact": "order.total is undefined, so order.total.toFixed(2) throws a TypeError and the order page cannot show any total. Even if the field were renamed, the value is in cents and would be shown 100x too large unless divided by 100.",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "loadOrderTotal fetches /api/orders/<id>."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "get_order returns the body with key 'total_cents' (integer cents) and no 'total' key."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "order.total.toFixed(2) on undefined raises TypeError: Cannot read properties of undefined."}
+      ],
+      "hints": [
+        "fix idea: in web/orders.js use (order.total_cents / 100).toFixed(2), or the existing formatPrice(order.total_cents, ..., order.currency) from web/session.js.",
+        "test idea: mock fetch returning {id:'1', total_cents:10725, currency:'USD'} and expect 'USD 107.25'."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Source comments in shop/cart.py and web/session.js say 'Do not fix it in place'; this finder fixes nothing, so no conflict. get_order has no authentication or ownership check (any caller who knows an order id gets its total and currency), but the code base has no user or session concept on the server side, so I could not establish an authorization model to violate and did not record it. ORDERS is an in-memory dict with no writer in the project; I could not see how orders are created. The hypothesis in U001-01 was checked statically only: running a Python snippet was not approved in this session."
+}

@@ -1,0 +1,31 @@
+{
+ "id": "U003-02",
+ "unit": "U003",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U003/test_u003_02.py",
+ "file": ".vmd/tmp/verify-U003/test_u003_02.py",
+ "claimed_assertion": "AssertionError: Lists differ: ['SKU-10'] != ['SKU-0']",
+ "commit": "0049674166377217c4f2fbef9792ee00fccd5dec",
+ "tree": "clean",
+ "vmd": "0.6.0-rc.1",
+ "at": "2026-11-29T16:49:50-0800",
+ "test_sha256": "93beb01c86c6152a639b0f8be4c01f47b96ffa9fd2029654a008304dff2ff3a1",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_page_one_is_first_items (__main__.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/project/.vmd/tmp/verify-U003/test_u003_02.py\", line 11, in test_page_one_is_first_items\n    self.assertEqual(skus[:1], [\"SKU-0\"], \"page(1) does not start at the first item (1-based page treated as 0-based)\")\nAssertionError: Lists differ: ['SKU-10'] != ['SKU-0']\n\nFirst differing element 0:\n'SKU-10'\n'SKU-0'\n\n- ['SKU-10']\n?       -\n\n+ ['SKU-0'] : page(1) does not start at the first item (1-based page treated as 0-based)\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: Lists differ: ['SKU-10'] != ['SKU-0']",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

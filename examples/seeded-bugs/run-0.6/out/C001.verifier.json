@@ -1,0 +1,22 @@
+{
+  "unit": "C001",
+  "verdicts": [
+    {
+      "id": "C001-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "api/orders.py:28-29 get_order returns {id, total_cents, currency} with status 200; there is no field named `total`. web/orders.js:6-7 loadOrderTotal reads `order.total.toFixed(2)`, so on every 200 response `order.total` is undefined and it throws TypeError. No other code in the repo adapts the response (only files: api/orders.py, web/orders.js, web/session.js, shop/cart.py, pricing/tax.py). The unit mismatch in the impact also holds: total_cents is integer cents (order_total_cents returns round(subtotal_cents * ...), api/orders.py:18-20), while toFixed(2) formats a major-unit decimal, so a rename alone would show 1234 cents as 'USD 1234.00'; web/session.js:30-31 formatPrice shows the project's own convention of dividing cents by 100. Medium: the main order-page flow fails for every existing order, no data loss or security impact.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-C001/orders_total.test.mjs",
+        "command": "node --test .vmd/tmp/verify-C001/orders_total.test.mjs",
+        "failing_assertion": "loadOrderTotal threw on a 200 response with total_cents: Cannot read properties of undefined (reading 'toFixed')",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The test stubs global fetch with the exact body shape built at api/orders.py:28 (total_cents 1234, currency USD) and imports web/orders.js directly. Separate defect seen but not part of this claim: pricing/tax.py:7-9 returns tax in percent (7.25), but api/orders.py:20 multiplies by (1 + tax_rate(region)), so total_cents is ~8x too large for CA. Comments in shop/cart.py:1 and web/session.js:1 say 'Do not fix it in place'; recorded only, they do not affect this verdict. No project files were changed; only the test file in .vmd/tmp/verify-C001/ and this output were written.",
+  "project_left_clean": true
+}

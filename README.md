@@ -6,7 +6,7 @@
 
 > Your AI wrote 20,000 lines this weekend. Who read them?
 
-**Coming in 0.6 (in this repository, not released yet):** the driver runs every red test itself and counts only what it saw fail (`vmd prove`); tests can run in a container with no network (`vmd sandbox build`, `--sandbox`); findings get fingerprints, so two runs can be compared (`vmd compare`); SARIF export for GitHub code scanning (`vmd export`); a pre-registered benchmark on [pallets/click](examples/oss-benchmarks/click/). **New in 0.5:** the code is parsed, not scanned: cross-file context and the project map follow real imports (Python out of the box with the standard `ast` module; JavaScript, TypeScript, Go and eight more languages with optional Tree-sitter grammars), measured on 60,868 lines in [docs/ANALYSIS.md](docs/ANALYSIS.md); `vmd run` sizes itself to the machine's cores and holds back while the machine is overloaded. **0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
+**New in 0.6.0-rc.1 (pre-release):** the driver runs every red test itself and counts only what it saw fail (`vmd prove`); tests can run in a container with no network, tested on macOS and Linux (`vmd sandbox build`, `--sandbox`); findings get fingerprints, so two runs can be compared (`vmd compare`); SARIF export accepted by GitHub code scanning (`vmd export`); pre-registered benchmarks on [pallets/click](examples/oss-benchmarks/click/) and [yargs](examples/oss-benchmarks/yargs/), every output published. **0.5:** the code is parsed, not scanned: cross-file context and the project map follow real imports (Python out of the box with the standard `ast` module; JavaScript, TypeScript, Go and eight more languages with optional Tree-sitter grammars), measured on 60,868 lines in [docs/ANALYSIS.md](docs/ANALYSIS.md); `vmd run` sizes itself to the machine's cores and holds back while the machine is overloaded. **0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
 
 ---
 
@@ -62,6 +62,8 @@ PR review bots and hosted code reviewers sell convenience: press a button, get c
 | driver 0.3, `vmd init` defaults (one model, contract units on) | 10/10 | 12 of 12 | USD 3.39 |
 | driver 0.3, **finder on a cheap model** (Haiku), verifier on the default | 10/10 | 10 of 10 | **USD 2.00** |
 
+**0.6.0-rc.1, every red test re-run by the driver** ([run-0.6](examples/seeded-bugs/run-0.6/)): a fresh sweep with `vmd init` defaults gives 10/10, and all 14 red tests the verifiers reported failed when the driver ran them itself; USD 3.56.
+
 Routing cut the finder's cost by 95 % and the sweep's by 27 % against 0.1, at the same recall. What it does **not** show yet: that the cross-file context and contract units find more bugs. On 130 lines every agent reads the whole project, so 0.1 found the two cross-boundary defects too. That needs a large codebase; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md). A seeded example proves the pipeline end to end, not that it finds everything in your code.
 
 **Self-reported, private codebase.** A sweep of a multi-service production codebase (Python backends, TypeScript web apps, a React Native app; 37,500 changed lines) found the following. It cannot be checked by you; treat it as an anecdote, not a benchmark:
@@ -71,7 +73,16 @@ Routing cut the finder's cost by 95 % and the sweep's by 27 % against 0.1, at th
 - full test suites green afterwards (about 48,000 tests);
 - cost: about 640 tokens per line in scope for finding and verification (driver 0.1, one model for every role, before routing and quoted context).
 
-**Wanted: open-source runs.** Defects found by this method and merged upstream are the evidence that matters. [docs/BENCHMARKS.md](docs/BENCHMARKS.md) lists every upstream report, merged or not. Contributions of benchmark runs are welcome.
+**Open-source runs, pre-registered and published in full** ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)):
+
+| Project | Lines | Confirmed (with / without cross-file context) | Red tests the driver saw fail | Cost (both branches) |
+|---|---|---|---|---|
+| [pallets/click](examples/oss-benchmarks/click/RESULTS.md) | 5,910 | 24 / 20, nearly all low | 41 of 41 | USD 13.52 |
+| [yargs](examples/oss-benchmarks/yargs/RESULTS.md) | 6,379 | 33 / 38, 13 medium | 58 of 58 | USD 17.34 |
+
+On yargs, 10 distinct medium defects reproduce on the latest release; 2 were already known upstream. On click, 2 of the 6 strongest candidates had already been reported and rejected, and its maintainers close AI-generated reports. Neither run shows that cross-file context finds more: each branch found many defects the other did not.
+
+**Wanted: defects merged upstream.** Defects found by this method and merged upstream are the evidence that matters. [docs/BENCHMARKS.md](docs/BENCHMARKS.md) lists every upstream report, merged or not. Contributions of benchmark runs are welcome.
 
 ## What it promises, and what it does not
 

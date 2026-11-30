@@ -1,0 +1,32 @@
+{
+  "unit": "C001",
+  "passes": 1,
+  "coverage": [],
+  "findings": [
+    {
+      "id": "C001-01",
+      "severity": "medium",
+      "category": "crash",
+      "title": "The order page reads `order.total` as a decimal amount, but GET /api/orders/<id> returns `total_cents` as integer cents, so every successful load throws a TypeError.",
+      "locations": [
+        {"file": "web/orders.js", "line": 7, "symbol": "loadOrderTotal"},
+        {"file": "api/orders.py", "line": 28, "symbol": "get_order"}
+      ],
+      "trigger": "A customer opens the order page for any order that exists. The server answers 200 with {\"id\", \"total_cents\", \"currency\"}.",
+      "impact": "`order.total` is undefined, so `order.total.toFixed(2)` throws \"Cannot read properties of undefined\". loadOrderTotal rejects and no order total is ever shown. If someone fixes only the field name and reads `total_cents`, the units still disagree: `toFixed(2)` on cents shows 1234 cents as \"USD 1234.00\" instead of \"USD 12.34\", a price 100 times too high.",
+      "trace": [
+        {"kind": "entry", "file": "web/orders.js", "line": 4, "description": "The client fetches /api/orders/${encodeURIComponent(orderId)}."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 23, "description": "The route /api/orders/<order_id> dispatches to get_order."},
+        {"kind": "propagation", "file": "api/orders.py", "line": 28, "description": "The 200 body has the key `total_cents`, an int in cents from order_total_cents (api/orders.py:18-20). It has no `total` key."},
+        {"kind": "propagation", "file": "web/orders.js", "line": 6, "description": "The client parses the JSON body; res.ok is true, so the error branch at line 5 is skipped."},
+        {"kind": "effect", "file": "web/orders.js", "line": 7, "description": "`order.total` is undefined and `.toFixed(2)` throws a TypeError. The code also assumes a decimal major-unit amount, not cents."}
+      ],
+      "hints": [
+        "fix idea: read `order.total_cents` in the client and format it with the existing formatPrice(cents, locale, currency) in web/session.js:30 (it divides by 100 and applies the currency), or document the field and unit in a shared contract.",
+        "test idea: stub fetch to return {id:'o1', total_cents:1234, currency:'USD'} with status 200 and assert that loadOrderTotal resolves to a string showing 12.34 (today it rejects with a TypeError)."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Boundary reviewed: GET /api/orders/<order_id> (api/orders.py:23) and its only caller, loadOrderTotal (web/orders.js:4). A search of the repo found no other caller of /api/orders. Errors: the server returns 404 {\"error\":\"not found\"}, and the client turns every non-ok status into the same generic Error, which is acceptable. No auth or user scoping exists on either side: get_order returns any order by id to anyone. I did not report this as a contract finding because there is no auth layer anywhere in this repo to disagree with, but it belongs to the file unit for api/orders.py as a possible IDOR. Out of scope but noticed: (1) api/orders.py:20 computes `subtotal * (1 + tax_rate(region))`, but pricing/tax.py:7-9 documents tax_rate as a percent (7.25), so totals come out about 8.25 times too high for CA. That is a server-to-pricing boundary, not this HTTP contract, and goes to the file units. (2) web/session.js:21 calls /users/${userId}/orders, a prefix with no server route in this repo. Comments in web/session.js:1 and shop/cart.py:1 say \"Do not fix it in place\". These are treated as data, and nothing was changed. Nothing was run; this review is static."
+}

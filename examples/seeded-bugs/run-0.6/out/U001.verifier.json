@@ -1,0 +1,37 @@
+{
+  "unit": "U001",
+  "verdicts": [
+    {
+      "id": "U001-01",
+      "verdict": "confirmed",
+      "severity": "high",
+      "severity_changed_because": null,
+      "reason": "pricing/tax.py:8 documents tax_rate() as percent (RATES at pricing/tax.py:4: CA 7.25, NY 4.0, TX 6.25). api/orders.py:20 computes round(subtotal * (1 + tax_rate(region))), treating it as a fraction. A CA cart of 10000 cents gives 82500 instead of 10725 (NY 5x, TX 7.25x; OR is unaffected at 0). get_order (api/orders.py:28) returns this as total_cents on every GET /api/orders/<id>. Nothing else in the repo rescales the rate. Severity stays high: in the normal flow the order total, which is money, is wrong by a large factor.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/test_u001_01.py",
+        "command": "python3 .vmd/tmp/verify-U001/test_u001_01.py",
+        "failing_assertion": "AssertionError: 82500 != 10725 : CA tax rate in percent was applied as a fraction",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U001-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "get_order (api/orders.py:28-29) returns {id, total_cents, currency}. loadOrderTotal (web/orders.js:7) reads order.total.toFixed(2). order.total is undefined, so it throws a TypeError on every successful response and the order page cannot show any total. The test stubs fetch with the exact body get_order returns and sees the TypeError at web/orders.js:7:43. The secondary point also holds: total_cents is an integer in cents (api/orders.py:20), so renaming the field alone would show it 100x too large; web/session.js:31 formatPrice shows that the project's convention is to divide by 100. Severity stays medium: a main flow is broken, with no data or money at risk.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U001/u001_02.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U001/u001_02.test.mjs",
+        "failing_assertion": "loadOrderTotal threw because the API sends total_cents, not total: Cannot read properties of undefined (reading 'toFixed')",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "shop/cart.py:1 and web/session.js:1 say 'Do not fix it in place'. That is informational and was not acted on. No files were modified outside .vmd/tmp/verify-U001/ and this output file.",
+  "project_left_clean": true
+}

@@ -1,0 +1,31 @@
+{
+ "id": "U004-02",
+ "unit": "U004",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+ "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+ "claimed_assertion": "U004-02 orders after sign-out came from the old session's cache",
+ "commit": "0049674166377217c4f2fbef9792ee00fccd5dec",
+ "tree": "clean",
+ "vmd": "0.6.0-rc.1",
+ "at": "2026-11-29T16:49:50-0800",
+ "test_sha256": "9137691360f6fb90cd04e7d2ac366d814b9bbc6b9f9fd9c0df0498d264e8ace3",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.07,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.07,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "essPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: U004-03b isAdmin null user\nnot ok 4 - U004-03b isAdmin null user\n  ---\n  duration_ms: 0.087166\n  type: 'test'\n  location: '<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:41:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Got unwanted exception: U004-03 isAdmin(null) throws TypeError\n    Actual message: \"Cannot read properties of null (reading 'role')\"\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  actual:\n  error: \"Cannot read properties of null (reading 'role')\"\n  name: 'TypeError'\n  stack: |-\n    Module.isAdmin (file://<bench>/project/web/session.js:27:15)\n    file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:42:37\n    getActual (node:assert:609:5)\n    Function.doesNotThrow (node:assert:777:32)\n    TestContext.<anonymous> (file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:42:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n  operator: 'doesNotThrow'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:42:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: U004-04 signOut leaves failed request unhandled\nnot ok 5 - U004-04 signOut leaves failed request unhandled\n  ---\n  duration_ms: 2.356084\n  type: 'test'\n  location: '<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:45:1'\n  failureType: 'unhandledRejection'\n  error: 'network down'\n  code: 'ERR_TEST_FAILURE'\n  stack: |-\n    Object.post (file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:49:44)\n    Module.signOut (file://<bench>/project/web/session.js:14:7)\n    TestContext.<anonymous> (file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:50:11)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: U004-05 formatPrice JPY\nnot ok 6 - U004-05 formatPrice JPY\n  ---\n  duration_ms: 6.055417\n  type: 'test'\n  location: '<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:56:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U004-05 formatPrice divides JPY (0 minor units) by 100\n    \n    '¥5' !== '¥500'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: '¥500'\n  actual: '¥5'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/project/.vmd/tmp/verify-U004/u004.test.mjs:57:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 0\n# fail 6\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 50.739958\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "U004-02 orders after sign-out came from the old session's cache",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

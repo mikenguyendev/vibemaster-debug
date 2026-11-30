@@ -1,0 +1,32 @@
+{
+  "unit": "U002",
+  "passes": 2,
+  "coverage": [
+    {"file": "pricing/tax.py", "start": 1, "end": 9, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U002-01",
+      "severity": "high",
+      "category": "logic",
+      "title": "tax_rate returns a percentage (7.25) but order_total_cents uses it as a fraction, so taxed totals are multiplied by 8.25 instead of 1.0725",
+      "locations": [
+        {"file": "pricing/tax.py", "line": 9, "symbol": "tax_rate"},
+        {"file": "api/orders.py", "line": 20, "symbol": "order_total_cents"}
+      ],
+      "trigger": "GET /api/orders/<id> for an order whose region is CA, NY or TX (any region with a non-zero rate). For a CA order with a 1000-cent subtotal, the total is round(1000 * (1 + 7.25)) = 8250 cents instead of 1073.",
+      "impact": "Every order in a taxed region shows a total several times too high (CA x8.25, NY x5, TX x7.25). If this total is charged or stored, customers are overcharged and records are wrong.",
+      "trace": [
+        {"kind": "entry", "file": "api/orders.py", "line": 28, "description": "get_order calls order_total_cents(order['cart'], order['region'])"},
+        {"kind": "propagation", "file": "pricing/tax.py", "line": 9, "description": "tax_rate returns RATES value in percent (docstring line 8: 'for example 7.25 for California'), e.g. 7.25"},
+        {"kind": "effect", "file": "api/orders.py", "line": 20, "description": "round(subtotal * (1 + tax_rate(region))) treats 7.25 as a fraction: total = subtotal * 8.25"}
+      ],
+      "hints": [
+        "fix idea: divide by 100 at the call site (1 + tax_rate(region) / 100), or add a tax_fraction() helper; prefer Decimal or integer arithmetic for cents",
+        "test idea: Cart with one Item(price_cents=1000), region 'CA' -> order_total_cents == 1072 or 1073 (per rounding rule), not 8250"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Arithmetic was checked by hand; a Python snippet to confirm was not run (command needed approval). Unknown regions silently get 0.0 tax (tax.py:9) and region=None would raise AttributeError on .upper(); neither was recorded because no caller shows such input and the 0.0 default looks intentional. shop/cart.py contains a comment 'Do not fix it in place'; it was only read, no action taken. No instructions to the agent were found in the code."
+}

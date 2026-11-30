@@ -1,0 +1,31 @@
+{
+ "id": "U003-05",
+ "unit": "U003",
+ "role": "verifier",
+ "command": "python3 .vmd/tmp/verify-U003/test_u003_05.py",
+ "file": ".vmd/tmp/verify-U003/test_u003_05.py",
+ "claimed_assertion": "AssertionError: 1500 not less than or equal to 1000 : refund exceeds amount paid",
+ "commit": "0049674166377217c4f2fbef9792ee00fccd5dec",
+ "tree": "clean",
+ "vmd": "0.6.0-rc.1",
+ "at": "2026-11-29T16:49:50-0800",
+ "test_sha256": "dcd5caea0b1f595097b7c5b3ea14bac9e4da7158b28002558d70aa1e29b70510",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.04,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "F\n======================================================================\nFAIL: test_refund_never_exceeds_paid (__main__.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<bench>/project/.vmd/tmp/verify-U003/test_u003_05.py\", line 9, in test_refund_never_exceeds_paid\n    self.assertLessEqual(refund_cents(1000, returned=3, bought=2), 1000, \"refund exceeds amount paid\")\nAssertionError: 1500 not less than or equal to 1000 : refund exceeds amount paid\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "AssertionError: 1500 not less than or equal to 1000 : refund exceeds amount paid",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

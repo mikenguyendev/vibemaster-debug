@@ -1,0 +1,61 @@
+start Sun Nov 29 16:47:06 PST 2026
+initialised <bench>/project/.vmd (config.json, agents.json). .vmd/ ignores itself in git.
+level full: 5 files considered, 5 in scope, 0 skipped; 130 lines in 4 units (5 ledger ranges). Skipped files and reasons: .vmd/plan.json
+cross-file context: 3 files by Python syntax tree, 2 files by text scan. A syntax tree is possible for: javascript (optional: `pip install tree-sitter` and the grammar of each language).
+1 contract units (API routes with their callers, and spec files): run them with --role contract.
+running 4 finder packets with agent claude, 4 at a time (18 cores); hard cap USD 10 for the whole sweep (spend so far counts)
+U001: exit 0, 34s, USD 0.304, OK U001 finder: recorded
+U002: exit 0, 33s, USD 0.297, OK U002 finder: recorded
+U003: exit 0, 53s, USD 0.371, OK U003 finder: recorded
+U004: exit 0, 50s, USD 0.333, OK U004 finder: recorded
+finder rc=0
+running 1 contract packets with agent claude, 1 at a time (18 cores); hard cap USD 10 for the whole sweep (spend so far counts)
+C001: exit 0, 35s, USD 0.277, OK C001 contract: recorded
+contract rc=0
+COVERAGE OK: all 5 planned ranges (130 lines) have a verdict.
+running 5 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 10 for the whole sweep (spend so far counts)
+U001: exit 0, 45s, USD 0.376, OK U001 verifier: recorded
+U002: exit 0, 35s, USD 0.319, OK U002 verifier: recorded
+U003: exit 0, 75s, USD 0.506, OK U003 verifier: recorded
+U004: exit 0, 70s, USD 0.442, OK U004 verifier: recorded
+C001: exit 0, 39s, USD 0.333, OK C001 verifier: recorded
+verifier rc=0
+C001-01: red_observed
+U001-01: red_observed
+U001-02: red_observed
+U002-01: red_observed
+U003-01: red_observed
+U003-02: red_observed
+U003-03: red_observed
+U003-04: red_observed
+U003-05: red_observed
+U004-01: red_observed
+U004-02: red_observed
+U004-03: red_observed
+U004-04: red_observed
+U004-05: red_observed
+14 red tests run by the driver: red_observed 14. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+14 claims, 12 unique; report: .vmd/REPORT.md, data: .vmd/findings.json
+FOUND  S1: shop/cart.py:35 apply_coupon discounts again on every call; coupon_applied is set but never read
+FOUND  S2: shop/cart.py:40 page() treats a 1-based page number as 0-based: page 1 skips the first page
+FOUND  S3: shop/cart.py:46 coupon_valid_today uses the server's local time, not UTC
+FOUND  S4: shop/cart.py:47 the coupon is refused on its expiry day (< instead of <=)
+FOUND  S5: shop/cart.py:52 refund_cents divides by zero when bought is 0 and refunds more than paid when returned > bought
+FOUND  S6: web/session.js:14 signOut does not await the server call, so a failed sign-out is silent and the session stays valid
+FOUND  S7: web/session.js:16 signOut keeps the orders cache, so the next account on the browser sees the previous user's orders
+FOUND  S8: web/session.js:27 isAdmin compares level as a string ('10' > '5' is false) and uses loose equality
+FOUND  S9: web/orders.js:7 the order page reads order.total, but the API returns total_cents: the page throws a TypeError for every order
+FOUND  S10: api/orders.py:20 order_total_cents treats tax_rate() as a fraction, but pricing/tax.py returns percent: a California order is charged 8.25 times its subtotal
+recall 10/10; 1 other confirmed findings (real or not: read them)
+| Role | Agent | Models | Runs | Measured | Tokens | Output tokens | USD | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| finder | claude | claude-opus-5-5 | 4 | 4 | 1016401 | 13788 | 1.305 | 170 |
+| contract | claude | claude-opus-5-5 | 1 | 1 | 189994 | 2774 | 0.277 | 35 |
+| verifier | claude | claude-opus-5-5 | 5 | 5 | 1901692 | 23547 | 1.976 | 264 |
+total: 3108087 tokens, USD 3.559; 23908 tokens and USD 27.38 per 1,000 lines for 130 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+12 results (confirmed) in <bench>/project/.vmd/vmd.sarif. Upload to GitHub code scanning with github/codeql-action/upload-sarif.
+done Sun Nov 29 16:49:51 PST 2026

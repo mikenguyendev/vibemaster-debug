@@ -4,15 +4,22 @@
 
 Bản 0.6 cố ý hẹp. Nó trả lời hai phản hồi của nhà đầu tư ("thiếu bằng chứng thực chiến", "không có moat") bằng cách làm mạnh đúng hai điểm mà claude-security của Anthropic không làm: lỗi logic không thuộc bảo mật, và xác minh bằng thực thi.
 
-## Tiến độ (2026-11-29, chưa phát hành)
+## Tiến độ (2026-11-29, đã phát hành 0.6.0-rc.1)
 
 - **W1 xong:** `vmd prove` (verifier và `--lane` cho fixer), `proof: driver` mặc định, cột *Proof* và mục "Red tests the driver refuted" trong `REPORT.md`. Chạy lại các lần chạy đã lưu của seeded-bugs: 13/15 red test được driver quan sát, mọi lỗi medium/high vẫn confirmed (10/10). Giới hạn còn lại: test phải nằm trong package (Go, Rust) bị từ chối.
 - **W2 xong:** `fingerprint`, `symbol`, `vmd compare`.
-- **W4 xong phần code:** `vmd init --sandbox`, `vmd sandbox build`, `vmd exec`, `vmd prove --sandbox`; đã thử thật với Colima trên macOS. Chưa thử trên Linux.
-- **W5 xong phần code:** `vmd export --format sarif`, hợp lệ theo schema SARIF 2.1.0 chính thức. Chưa upload thử lên GitHub code scanning.
+- **W4 xong:** `vmd init --sandbox`, `vmd sandbox build`, `vmd exec`, `vmd prove --sandbox`; thử thật trên macOS (Colima) và Linux (CI, Docker và Podman).
+- **W5 xong:** `vmd export --format sarif` (và `--uri-prefix`), hợp lệ theo schema SARIF 2.1.0, GitHub code scanning nhận và xử lý không lỗi.
 - **W3:** benchmark pallets/click, xem `examples/oss-benchmarks/click/`. **Không thể gửi báo cáo lên click:** Pallets đóng ngay mọi issue/PR do AI tạo. 2 trong 6 ứng viên mạnh nhất đã có người báo và bị từ chối. Ghi chú review cho người dùng: `examples/oss-benchmarks/click/review/`. Tiêu chí 3 cần một dự án khác, chọn sau khi đã đọc chính sách AI của dự án đó.
 - **Benchmark yargs (W3 cho tiêu chí 3, kiêm benchmark #2 JS/TS của W6):** đã đăng ký trước và chạy xong, xem `examples/oss-benchmarks/yargs/`. 10 lỗi medium khác nhau, đều tái hiện trên 18.2.0; 8 lỗi chưa ai báo. Chính sách AI của yargs cho phép người dùng tự kiểm tra, tự viết và gửi issue. Chưa gửi.
-- **W6:** tài liệu đã cập nhật. Phát hành 0.6.0 chưa làm: tiêu chí 3 (chờ người dùng gửi ít nhất 3 issue), 4 (Linux), 5 (upload SARIF) chưa đạt.
+- **W6:** đã phát hành pre-release **0.6.0-rc.1**. Trạng thái các tiêu chí ở mục 3:
+  1. đạt: `proof: driver` là mặc định;
+  2. đạt: seeded-bugs chạy lại từ đầu, 10/10, 14/14 red test được driver quan sát, mọi lỗi medium/high là `driver-observed` (`examples/seeded-bugs/run-0.6/`);
+  3. **chưa đạt:** đã có 2 benchmark công bố đầy đủ (click, yargs), nhưng chưa gửi báo cáo upstream nào. 10 lỗi yargs chờ người dùng tự kiểm tra, tự viết và gửi;
+  4. đạt: job CI `sandbox-linux` chạy `vmd exec` và `prove --sandbox` trên Ubuntu với Docker và Podman; macOS đã thử với Colima;
+  5. đạt: SARIF của seeded-bugs upload lên code scanning của repo này, xử lý không lỗi, 12 alert đúng file và dòng; analysis thử đã xóa;
+  6. đạt: vẫn chỉ dùng thư viện chuẩn, CI xanh.
+- **Phát hành 0.6.0** khi tiêu chí 3 đạt (ít nhất 3 báo cáo đã gửi).
 
 ## 0. Phát hiện khi đọc code: lời hứa "Every bug proven" hiện dựa vào lời khai của model
 

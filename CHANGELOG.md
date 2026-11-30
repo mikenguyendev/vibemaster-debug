@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (0.6.0 in progress)
+## 0.6.0-rc.1
+
+Pre-release. Every piece of evidence is now checked by the driver, not taken from the model's word, and the method has its first public runs on open-source projects. 0.6.0 itself follows once at least three upstream reports have been sent by a human (see "Not yet").
 
 - **The driver checks every red test itself: `vmd prove`.** Until now a red test counted when the verifier wrote `"ran": true` and an assertion: its own word. `vmd prove --all` runs each reported test again, without a shell and only through the test runners the agents are allowed (the same list as the Claude examples), with the test file inside `.vmd/tmp/`, on committed code (a dirty tree is refused unless `--allow-dirty`, which the proof records), twice. It writes `.vmd/proof/<id>.verifier.json`: status, exit codes, run times, the last 4 KB of output, the test file's SHA-256, the commit and the tree state. Status `red_observed` (failed both times, the output holds the claimed assertion), `red_unmatched`, `green`, `error`, `flaky` or `refused`.
 - **`vmd merge` counts a red test only when the driver saw it fail** (`"proof": "driver"`, the new default in `.vmd/config.json`; `"agent"` keeps the old counting). A claim with a red test not yet run by the driver is `awaiting_proof`; a refuted one counts as no test and goes to `verifier2`. `REPORT.md` has a *Proof* column (`driver-observed`, `agent-reported`, `refuted:<status>`) and lists every refuted red test with the verifier agent and model that reported it. A proof is stale once the test file or the command changes.
@@ -14,7 +16,11 @@
 - **Second benchmark: yargs/yargs** (TypeScript and JavaScript), pre-registered, all 6,379 lines of its own code: 33 confirmed (6 medium) with context for USD 8.80, 38 (7 medium) without for USD 8.54; the driver saw all 58 reported red tests fail as claimed. 10 distinct medium defects, each with a standalone reproducer that fails on 18.2.0 and 19.0.0-alpha.0; 2 already known upstream. yargs' AI policy allows a human to report them; nothing has been sent.
 - **Agent JSON with an invalid escape is repaired** (`\$` quoted from a regular expression), and a broken output no longer stops `vmd run` or `vmd merge`: the unit is reported and skipped. Found on yargs, where it stopped one branch.
 - Known limits seen on yargs: `vmd compare` missed one shared defect (same line, different symbol or category) and paired two different ones; `vmd merge` left two claims of the same defect in different units unmerged when their titles differ.
-- Not yet: tests that must live inside a package to run (Go, Rust) are refused by `vmd prove` and count as no test; an upload of the SARIF file to GitHub code scanning has not been tried.
+- **The seeded example, swept again from scratch with driver checks:** 10/10, all 14 red tests driver-observed, every medium and high finding `driver-observed`, USD 3.56 (`examples/seeded-bugs/run-0.6/`).
+- **Sandbox tested on Linux:** a new CI job (`sandbox-linux`) builds a real image and runs `vmd exec` and `vmd prove --sandbox` on Ubuntu 24.04 with Docker and with rootless Podman, and checks the isolation (no network, read-only project, not root). It found that the fixed uid 10001 could not read a private project folder or write `.vmd/tmp` on Linux: tests now run as the host user (10001 when the host user is root; `--userns=keep-id` for rootless Podman).
+- **SARIF accepted by GitHub code scanning:** the seeded run's SARIF, uploaded to this repository, was processed with no error and gave 12 alerts on the right files and lines, levels from severity (`examples/seeded-bugs/run-0.6/code-scanning-upload.json`); the test analysis was deleted afterwards. `vmd export --uri-prefix <folder>` writes paths from the repository root when the sweep ran on a sub-folder.
+- The release workflow marks tags such as `v0.6.0-rc.1` as pre-releases.
+- Not yet: no upstream report has been sent; the 10 yargs defects wait for a human to check, write and send them, as yargs' AI policy asks (release criterion 3 of the 0.6 plan). Tests that must live inside a package to run (Go, Rust) are refused by `vmd prove` and count as no test.
 
 ## 0.5.0
 
