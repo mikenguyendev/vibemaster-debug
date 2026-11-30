@@ -1708,12 +1708,13 @@ def build_packet(root: Path, plan: dict, uid: str, role: str, machine: dict = No
             parts += [f"- `{x['file']}:{x['line']}` `{x['path']}`" for x in c["server"]]
             parts += ["", "Called by clients at:", ""] + [f"- `{x['file']}:{x['line']}` `{x['path']}`" for x in c["client"]]
     elif role in ("verifier", "verifier2"):
-        found = load_json(finder_source(v, uid))
+        found = read_output(finder_source(v, uid))
         if not found:
-            die(f"no finder, contract or crossreview output for {uid}")
+            die(f"no readable finder, contract or crossreview output for {uid}; run `vmd record {uid} --role "
+                "finder` to repair it or see why")
         only = None
         if role == "verifier2":
-            first = load_json(v / "out" / f"{uid}.verifier.json") or die(f"no verifier output for {uid}")
+            first = read_output(v / "out" / f"{uid}.verifier.json") or die(f"no readable verifier output for {uid}")
             only = needs_second_opinion(first, root)
         claims = strip_claims(found, only)
         if not claims:
@@ -1849,18 +1850,28 @@ def covered(owned: dict, entries: list[dict]) -> str | None:
     return "findings" if "findings" in verdicts else ("skipped" if verdicts == {"skipped"} else "clean")
 
 
-def drop_trailing_commas(text: str) -> str:
-    """Remove commas directly before } or ] outside strings, the one JSON slip agents often make."""
+JSON_ESCAPES = set('"\\/bfnrtu')
+
+
+def repair_json(text: str) -> str:
+    """Fix the two JSON slips agents make when they quote code: a comma directly before } or ], and a backslash
+    that starts no valid escape inside a string (`\\$`, `\\d` from a regex), which becomes a literal backslash.
+    Nothing else is touched."""
     out, i, n, in_str = [], 0, len(text), False
     while i < n:
         c = text[i]
         if in_str:
-            out.append(c)
-            if c == "\\" and i + 1 < n:
-                out.append(text[i + 1])
-                i += 1
-            elif c == '"':
-                in_str = False
+            if c == "\\":
+                nxt = text[i + 1] if i + 1 < n else ""
+                if nxt in JSON_ESCAPES and nxt:
+                    out.append(c + nxt)
+                    i += 2
+                    continue
+                out.append("\\\\")
+            else:
+                out.append(c)
+                if c == '"':
+                    in_str = False
         elif c == '"':
             in_str = True
             out.append(c)
@@ -1876,6 +1887,14 @@ def drop_trailing_commas(text: str) -> str:
     return "".join(out)
 
 
+def read_output(path: Path):
+    """An agent's output, or None when it is missing or not valid JSON (`vmd record` repairs what it can)."""
+    try:
+        return load_json(path)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+
 def record(root: Path, uid: str, role: str) -> tuple[bool, str]:
     v = vmd_dir(root)
     path = v / "out" / f"{uid}.{role}.json"
@@ -1884,12 +1903,12 @@ def record(root: Path, uid: str, role: str) -> tuple[bool, str]:
         data = load_json(path)
     except json.JSONDecodeError as e:
         try:
-            data = json.loads(drop_trailing_commas(path.read_text(encoding="utf-8")))
+            data = json.loads(repair_json(path.read_text(encoding="utf-8")))
         except json.JSONDecodeError:
             return False, f"{path}: not valid JSON ({e})"
         path.with_suffix(".json.orig").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
         save_json(path, data)
-        repaired = " (trailing commas removed; the agent's file is kept as .json.orig)"
+        repaired = " (repaired: trailing commas or invalid escapes; the agent's file is kept as .json.orig)"
     if data is None:
         return False, f"{path} not written"
     plan = load_json(v / "plan.json") or {}
@@ -2071,7 +2090,7 @@ def ids_for(v: Path, plan: dict, role: str) -> list:
         return [i for i in units + contracts + areas if finder_source(v, i).exists()]
     if role == "verifier2":
         return [i for i in units + contracts + areas
-                if needs_second_opinion(load_json(v / "out" / f"{i}.verifier.json") or {}, v.parent)]
+                if needs_second_opinion(read_output(v / "out" / f"{i}.verifier.json") or {}, v.parent)]
     return sorted((load_json(v / "lanes.json") or {}).keys())
 
 
@@ -2147,7 +2166,10 @@ def cmd_run(a) -> None:
             if why:
                 stopped.append(uid)
                 return f"{uid}: NOT RUN, budget cap reached ({why})"
-        p = build_packet(root, plan, uid, a.role, machine)
+        try:
+            p = build_packet(root, plan, uid, a.role, machine)
+        except SystemExit:
+            return f"{uid}: NOT RUN, its input is missing or not valid JSON (`vmd record {uid} --role finder`)"
         if p is None:
             return f"{uid}: no claims, nothing to verify"
         wait_for_load(uid)
@@ -2617,14 +2639,17 @@ def cmd_merge(a) -> None:
     for r in spend_rows(v):
         if r.get("role") == "verifier":
             agents_of[r.get("unit")] = r.get("agent", "") + (f" ({', '.join(r['models'])})" if r.get("models") else "")
-    merged, refuted, line_cache = [], [], {}
+    merged, refuted, line_cache, unreadable = [], [], {}, []
     sources = sorted(list(out.glob("*.finder.json")) + list(out.glob("*.contract.json"))
                      + list(out.glob("*.crossreview.json")))
     for fp in sources:
         uid = fp.name.split(".")[0]
-        found = load_json(fp) or {}
-        verdicts = {x["id"]: x for x in (load_json(out / f"{uid}.verifier.json") or {}).get("verdicts", [])}
-        second = {x["id"]: x for x in (load_json(out / f"{uid}.verifier2.json") or {}).get("verdicts", [])}
+        found = read_output(fp)
+        if found is None:
+            unreadable.append(fp.name)
+            continue
+        verdicts = {x["id"]: x for x in (read_output(out / f"{uid}.verifier.json") or {}).get("verdicts", [])}
+        second = {x["id"]: x for x in (read_output(out / f"{uid}.verifier2.json") or {}).get("verdicts", [])}
         for f in found.get("findings", []):
             vd = verdicts.get(f["id"], {})
             verdict = vd.get("verdict", "unverified")
@@ -2683,6 +2708,10 @@ def cmd_merge(a) -> None:
     if rows:
         cov += (f" Spend recorded: {tokens} tokens, USD {cost:.2f} over {len(rows)} agent runs"
                 + ("." if all(r.get("measured") for r in rows) else " (partly estimated).") + " See `vmd spend`.")
+    if unreadable:
+        cov += (f" NOT MERGED: {len(unreadable)} outputs are not valid JSON ({', '.join(unreadable)}); run `vmd "
+                "record` on them.")
+        print("not valid JSON, left out: " + ", ".join(unreadable), file=sys.stderr)
     lines = ["# VibeMaster Debug report", "", cov, "",
              f"Claims: {len(merged)} ({len(merged) - len(uniq)} duplicates merged).", "",
              "| Verdict | high | medium | low | info |", "|---|---|---|---|---|"]

@@ -490,11 +490,25 @@ class DriverProof(unittest.TestCase):
         packet = Path(vmd(self.root, "packet", "U001", "--role", "verifier2").stdout.strip()).read_text()
         self.assertIn("U001-01", packet)
 
-    def test_trailing_commas_are_removed_outside_strings_only(self):
+    def test_agent_json_slips_are_repaired_and_nothing_else(self):
         d = load_driver()
         text = '{"a": [1, 2,], "b": "x,}", "c": {"d": "e\\",",\n},\n}'
-        self.assertEqual(json.loads(d.drop_trailing_commas(text)), {"a": [1, 2], "b": "x,}", "c": {"d": 'e",'}})
-        self.assertEqual(d.drop_trailing_commas('{"a": "1, ]"}'), '{"a": "1, ]"}')
+        self.assertEqual(json.loads(d.repair_json(text)), {"a": [1, 2], "b": "x,}", "c": {"d": 'e",'}})
+        self.assertEqual(d.repair_json('{"a": "1, ]"}'), '{"a": "1, ]"}')
+        code = '{"q": "replace(/\\$0/g, x) \\d+ \\n \\u00e9 \\\\"}'
+        self.assertEqual(json.loads(d.repair_json(code))["q"], "replace(/\\$0/g, x) \\d+ \n \u00e9 \\")
+
+    def test_a_broken_finder_output_does_not_stop_the_verifier_run_or_merge(self):
+        f = finding("U001-01", "app/cart.py", 2, "low", "x")
+        (self.out / "U001.finder.json").write_text(json.dumps(finder_out(self.u, [f]))[:-1] + ',\x00')
+        vmd(self.root, "merge")
+        self.assertIn("NOT MERGED", (self.root / ".vmd" / "REPORT.md").read_text())
+        agents = json.loads((self.root / ".vmd" / "agents.json").read_text())
+        agents["true"] = {"cmd": ["true"], "stdin": False, "timeout": 30}
+        (self.root / ".vmd" / "agents.json").write_text(json.dumps(agents))
+        r = vmd(self.root, "run", "--role", "verifier", "--agent", "true", "--jobs", "1", ok=False)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertIn("U001: NOT RUN, its input is missing or not valid JSON", r.stdout)
 
     def test_one_verbatim_clause_of_a_summarised_claim_counts_a_test_name_alone_does_not(self):
         d = load_driver()
