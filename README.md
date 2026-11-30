@@ -6,8 +6,6 @@
 
 > Your AI wrote 20,000 lines this weekend. Who read them?
 
-**New in 0.6.0-rc.1 (pre-release):** the driver runs every red test itself and counts only what it saw fail (`vmd prove`); tests can run in a container with no network, tested on macOS and Linux (`vmd sandbox build`, `--sandbox`); findings get fingerprints, so two runs can be compared (`vmd compare`); SARIF export accepted by GitHub code scanning (`vmd export`); pre-registered benchmarks on [pallets/click](examples/oss-benchmarks/click/) and [yargs](examples/oss-benchmarks/yargs/), every output published. **0.5:** the code is parsed, not scanned: cross-file context and the project map follow real imports (Python out of the box with the standard `ast` module; JavaScript, TypeScript, Go and eight more languages with optional Tree-sitter grammars), measured on 60,868 lines in [docs/ANALYSIS.md](docs/ANALYSIS.md); `vmd run` sizes itself to the machine's cores and holds back while the machine is overloaded. **0.4:** on request, a **map of the whole project** built from what the sweep learned: modules, dependencies, API calls, external systems and every verified defect on it, as a Mermaid diagram, JSON and Graphviz ([see below](#project-map-on-request)). **0.3:** a hard spending cap per sweep and the real cost of every agent run (`vmd run --max-cost`, `vmd spend`); cross-file context quoted inside each packet instead of file pointers; a measured before/after benchmark of cost and recall, with two seeded bugs that cross a file or service boundary; a field report on machine load for large codebases. **0.2:** downloadable packages per platform, model routing per role, contract units, proof for bugs no unit test can show. [Changelog](CHANGELOG.md).
-
 ---
 
 ## The vibe coding hangover
