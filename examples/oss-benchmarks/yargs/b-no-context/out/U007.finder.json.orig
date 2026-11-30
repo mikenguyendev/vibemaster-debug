@@ -1,0 +1,77 @@
+{
+  "unit": "U007",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/completion.ts", "start": 1, "end": 396, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U007-01",
+      "severity": "medium",
+      "category": "config",
+      "title": "Generated completion script prefixes an absolute .js entry path with './', producing a path that does not exist",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 377, "symbol": "Completion.generateCompletionScript"},
+        {"file": "lib/completion.ts", "line": 381, "symbol": "Completion.generateCompletionScript"}
+      ],
+      "trigger": "A Node CLI whose entry file ends in .js (for example /usr/local/lib/node_modules/mytool/bin/cli.js, reached through an npm bin shim, so process.argv[1] is absolute) runs `mytool completion` from a directory that is not an ancestor of the install directory, e.g. $HOME, and the output is appended to ~/.bashrc. The $0 value stays absolute because rebasing to a relative path is not shorter.",
+      "impact": "The sourced completion script invokes `.//usr/local/lib/node_modules/mytool/bin/cli.js`, which the shell resolves relative to the current directory at TAB time. That file does not exist there, so completions silently return nothing for every user of that install. Users get no error and no completions.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1296, "description": "showCompletionScript passes $0 (the script name, which defaults to process.argv[1] rebased against cwd, see yargs-factory.ts:1556-1572) to generateCompletionScript."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 377, "description": "If $0 matches /\\.js$/, it is unconditionally prefixed with './' even when $0 is an absolute path, giving './' + '/usr/local/...' = './/usr/local/...'."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 381, "description": "The prefixed value is substituted into {{app_path}} in the shell template, so the generated script calls the broken relative path for completions."}
+      ],
+      "hints": [
+        "fix idea: only prefix './' when $0 is a bare relative name (does not start with '/', '\\\\' or a drive letter), or leave absolute paths untouched.",
+        "test idea: showCompletionScript('/usr/lib/node_modules/x/cli.js', 'completion') under a cwd that is not an ancestor must contain that exact absolute path, not './/usr/...'."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U007-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "Single-letter boolean options get a '-no-<key>' completion, which the parser does not accept as a negation",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 295, "symbol": "Completion.completeOptionKey"},
+        {"file": "lib/completion.ts", "line": 289, "symbol": "Completion.completeOptionKey"}
+      ],
+      "trigger": "The option `v` is a boolean, the yargs configuration sets 'boolean-negation': true explicitly, and the user has typed `-` (or nothing with a dash) and presses TAB. The earlier condition at line 118 matches, and completeNegated is true at line 129-131.",
+      "impact": "The completion list offers `-no-v`. The parser only recognises negation as `--no-<key>` (node_modules/yargs-parser/build/lib/yargs-parser.js:85), so `-no-v` is read as the short flags -n -o -v. The user gets a misleading suggestion that does not do what it says.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 352, "description": "getCompletion receives current = '-' from the shell words."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 126, "description": "optionCompletions reads boolean-negation; when it is explicitly true, completeNegated is true for boolean keys (lines 127-131)."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 295, "description": "For a one-character key, dashes is '-' (line 289), so completeOptionKey pushes '-no-v' as well as '-v'."}
+      ],
+      "hints": [
+        "fix idea: when the key is a short option, do not emit a negated form, or emit '--no-<key>' only.",
+        "test idea: with boolean-negation true and a boolean option 'v', completions for '-' must not contain '-no-v'."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U007-03",
+      "severity": "low",
+      "category": "state",
+      "title": "indexAfterLastReset is never cleared, so an earlier command-builder completion skews positional choice lookup in later completions",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 35, "symbol": "Completion.indexAfterLastReset"},
+        {"file": "lib/completion.ts", "line": 63, "symbol": "Completion.defaultCompletion"},
+        {"file": "lib/completion.ts", "line": 181, "symbol": "Completion.choicesFromPositionalsCompletions"}
+      ],
+      "trigger": "Within one process, the same yargs instance serves two completion requests (for example a test harness or a long-lived host calling getCompletion repeatedly). The first request passes through a command whose builder is a callback, so the field is set to a larger index. The second request is for a positional that has choices.",
+      "impact": "The offset used to find the positional key is Math.max(stale value, ...), so it can pick the wrong positional and offer another positional's choices, or none. Each TAB in a real shell starts a new process, so the effect is limited to repeated in-process completion.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 351, "description": "A second getCompletion call on the same instance starts after an earlier call that matched a command with a callback builder."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1963, "description": "The Completion instance is created only if none exists (if (!this.#completion)), so it survives reset() and keeps indexAfterLastReset from the earlier call."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 186, "description": "positionalKeys[argv._.length - offset - 1] uses the stale offset from Math.max at line 180, so the wrong positional's choices (lines 191-200) are offered."}
+      ],
+      "hints": [
+        "fix idea: reset indexAfterLastReset at the start of getCompletion (or in the reset path) so each request computes its own offset.",
+        "test idea: run getCompletion for a command with a callback builder, then for a positional with choices on the same instance; the second result must match a fresh instance."
+      ],
+      "confidence": "low"
+    }
+  ],
+  "notes": "Read lib/completion.ts lines 1-396 in full, then the in-unit helpers at 396-436 for context. Cross-file context read: lib/yargs-factory.ts (choices at 352-366 and 1012, completion instance at 1963-1969, setParsed at 1126, showCompletionScript at 1292-1300, getCompletion at 2155-2175, default $0 at 1556-1572), lib/yargs-factory.ts OptionDefinition typings (choices typed as string | string[] at 2356), test/completion.mjs (negation tests around lines 97-210, 1148-1170). node_modules/yargs-parser/build/lib/yargs-parser.js:85 for the --no- negation pattern. Not verified: how kPopulateParserHintArrayDictionary stores choices (so whether numeric choices reach completion.ts unchanged); kRebase in yargs-factory.ts (only its use was read); whether bash should receive the ':' escaping applied at completion.ts:158 and 197. Not run: node execution was not permitted in this session, so no finding was reproduced by running code. A probe file was written to .vmd/tmp/U007/probe.mjs but never executed; the three findings are based on reading the code. Considered and dropped: numeric choices crash (c.replace / choice.startsWith on non-string choices, lines 158, 193, 197, 234), because the public typings declare choices as strings only, so it is outside the contract. No instructions were found in the code or comments of the unit.",
+}

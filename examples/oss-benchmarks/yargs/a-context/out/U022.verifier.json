@@ -1,0 +1,16 @@
+{
+  "unit": "U022",
+  "verdicts": [
+    {
+      "id": "U022-01",
+      "verdict": "confirmed",
+      "severity": "info",
+      "severity_changed_because": null,
+      "reason": "lib/typings/common-types.ts:121-124 declares readdirSync as returning Array<string | Buffer<ArrayBufferLike>>[] (an array of arrays). The Node shim lib/platform-shims/esm.mjs:15,56 passes node:fs readdirSync straight through, which returns a flat string[] (also with {recursive: true}, as used at lib/command.ts:68-70). The Deno (deno.ts:99) and browser (browser.mjs:58) shims return []. The only consumer, lib/command.ts:74, calls fileb.toString() on each entry, which gives the right path for a string, so there is no runtime effect; the type checker would type fileb as an array and would not flag array-only misuse. esm.mjs is plain JS, so tsc never checks the shim against the interface, which is how the mismatch survives. Declaration-only defect, no user impact: info is correct. Checked by reading the code; no test written (proof optional at info, and the defect is in a type annotation, not runtime behaviour).",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

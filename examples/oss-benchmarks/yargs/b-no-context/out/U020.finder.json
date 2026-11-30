@@ -1,0 +1,37 @@
+{
+  "unit": "U020",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 2244, "end": 2261, "verdict": "clean"},
+    {"file": "lib/yargs-factory.ts", "start": 2262, "end": 2276, "verdict": "findings"},
+    {"file": "lib/yargs-factory.ts", "start": 2277, "end": 2444, "verdict": "clean"},
+    {"file": "lib/yerror.ts", "start": 1, "end": 9, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U020-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "With strictCommands and strictOptions, an unknown option overwrites the unknown-command error handed to the parse callback",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 2273, "symbol": "YargsInstance[kRunValidation]"}
+      ],
+      "trigger": "A parser with commands, .strictCommands().strictOptions() and .exitProcess(false) is run with a parse callback on arguments that contain both an unknown command and an unknown option, e.g. ['bogus', '--nope']. The probe in .vmd/tmp/U020/probe.mjs returned 'Unknown argument: nope' to the callback instead of 'Unknown command: bogus'.",
+      "impact": "Programmatic callers that use the parse callback receive an error about the wrong problem. The console output is not affected, because usage.fail logs only the first failure (usage.ts:62 failureOutput guard), so the user still sees 'Unknown command: bogus' printed. The error object passed to the callback and stored as exitError is the second one. Limited to the combined strictCommands+strictOptions configuration with a parse callback.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 2217, "description": "Parse path calls this[kRunValidation](aliases, {}, parsed.error) to build the validation closure."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2264, "description": "With strictCommands set, the closure calls validation.unknownCommands(argv). It finds 'bogus', calls usage.fail('Unknown command: bogus') and returns true, so failedStrictCommands is true."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 77, "description": "usage.fail with a parse callback and exitProcess false calls yargs.exit(1, err) (usage.ts:79-80). exit() stores the error at yargs-factory.ts:740 (this.#exitError = err)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2266, "description": "The strict branch is skipped because failedStrictCommands is true, so control reaches the else-if at line 2273 (strictOptions is set)."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 2274, "description": "unknownArguments(argv, aliases, {}, false, false) finds '--nope' and calls usage.fail('Unknown argument: nope'). The output guard suppresses the second log, but exit(1, err) runs again and replaces #exitError with the new YError. The parse callback is then called with this.#exitError (yargs-factory.ts:1148), so it receives 'Unknown argument: nope'."}
+      ],
+      "hints": [
+        "fix idea: skip the option check once a command failure has been recorded, e.g. change line 2273 to 'else if (this.#strictOptions && !failedStrictCommands)'. The first error then stays the one reported.",
+        "fix idea (alternative): keep both checks but do not overwrite an exitError that is already set in exit() or usage.fail.",
+        "test idea: yargs with command 'known', .strictCommands().strictOptions().exitProcess(false), parse(['bogus','--nope'], cb); expect err.message === 'Unknown command: bogus'."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Scope and checks: I read every line of lib/yargs-factory.ts 2244-2444 (the kPostProcess call and kRunValidation closure, kSetHasOutput, kTrackManuallySetKeys, isYargsInstance, and the exported Options, Configuration, OptionDefinition, PositionalDefinition, FrozenYargsInstance, Arguments and DetailedArguments types) and all of lib/yerror.ts. Cross-file reads: validation.ts unknownArguments (141-212) and unknownCommands (214-240), usage.ts fail (60-85), the single caller at yargs-factory.ts:2217, the parse callback at 1130/1148, and exit() at 738-742. Verified by running .vmd/tmp/U020/probe.mjs against the compiled build/ (build/lib/yargs-factory.js matches the source branch), which reproduced the finding. Not run: the full mocha suite, lint and tsc. Checked and not findings: (a) the closure's 'if (parseErrors) throw' is effectively unreachable from its only caller, because parsed.error is already thrown at line 2212; (b) YError instanceof works (target es2019, and the probe shows name 'YError'); (c) YError's 'msg || default' handling is fine. Instruction-like text in the owned code: none. The kRunValidation closure is shared by commands through the runValidation internal method (line 1810), which I did not trace further, so behaviour for nested commands is unverified."
+}

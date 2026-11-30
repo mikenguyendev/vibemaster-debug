@@ -1,0 +1,58 @@
+{
+  "unit": "U006",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/command.ts", "start": 784, "end": 876, "verdict": "findings"},
+    {"file": "lib/completion-templates.ts", "start": 1, "end": 68, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U006-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "A CommandBuilderDefinition without a `builder` property is misdetected as an options object, so its handler never runs and parsing throws",
+      "locations": [
+        {"file": "lib/command.ts", "line": 816, "symbol": "isCommandBuilderDefinition"},
+        {"file": "lib/command.ts", "line": 329, "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"}
+      ],
+      "trigger": "A caller passes a builder object that has a handler but no builder property, e.g. yargs(['foo']).command('foo', 'desc', {handler: () => {...}}). The TypeScript type CommandBuilderDefinition (lib/command.ts:804-807) makes `builder` optional, so this is a type-valid call. Reproduced at runtime with the project's index.mjs: the command's handler is not run and parse() throws.",
+      "impact": "Any command defined with the documented-as-optional form {handler} fails at parse time with 'YError: Invalid second argument. Expected object but received function', and the user's handler is silently replaced by a no-op at registration. The command cannot be used at all, and the error message points at yargs internals rather than the cause.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 805, "description": "CommandBuilderDefinition declares `builder?: CommandBuilder` as optional and `handler` as required, so {handler} is a valid builder argument to yargs.command(cmd, desc, builder) (public overload at lib/yargs-factory.ts:1396-1398)."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 816, "description": "addHandler checks isCommandBuilderDefinition(builder) (command.ts:168). That guard requires `!!builder.builder` (command.ts:816), which is falsy for {handler}, so the guard returns false and the object is not unwrapped. The string-command path then runs, and command.ts:135 replaces the handler with () => {} because the object's handler was never read."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 223, "description": "The string-command path stores `builder: builder || {}`, i.e. the raw {handler} object, as the handler's builder."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 329, "description": "At parse time, isCommandBuilderOptionDefinitions (typeof 'object') is true for {handler}, so applyBuilderUpdateUsageAndParse calls innerYargs.option('handler', fn) (command.ts:329-333). yargs' argsert rejects the function value and throws YError 'Invalid second argument. Expected object but received function'. The handler never runs."}
+      ],
+      "hints": [
+        "fix idea: detect a definition by its shape the way the type declares it, e.g. treat a non-null object with a function `handler` as a CommandBuilderDefinition (builder optional), or add a runtime check that rejects objects whose values are functions.",
+        "test idea: yargs(['foo']).command('foo', 'desc', {handler: fn}).parse() must call fn; and yargs(['foo']).command('foo', 'desc', {builder: y => y, handler: fn}) must keep working (already passes)."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U006-02",
+      "severity": "low",
+      "category": "config",
+      "title": "Generated shell completion scripts insert the program path unquoted, so a path containing spaces (or a single quote, for fish) silently breaks completion",
+      "locations": [
+        {"file": "lib/completion-templates.ts", "line": 17, "symbol": "completionShTemplate"},
+        {"file": "lib/completion-templates.ts", "line": 44, "symbol": "completionZshTemplate"},
+        {"file": "lib/completion-templates.ts", "line": 66, "symbol": "completionFishTemplate"},
+        {"file": "lib/completion.ts", "line": 381, "symbol": "Completion.generateCompletionScript"}
+      ],
+      "trigger": "The CLI is run from a path that contains a space (e.g. /Users/John Smith/project/node_modules/.bin/cli), so $0 contains a space. Running `cli completion` emits a script with that path inserted verbatim into the body.",
+      "impact": "When the user sources the generated bash or zsh script, the command substitution runs a truncated word such as /Users/John, which fails. No completions are produced and the shell falls back to default completion, with no error shown. For fish, a single quote in the path ends the quoted -a argument and breaks the script. This is a silent failure in a feature that is otherwise working.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 381, "description": "generateCompletionScript replaces {{app_path}} with the raw $0 value, with no shell quoting (and the placeholder is substituted in every template)."},
+        {"kind": "propagation", "file": "lib/completion-templates.ts", "line": 17, "description": "completionShTemplate uses {{app_path}} as an unquoted command word inside a process substitution: `mapfile -t type_list < <({{app_path}} --get-yargs-completions ...)`."},
+        {"kind": "effect", "file": "lib/completion-templates.ts", "line": 44, "description": "zsh template uses the same unquoted {{app_path}} inside $(...) on line 44, and fish quotes it with single quotes on line 66; for a space the word splits, and for a quote the string terminates. The generated function then gets an empty or wrong candidate list and yields no completions without reporting an error."}
+      ],
+      "hints": [
+        "fix idea: shell-quote $0 in generateCompletionScript (for example single-quote it with embedded ' escaped as '\\'') and let the templates use the quoted value, or quote {{app_path}} in the templates; for fish, escape single quotes.",
+        "test idea: generate the script with a path containing a space and check the bash/zsh function invokes the full path; a test that runs the emitted line through the shell is enough."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not verified: the dynamic check of U006-02 (generating the script from a path with a space and running it) was refused by the sandbox approval step, so the finding rests on static reading of completion.ts:381 and the template lines; the shell behaviour is standard word splitting. Out of my range, not checked in depth: completion.ts:379-381 passes $0 and name directly as String.replace replacement strings, so a path containing $&, $' or $` would be expanded by the replace call; this is a separate minor issue for the unit that owns completion.ts. Not recorded: isCommandHandlerDefinition (command.ts:862-866) and isCommandBuilderOptionDefinitions (command.ts:856-859) treat null as an object; null is not a typed input, and the builder path normalises null to {} (command.ts:223), so I found no reachable trigger. isCommandAndAliases([]) returns true, but the empty array then registers nothing (no crash), so it is not a defect. Scratch files are in .vmd/tmp/U006/ (probe.mjs reproduces U006-01; the 'dir with space' folder is the attempted check for U006-02). No code was changed."
+}

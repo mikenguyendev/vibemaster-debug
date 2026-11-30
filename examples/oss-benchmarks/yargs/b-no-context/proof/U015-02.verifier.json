@@ -1,0 +1,31 @@
+{
+ "id": "U015-02",
+ "unit": "U015",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U015/demand.test.mjs",
+ "file": ".vmd/tmp/verify-U015/demand.test.mjs",
+ "claimed_assertion": "U015-02 demandCommand(1, undefined, msg) lost custom message, got: Not enough non-option arguments: got 0, need at least 1",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:49-0800",
+ "test_sha256": "5d9039e0471f1542b6f733af579f0488d1a5bc0839341e18d689d0197d2670c6",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "-bench-yargs/run-b/.vmd/tmp/verify-U015/demand.test.mjs:32:24\\\\n    at failMsg (file://<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:7:3)\\\\n    at TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:32:9)\\\\n    at Test.runInAsyncScope (node:async_hooks:214:14)\\\\n    at Test.run (node:internal/test_runner/test:1047:25)\"]\n# Subtest: U015-01 demand(key, undefined, msg) keeps custom message\nnot ok 1 - U015-01 demand(key, undefined, msg) keeps custom message\n  ---\n  duration_ms: 2.687042\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:16:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U015-01 demand(key, undefined, msg) lost custom message, got: Missing required argument: x\n    + actual - expected\n    \n    + 'Missing required argument: x'\n    - 'opt msg'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'opt msg'\n  actual: 'Missing required argument: x'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:18:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: U015-01 demand(1, undefined, msg) keeps custom message\nnot ok 2 - U015-01 demand(1, undefined, msg) keeps custom message\n  ---\n  duration_ms: 0.418917\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:21:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U015-01 demand(1, undefined, msg) lost custom message, got: Not enough non-option arguments: got 0, need at least 1\n    + actual - expected\n    \n    + 'Not enough non-option arguments: got 0, need at least 1'\n    - 'need cmd'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'need cmd'\n  actual: 'Not enough non-option arguments: got 0, need at least 1'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:23:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: U015-02 demandCommand(1, undefined, msg) does not throw and keeps msg\nnot ok 3 - U015-02 demandCommand(1, undefined, msg) does not throw and keeps msg\n  ---\n  duration_ms: 0.601125\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:26:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U015-02 demandCommand(1, undefined, msg) lost custom message, got: Not enough non-option arguments: got 0, need at least 1\n    + actual - expected\n    \n    + 'Not enough non-option arguments: got 0, need at least 1'\n    - 'Need a command'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'Need a command'\n  actual: 'Not enough non-option arguments: got 0, need at least 1'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U015/demand.test.mjs:37:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 0\n# fail 3\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 62.822667\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "U015-02 demandCommand(1, undefined, msg) lost custom message, got: Not enough non-option arguments: got 0, need at least 1",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

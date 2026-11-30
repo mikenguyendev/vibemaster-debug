@@ -1,0 +1,77 @@
+{
+  "unit": "U008",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/completion.ts", "start": 397, "end": 436, "verdict": "findings"},
+    {"file": "lib/middleware.ts", "start": 1, "end": 134, "verdict": "findings"},
+    {"file": "lib/parse-command.ts", "start": 1, "end": 44, "verdict": "clean"},
+    {"file": "lib/usage.ts", "start": 1, "end": 13, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U008-01",
+      "severity": "medium",
+      "category": "state",
+      "title": "Coerce middleware stops running after the first parse of the same yargs instance",
+      "locations": [
+        {"file": "lib/middleware.ts", "line": 98, "symbol": "applyMiddleware"}
+      ],
+      "trigger": "A yargs instance defines a top-level coerce, for example yargs().option('n', {coerce: v => Number(v) * 10}), and is parsed twice: parse(['--n', '1']) and then parse(['--n', '2']). This is the reuse case, not a single fresh instance per run.",
+      "impact": "On the second and later parses the coerce callback is silently skipped and argv.n keeps the raw string '2' instead of 20. No error is raised, so code that depends on the coerced type or value (numbers, dates, custom objects) gets wrong data for every parse after the first.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 2219, "description": "Each top-level parse calls applyMiddleware(argv, this, globalMiddleware, true) before validation, so the coerce middleware is reached on every parse."},
+        {"kind": "propagation", "file": "lib/middleware.ts", "line": 58, "description": "The coerce middleware is registered via addCoerceMiddleware -> addMiddleware(callback, true, true, true), which sets mutates = true (middleware.ts:40). On the first parse applyMiddleware sets middleware.applied = true (middleware.ts:99). Nothing ever clears applied: GlobalMiddleware.reset() (middleware.ts:70-72) keeps the object because global is true, and no other code in lib/ writes applied. The same object persists across parses."},
+        {"kind": "effect", "file": "lib/middleware.ts", "line": 98, "description": "On the second parse the check 'if (middleware.applied) return acc;' returns early, so the coerce callback never runs and the raw value is left on argv."}
+      ],
+      "hints": [
+        "fix idea: make the once-only guard per parse, for example a WeakSet of argv objects or a flag reset at the start of each top-level parse, instead of a permanent flag on the middleware function.",
+        "test idea: define a top-level coerce on one yargs instance, call parse() twice with different values, and assert the coerced value both times."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U008-02",
+      "severity": "low",
+      "category": "state",
+      "title": "Reusing one middleware function as global and command middleware overwrites its applyBeforeValidation flag",
+      "locations": [
+        {"file": "lib/middleware.ts", "line": 80, "symbol": "commandMiddlewareFactory"},
+        {"file": "lib/middleware.ts", "line": 38, "symbol": "GlobalMiddleware.addMiddleware"}
+      ],
+      "trigger": "The same function object is registered as global before-validation middleware and also passed as command middleware, e.g. yargs.middleware(audit, true).command('serve', 'desc', {}, handler, [audit]), or in the reverse order. The flag is stored on the user's function itself, so the last registration wins for both uses.",
+      "impact": "If the command registration runs last, the global before-validation middleware no longer runs before validation: it runs only after validation, so defaults or transformations it sets are missing when demandOption/choices checks run, and validation fails or passes on stale values. If the global registration runs last, the command middleware is never run at all, because the command pass only runs middleware whose flag is false. Both failures are silent.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 901, "description": "yargs.middleware(audit, true) calls GlobalMiddleware.addMiddleware with applyBeforeValidation = true."},
+        {"kind": "propagation", "file": "lib/middleware.ts", "line": 38, "description": "addMiddleware writes applyBeforeValidation = true onto the user's own function object audit. Later, the same object is passed to commandMiddlewareFactory via command.ts:134, which writes applyBeforeValidation = false onto that same object (middleware.ts:80). The two uses share one flag."},
+        {"kind": "effect", "file": "lib/middleware.ts", "line": 93, "description": "applyMiddleware compares middleware.applyBeforeValidation with the pass it is running: the global before-validation pass (yargs-factory.ts:2219) now skips audit, so it only runs after validation. Conversely, if the global registration is last, the command pass (command.ts:450, beforeValidation false) skips it."}
+      ],
+      "hints": [
+        "fix idea: store the flag in the wrapper entries of the middleware list, not on the caller's function; or wrap each registration in a new function object.",
+        "test idea: register one function both globally (before validation) and as a command middleware, then check that it runs in each pass."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U008-03",
+      "severity": "low",
+      "category": "logic",
+      "title": "Completion functions with a default parameter are classified as synchronous by Function.length",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 429, "symbol": "isSyncCompletionFunction"}
+      ],
+      "trigger": "A custom completion function uses a default value for its callback parameter, for example yargs.completion('completion', false, (current, argv, done = () => {}) => { setTimeout(() => done(['build', 'test']), 0); }). Function.length counts only the parameters before the first default, so this function has length 2.",
+      "impact": "The function is treated as a synchronous completion function. It is called with two arguments, so its done is the no-op default; its return value is undefined; and the shell receives an empty completion list via done(null, undefined). The candidates computed asynchronously are never delivered, so tab completion shows nothing for that command.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 514, "description": "The user's fn is passed to completion(cmd, desc, fn) and stored by registerFunction (completion.ts:387-388)."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 309, "description": "customCompletion checks isSyncCompletionFunction, which returns completionFunction.length < 3 (completion.ts:426-430). The default-valued done is not counted, so length is 2 and the check is true. The function is then called with (current, argv) only, at completion.ts:310."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 327, "description": "The result is undefined, which is not a promise, so the code calls done(null, undefined) at completion.ts:327. The callback's later done call goes to the no-op default, and the asynchronous candidates are lost."}
+      ],
+      "hints": [
+        "fix idea: detect the async form by an explicit marker or by checking for the callback argument at call time, not by Function.length alone; or document that the callback must not have a default value.",
+        "test idea: register an async-style completion function with a default-valued done parameter and assert that its candidates are returned."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Runtime checks were not run: every node and tsc invocation needed an approval that was not granted, so all three findings rest on reading the code, with the JavaScript semantics (Function.length, the applied flag never being cleared, the shared flag on user functions) traced by hand. Scratch files written under .vmd/tmp/U008/: repro-coerce.mjs (not executed) and build/package.json (a stub from an attempted compile that was never run; nothing compiled into it). The project's build/ output was read but not used to run anything. Coverage notes: parse-command.ts 1-44 was read line by line (command splitting, bracket/variadic handling, the no-command error); no defect was found in it, and I did not test its split regex. usage.ts 1-13 is imports and the isBoolean helper; all imports are used (objFilter at usage.ts:707). completion.ts 397-404 is the backwards-compatible factory; its argument order matches the Completion constructor. No quoted instructions appeared in the owned files or the tests I read. Not checked: whether the upstream test suite exercises a second parse on the same instance (grep of test/middleware.mjs found no such case), and whether the docs promise that parse() may be called repeatedly."
+}

@@ -1,0 +1,31 @@
+{
+ "id": "U007-01",
+ "unit": "U007",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U007/u007.test.mjs",
+ "file": ".vmd/tmp/verify-U007/u007.test.mjs",
+ "claimed_assertion": "U007-01: completion of numeric choices threw instead of listing candidates",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:41-0800",
+ "test_sha256": "0c47cebda754d798b14bcd2bd22c6c3524279d3b0bcd5ea60b2520faaa7a8156",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: U007-01 numeric choices completion\nnot ok 1 - U007-01 numeric choices completion\n  ---\n  duration_ms: 2.892542\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U007/u007.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U007-01: completion of numeric choices threw instead of listing candidates\n    + actual - expected\n    \n    + 'TypeError: c.replace is not a function'\n    - null\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: ~\n  actual: 'TypeError: c.replace is not a function'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U007/u007.test.mjs:17:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: U007-02 zsh multi-line command description\nnot ok 2 - U007-02 zsh multi-line command description\n  ---\n  duration_ms: 0.946125\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U007/u007.test.mjs:25:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U007-02: zsh command candidate contains a newline and is split in two\n    + actual - expected\n    \n    + [\n    +   'deploy:Deploy the app\\nto the server'\n    + ]\n    - []\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n    0: |-\n      deploy:Deploy the app\n      to the server\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U007/u007.test.mjs:33:12)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 60.910666\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "U007-01: completion of numeric choices threw instead of listing candidates",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

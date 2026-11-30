@@ -1,0 +1,37 @@
+{
+  "unit": "U006",
+  "verdicts": [
+    {
+      "id": "U006-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "The defect is real, but the trigger is narrow. In the usual install, npm links the bin under a name with no .js suffix (for example /usr/local/bin/app). process.argv[1] is that link, and yargs-factory.ts:1576-1585 shortens $0 to 'app', so the ./ branch is never reached. The bad case needs someone to run the .js file itself by an absolute path (`node /abs/cli.js --completion`, or the shebang file run directly) from a directory where the relative path would be longer. Only completion is affected, and the user can fix it by hand. That fits 'edge case with limited impact'.",
+      "reason": "yargs-factory.ts:1568-1574 keeps $0 absolute when path.relative(cwd, x) is not shorter than x. The env '_' branch at yargs-factory.ts:1576-1585 only strips dirname(execPath), so an absolute .js path stays absolute. completion.ts:377 then prefixes './' to any $0 ending in .js and does not check whether it is already absolute. The result, './/usr/local/...', is substituted into {{app_path}} (completion.ts:381; completion-templates.ts:17, and the Installation comment lines 5-6). The shell reads './/usr/local/...' as relative to the cwd, so the completion command is not found. A test that calls Completion.generateCompletionScript from build/lib with '/usr/local/lib/node_modules/app/bin/cli.js' got a script containing './/usr/local/lib/node_modules/app/bin/cli.js'.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/completion-path.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U006/completion-path.test.mjs",
+        "failing_assertion": "absolute app path was rewritten to .//usr/local/... which resolves under cwd",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U006-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "completion.ts:382 replaces {{app_path}} with the raw $0 and does no quoting or escaping. In the bash template the path is an unquoted command word inside a process substitution (completion-templates.ts:17). In zsh it sits unquoted inside $(...) (completion-templates.ts:44). In fish it is a command inside the (...) substitution (completion-templates.ts:66). In all three, a space in the path splits it into the command '/opt/My' plus extra arguments. The same test file's second case generated a bash script that contains '< <(/opt/My Tools/app/bin/cli --get-yargs-completions' unquoted. I did not run a real shell, so the effect in bash, zsh and fish comes from standard word-splitting rules, not from an observed run. Only completion is affected.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/completion-path.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U006/completion-path.test.mjs",
+        "failing_assertion": "app path containing a space is inserted unquoted and gets word-split",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The test imports the compiled build/lib/completion.js. Its generateCompletionScript logic matches lib/completion.ts (the .js match is at build line 253). Both tests are in one file, and running it shows both assertion messages. Nothing in the project was modified: git status is clean.",
+  "project_left_clean": true
+}

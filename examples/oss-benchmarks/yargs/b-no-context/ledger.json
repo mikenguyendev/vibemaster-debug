@@ -1,0 +1,303 @@
+[
+ {
+  "unit": "U001",
+  "file": "browser.mjs",
+  "start": 1,
+  "end": 7,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U001",
+  "file": "deno.ts",
+  "start": 1,
+  "end": 7,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U001",
+  "file": "index.mjs",
+  "start": 1,
+  "end": 10,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U002",
+  "file": "helpers/helpers.mjs",
+  "start": 1,
+  "end": 10,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U003",
+  "file": "lib/argsert.ts",
+  "start": 1,
+  "end": 101,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U003",
+  "file": "lib/command.ts",
+  "start": 1,
+  "end": 31,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U004",
+  "file": "lib/command.ts",
+  "start": 32,
+  "end": 383,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U005",
+  "file": "lib/command.ts",
+  "start": 384,
+  "end": 783,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U006",
+  "file": "lib/command.ts",
+  "start": 784,
+  "end": 876,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U006",
+  "file": "lib/completion-templates.ts",
+  "start": 1,
+  "end": 68,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U007",
+  "file": "lib/completion.ts",
+  "start": 1,
+  "end": 396,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U008",
+  "file": "lib/completion.ts",
+  "start": 397,
+  "end": 436,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U008",
+  "file": "lib/middleware.ts",
+  "start": 1,
+  "end": 134,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U008",
+  "file": "lib/parse-command.ts",
+  "start": 1,
+  "end": 44,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U008",
+  "file": "lib/usage.ts",
+  "start": 1,
+  "end": 13,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U009",
+  "file": "lib/usage.ts",
+  "start": 14,
+  "end": 410,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U010",
+  "file": "lib/usage.ts",
+  "start": 411,
+  "end": 810,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U011",
+  "file": "lib/usage.ts",
+  "start": 811,
+  "end": 835,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U011",
+  "file": "lib/validation.ts",
+  "start": 1,
+  "end": 16,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U012",
+  "file": "lib/validation.ts",
+  "start": 17,
+  "end": 414,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U013",
+  "file": "lib/validation.ts",
+  "start": 415,
+  "end": 520,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U013",
+  "file": "lib/yargs-factory.ts",
+  "start": 1,
+  "end": 166,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U014",
+  "file": "lib/yargs-factory.ts",
+  "start": 167,
+  "end": 515,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U015",
+  "file": "lib/yargs-factory.ts",
+  "start": 516,
+  "end": 734,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U016",
+  "file": "lib/yargs-factory.ts",
+  "start": 735,
+  "end": 1120,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U017",
+  "file": "lib/yargs-factory.ts",
+  "start": 1121,
+  "end": 1486,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U018",
+  "file": "lib/yargs-factory.ts",
+  "start": 1487,
+  "end": 1877,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U019",
+  "file": "lib/yargs-factory.ts",
+  "start": 1878,
+  "end": 2243,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U020",
+  "file": "lib/yargs-factory.ts",
+  "start": 2244,
+  "end": 2444,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U020",
+  "file": "lib/yerror.ts",
+  "start": 1,
+  "end": 9,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U021",
+  "file": "lib/platform-shims/browser.mjs",
+  "start": 1,
+  "end": 99,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U021",
+  "file": "lib/platform-shims/deno.ts",
+  "start": 1,
+  "end": 115,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U021",
+  "file": "lib/platform-shims/esm.mjs",
+  "start": 1,
+  "end": 67,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U022",
+  "file": "lib/typings/common-types.ts",
+  "start": 1,
+  "end": 145,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U022",
+  "file": "lib/typings/yargs-parser-types.ts",
+  "start": 1,
+  "end": 181,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/apply-extends.ts",
+  "start": 1,
+  "end": 79,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/is-promise.ts",
+  "start": 1,
+  "end": 9,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/levenshtein.ts",
+  "start": 1,
+  "end": 72,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/maybe-async-result.ts",
+  "start": 1,
+  "end": 28,
+  "verdict": "findings"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/obj-filter.ts",
+  "start": 1,
+  "end": 14,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/process-argv.ts",
+  "start": 1,
+  "end": 36,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/set-blocking.ts",
+  "start": 1,
+  "end": 21,
+  "verdict": "clean"
+ },
+ {
+  "unit": "U023",
+  "file": "lib/utils/which-module.ts",
+  "start": 1,
+  "end": 12,
+  "verdict": "clean"
+ }
+]

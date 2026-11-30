@@ -1,0 +1,34 @@
+{
+  "unit": "U011",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 811, "end": 835, "verdict": "clean"},
+    {"file": "lib/validation.ts", "start": 1, "end": 16, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U011-01",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Help output lists an option twice when its group also names one of its aliases",
+      "locations": [
+        {"file": "lib/usage.ts", "line": 329, "symbol": "help"},
+        {"file": "lib/usage.ts", "line": 399, "symbol": "help"}
+      ],
+      "trigger": "A program calls .option('verbose', {alias: 'v', type: 'boolean', describe: 'verbose'}) and then .group(['verbose', 'v'], 'Output:'), and the user runs --help. The same happens with a long alias, e.g. .option('foo', {alias: 'foobar'}) with .group(['foo', 'foobar'], 'Custom:'). Verified by running build/ output with .vmd/tmp/U011/help_dup2.mjs and help_dup.mjs: the 'Output:' group shows '-v, --verbose  verbose' twice.",
+      "impact": "The option appears twice in the help text, a visible cosmetic fault in the most-read output of the CLI. When another option in the help has a short switch, the indentation pass (lib/usage.ts:398-403) also runs on the duplicated key, so the repeated row is indented further (measured: 10 spaces instead of 6 for '--foo, --foobar'), and the help column width is computed from the indented value. Parsing, validation and the option's behaviour are not affected.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 863, "description": "group() stores the names given by the user, ['verbose', 'v']. It de-duplicates the raw names only, so both stay (the alias is not yet mapped to its canonical key)."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 329, "description": "In help(), each grouped name is mapped to its canonical key through aliasKeys (lines 331-341): 'v' maps to 'verbose'. The result is ['verbose', 'verbose'] and there is no de-duplication after the mapping."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 399, "description": "The indentation pass iterates normalizedKeys, so the same key gets addIndentation (lib/usage.ts:820-827) once per duplicate when its switch string starts with '--'. Lines 408-412 then iterate the same list."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 408, "description": "The display loop in lines 408-454 calls ui.span once per normalizedKeys entry, so the 'Output:' row is printed twice (lines 447-454 use the doubled indentation from line 450)."}
+      ],
+      "hints": [
+        "fix idea: de-duplicate normalizedKeys after the alias-to-canonical mapping in lines 329-342, e.g. keep the first occurrence with a seen-set, the same way group() does at lib/yargs-factory.ts:862-866",
+        "test idea: for .option('verbose', {alias: 'v'}) plus .group(['verbose', 'v'], 'Output:'), the help text contains the '--verbose' row exactly once; also check a long alias case with another short switch present, so the column stays aligned"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Owned ranges. lib/usage.ts 811-835 (IndentedText type and helpers isIndentedText, addIndentation, getIndentation, getText): read in full, and checked every caller (usage.ts:321, 392, 401, 412, 449-450, 515-535). The only values that reach them are strings or IndentedText built by the switches code (usage.ts:349-384 uses .join(', ')), so null never reaches isIndentedText, where typeof null === 'object' would make text.text throw. Both helpers are correct for these inputs. lib/validation.ts 1-16: all imports are used (checked by grep), and specialKeys is used correctly at validation.ts:157 and :270. Nothing in these ranges has a defect. The finding U011-01 is located outside the owned ranges (usage.ts 329-342 and 399-403, in the help() function at usage.ts:181). I found it while tracing the helpers' callers. Whichever unit owns those lines should review it as well. Tests: I did not run the project test suite. I ran two scratch scripts (.vmd/tmp/U011/help_dup.mjs and .vmd/tmp/U011/help_dup2.mjs) against the compiled build/ directory, which contains the same usage.ts code (aliasKeys.includes(key) found in build/lib/usage.js); I did not recompile the source. No project files were changed. Quoted instructions in the code: none found in the owned ranges."
+}

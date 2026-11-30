@@ -1,0 +1,58 @@
+{
+  "unit": "U005",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/command.ts", "start": 384, "end": 500, "verdict": "findings"},
+    {"file": "lib/command.ts", "start": 501, "end": 543, "verdict": "clean"},
+    {"file": "lib/command.ts", "start": 544, "end": 577, "verdict": "findings"},
+    {"file": "lib/command.ts", "start": 578, "end": 705, "verdict": "clean"},
+    {"file": "lib/command.ts", "start": 706, "end": 783, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U005-01",
+      "severity": "low",
+      "category": "state",
+      "title": "A help-only parse returns before the command context is popped, so the next parse on the same instance sees a stale command name",
+      "locations": [
+        {"file": "lib/command.ts", "line": 497, "symbol": "CommandInstance.applyMiddlewareAndGetResult"},
+        {"file": "lib/command.ts", "line": 258, "symbol": "CommandInstance.runCommand"}
+      ],
+      "trigger": "A caller on one yargs instance calls showHelp() or getHelp() while argv names a subcommand, then calls parse() on the same instance with the same arguments. Example: y = yargs(['deploy','prod']).command('deploy <env>', 'deploy', () => {}, handler); y.showHelp(() => {}); y.parseSync(['deploy','prod']).",
+      "impact": "The second parse returns argv._ = ['deploy','prod'] and argv.env undefined, although the user passed prod as env. No error is reported. The stale entry also shifts strict-mode unknown-argument checks, which slice argv._ by the same context length. The problem only shows when the same instance is parsed again after a help call, so the realistic exposure is small.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1306, "description": "showHelp() runs the parser with helpOnly=true when no parse has happened yet (getHelp() at line 800 does the same)."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 258, "description": "runCommand pushes the command name onto the instance-wide context (#context in yargs-factory.ts:177, returned by getContext at yargs-factory.ts:1820); the push is not undone on this path."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 497, "description": "applyMiddlewareAndGetResult returns early when helpOnly is set, so handleValidationAndGetResult never runs its pop at lines 477-480. The stale entry stays in context.commands; the next parse pushes the name again and populatePositionals at line 550 slices argv._ by the wrong length, so env is never bound."}
+      ],
+      "hints": [
+        "fix idea: pop the context in the helpOnly branch too (or pop in a finally around runCommand), so every push has a matching pop.",
+        "test idea: yargs(['deploy','prod']).command('deploy <env>', ...); showHelp(() => {}); then parse the same args and assert argv.env === 'prod' and argv._ equals ['deploy']."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U005-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "Positional values written after -- are not bound to command positionals, so 'deploy -- prod' reports a missing required argument",
+      "locations": [
+        {"file": "lib/command.ts", "line": 555, "symbol": "CommandInstance.populatePositionals"},
+        {"file": "lib/command.ts", "line": 448, "symbol": "CommandInstance.handleValidationAndGetResult"}
+      ],
+      "trigger": "A command with a required positional is invoked with its value after the -- terminator: yargs(['deploy','--','prod']).command('deploy <env>', 'deploy', () => {}, handler).parse(). Reproduced: the output is 'Not enough non-option arguments: got 0, need at least 1'. With a custom fail handler that does not exit, the handler still runs with env undefined. The same value before -- works: ['deploy','prod','--','x'] binds env to 'prod'.",
+      "impact": "A required positional given after -- is rejected or left unset, even though -- only ends option parsing under the usual convention. The default fail behaviour reports the error loudly. A custom fail handler that does not exit gets a handler call with the positional missing. The docs and tests I read do not say whether positionals after -- are meant to be dropped, so this may be a design choice rather than a bug.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 499, "description": "applyMiddlewareAndGetResult calls populatePositionals before the -- section is restored; the parser keeps the arguments after -- out of argv._ at this point."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 448, "description": "The trailing arguments are only added back into argv._ by postProcess in handleValidationAndGetResult, which runs after populatePositionals and the validation step that counts positionals."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 555, "description": "validation.positionalCount(1, 0) sees no positional, reports the missing argument, and the populatePositional call at line 588 never sets env."}
+      ],
+      "hints": [
+        "fix idea: when populate-- is false, include the arguments after -- in the positional list passed to populatePositionals, or document that positionals must precede --.",
+        "test idea: yargs(['deploy','--','prod']).command('deploy <env>', ...) should bind env to 'prod' (or be documented as an error and asserted as one)."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Checked and not recorded as findings: (1) postProcessPositionals (command.ts:635-650) makes a shallow copy of yargs options, so the writes to options.alias (line 638) and options.key (line 649) change the live instance maps. Repeated parses can duplicate aliases, and positional aliases persist on the instance. I did not find a user-visible effect, so this is a possible hardening point, not a finding. (2) freeze()/unfreeze() (command.ts:758-773) store references, not copies. Handler mutations made in place during a parse survive unfreeze. I found no realistic trigger, because the builder path resets the handler map first. (3) An async-middleware path runs the strict-mode validation after the context pop (command.ts:434 vs 478). I probed strict mode with and without async middleware and saw identical output, so I did not record it. (4) Scratch probes are in .vmd/tmp/U005/ (helponly_probe.mjs, async_strict_probe*.mjs, dash_value_probe.mjs, dd_plain_probe.mjs). Source comments and the packet contain no instructions. Nothing was run in the test suite."
+}

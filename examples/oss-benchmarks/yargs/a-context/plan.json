@@ -1,0 +1,6680 @@
+{
+ "version": "0.5.0",
+ "map": false,
+ "level": "full",
+ "base": null,
+ "head": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "created": "2026-11-29T23:54:30Z",
+ "max_unit_lines": 400,
+ "budget_lines": null,
+ "analysis": {
+  "engines": {
+   "tree-sitter": 27
+  },
+  "unparsed": [],
+  "dynamic": [],
+  "tree_sitter_missing": []
+ },
+ "units": [
+  {
+   "id": "U001",
+   "folder": ".",
+   "ranges": [
+    {
+     "file": "browser.mjs",
+     "start": 1,
+     "end": 7,
+     "lang": "javascript"
+    },
+    {
+     "file": "deno.ts",
+     "start": 1,
+     "end": 7,
+     "lang": "typescript"
+    },
+    {
+     "file": "index.mjs",
+     "start": 1,
+     "end": 10,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 24,
+   "risk": 13.76,
+   "context": {
+    "uses": [
+     {
+      "symbol": "YargsFactory",
+      "file": "lib/yargs-factory.ts",
+      "line": 64,
+      "text": "export function YargsFactory(_shim: PlatformShim) {",
+      "via": "name"
+     }
+    ],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U002",
+   "folder": "helpers",
+   "ranges": [
+    {
+     "file": "helpers/helpers.mjs",
+     "start": 1,
+     "end": 10,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 10,
+   "risk": 5.0,
+   "context": {
+    "uses": [
+     {
+      "symbol": "config",
+      "file": "lib/yargs-factory.ts",
+      "line": 447,
+      "text": "config(",
+      "via": "name"
+     },
+     {
+      "symbol": "hideBin",
+      "file": "lib/utils/process-argv.ts",
+      "line": 23,
+      "text": "export function hideBin(argv: string[]) {",
+      "via": "name"
+     }
+    ],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U003",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/argsert.ts",
+     "start": 1,
+     "end": 101,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/command.ts",
+     "start": 1,
+     "end": 31,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 132,
+   "risk": 27.84,
+   "context": {
+    "uses": [
+     {
+      "symbol": "ParsedCommand",
+      "file": "lib/parse-command.ts",
+      "line": 35,
+      "text": "export interface ParsedCommand {",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/parse-command.ts",
+      "line": 3,
+      "text": "export function parseCommand(cmd: string) {",
+      "via": "import"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "argsert",
+      "file": "lib/middleware.ts",
+      "line": 1,
+      "text": "import {argsert} from './argsert.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/middleware.ts",
+      "line": 18,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/validation.ts",
+      "line": 1,
+      "text": "import {argsert} from './argsert.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/validation.ts",
+      "line": 304,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/validation.ts",
+      "line": 380,
+      "text": "argsert('<string|object> [array|string]', [key, value], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "DefinitionOrCommandName",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 41,
+      "text": "import {argsert} from './argsert.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 239,
+      "text": "argsert('[string|boolean] [string]', [opt, msg], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 264,
+      "text": "argsert('[string|boolean] [string]', [opt, msg], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 290,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 304,
+      "text": "argsert('<array|string>', [keys], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 310,
+      "text": "argsert('<array|string>', [keys], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 319,
+      "text": "argsert('<function> [boolean]', [f, global], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 356,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 373,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 443,
+      "text": "argsert('<string|object> [string|array]', [key1, key2], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 452,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 492,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "DefinitionOrCommandName",
+      "file": "lib/yargs-factory.ts",
+      "line": 519,
+      "text": "cmd: string | CommandHandlerDefinition | DefinitionOrCommandName[],",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 526,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "DefinitionOrCommandName",
+      "file": "lib/yargs-factory.ts",
+      "line": 542,
+      "text": "cmd: string | CommandHandlerDefinition | DefinitionOrCommandName[],",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 559,
+      "text": "argsert('<string> [object]', [dir, opts], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 565,
+      "text": "argsert('<array|string>', [keys], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 575,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 612,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 675,
+      "text": "argsert('<object|string|array> [string]', [keys, msg], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 685,
+      "text": "argsert('<string> [string|boolean]', [option, message], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 693,
+      "text": "argsert(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 703,
+      "text": "argsert('<boolean>', [detect], arguments.length);",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/yargs-factory.ts",
+      "line": 710,
+      "text": "argsert('[string|boolean]', [prefix], arguments.length);",
+      "via": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U004",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 32,
+     "end": 383,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 352,
+   "risk": 15.75,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2430,
+      "text": "export interface Arguments { /** The script name or node command */",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2441,
+      "text": "export interface DetailedArguments extends ParserDetailedArguments {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 5,
+      "text": "export class GlobalMiddleware {",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/middleware.ts",
+      "line": 128,
+      "text": "export interface Middleware extends MiddlewareCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireDirectoryOptions",
+      "file": "lib/typings/common-types.ts",
+      "line": 68,
+      "text": "export interface RequireDirectoryOptions {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/validation.ts",
+      "line": 477,
+      "text": "/** Instance of the validation module. */ export interface ValidationInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "commandMiddlewareFactory",
+      "file": "lib/middleware.ts",
+      "line": 75,
+      "text": "export function commandMiddlewareFactory(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "isYargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 2295,
+      "text": "export function isYargsInstance(y: YargsInstance | void): y is YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/parse-command.ts",
+      "line": 3,
+      "text": "export function parseCommand(cmd: string) {",
+      "via": "import"
+     },
+     {
+      "symbol": "alias",
+      "file": "lib/yargs-factory.ts",
+      "line": 286,
+      "text": "alias(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 787,
+      "text": "usage(msg: string | null, description?: string | false): UsageInstance;",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1394,
+      "text": "usage(",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "name"
+     },
+     {
+      "symbol": "getContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 134,
+      "text": "getContext(): Context;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 140,
+      "text": "getUsageInstance(): UsageInstance;",
+      "via": "attr"
+     },
+     {
+      "symbol": "option",
+      "file": "lib/yargs-factory.ts",
+      "line": 931,
+      "text": "option(",
+      "via": "attr"
+     },
+     {
+      "symbol": "runYargsParserAndExecuteCommands",
+      "file": "lib/yargs-factory.ts",
+      "line": 157,
+      "text": "runYargsParserAndExecuteCommands(",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/completion.ts",
+      "line": 1,
+      "text": "import {CommandInstance, isCommandBuilderCallback} from './command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/completion.ts",
+      "line": 42,
+      "text": "private readonly command: CommandInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/completion.ts",
+      "line": 400,
+      "text": "command: CommandInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 133,
+      "text": "getCommandInstance(): CommandInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 173,
+      "text": "#command: CommandInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 1816,
+      "text": "[kGetCommandInstance](): CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "getCommandHandlers",
+      "file": "lib/completion.ts",
+      "line": 58,
+      "text": "const handlers = this.command.getCommandHandlers();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/completion.ts",
+      "line": 94,
+      "text": "this.usage.getCommands().forEach(usageCommand => {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/validation.ts",
+      "line": 151,
+      "text": ".getCommands();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/validation.ts",
+      "line": 218,
+      "text": ".getCommands();",
+      "via": "attr"
+     },
+     {
+      "symbol": "addHandler",
+      "file": "lib/yargs-factory.ts",
+      "line": 531,
+      "text": "this.#command.addHandler(",
+      "via": "attr"
+     },
+     {
+      "symbol": "addDirectory",
+      "file": "lib/yargs-factory.ts",
+      "line": 561,
+      "text": "this.#command.addDirectory(dir, req, this.#shim.getCallerFile(), opts);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/yargs-factory.ts",
+      "line": 2068,
+      "text": "const handlerKeys = this.#command.getCommands();",
+      "via": "attr"
+     },
+     {
+      "symbol": "runCommand",
+      "file": "lib/yargs-factory.ts",
+      "line": 2089,
+      "text": "const innerArgv = this.#command.runCommand(",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasDefaultCommand",
+      "file": "lib/yargs-factory.ts",
+      "line": 2116,
+      "text": "!this.#command.hasDefaultCommand() &&",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasDefaultCommand",
+      "file": "lib/yargs-factory.ts",
+      "line": 2140,
+      "text": "if (this.#command.hasDefaultCommand() && !skipRecommendation) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "runCommand",
+      "file": "lib/yargs-factory.ts",
+      "line": 2141,
+      "text": "const innerArgv = this.#command.runCommand(",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U005",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 384,
+     "end": 783,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 400,
+   "risk": 17.2,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2430,
+      "text": "export interface Arguments { /** The script name or node command */",
+      "via": "import"
+     },
+     {
+      "symbol": "Configuration",
+      "file": "lib/yargs-factory.ts",
+      "line": 2340,
+      "text": "export interface Configuration extends Partial<ParserConfiguration> { /** Should a config object be deep-merged with the object config it extends? */",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "lib/yargs-factory.ts",
+      "line": 2300,
+      "text": "/** Yargs' context. */ export interface Context {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2441,
+      "text": "export interface DetailedArguments extends ParserDetailedArguments {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/middleware.ts",
+      "line": 128,
+      "text": "export interface Middleware extends MiddlewareCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/parse-command.ts",
+      "line": 41,
+      "text": "export interface Positional {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 85,
+      "text": "export function applyMiddleware(",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/utils/maybe-async-result.ts",
+      "line": 9,
+      "text": "export function maybeAsyncResult<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/parse-command.ts",
+      "line": 3,
+      "text": "export function parseCommand(cmd: string) {",
+      "via": "import"
+     },
+     {
+      "symbol": "config",
+      "file": "lib/yargs-factory.ts",
+      "line": 447,
+      "text": "config(",
+      "via": "name"
+     },
+     {
+      "symbol": "defaults",
+      "file": "lib/yargs-factory.ts",
+      "line": 599,
+      "text": "defaults(",
+      "via": "name"
+     },
+     {
+      "symbol": "demand",
+      "file": "lib/yargs-factory.ts",
+      "line": 634,
+      "text": "demand(",
+      "via": "name"
+     },
+     {
+      "symbol": "describe",
+      "file": "lib/usage.ts",
+      "line": 767,
+      "text": "describe(keys: string | string[] | Dictionary<string>, desc?: string): void;",
+      "via": "name"
+     },
+     {
+      "symbol": "describe",
+      "file": "lib/yargs-factory.ts",
+      "line": 689,
+      "text": "describe(",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/yargs-factory.ts",
+      "line": 1080,
+      "text": "options(",
+      "via": "name"
+     },
+     {
+      "symbol": "positional",
+      "file": "lib/yargs-factory.ts",
+      "line": 1204,
+      "text": "positional(key: string, opts: PositionalDefinition): YargsInstance {",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "name"
+     },
+     {
+      "symbol": "cacheHelpMessage",
+      "file": "lib/usage.ts",
+      "line": 756,
+      "text": "cacheHelpMessage(): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "camelCase",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 143,
+      "text": "camelCase(str: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "detailed",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 142,
+      "text": "detailed(args: ArgsInput, opts?: Partial<Options>): DetailedArguments;",
+      "via": "attr"
+     },
+     {
+      "symbol": "fail",
+      "file": "lib/usage.ts",
+      "line": 770,
+      "text": "fail(msg?: string | null, err?: YError | string): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "fail",
+      "file": "lib/yargs-factory.ts",
+      "line": 748,
+      "text": "fail(f: FailureFunction | boolean): YargsInstance {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getHasOutput",
+      "file": "lib/yargs-factory.ts",
+      "line": 135,
+      "text": "getHasOutput(): boolean;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 60,
+      "text": "getMiddleware() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 828,
+      "text": "getOptions(): Options {",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "runDefaultBuilderOn",
+      "file": "lib/yargs-factory.ts",
+      "line": 819,
+      "text": "const builderResponse = this.#command.runDefaultBuilderOn(this);",
+      "via": "attr"
+     },
+     {
+      "symbol": "cmdToParseOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 1233,
+      "text": "? this.#command.cmdToParseOptions(fullCommand)",
+      "via": "attr"
+     },
+     {
+      "symbol": "runDefaultBuilderOn",
+      "file": "lib/yargs-factory.ts",
+      "line": 1327,
+      "text": "const builderResponse = this.#command.runDefaultBuilderOn(this);",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U006",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 784,
+     "end": 876,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/completion-templates.ts",
+     "start": 1,
+     "end": 68,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 161,
+   "risk": 18.63,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2430,
+      "text": "export interface Arguments { /** The script name or node command */",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 5,
+      "text": "export class GlobalMiddleware {",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/middleware.ts",
+      "line": 128,
+      "text": "export interface Middleware extends MiddlewareCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "OptionDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 2352,
+      "text": "export interface OptionDefinition {",
+      "via": "import"
+     },
+     {
+      "symbol": "Options",
+      "file": "lib/yargs-factory.ts",
+      "line": 2310,
+      "text": "export interface Options extends ParserOptions {",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/parse-command.ts",
+      "line": 41,
+      "text": "export interface Positional {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/validation.ts",
+      "line": 477,
+      "text": "/** Instance of the validation module. */ export interface ValidationInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 787,
+      "text": "usage(msg: string | null, description?: string | false): UsageInstance;",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1394,
+      "text": "usage(",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "name"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "isCommandBuilderCallback",
+      "file": "lib/completion.ts",
+      "line": 1,
+      "text": "import {CommandInstance, isCommandBuilderCallback} from './command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "isCommandBuilderCallback",
+      "file": "lib/completion.ts",
+      "line": 62,
+      "text": "if (isCommandBuilderCallback(builder)) {",
+      "via": "import"
+     },
+     {
+      "symbol": "completionZshTemplate",
+      "file": "lib/completion.ts",
+      "line": 368,
+      "text": "script = templates.completionZshTemplate;",
+      "via": "import"
+     },
+     {
+      "symbol": "completionFishTemplate",
+      "file": "lib/completion.ts",
+      "line": 370,
+      "text": "script = templates.completionFishTemplate;",
+      "via": "import"
+     },
+     {
+      "symbol": "completionShTemplate",
+      "file": "lib/completion.ts",
+      "line": 372,
+      "text": "script = templates.completionShTemplate;",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/yargs-factory.ts",
+      "line": 6,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 519,
+      "text": "cmd: string | CommandHandlerDefinition | DefinitionOrCommandName[],",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/yargs-factory.ts",
+      "line": 520,
+      "text": "description?: CommandHandler['description'],",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 521,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/yargs-factory.ts",
+      "line": 521,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/yargs-factory.ts",
+      "line": 522,
+      "text": "handler?: CommandHandlerCallback,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 542,
+      "text": "cmd: string | CommandHandlerDefinition | DefinitionOrCommandName[],",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/yargs-factory.ts",
+      "line": 543,
+      "text": "description?: CommandHandler['description'],",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 544,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/yargs-factory.ts",
+      "line": 544,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/yargs-factory.ts",
+      "line": 545,
+      "text": "handler?: CommandHandlerCallback,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/yargs-factory.ts",
+      "line": 1396,
+      "text": "description?: CommandHandler['description'],",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/yargs-factory.ts",
+      "line": 1397,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/yargs-factory.ts",
+      "line": 1397,
+      "text": "builder?: CommandBuilderDefinition | CommandBuilder,",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/yargs-factory.ts",
+      "line": 1398,
+      "text": "handler?: CommandHandlerCallback",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/yargs-factory.ts",
+      "line": 1957,
+      "text": ": Command(",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 42,
+      "text": "private readonly command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 400,
+      "text": "command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U007",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/completion.ts",
+     "start": 1,
+     "end": 396,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 396,
+   "risk": 11.8,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 13,
+      "text": "export interface Arguments { /** Non-option arguments */",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/command.ts",
+      "line": 32,
+      "text": "export class CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "completionFishTemplate",
+      "file": "lib/completion-templates.ts",
+      "line": 60,
+      "text": "export const completionFishTemplate = `###-begin-{{app_name}}-completions-### #",
+      "via": "import"
+     },
+     {
+      "symbol": "completionShTemplate",
+      "file": "lib/completion-templates.ts",
+      "line": 1,
+      "text": "export const completionShTemplate = `###-begin-{{app_name}}-completions-### #",
+      "via": "import"
+     },
+     {
+      "symbol": "completionZshTemplate",
+      "file": "lib/completion-templates.ts",
+      "line": 32,
+      "text": "export const completionZshTemplate = `#compdef {{app_name}} ###-begin-{{app_name}}-completions-###",
+      "via": "import"
+     },
+     {
+      "symbol": "isCommandBuilderCallback",
+      "file": "lib/command.ts",
+      "line": 850,
+      "text": "export function isCommandBuilderCallback(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/parse-command.ts",
+      "line": 3,
+      "text": "export function parseCommand(cmd: string) {",
+      "via": "import"
+     },
+     {
+      "symbol": "alias",
+      "file": "lib/yargs-factory.ts",
+      "line": 286,
+      "text": "alias(",
+      "via": "name"
+     },
+     {
+      "symbol": "choices",
+      "file": "lib/yargs-factory.ts",
+      "line": 352,
+      "text": "choices(",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/command.ts",
+      "line": 785,
+      "text": "// Adds support to yargs for lazy loading a hierarchy of commands: export function command(",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/usage.ts",
+      "line": 759,
+      "text": "command(",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/yargs-factory.ts",
+      "line": 518,
+      "text": "command(",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/yargs-factory.ts",
+      "line": 1080,
+      "text": "options(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 787,
+      "text": "usage(msg: string | null, description?: string | false): UsageInstance;",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1394,
+      "text": "usage(",
+      "via": "name"
+     },
+     {
+      "symbol": "getAliases",
+      "file": "lib/yargs-factory.ts",
+      "line": 758,
+      "text": "getAliases(): Dictionary<string[]> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommandHandlers",
+      "file": "lib/command.ts",
+      "line": 233,
+      "text": "getCommandHandlers(): Dictionary<CommandHandler> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/command.ts",
+      "line": 236,
+      "text": "getCommands(): string[] {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/usage.ts",
+      "line": 774,
+      "text": "getCommands(): [string, string, boolean, string[], boolean][];",
+      "via": "attr"
+     },
+     {
+      "symbol": "getContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 134,
+      "text": "getContext(): Context;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDescriptions",
+      "file": "lib/usage.ts",
+      "line": 775,
+      "text": "getDescriptions(): Dictionary<string | undefined>;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getGroups",
+      "file": "lib/yargs-factory.ts",
+      "line": 796,
+      "text": "// combine explicit and preserved groups. explicit groups should be first getGroups(): Dictionary<string[]> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "CompletionInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 42,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 178,
+      "text": "#completion: CompletionInstance | null = null;",
+      "via": "import"
+     },
+     {
+      "symbol": "Completion",
+      "file": "lib/yargs-factory.ts",
+      "line": 1964,
+      "text": "this.#completion = Completion(",
+      "via": "import"
+     },
+     {
+      "symbol": "registerFunction",
+      "file": "lib/yargs-factory.ts",
+      "line": 514,
+      "text": "if (fn) this.#completion!.registerFunction(fn);",
+      "via": "attr"
+     },
+     {
+      "symbol": "setParsed",
+      "file": "lib/yargs-factory.ts",
+      "line": 1126,
+      "text": "this.#completion!.setParsed(this.parsed as DetailedArguments);",
+      "via": "attr"
+     },
+     {
+      "symbol": "generateCompletionScript",
+      "file": "lib/yargs-factory.ts",
+      "line": 1296,
+      "text": "this.#completion!.generateCompletionScript(",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U008",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/completion.ts",
+     "start": 397,
+     "end": 436,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/middleware.ts",
+     "start": 1,
+     "end": 134,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/parse-command.ts",
+     "start": 1,
+     "end": 44,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/usage.ts",
+     "start": 1,
+     "end": 13,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 231,
+   "risk": 43.25,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 13,
+      "text": "export interface Arguments { /** Non-option arguments */",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2430,
+      "text": "export interface Arguments { /** The script name or node command */",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/command.ts",
+      "line": 32,
+      "text": "export class CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "NotEmptyArray",
+      "file": "lib/typings/common-types.ts",
+      "line": 32,
+      "text": "*/ export type NotEmptyArray<T = any> = [T, ...T[]];",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/command.ts",
+      "line": 785,
+      "text": "// Adds support to yargs for lazy loading a hierarchy of commands: export function command(",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/yargs-factory.ts",
+      "line": 518,
+      "text": "command(",
+      "via": "name"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/yargs-factory.ts",
+      "line": 840,
+      "text": "global(globals: string | string[], global?: boolean): YargsInstance {",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/yargs-factory.ts",
+      "line": 896,
+      "text": "middleware(",
+      "via": "name"
+     },
+     {
+      "symbol": "option",
+      "file": "lib/yargs-factory.ts",
+      "line": 931,
+      "text": "option(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1394,
+      "text": "usage(",
+      "via": "name"
+     },
+     {
+      "symbol": "getAliases",
+      "file": "lib/yargs-factory.ts",
+      "line": 758,
+      "text": "getAliases(): Dictionary<string[]> {",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "parseCommand",
+      "file": "lib/argsert.ts",
+      "line": 2,
+      "text": "import {parseCommand, ParsedCommand} from './parse-command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "ParsedCommand",
+      "file": "lib/argsert.ts",
+      "line": 2,
+      "text": "import {parseCommand, ParsedCommand} from './parse-command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "ParsedCommand",
+      "file": "lib/argsert.ts",
+      "line": 17,
+      "text": "Pick<ParsedCommand, 'demanded' | 'optional'>,",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/argsert.ts",
+      "line": 24,
+      "text": "parseCommand(`cmd ${arg1}`),",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/command.ts",
+      "line": 8,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "commandMiddlewareFactory",
+      "file": "lib/command.ts",
+      "line": 8,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/command.ts",
+      "line": 8,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/command.ts",
+      "line": 8,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/command.ts",
+      "line": 14,
+      "text": "import {parseCommand, Positional} from './parse-command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/command.ts",
+      "line": 14,
+      "text": "import {parseCommand, Positional} from './parse-command.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/command.ts",
+      "line": 39,
+      "text": "globalMiddleware: GlobalMiddleware;",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/command.ts",
+      "line": 48,
+      "text": "globalMiddleware: GlobalMiddleware,",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/command.ts",
+      "line": 130,
+      "text": "commandMiddleware?: Middleware[],",
+      "via": "import"
+     },
+     {
+      "symbol": "commandMiddlewareFactory",
+      "file": "lib/command.ts",
+      "line": 134,
+      "text": "const middlewares = commandMiddlewareFactory(commandMiddleware);",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/command.ts",
+      "line": 185,
+      "text": "const parsedCommand = parseCommand(cmd);",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/command.ts",
+      "line": 188,
+      "text": "aliases = aliases.map(alias => parseCommand(alias).cmd);",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/command.ts",
+      "line": 420,
+      "text": "middlewares: Middleware[],",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/command.ts",
+      "line": 450,
+      "text": "innerArgv = applyMiddleware(innerArgv, yargs, middlewares, false);",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/command.ts",
+      "line": 511,
+      "text": "const maybePromiseArgv = applyMiddleware(",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/command.ts",
+      "line": 580,
+      "text": "positional: Positional,",
+      "via": "import"
+     },
+     {
+      "symbol": "parseCommand",
+      "file": "lib/command.ts",
+      "line": 602,
+      "text": "const parsed = parseCommand(cmdString);",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/command.ts",
+      "line": 788,
+      "text": "globalMiddleware: GlobalMiddleware,",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/command.ts",
+      "line": 808,
+      "text": "middlewares?: Middleware[];",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/command.ts",
+      "line": 827,
+      "text": "demanded: Positional[];",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/command.ts",
+      "line": 831,
+      "text": "middlewares: Middleware[];",
+      "via": "import"
+     },
+     {
+      "symbol": "Positional",
+      "file": "lib/command.ts",
+      "line": 832,
+      "text": "optional: Positional[];",
+      "via": "import"
+     },
+     {
+      "symbol": "completion",
+      "file": "lib/yargs-factory.ts",
+      "line": 42,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionFunction",
+      "file": "lib/yargs-factory.ts",
+      "line": 42,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/yargs-factory.ts",
+      "line": 54,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/yargs-factory.ts",
+      "line": 54,
+      "text": "import {",
+      "via": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U009",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 14,
+     "end": 410,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 397,
+   "risk": 11.0,
+   "context": {
+    "uses": [
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "nil",
+      "file": "lib/typings/common-types.ts",
+      "line": 6,
+      "text": "*/ export type nil = undefined | null;",
+      "via": "import"
+     },
+     {
+      "symbol": "setBlocking",
+      "file": "lib/utils/set-blocking.ts",
+      "line": 8,
+      "text": "export default function setBlocking(blocking: boolean) { // Deno and browser have no process object:",
+      "via": "import"
+     },
+     {
+      "symbol": "alias",
+      "file": "lib/yargs-factory.ts",
+      "line": 286,
+      "text": "alias(",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/yargs-factory.ts",
+      "line": 541,
+      "text": "commands(",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/yargs-factory.ts",
+      "line": 1080,
+      "text": "options(",
+      "via": "name"
+     },
+     {
+      "symbol": "exit",
+      "file": "lib/yargs-factory.ts",
+      "line": 738,
+      "text": "// maybe exit, always capture context about why we wanted to exit: exit(code: number, err?: YError | string): void {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 134,
+      "text": "getContext(): Context;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDemandedCommands",
+      "file": "lib/yargs-factory.ts",
+      "line": 781,
+      "text": "getDemandedCommands() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDemandedOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 777,
+      "text": "getDemandedOptions() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDeprecatedOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 785,
+      "text": "getDeprecatedOptions() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getExitProcess",
+      "file": "lib/yargs-factory.ts",
+      "line": 792,
+      "text": "getExitProcess(): boolean {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getGroups",
+      "file": "lib/yargs-factory.ts",
+      "line": 796,
+      "text": "// combine explicit and preserved groups. explicit groups should be first getGroups(): Dictionary<string[]> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getLoggerInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 136,
+      "text": "getLoggerInstance(): LoggerInstance;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 828,
+      "text": "getOptions(): Options {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getParserConfiguration",
+      "file": "lib/yargs-factory.ts",
+      "line": 138,
+      "text": "getParserConfiguration(): Configuration;",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasParseCallback",
+      "file": "lib/yargs-factory.ts",
+      "line": 142,
+      "text": "hasParseCallback(): boolean;",
+      "via": "attr"
+     },
+     {
+      "symbol": "isGlobalContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 143,
+      "text": "isGlobalContext(): boolean;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 40,
+      "text": "import {UsageInstance, FailureFunction, usage as Usage} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1951,
+      "text": ": Usage(this, this.#shim);",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 46,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 52,
+      "text": "this.usage = usage;",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 786,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 791,
+      "text": "return new CommandInstance(usage, validation, globalMiddleware, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 41,
+      "text": "private readonly usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 399,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 19,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 42,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 51,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 63,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 72,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 90,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 129,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 203,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 231,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 294,
+      "text": "usage.stringifiedValues(invalid[key]),",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 295,
+      "text": "usage.stringifiedValues(options.choices[key])",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 298,
+      "text": "usage.fail(msg);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 374,
+      "text": "usage.fail(msg);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 407,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 425,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 451,
+      "text": "if (recommended) usage.fail(__('Did you mean %s?', recommended));",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 366,
+      "text": ".usage(",
+      "via": "attr"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 737,
+      "text": ".usage(commandString, this.defaultCommand.description);",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U010",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 411,
+     "end": 810,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 400,
+   "risk": 11.7,
+   "context": {
+    "uses": [
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "nil",
+      "file": "lib/typings/common-types.ts",
+      "line": 6,
+      "text": "*/ export type nil = undefined | null;",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/utils/obj-filter.ts",
+      "line": 3,
+      "text": "export function objFilter<T extends object>(",
+      "via": "import"
+     },
+     {
+      "symbol": "alias",
+      "file": "lib/yargs-factory.ts",
+      "line": 286,
+      "text": "alias(",
+      "via": "name"
+     },
+     {
+      "symbol": "array",
+      "file": "lib/yargs-factory.ts",
+      "line": 303,
+      "text": "array(keys: string | string[]): YargsInstance {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/yargs-factory.ts",
+      "line": 541,
+      "text": "commands(",
+      "via": "name"
+     },
+     {
+      "symbol": "group",
+      "file": "lib/yargs-factory.ts",
+      "line": 854,
+      "text": "group(opts: string | string[], groupName: string): YargsInstance {",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/yargs-factory.ts",
+      "line": 1080,
+      "text": "options(",
+      "via": "name"
+     },
+     {
+      "symbol": "boolean",
+      "file": "lib/yargs-factory.ts",
+      "line": 309,
+      "text": "boolean(keys: string | string[]): YargsInstance {",
+      "via": "attr"
+     },
+     {
+      "symbol": "decamelize",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 144,
+      "text": "decamelize(str: string, joinString?: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "demandOption",
+      "file": "lib/yargs-factory.ts",
+      "line": 671,
+      "text": "demandOption(",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDemandedOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 777,
+      "text": "getDemandedOptions() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getLoggerInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 136,
+      "text": "getLoggerInstance(): LoggerInstance;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 828,
+      "text": "getOptions(): Options {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageConfiguration",
+      "file": "lib/yargs-factory.ts",
+      "line": 139,
+      "text": "getUsageConfiguration(): UsageConfiguration;",
+      "via": "attr"
+     },
+     {
+      "symbol": "normalize",
+      "file": "lib/yargs-factory.ts",
+      "line": 920,
+      "text": "normalize(keys: string | string[]): YargsInstance {",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/command.ts",
+      "line": 15,
+      "text": "import {UsageInstance} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/command.ts",
+      "line": 38,
+      "text": "usage: UsageInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/command.ts",
+      "line": 46,
+      "text": "usage: UsageInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/command.ts",
+      "line": 786,
+      "text": "usage: UsageInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/completion.ts",
+      "line": 6,
+      "text": "import {UsageInstance} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/completion.ts",
+      "line": 41,
+      "text": "private readonly usage: UsageInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/completion.ts",
+      "line": 399,
+      "text": "usage: UsageInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/validation.ts",
+      "line": 9,
+      "text": "import {UsageInstance} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/validation.ts",
+      "line": 19,
+      "text": "usage: UsageInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 40,
+      "text": "import {UsageInstance, FailureFunction, usage as Usage} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 40,
+      "text": "import {UsageInstance, FailureFunction, usage as Usage} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "FailureFunction",
+      "file": "lib/yargs-factory.ts",
+      "line": 40,
+      "text": "import {UsageInstance, FailureFunction, usage as Usage} from './usage.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 140,
+      "text": "getUsageInstance(): UsageInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 206,
+      "text": "#usage: UsageInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "FailureFunction",
+      "file": "lib/yargs-factory.ts",
+      "line": 748,
+      "text": "fail(f: FailureFunction | boolean): YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 1831,
+      "text": "[kGetUsageInstance](): UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1951,
+      "text": ": Usage(this, this.#shim);",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 46,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 52,
+      "text": "this.usage = usage;",
+      "via": "name"
+     },
+     {
+      "symbol": "describe",
+      "file": "lib/command.ts",
+      "line": 751,
+      "text": "for (const test of [describe, description, desc]) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 786,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 791,
+      "text": "return new CommandInstance(usage, validation, globalMiddleware, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 41,
+      "text": "private readonly usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 42,
+      "text": "private readonly command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 399,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 400,
+      "text": "command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 19,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 42,
+      "text": "usage.fail(",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U011",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 811,
+     "end": 835,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/validation.ts",
+     "start": 1,
+     "end": 16,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 41,
+   "risk": 20.14,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U012",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/validation.ts",
+     "start": 17,
+     "end": 414,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 398,
+   "risk": 9.25,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Arguments",
+      "file": "lib/yargs-factory.ts",
+      "line": 2430,
+      "text": "export interface Arguments { /** The script name or node command */",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 167,
+      "text": "export class YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/yargs-factory.ts",
+      "line": 1080,
+      "text": "options(",
+      "via": "name"
+     },
+     {
+      "symbol": "required",
+      "file": "lib/yargs-factory.ts",
+      "line": 1256,
+      "text": "required(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 787,
+      "text": "usage(msg: string | null, description?: string | false): UsageInstance;",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/yargs-factory.ts",
+      "line": 1394,
+      "text": "usage(",
+      "via": "name"
+     },
+     {
+      "symbol": "fail",
+      "file": "lib/usage.ts",
+      "line": 770,
+      "text": "fail(msg?: string | null, err?: YError | string): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "fail",
+      "file": "lib/yargs-factory.ts",
+      "line": 748,
+      "text": "fail(f: FailureFunction | boolean): YargsInstance {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommandInstance",
+      "file": "lib/yargs-factory.ts",
+      "line": 133,
+      "text": "getCommandInstance(): CommandInstance;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/command.ts",
+      "line": 236,
+      "text": "getCommands(): string[] {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/usage.ts",
+      "line": 774,
+      "text": "getCommands(): [string, string, boolean, string[], boolean][];",
+      "via": "attr"
+     },
+     {
+      "symbol": "getContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 134,
+      "text": "getContext(): Context;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDemandedCommands",
+      "file": "lib/yargs-factory.ts",
+      "line": 781,
+      "text": "getDemandedCommands() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/yargs-factory.ts",
+      "line": 1795,
+      "text": "// depended upon externally: getInternalMethods(): YargsInternalMethods {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getOptions",
+      "file": "lib/yargs-factory.ts",
+      "line": 828,
+      "text": "getOptions(): Options {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getParseContext",
+      "file": "lib/yargs-factory.ts",
+      "line": 137,
+      "text": "getParseContext(): object;",
+      "via": "attr"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/yargs-factory.ts",
+      "line": 840,
+      "text": "global(globals: string | string[], global?: boolean): YargsInstance {",
+      "via": "attr"
+     },
+     {
+      "symbol": "stringifiedValues",
+      "file": "lib/usage.ts",
+      "line": 785,
+      "text": "stringifiedValues(values?: any[], separator?: string): string;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 47,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 1954,
+      "text": ": Validation(this, this.#usage, this.#shim);",
+      "via": "import"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 47,
+      "text": "validation: ValidationInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 54,
+      "text": "this.validation = validation;",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 426,
+      "text": "const validation = yargs",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 435,
+      "text": "validation(result);",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 787,
+      "text": "validation: ValidationInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/command.ts",
+      "line": 791,
+      "text": "return new CommandInstance(usage, validation, globalMiddleware, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 1784,
+      "text": "validation: (argv: Arguments) => void,",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 1788,
+      "text": "validation(result);",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 2217,
+      "text": "const validation = this[kRunValidation](aliases, {}, parsed.error);",
+      "via": "name"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/yargs-factory.ts",
+      "line": 2226,
+      "text": "argvPromise = this[kValidateAsync](validation, argvPromise ?? argv);",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U013",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/validation.ts",
+     "start": 415,
+     "end": 520,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1,
+     "end": 166,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 272,
+   "risk": 33.52,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/command.ts",
+      "line": 32,
+      "text": "export class CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireType",
+      "file": "lib/typings/common-types.ts",
+      "line": 129,
+      "text": "export interface RequireType {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "distance",
+      "file": "lib/utils/levenshtein.ts",
+      "line": 27,
+      "text": "// Compute the edit distance between the two given strings export function levenshtein(a: string, b: string) {",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/utils/obj-filter.ts",
+      "line": 3,
+      "text": "export function objFilter<T extends object>(",
+      "via": "import"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/usage.ts",
+      "line": 787,
+      "text": "usage(msg: string | null, description?: string | false): UsageInstance;",
+      "via": "name"
+     },
+     {
+      "symbol": "camelCase",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 143,
+      "text": "camelCase(str: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "fail",
+      "file": "lib/usage.ts",
+      "line": 770,
+      "text": "fail(msg?: string | null, err?: YError | string): void;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/command.ts",
+      "line": 16,
+      "text": "import {ValidationInstance} from './validation.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/command.ts",
+      "line": 40,
+      "text": "validation: ValidationInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/command.ts",
+      "line": 47,
+      "text": "validation: ValidationInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/command.ts",
+      "line": 787,
+      "text": "validation: ValidationInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "browser.mjs",
+      "line": 3,
+      "text": "import {YargsFactory} from './build/lib/yargs-factory.js';",
+      "via": "name"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "browser.mjs",
+      "line": 5,
+      "text": "const Yargs = YargsFactory(browserPlatformShim);",
+      "via": "name"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "deno.ts",
+      "line": 3,
+      "text": "import {YargsFactory} from './build/lib/yargs-factory.js';",
+      "via": "name"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "deno.ts",
+      "line": 5,
+      "text": "const Yargs = YargsFactory(denoPlatformShim);",
+      "via": "name"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "index.mjs",
+      "line": 5,
+      "text": "import {YargsFactory} from './build/lib/yargs-factory.js';",
+      "via": "name"
+     },
+     {
+      "symbol": "YargsFactory",
+      "file": "index.mjs",
+      "line": 7,
+      "text": "const Yargs = YargsFactory(esmPlatformShim);",
+      "via": "name"
+     },
+     {
+      "symbol": "getContext",
+      "file": "lib/command.ts",
+      "line": 254,
+      "text": "const currentContext = yargs.getInternalMethods().getContext();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 310,
+      "text": "yargs.getInternalMethods().getUsageInstance().freeze();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 332,
+      "text": "yargs.getInternalMethods().getUsageInstance().freeze();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 361,
+      "text": "innerYargs.getInternalMethods().getUsageInstance().unfreeze(true);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 365,
+      "text": ".getUsageInstance()",
+      "via": "attr"
+     },
+     {
+      "symbol": "runYargsParserAndExecuteCommands",
+      "file": "lib/command.ts",
+      "line": 376,
+      "text": ".runYargsParserAndExecuteCommands(",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 396,
+      "text": "!yargs.getInternalMethods().getUsageInstance().getUsageDisabled() &&",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 397,
+      "text": "yargs.getInternalMethods().getUsageInstance().getUsage().length === 0",
+      "via": "attr"
+     },
+     {
+      "symbol": "getHasOutput",
+      "file": "lib/command.ts",
+      "line": 425,
+      "text": "if (!yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "runValidation",
+      "file": "lib/command.ts",
+      "line": 428,
+      "text": ".runValidation(",
+      "via": "attr"
+     },
+     {
+      "symbol": "getHasOutput",
+      "file": "lib/command.ts",
+      "line": 440,
+      "text": "if (commandHandler.handler && !yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "setHasOutput",
+      "file": "lib/command.ts",
+      "line": 441,
+      "text": "yargs.getInternalMethods().setHasOutput();",
+      "via": "attr"
+     },
+     {
+      "symbol": "postProcess",
+      "file": "lib/command.ts",
+      "line": 448,
+      "text": ".postProcess(innerArgv, populateDoubleDash, false, false);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 459,
+      "text": "yargs.getInternalMethods().getUsageInstance().cacheHelpMessage();",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasParseCallback",
+      "file": "lib/command.ts",
+      "line": 464,
+      "text": "!yargs.getInternalMethods().hasParseCallback()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 468,
+      "text": "yargs.getInternalMethods().getUsageInstance().fail(null, error);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getHasOutput",
+      "file": "lib/command.ts",
+      "line": 498,
+      "text": "if (!yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "positionalCount",
+      "file": "lib/command.ts",
+      "line": 555,
+      "text": "this.validation.positionalCount(demanded.length, argv._.length);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 672,
+      "text": ".getUsageInstance()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getUsageInstance",
+      "file": "lib/command.ts",
+      "line": 736,
+      "text": ".getUsageInstance()",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U014",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 167,
+     "end": 515,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 349,
+   "risk": 15.74,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CoerceCallback",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 82,
+      "text": "export declare type CoerceCallback = (arg: any) => any;",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/command.ts",
+      "line": 32,
+      "text": "export class CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionFunction",
+      "file": "lib/completion.ts",
+      "line": 406,
+      "text": "export type CompletionFunction =",
+      "via": "import"
+     },
+     {
+      "symbol": "CompletionInstance",
+      "file": "lib/completion.ts",
+      "line": 19,
+      "text": "/** Instance of the completion module. */ export interface CompletionInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ConfigCallback",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 83,
+      "text": "export declare type ConfigCallback = (configPath: string) =>",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "GlobalMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 5,
+      "text": "export class GlobalMiddleware {",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireType",
+      "file": "lib/typings/common-types.ts",
+      "line": 129,
+      "text": "export interface RequireType {",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/validation.ts",
+      "line": 477,
+      "text": "/** Instance of the validation module. */ export interface ValidationInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyExtends",
+      "file": "lib/utils/apply-extends.ts",
+      "line": 6,
+      "text": "export function applyExtends(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/utils/maybe-async-result.ts",
+      "line": 9,
+      "text": "export function maybeAsyncResult<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "nil",
+      "file": "lib/typings/common-types.ts",
+      "line": 6,
+      "text": "*/ export type nil = undefined | null;",
+      "via": "import"
+     },
+     {
+      "symbol": "addCoerceMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 47,
+      "text": "// per option: addCoerceMiddleware(",
+      "via": "attr"
+     },
+     {
+      "symbol": "deferY18nLookup",
+      "file": "lib/usage.ts",
+      "line": 766,
+      "text": "deferY18nLookup(str: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "registerFunction",
+      "file": "lib/completion.ts",
+      "line": 26,
+      "text": "registerFunction(fn: CompletionFunction): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "registerFunction",
+      "file": "lib/completion.ts",
+      "line": 387,
+      "text": "// synchronous or asynchronous. registerFunction(fn: CompletionFunction) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "setLocale",
+      "file": "lib/typings/common-types.ts",
+      "line": 143,
+      "text": "setLocale(locale: string): void;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 244,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 296,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 306,
+      "text": "let innerYargs: YargsInstance = yargs;",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 350,
+      "text": "innerYargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 394,
+      "text": "private shouldUpdateUsage(yargs: YargsInstance) {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 419,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 491,
+      "text": "yargs: YargsInstance",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 548,
+      "text": "yargs: YargsInstance",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 631,
+      "text": "yargs: YargsInstance",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 707,
+      "text": "isDefaulted(yargs: YargsInstance, key: string): boolean {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 718,
+      "text": "isInConfigs(yargs: YargsInstance, key: string): boolean {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 727,
+      "text": "runDefaultBuilderOn(yargs: YargsInstance): unknown | Promise<unknown> {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/command.ts",
+      "line": 841,
+      "text": "(y: YargsInstance, helpOrVersionSet: boolean): YargsInstance | void;",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/completion.ts",
+      "line": 7,
+      "text": "import {YargsInstance} from './yargs-factory.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/completion.ts",
+      "line": 40,
+      "text": "private readonly yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/completion.ts",
+      "line": 398,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 3,
+      "text": "import {YargsInstance, Arguments} from './yargs-factory.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 7,
+      "text": "yargs: YargsInstance;",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 9,
+      "text": "constructor(yargs: YargsInstance) {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 17,
+      "text": "): YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 50,
+      "text": "): YargsInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 87,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/middleware.ts",
+      "line": 124,
+      "text": "yargs: YargsInstance",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/usage.ts",
+      "line": 5,
+      "text": "import {YargsInstance} from './yargs-factory.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/validation.ts",
+      "line": 10,
+      "text": "import {YargsInstance, Arguments} from './yargs-factory.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "YargsInstance",
+      "file": "lib/validation.ts",
+      "line": 18,
+      "text": "yargs: YargsInstance,",
+      "via": "import"
+     },
+     {
+      "symbol": "config",
+      "file": "helpers/helpers.mjs",
+      "line": 6,
+      "text": "const applyExtends = (config, cwd, mergeExtends) => {",
+      "via": "name"
+     },
+     {
+      "symbol": "config",
+      "file": "helpers/helpers.mjs",
+      "line": 7,
+      "text": "return _applyExtends(config, cwd, mergeExtends, shim);",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U015",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 516,
+     "end": 734,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 219,
+   "risk": 14.66,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/command.ts",
+      "line": 837,
+      "text": "// To be completed later with other CommandBuilder flavours export type CommandBuilder =",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/command.ts",
+      "line": 804,
+      "text": "export interface CommandBuilderDefinition {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/command.ts",
+      "line": 825,
+      "text": "export interface CommandHandler {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/command.ts",
+      "line": 821,
+      "text": "export interface CommandHandlerCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerDefinition",
+      "file": "lib/command.ts",
+      "line": 794,
+      "text": "export interface CommandHandlerDefinition extends Partial<",
+      "via": "import"
+     },
+     {
+      "symbol": "DefinitionOrCommandName",
+      "file": "lib/command.ts",
+      "line": 30,
+      "text": "export type DefinitionOrCommandName = string | CommandHandlerDefinition;",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "Middleware",
+      "file": "lib/middleware.ts",
+      "line": 128,
+      "text": "export interface Middleware extends MiddlewareCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireDirectoryOptions",
+      "file": "lib/typings/common-types.ts",
+      "line": 68,
+      "text": "export interface RequireDirectoryOptions {",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "assertSingleKey",
+      "file": "lib/typings/common-types.ts",
+      "line": 54,
+      "text": "*/ export function assertSingleKey(",
+      "via": "import"
+     },
+     {
+      "symbol": "addDirectory",
+      "file": "lib/command.ts",
+      "line": 56,
+      "text": "addDirectory(",
+      "via": "attr"
+     },
+     {
+      "symbol": "addHandler",
+      "file": "lib/command.ts",
+      "line": 125,
+      "text": "addHandler(",
+      "via": "attr"
+     },
+     {
+      "symbol": "functionDescription",
+      "file": "lib/usage.ts",
+      "line": 773,
+      "text": "functionDescription(fn: {name?: string}): string;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "demand",
+      "file": "lib/command.ts",
+      "line": 558,
+      "text": "const demand = demanded.shift()!;",
+      "via": "name"
+     },
+     {
+      "symbol": "demand",
+      "file": "lib/command.ts",
+      "line": 559,
+      "text": "this.populatePositional(demand, argv, positionalMap);",
+      "via": "name"
+     },
+     {
+      "symbol": "defaults",
+      "file": "lib/command.ts",
+      "line": 708,
+      "text": "const {default: defaults} = yargs.getOptions();",
+      "via": "name"
+     },
+     {
+      "symbol": "defaults",
+      "file": "lib/command.ts",
+      "line": 710,
+      "text": "Object.prototype.hasOwnProperty.call(defaults, key) ||",
+      "via": "name"
+     },
+     {
+      "symbol": "defaults",
+      "file": "lib/command.ts",
+      "line": 712,
+      "text": "defaults,",
+      "via": "name"
+     },
+     {
+      "symbol": "describe",
+      "file": "lib/command.ts",
+      "line": 751,
+      "text": "for (const test of [describe, description, desc]) {",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 42,
+      "text": "private readonly command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 400,
+      "text": "command: CommandInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "command",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "count",
+      "file": "lib/platform-shims/browser.mjs",
+      "line": 77,
+      "text": "__n: (str1, str2, count, ...args) => {",
+      "via": "name"
+     },
+     {
+      "symbol": "count",
+      "file": "lib/platform-shims/browser.mjs",
+      "line": 78,
+      "text": "if (count === 1) {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 116,
+      "text": "let commands: [string, string, boolean, string[], boolean][] = [];",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 126,
+      "text": "commands = commands.map(cmdArray => {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 131,
+      "text": "commands.push([cmd, description || '', isDefault, aliases, deprecated]);",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 133,
+      "text": "self.getCommands = () => commands;",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 225,
+      "text": "} else if (commands.length) {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 244,
+      "text": "if (commands.length > 1 || (commands.length === 1 && !commands[0][2])) {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 256,
+      "text": "commands = commands.sort((a, b) => a[0].localeCompare(b[0]));",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 261,
+      "text": "commands.forEach(command => {",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 271,
+      "text": "maxWidth(commands, theWrap, `${base$0}${parentCommands}`) + 4,",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 706,
+      "text": "commands = [];",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 720,
+      "text": "commands,",
+      "via": "name"
+     },
+     {
+      "symbol": "commands",
+      "file": "lib/usage.ts",
+      "line": 733,
+      "text": "commands = [...frozen.commands, ...commands];",
+      "via": "name"
+     },
+     {
+      "symbol": "demandOption",
+      "file": "lib/usage.ts",
+      "line": 559,
+      "text": "yargs.demandOption(key, demandedOptions[alias]);",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U016",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 735,
+     "end": 1120,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 386,
+   "risk": 16.36,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "FailureFunction",
+      "file": "lib/usage.ts",
+      "line": 792,
+      "text": "export interface FailureFunction {",
+      "via": "import"
+     },
+     {
+      "symbol": "KeyOrPos",
+      "file": "lib/validation.ts",
+      "line": 520,
+      "text": "export type KeyOrPos = string | number;",
+      "via": "import"
+     },
+     {
+      "symbol": "MiddlewareCallback",
+      "file": "lib/middleware.ts",
+      "line": 121,
+      "text": "export interface MiddlewareCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "addMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 12,
+      "text": "addMiddleware(",
+      "via": "attr"
+     },
+     {
+      "symbol": "failFn",
+      "file": "lib/usage.ts",
+      "line": 771,
+      "text": "failFn(f: FailureFunction | boolean): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getDescriptions",
+      "file": "lib/usage.ts",
+      "line": 775,
+      "text": "getDescriptions(): Dictionary<string | undefined>;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getLocale",
+      "file": "lib/typings/common-types.ts",
+      "line": 142,
+      "text": "getLocale(): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasCachedHelpMessage",
+      "file": "lib/usage.ts",
+      "line": 758,
+      "text": "hasCachedHelpMessage(): boolean;",
+      "via": "attr"
+     },
+     {
+      "symbol": "runDefaultBuilderOn",
+      "file": "lib/command.ts",
+      "line": 727,
+      "text": "runDefaultBuilderOn(yargs: YargsInstance): unknown | Promise<unknown> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "setLocale",
+      "file": "lib/typings/common-types.ts",
+      "line": 143,
+      "text": "setLocale(locale: string): void;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 635,
+      "text": "const options = Object.assign({}, yargs.getOptions());",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 636,
+      "text": "options.default = Object.assign(parseOptions.default, options.default);",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 638,
+      "text": "options.alias[key] = (options.alias[key] || []).concat(",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 642,
+      "text": "options.array = options.array.concat(parseOptions.array);",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 643,
+      "text": "options.config = {}; //  don't load config when processing positionals.",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 648,
+      "text": "if (options.configuration['unknown-options-as-args'])",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 649,
+      "text": "options.key[key] = true;",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 658,
+      "text": "const config: Configuration = Object.assign({}, options.configuration, {",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/command.ts",
+      "line": 664,
+      "text": "Object.assign({}, options, {",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 121,
+      "text": "const options = this.yargs.getOptions();",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 125,
+      "text": "Object.keys(options.key).forEach(key => {",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 126,
+      "text": "const booleanNegation = options.configuration['boolean-negation'];",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 128,
+      "text": "booleanNegation !== false && options.boolean.includes(key);",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 137,
+      "text": "!options.hiddenOptions.includes(key) &&",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 215,
+      "text": "const options = this.yargs.getOptions();",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 225,
+      "text": "Object.prototype.hasOwnProperty.call(options.key, possibleAlias) &&",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 226,
+      "text": "Array.isArray(options.choices[possibleAlias])",
+      "via": "name"
+     },
+     {
+      "symbol": "options",
+      "file": "lib/completion.ts",
+      "line": 228,
+      "text": "choices = options.choices[possibleAlias];",
+      "via": "name"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/middleware.ts",
+      "line": 15,
+      "text": "global = true,",
+      "via": "name"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/middleware.ts",
+      "line": 20,
+      "text": "[callback, applyBeforeValidation, global],",
+      "via": "name"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/middleware.ts",
+      "line": 30,
+      "text": "m.global = global;",
+      "via": "name"
+     },
+     {
+      "symbol": "global",
+      "file": "lib/middleware.ts",
+      "line": 39,
+      "text": "m.global = global;",
+      "via": "name"
+     },
+     {
+      "symbol": "option",
+      "file": "lib/middleware.ts",
+      "line": 49,
+      "text": "option: string",
+      "via": "name"
+     },
+     {
+      "symbol": "option",
+      "file": "lib/middleware.ts",
+      "line": 53,
+      "text": "const toCheck = [...(aliases[option] || []), option];",
+      "via": "name"
+     },
+     {
+      "symbol": "option",
+      "file": "lib/middleware.ts",
+      "line": 57,
+      "text": "(callback as Middleware).option = option;",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/middleware.ts",
+      "line": 79,
+      "text": "return commandMiddleware.map(middleware => {",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/middleware.ts",
+      "line": 80,
+      "text": "(middleware as Middleware).applyBeforeValidation = false;",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/middleware.ts",
+      "line": 81,
+      "text": "return middleware;",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/middleware.ts",
+      "line": 92,
+      "text": "(acc, middleware) => {",
+      "via": "name"
+     },
+     {
+      "symbol": "middleware",
+      "file": "lib/middleware.ts",
+      "line": 93,
+      "text": "if (middleware.applyBeforeValidation !== beforeValidation) {",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U017",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1121,
+     "end": 1486,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 366,
+   "risk": 20.67,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CommandBuilder",
+      "file": "lib/command.ts",
+      "line": 837,
+      "text": "// To be completed later with other CommandBuilder flavours export type CommandBuilder =",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandBuilderDefinition",
+      "file": "lib/command.ts",
+      "line": 804,
+      "text": "export interface CommandBuilderDefinition {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandler",
+      "file": "lib/command.ts",
+      "line": 825,
+      "text": "export interface CommandHandler {",
+      "via": "import"
+     },
+     {
+      "symbol": "CommandHandlerCallback",
+      "file": "lib/command.ts",
+      "line": 821,
+      "text": "export interface CommandHandlerCallback {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyExtends",
+      "file": "lib/utils/apply-extends.ts",
+      "line": 6,
+      "text": "export function applyExtends(",
+      "via": "import"
+     },
+     {
+      "symbol": "argsert",
+      "file": "lib/argsert.ts",
+      "line": 5,
+      "text": "export function argsert(callerArguments: any[], length?: number): void;",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "nil",
+      "file": "lib/typings/common-types.ts",
+      "line": 6,
+      "text": "*/ export type nil = undefined | null;",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/utils/obj-filter.ts",
+      "line": 3,
+      "text": "export function objFilter<T extends object>(",
+      "via": "import"
+     },
+     {
+      "symbol": "objectKeys",
+      "file": "lib/typings/common-types.ts",
+      "line": 64,
+      "text": "*/ export function objectKeys<T extends {}>(object: T) {",
+      "via": "import"
+     },
+     {
+      "symbol": "cmdToParseOptions",
+      "file": "lib/command.ts",
+      "line": 594,
+      "text": "// populate parser hints: public cmdToParseOptions(cmdString: string): Positionals {",
+      "via": "attr"
+     },
+     {
+      "symbol": "deferY18nLookup",
+      "file": "lib/usage.ts",
+      "line": 766,
+      "text": "deferY18nLookup(str: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "generateCompletionScript",
+      "file": "lib/completion.ts",
+      "line": 21,
+      "text": "generateCompletionScript($0: string, cmd: string): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "generateCompletionScript",
+      "file": "lib/completion.ts",
+      "line": 365,
+      "text": "// generate the completion script to add to your .bashrc. generateCompletionScript($0: string, cmd: string): string {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getPositionalGroupName",
+      "file": "lib/usage.ts",
+      "line": 776,
+      "text": "getPositionalGroupName(): string;",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasCachedHelpMessage",
+      "file": "lib/usage.ts",
+      "line": 758,
+      "text": "hasCachedHelpMessage(): boolean;",
+      "via": "attr"
+     },
+     {
+      "symbol": "runDefaultBuilderOn",
+      "file": "lib/command.ts",
+      "line": 727,
+      "text": "runDefaultBuilderOn(yargs: YargsInstance): unknown | Promise<unknown> {",
+      "via": "attr"
+     },
+     {
+      "symbol": "setParsed",
+      "file": "lib/completion.ts",
+      "line": 27,
+      "text": "setParsed(parsed: DetailedArguments): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "setParsed",
+      "file": "lib/completion.ts",
+      "line": 391,
+      "text": "setParsed(parsed: DetailedArguments) {",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 46,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 52,
+      "text": "this.usage = usage;",
+      "via": "name"
+     },
+     {
+      "symbol": "positional",
+      "file": "lib/command.ts",
+      "line": 580,
+      "text": "positional: Positional,",
+      "via": "name"
+     },
+     {
+      "symbol": "positional",
+      "file": "lib/command.ts",
+      "line": 584,
+      "text": "const cmd = positional.cmd[0];",
+      "via": "name"
+     },
+     {
+      "symbol": "positional",
+      "file": "lib/command.ts",
+      "line": 585,
+      "text": "if (positional.variadic) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 786,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/command.ts",
+      "line": 791,
+      "text": "return new CommandInstance(usage, validation, globalMiddleware, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 41,
+      "text": "private readonly usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 399,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/completion.ts",
+      "line": 403,
+      "text": "return new Completion(yargs, usage, command, shim);",
+      "via": "name"
+     },
+     {
+      "symbol": "require",
+      "file": "lib/utils/which-module.ts",
+      "line": 2,
+      "text": "if (typeof require === 'undefined') return null;",
+      "via": "name"
+     },
+     {
+      "symbol": "require",
+      "file": "lib/utils/which-module.ts",
+      "line": 4,
+      "text": "let i = 0, files = Object.keys(require.cache), mod;",
+      "via": "name"
+     },
+     {
+      "symbol": "require",
+      "file": "lib/utils/which-module.ts",
+      "line": 8,
+      "text": "mod = require.cache[files[i]];",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 19,
+      "text": "usage: UsageInstance,",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 42,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 51,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 63,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 72,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "required",
+      "file": "lib/validation.ts",
+      "line": 88,
+      "text": "self.positionalCount = function positionalCount(required, observed) {",
+      "via": "name"
+     },
+     {
+      "symbol": "required",
+      "file": "lib/validation.ts",
+      "line": 89,
+      "text": "if (observed < required) {",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 90,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "required",
+      "file": "lib/validation.ts",
+      "line": 96,
+      "text": "required + ''",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 129,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 203,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 231,
+      "text": "usage.fail(",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 294,
+      "text": "usage.stringifiedValues(invalid[key]),",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 295,
+      "text": "usage.stringifiedValues(options.choices[key])",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 298,
+      "text": "usage.fail(msg);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 374,
+      "text": "usage.fail(msg);",
+      "via": "name"
+     },
+     {
+      "symbol": "usage",
+      "file": "lib/validation.ts",
+      "line": 407,
+      "text": "usage.fail(",
+      "via": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U018",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1487,
+     "end": 1877,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 391,
+   "risk": 19.6,
+   "context": {
+    "uses": [
+     {
+      "symbol": "CommandInstance",
+      "file": "lib/command.ts",
+      "line": 32,
+      "text": "export class CommandInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "DictionaryKeyof",
+      "file": "lib/typings/common-types.ts",
+      "line": 16,
+      "text": "*/ export type DictionaryKeyof<T, U = any> = Exclude<",
+      "via": "import"
+     },
+     {
+      "symbol": "KeyOf",
+      "file": "lib/typings/common-types.ts",
+      "line": 24,
+      "text": "*/ export type KeyOf<T, U> = Exclude<",
+      "via": "import"
+     },
+     {
+      "symbol": "UsageInstance",
+      "file": "lib/usage.ts",
+      "line": 755,
+      "text": "/** Instance of the usage module. */ export interface UsageInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ValidationInstance",
+      "file": "lib/validation.ts",
+      "line": 477,
+      "text": "/** Instance of the validation module. */ export interface ValidationInstance {",
+      "via": "import"
+     },
+     {
+      "symbol": "ValueOf",
+      "file": "lib/typings/common-types.ts",
+      "line": 37,
+      "text": "*/ export type ValueOf<T> = T extends (infer U)[] ? U : T[keyof T];",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 85,
+      "text": "export function applyMiddleware(",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/typings/common-types.ts",
+      "line": 42,
+      "text": "*/ export function assertNotStrictEqual<N, T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/utils/maybe-async-result.ts",
+      "line": 9,
+      "text": "export function maybeAsyncResult<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "objectKeys",
+      "file": "lib/typings/common-types.ts",
+      "line": 64,
+      "text": "*/ export function objectKeys<T extends {}>(object: T) {",
+      "via": "import"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "name"
+     },
+     {
+      "symbol": "getDescriptions",
+      "file": "lib/usage.ts",
+      "line": 775,
+      "text": "getDescriptions(): Dictionary<string | undefined>;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 60,
+      "text": "getMiddleware() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getProcessArgvBin",
+      "file": "lib/utils/process-argv.ts",
+      "line": 27,
+      "text": "export function getProcessArgvBin() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "looksLikeNumber",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 145,
+      "text": "looksLikeNumber(x: nil | number | string): boolean;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 254,
+      "text": "const currentContext = yargs.getInternalMethods().getContext();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 310,
+      "text": "yargs.getInternalMethods().getUsageInstance().freeze();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 312,
+      "text": "yargs.getInternalMethods().reset(aliases),",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 332,
+      "text": "yargs.getInternalMethods().getUsageInstance().freeze();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 333,
+      "text": "innerYargs = yargs.getInternalMethods().reset(aliases);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 361,
+      "text": "innerYargs.getInternalMethods().getUsageInstance().unfreeze(true);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 364,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 375,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 396,
+      "text": "!yargs.getInternalMethods().getUsageInstance().getUsageDisabled() &&",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 397,
+      "text": "yargs.getInternalMethods().getUsageInstance().getUsage().length === 0",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 425,
+      "text": "if (!yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 427,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 440,
+      "text": "if (commandHandler.handler && !yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 441,
+      "text": "yargs.getInternalMethods().setHasOutput();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 447,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 459,
+      "text": "yargs.getInternalMethods().getUsageInstance().cacheHelpMessage();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 464,
+      "text": "!yargs.getInternalMethods().hasParseCallback()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 468,
+      "text": "yargs.getInternalMethods().getUsageInstance().fail(null, error);",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 498,
+      "text": "if (!yargs.getInternalMethods().getHasOutput()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 671,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/command.ts",
+      "line": 735,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/completion.ts",
+      "line": 64,
+      "text": "const y = this.yargs.getInternalMethods().reset();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/completion.ts",
+      "line": 87,
+      "text": ".getInternalMethods()",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/completion.ts",
+      "line": 182,
+      "text": "this.yargs.getInternalMethods().getContext().commands.length +",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 35,
+      "text": "if (yargs.getInternalMethods().isGlobalContext()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 46,
+      "text": "const logger = yargs.getInternalMethods().getLoggerInstance();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 79,
+      "text": "} else if (yargs.getInternalMethods().hasParseCallback()) {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 247,
+      "text": "const context = yargs.getInternalMethods().getContext();",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 253,
+      "text": "yargs.getInternalMethods().getParserConfiguration()['sort-commands'] ===",
+      "via": "attr"
+     },
+     {
+      "symbol": "getInternalMethods",
+      "file": "lib/usage.ts",
+      "line": 457,
+      "text": "yargs.getInternalMethods().getUsageConfiguration()['hide-types'] ===",
+      "via": "attr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U019",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1878,
+     "end": 2243,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 366,
+   "risk": 16.95,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Command",
+      "file": "lib/command.ts",
+      "line": 785,
+      "text": "// Adds support to yargs for lazy loading a hierarchy of commands: export function command(",
+      "via": "import"
+     },
+     {
+      "symbol": "Completion",
+      "file": "lib/completion.ts",
+      "line": 397,
+      "text": "// For backwards compatibility export function completion(",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "DictionaryKeyof",
+      "file": "lib/typings/common-types.ts",
+      "line": 16,
+      "text": "*/ export type DictionaryKeyof<T, U = any> = Exclude<",
+      "via": "import"
+     },
+     {
+      "symbol": "KeyOf",
+      "file": "lib/typings/common-types.ts",
+      "line": 24,
+      "text": "*/ export type KeyOf<T, U> = Exclude<",
+      "via": "import"
+     },
+     {
+      "symbol": "Usage",
+      "file": "lib/usage.ts",
+      "line": 14,
+      "text": "export function usage(yargs: YargsInstance, shim: PlatformShim) {",
+      "via": "import"
+     },
+     {
+      "symbol": "Validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "applyMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 85,
+      "text": "export function applyMiddleware(",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/utils/is-promise.ts",
+      "line": 1,
+      "text": "export function isPromise<T>(",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/utils/obj-filter.ts",
+      "line": 3,
+      "text": "export function objFilter<T extends object>(",
+      "via": "import"
+     },
+     {
+      "symbol": "setBlocking",
+      "file": "lib/utils/set-blocking.ts",
+      "line": 8,
+      "text": "export default function setBlocking(blocking: boolean) { // Deno and browser have no process object:",
+      "via": "import"
+     },
+     {
+      "symbol": "validation",
+      "file": "lib/validation.ts",
+      "line": 17,
+      "text": "// bad implications: export function validation(",
+      "via": "name"
+     },
+     {
+      "symbol": "clearCachedHelpMessage",
+      "file": "lib/usage.ts",
+      "line": 757,
+      "text": "clearCachedHelpMessage(): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "detailed",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 142,
+      "text": "detailed(args: ArgsInput, opts?: Partial<Options>): DetailedArguments;",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/command.ts",
+      "line": 236,
+      "text": "getCommands(): string[] {",
+      "via": "attr"
+     },
+     {
+      "symbol": "getCommands",
+      "file": "lib/usage.ts",
+      "line": 774,
+      "text": "getCommands(): [string, string, boolean, string[], boolean][];",
+      "via": "attr"
+     },
+     {
+      "symbol": "getMiddleware",
+      "file": "lib/middleware.ts",
+      "line": 60,
+      "text": "getMiddleware() {",
+      "via": "attr"
+     },
+     {
+      "symbol": "hasDefaultCommand",
+      "file": "lib/command.ts",
+      "line": 239,
+      "text": "hasDefaultCommand(): boolean {",
+      "via": "attr"
+     },
+     {
+      "symbol": "runCommand",
+      "file": "lib/command.ts",
+      "line": 242,
+      "text": "runCommand(",
+      "via": "attr"
+     }
+    ],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U020",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 2244,
+     "end": 2444,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/yerror.ts",
+     "start": 1,
+     "end": 9,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 210,
+   "risk": 21.95,
+   "context": {
+    "uses": [
+     {
+      "symbol": "ArgsOutput",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 12,
+      "text": "export declare type ArgsOutput = (string | number)[];",
+      "via": "import"
+     },
+     {
+      "symbol": "CoerceCallback",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 82,
+      "text": "export declare type CoerceCallback = (arg: any) => any;",
+      "via": "import"
+     },
+     {
+      "symbol": "ConfigCallback",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 83,
+      "text": "export declare type ConfigCallback = (configPath: string) =>",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "KeyOrPos",
+      "file": "lib/validation.ts",
+      "line": 520,
+      "text": "export type KeyOrPos = string | number;",
+      "via": "import"
+     },
+     {
+      "symbol": "ParserConfiguration",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 35,
+      "text": "export interface Configuration { /** Should variables prefixed with --no be treated as negations? Default is `true` */",
+      "via": "import"
+     },
+     {
+      "symbol": "ParserDetailedArguments",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 21,
+      "text": "export interface DetailedArguments { /** An object representing the parsed value of `args` */",
+      "via": "import"
+     },
+     {
+      "symbol": "ParserOptions",
+      "file": "lib/typings/yargs-parser-types.ts",
+      "line": 88,
+      "text": "export interface Options { /** An object representing the set of aliases for a key: `{ alias: { foo: ['f']} }`. */",
+      "via": "import"
+     },
+     {
+      "symbol": "nil",
+      "file": "lib/typings/common-types.ts",
+      "line": 6,
+      "text": "*/ export type nil = undefined | null;",
+      "via": "import"
+     },
+     {
+      "symbol": "conflicting",
+      "file": "lib/validation.ts",
+      "line": 478,
+      "text": "conflicting(argv: Arguments): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "implications",
+      "file": "lib/validation.ts",
+      "line": 486,
+      "text": "implications(argv: Arguments): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "limitedChoices",
+      "file": "lib/validation.ts",
+      "line": 495,
+      "text": "limitedChoices(argv: Arguments): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "nonOptionCount",
+      "file": "lib/validation.ts",
+      "line": 496,
+      "text": "nonOptionCount(argv: Arguments): void;",
+      "via": "attr"
+     },
+     {
+      "symbol": "requiredArguments",
+      "file": "lib/validation.ts",
+      "line": 499,
+      "text": "requiredArguments(",
+      "via": "attr"
+     },
+     {
+      "symbol": "unknownArguments",
+      "file": "lib/validation.ts",
+      "line": 505,
+      "text": "unknownArguments(",
+      "via": "attr"
+     },
+     {
+      "symbol": "unknownCommands",
+      "file": "lib/validation.ts",
+      "line": 512,
+      "text": "unknownCommands(argv: Arguments): boolean;",
+      "via": "attr"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "YError",
+      "file": "lib/argsert.ts",
+      "line": 1,
+      "text": "import {YError} from './yerror.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/argsert.ts",
+      "line": 41,
+      "text": "throw new YError(",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/argsert.ts",
+      "line": 48,
+      "text": "throw new YError(",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/argsert.ts",
+      "line": 94,
+      "text": "throw new YError(",
+      "via": "import"
+     },
+     {
+      "symbol": "isYargsInstance",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "Options",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "Configuration",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "OptionDefinition",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/command.ts",
+      "line": 17,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/command.ts",
+      "line": 245,
+      "text": "parsed: DetailedArguments,",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 249,
+      "text": "): Arguments | Promise<Arguments> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 303,
+      "text": "| {aliases: Dictionary<string[]>; innerArgv: Arguments}",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 304,
+      "text": "| Promise<{aliases: Dictionary<string[]>; innerArgv: Arguments}> {",
+      "via": "import"
+     },
+     {
+      "symbol": "isYargsInstance",
+      "file": "lib/command.ts",
+      "line": 318,
+      "text": "innerYargs = isYargsInstance(output) ? output : yargs;",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 355,
+      "text": "| {aliases: Dictionary<string[]>; innerArgv: Arguments}",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 356,
+      "text": "| Promise<{aliases: Dictionary<string[]>; innerArgv: Arguments}> {",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/command.ts",
+      "line": 386,
+      "text": "aliases: (innerYargs.parsed as DetailedArguments).aliases,",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/command.ts",
+      "line": 390,
+      "text": "aliases: (innerYargs.parsed as DetailedArguments).aliases,",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 416,
+      "text": "innerArgv: Arguments | Promise<Arguments>,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "lib/command.ts",
+      "line": 417,
+      "text": "currentContext: Context,",
+      "via": "import"
+     },
+     {
+      "symbol": "DetailedArguments",
+      "file": "lib/command.ts",
+      "line": 431,
+      "text": "(yargs.parsed as DetailedArguments).error,",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 434,
+      "text": "innerArgv = maybeAsyncResult<Arguments>(innerArgv, result => {",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 451,
+      "text": "innerArgv = maybeAsyncResult<Arguments>(innerArgv, result => {",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 452,
+      "text": "const handlerResult = commandHandler.handler(result as Arguments);",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 487,
+      "text": "innerArgv: Arguments,",
+      "via": "import"
+     },
+     {
+      "symbol": "Context",
+      "file": "lib/command.ts",
+      "line": 488,
+      "text": "currentContext: Context,",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 492,
+      "text": "): Arguments | Promise<Arguments> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Arguments",
+      "file": "lib/command.ts",
+      "line": 501,
+      "text": "innerArgv as Arguments,",
+      "via": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U021",
+   "folder": "lib/platform-shims",
+   "ranges": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "start": 1,
+     "end": 99,
+     "lang": "javascript"
+    },
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "start": 1,
+     "end": 115,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/platform-shims/esm.mjs",
+     "start": 1,
+     "end": 67,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 281,
+   "risk": 27.26,
+   "context": {
+    "uses": [
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "name"
+     },
+     {
+      "symbol": "count",
+      "file": "lib/yargs-factory.ts",
+      "line": 564,
+      "text": "count(keys: string | string[]): YargsInstance {",
+      "via": "name"
+     },
+     {
+      "symbol": "getProcessArgvBin",
+      "file": "lib/utils/process-argv.ts",
+      "line": 27,
+      "text": "export function getProcessArgvBin() {",
+      "via": "name"
+     },
+     {
+      "symbol": "exit",
+      "file": "lib/yargs-factory.ts",
+      "line": 738,
+      "text": "// maybe exit, always capture context about why we wanted to exit: exit(code: number, err?: YError | string): void {",
+      "via": "attr"
+     }
+    ],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U022",
+   "folder": "lib/typings",
+   "ranges": [
+    {
+     "file": "lib/typings/common-types.ts",
+     "start": 1,
+     "end": 145,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/typings/yargs-parser-types.ts",
+     "start": 1,
+     "end": 181,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 326,
+   "risk": 15.87,
+   "context": {
+    "uses": [
+     {
+      "symbol": "locale",
+      "file": "lib/yargs-factory.ts",
+      "line": 886,
+      "text": "locale(locale?: string): YargsInstance | string {",
+      "via": "name"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 1,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/command.ts",
+      "line": 1,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireDirectoryOptions",
+      "file": "lib/command.ts",
+      "line": 1,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/command.ts",
+      "line": 1,
+      "text": "import {",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/command.ts",
+      "line": 33,
+      "text": "shim: PlatformShim;",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 35,
+      "text": "handlers: Dictionary<CommandHandler> = {};",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 36,
+      "text": "aliasMap: Dictionary<string> = {};",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/command.ts",
+      "line": 49,
+      "text": "shim: PlatformShim",
+      "via": "import"
+     },
+     {
+      "symbol": "RequireDirectoryOptions",
+      "file": "lib/command.ts",
+      "line": 60,
+      "text": "opts?: RequireDirectoryOptions",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 233,
+      "text": "getCommandHandlers(): Dictionary<CommandHandler> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 297,
+      "text": "aliases: Dictionary<string[]>,",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 303,
+      "text": "| {aliases: Dictionary<string[]>; innerArgv: Arguments}",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 304,
+      "text": "| Promise<{aliases: Dictionary<string[]>; innerArgv: Arguments}> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 355,
+      "text": "| {aliases: Dictionary<string[]>; innerArgv: Arguments}",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 356,
+      "text": "| Promise<{aliases: Dictionary<string[]>; innerArgv: Arguments}> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 418,
+      "text": "aliases: Dictionary<string[]>,",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 421,
+      "text": "positionalMap: Dictionary<string[]>",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 490,
+      "text": "aliases: Dictionary<string[]>,",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 493,
+      "text": "let positionalMap: Dictionary<string[]> = {};",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 553,
+      "text": "const positionalMap: Dictionary<string[]> = {};",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 582,
+      "text": "positionalMap: Dictionary<string[]>",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 629,
+      "text": "positionalMap: Dictionary<string[]>,",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/command.ts",
+      "line": 753,
+      "text": "assertNotStrictEqual(test, true as const, this.shim);",
+      "via": "import"
+     },
+     {
+      "symbol": "assertNotStrictEqual",
+      "file": "lib/command.ts",
+      "line": 767,
+      "text": "assertNotStrictEqual(frozen, undefined, this.shim);",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/command.ts",
+      "line": 789,
+      "text": "shim: PlatformShim",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 838,
+      "text": "CommandBuilderCallback | Dictionary<OptionDefinition>;",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 858,
+      "text": "): builder is Dictionary<OptionDefinition> {",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 869,
+      "text": "demand: Dictionary<boolean>;",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 873,
+      "text": "handlers: Dictionary<CommandHandler>;",
+      "via": "import"
+     },
+     {
+      "symbol": "Dictionary",
+      "file": "lib/command.ts",
+      "line": 874,
+      "text": "aliasMap: Dictionary<string>;",
+      "via": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "U023",
+   "folder": "lib/utils",
+   "ranges": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "start": 1,
+     "end": 79,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/is-promise.ts",
+     "start": 1,
+     "end": 9,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/levenshtein.ts",
+     "start": 1,
+     "end": 72,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/maybe-async-result.ts",
+     "start": 1,
+     "end": 28,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/obj-filter.ts",
+     "start": 1,
+     "end": 14,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/process-argv.ts",
+     "start": 1,
+     "end": 36,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/set-blocking.ts",
+     "start": 1,
+     "end": 21,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/which-module.ts",
+     "start": 1,
+     "end": 12,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 271,
+   "risk": 42.58,
+   "context": {
+    "uses": [
+     {
+      "symbol": "Dictionary",
+      "file": "lib/typings/common-types.ts",
+      "line": 11,
+      "text": "*/ export type Dictionary<T = any> = {[key: string]: T};",
+      "via": "import"
+     },
+     {
+      "symbol": "PlatformShim",
+      "file": "lib/typings/common-types.ts",
+      "line": 77,
+      "text": "// Dependencies that might vary between CJS, ESM, and Deno are isolated: export interface PlatformShim {",
+      "via": "import"
+     },
+     {
+      "symbol": "YError",
+      "file": "lib/yerror.ts",
+      "line": 1,
+      "text": "export class YError extends Error {",
+      "via": "import"
+     },
+     {
+      "symbol": "objectKeys",
+      "file": "lib/typings/common-types.ts",
+      "line": 64,
+      "text": "*/ export function objectKeys<T extends {}>(object: T) {",
+      "via": "import"
+     },
+     {
+      "symbol": "config",
+      "file": "lib/yargs-factory.ts",
+      "line": 447,
+      "text": "config(",
+      "via": "name"
+     },
+     {
+      "symbol": "require",
+      "file": "lib/yargs-factory.ts",
+      "line": 1263,
+      "text": "require(",
+      "via": "name"
+     }
+    ],
+    "used_by": [
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 7,
+      "text": "import {isPromise} from './utils/is-promise.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/command.ts",
+      "line": 27,
+      "text": "import {maybeAsyncResult} from './utils/maybe-async-result.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 271,
+      "text": "return isPromise(builderResult)",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 316,
+      "text": "if (isPromise(builderOutput)) {",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 384,
+      "text": "return isPromise(innerArgv)",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/command.ts",
+      "line": 434,
+      "text": "innerArgv = maybeAsyncResult<Arguments>(innerArgv, result => {",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/command.ts",
+      "line": 451,
+      "text": "innerArgv = maybeAsyncResult<Arguments>(innerArgv, result => {",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 453,
+      "text": "return isPromise(handlerResult)",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 463,
+      "text": "isPromise(innerArgv) &&",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/command.ts",
+      "line": 518,
+      "text": "return isPromise(maybePromiseArgv)",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/completion.ts",
+      "line": 4,
+      "text": "import {isPromise} from './utils/is-promise.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/completion.ts",
+      "line": 313,
+      "text": "if (isPromise(result)) {",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/completion.ts",
+      "line": 359,
+      "text": "return isPromise(argv)",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/middleware.ts",
+      "line": 2,
+      "text": "import {isPromise} from './utils/is-promise.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/middleware.ts",
+      "line": 102,
+      "text": "if (isPromise(acc)) {",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/middleware.ts",
+      "line": 112,
+      "text": "return isPromise(result)",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/usage.ts",
+      "line": 4,
+      "text": "import {objFilter} from './utils/obj-filter.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "setBlocking",
+      "file": "lib/usage.ts",
+      "line": 59,
+      "text": "if (yargs.getExitProcess()) setBlocking(true);",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/usage.ts",
+      "line": 707,
+      "text": "descriptions = objFilter(descriptions, k => !localLookup[k]);",
+      "via": "import"
+     },
+     {
+      "symbol": "levenshtein",
+      "file": "lib/validation.ts",
+      "line": 7,
+      "text": "import {levenshtein as distance} from './utils/levenshtein.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/validation.ts",
+      "line": 8,
+      "text": "import {objFilter} from './utils/obj-filter.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "levenshtein",
+      "file": "lib/validation.ts",
+      "line": 445,
+      "text": "const d = distance(cmd, candidate);",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/validation.ts",
+      "line": 455,
+      "text": "implied = objFilter(implied, k => !localLookup[k]);",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/validation.ts",
+      "line": 456,
+      "text": "conflicting = objFilter(conflicting, k => !localLookup[k]);",
+      "via": "import"
+     },
+     {
+      "symbol": "objFilter",
+      "file": "lib/yargs-factory.ts",
+      "line": 52,
+      "text": "import {objFilter} from './utils/obj-filter.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "applyExtends",
+      "file": "lib/yargs-factory.ts",
+      "line": 53,
+      "text": "import {applyExtends} from './utils/apply-extends.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "isPromise",
+      "file": "lib/yargs-factory.ts",
+      "line": 60,
+      "text": "import {isPromise} from './utils/is-promise.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/yargs-factory.ts",
+      "line": 61,
+      "text": "import {maybeAsyncResult} from './utils/maybe-async-result.js';",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/yargs-factory.ts",
+      "line": 325,
+      "text": "return maybeAsyncResult<",
+      "via": "import"
+     },
+     {
+      "symbol": "maybeAsyncResult",
+      "file": "lib/yargs-factory.ts",
+      "line": 418,
+      "text": "return maybeAsyncResult<",
+      "via": "import"
+     }
+    ]
+   }
+  }
+ ],
+ "contracts": [],
+ "skipped": [
+  {
+   "file": ".gitattributes",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/FUNDING.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/ci.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/release-please.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".nycrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".prettierignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".prettierrc.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "AI_POLICY.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CHANGELOG.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CODE_OF_CONDUCT.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "LICENSE",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "README.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "SECURITY.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "browser.d.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "contributing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "deno-types.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/advanced.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/api.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/browser.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/examples.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/release-policy.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/tricks.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/typescript.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "eslint.config.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/bool.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/boolean_double.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/boolean_single.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/init.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote_cmds/add.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote_cmds/prune.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/command_hierarchy.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/complex.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/default_hash.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/default_singles.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/demand_count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/divide.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/help.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/implies.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/implies_hash.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count_options.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count_wrap.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/nested.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/nonopt.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/requires_arg.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/short.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/string.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/usage-options.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/xup.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/yargs.html",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/be.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/cs.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/de.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/en.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/es.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/fi.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/fr.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/he.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/hi.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/hu.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/id.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/it.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ja.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ka.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ko.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nb.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nl.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nn.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pirate.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pl.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pt.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pt_BR.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ru.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/th.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/tr.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/uk_UA.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/uz.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/zh_CN.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/zh_TW.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "package-lock.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "renovate.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/argsert.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/before.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/command.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/completion.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/deno/platform-shim.test.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/deno/yargs.test.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/a.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/b.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/index.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/c.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/d.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/index.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/helpers.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/platform-shim-test.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/yargs-test.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/broken-json/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/deeper/deeper_still/limbo.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/deeper/inception.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/of-memory.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/within-a-dream.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/dream.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir_cyclic/cyclic.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir_noname/nameless.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/command-module.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/command.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/config.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/init.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote_cmds/add.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote_cmds/prune.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/.myotherrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/.myrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/circular_1.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/circular_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_1.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_deep.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_deep_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/packageA/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/packageB/index.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/issue-497.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/no-extension",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/no-require-main.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/normal-bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/opt-assignment-and-positional-command-arg.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/symlink-bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/helpers.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/helpers/utils.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/integration.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/is-promise.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/middleware.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/obj-filter.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/parse-command.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/parser.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/usage.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/validation.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/yargs.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tsconfig.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tsconfig.test.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "yargs-logo.png",
+   "reason": "not in config include list"
+  }
+ ]
+}

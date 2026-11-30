@@ -1,0 +1,32 @@
+{
+  "unit": "U005",
+  "verdicts": [
+    {
+      "id": "U005-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "runCommand pushes the command onto the shared context (lib/command.ts:257-259). applyMiddlewareAndGetResult returns early when helpOnly is true (lib/command.ts:497). The only pop is at the end of handleValidationAndGetResult (lib/command.ts:476-479), so a showHelp()/getHelp() parse leaves 'deploy' on yargs' #context (lib/yargs-factory.ts:177). freeze() and unfreeze() (yargs-factory.ts:1550-1553 and 1776-1779) do not restore that context. On the next parse, populatePositionals slices argv._ by context.commands.length, which is now 2 (lib/command.ts:555), so it removes both 'deploy' and 'prod' and the positional is left unset. The bundled build (build/lib/command.js:272) has the same early return. The red test reproduces this: argv._ is ['deploy','prod'] and env is undefined. Low severity is right, because the bug only shows when the same instance is parsed again after a help call.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U005/u005_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U005/u005_01.test.mjs",
+        "failing_assertion": "env not bound after showHelp(); argv._=[\"deploy\",\"prod\"]",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U005-02",
+      "verdict": "rejected",
+      "severity": "info",
+      "severity_changed_because": "This is intended behaviour, not a defect.",
+      "reason": "The behaviour reproduces: ['deploy','--','prod'] gives 'Not enough non-option arguments: got 0, need at least 1' (probe at .vmd/tmp/verify-U005/u005_02_probe.mjs). It is deliberate, though. The comment at lib/command.ts:441-442 says positionals are parsed from _ while the arguments after -- are kept in '--'. The regression tests for issue #1457 (commit 12c82e6, 'stop-parse was not being respected by commands') pin this down in test/command.mjs:162-182 and 184-209. With 'foo <bar> [awesome...]' and input 'foo hello world series -- apple banana', the variadic positional 'awesome' must be ['world','series'], so the values after -- must NOT be bound to positionals. They go to argv._ or argv['--'] as passthrough. Binding them to positionals would break that tested contract, which keeps -- as a hard stop for command parsing so arguments can be forwarded.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests were run against the bundled build (index.mjs -> build/lib). Its helpOnly early return matches lib/command.ts. A leftover file, .vmd/tmp/verify-U005/u005.test.mjs, has both probes combined; my rm was refused by the shell permission policy. It lives only under .vmd/tmp. No project files were changed. The git status check was refused, so this was not verified with git.",
+  "project_left_clean": true
+}

@@ -1,0 +1,87 @@
+start Sun Nov 29 15:55:01 PST 2026
+running 23 finder packets with agent claude-fast, 4 at a time (18 cores); hard cap USD 25 for the whole sweep (spend so far counts)
+U001: exit 0, 23s, USD 0.011, OK U001 finder: recorded
+U002: exit 0, 38s, USD 0.014, OK U002 finder: recorded
+U003: exit 0, 59s, USD 0.019, OK U003 finder: recorded
+U004: exit 0, 89s, USD 0.027, OK U004 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U005: exit 0, 196s, USD 0.097, OK U005 finder: recorded
+U006: exit 0, 115s, USD 0.039, OK U006 finder: recorded
+U007: exit 0, 110s, USD 0.038, OK U007 finder: recorded
+U008: exit 0, 92s, USD 0.033, OK U008 finder: recorded
+U009: exit 0, 88s, USD 0.030, OK U009 finder: recorded
+U010: exit 0, 64s, USD 0.025, OK U010 finder: recorded
+U011: exit 0, 103s, USD 0.036, OK U011 finder: recorded
+U012: exit 0, 118s, USD 0.038, OK U012 finder: recorded
+U013: exit 0, 96s, USD 0.032, OK U013 finder: recorded
+U014: exit 0, 42s, USD 0.018, OK U014 finder: recorded
+U015: exit 0, 77s, USD 0.026, OK U015 finder: recorded
+U016: exit 0, 42s, USD 0.016, OK U016 finder: recorded
+U017: exit 0, 85s, USD 0.031, OK U017 finder: recorded
+U018: exit 0, 63s, USD 0.024, OK U018 finder: recorded
+U019: exit 0, 195s, USD 0.170, OK U019 finder: recorded
+U020: exit 0, 37s, USD 0.016, OK U020 finder: recorded
+U021: exit 0, 294s, USD 0.208, OK U021 finder: recorded
+U022: exit 0, 79s, USD 0.028, OK U022 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U023: exit 0, 97s, USD 0.027, OK U023 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+finder rc=0
+nothing to run
+contract rc=0
+COVERAGE OK: all 43 planned ranges (6379 lines) have a verdict.
+running 23 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 25 for the whole sweep (spend so far counts)
+U001: no claims, nothing to verify
+U002: no claims, nothing to verify
+U003: exit 0, 37s, USD 0.358, OK U003 verifier: recorded
+U004: exit 0, 41s, USD 0.373, OK U004 verifier: recorded
+U005: exit 0, 86s, USD 0.555, OK U005 verifier: recorded
+U006: exit 0, 135s, USD 0.803, OK U006 verifier: recorded
+U007: exit 0, 55s, USD 0.413, OK U007 verifier: recorded
+U008: exit 0, 51s, USD 0.384, OK U008 verifier: recorded
+U009: exit 0, 58s, USD 0.407, OK U009 verifier: recorded
+U010: no claims, nothing to verify
+U011: exit 0, 47s, USD 0.364, OK U011 verifier: recorded
+U012: exit 0, 45s, USD 0.341, OK U012 verifier: recorded
+U013: exit 0, 41s, USD 0.358, OK U013 verifier: recorded
+U014: no claims, nothing to verify
+U015: exit 0, 43s, USD 0.343, OK U015 verifier: recorded
+U016: exit 0, 39s, USD 0.331, OK U016 verifier: recorded
+U017: exit 0, 78s, USD 0.506, OK U017 verifier: recorded
+U018: exit 0, 41s, USD 0.337, OK U018 verifier: recorded
+U019: exit 0, 62s, USD 0.449, OK U019 verifier: recorded
+U020: no claims, nothing to verify
+U021: exit 0, 116s, USD 0.726, OK U021 verifier: recorded
+U022: exit 0, 23s, USD 0.242, OK U022 verifier: recorded
+U023: exit 0, 78s, USD 0.512, OK U023 verifier: recorded
+verifier rc=0
+U004-01: red_observed
+U004-02: red_observed
+U005-01: red_observed
+U006-01: red_observed
+U006-02: red_observed
+U007-01: red_observed
+U007-02: red_observed
+U008-01: red_observed
+U009-01: red_observed
+U011-01: red_observed
+U012-01: red_observed
+U013-01: red_observed
+U013-02: red_observed
+U015-01: red_observed
+U016-01: red_observed
+U017-01: red_observed
+U017-02: red_observed
+U018-01: red_observed
+U019-01: red_observed
+U021-02: red_observed
+U023-01: red_observed
+U023-02: red_observed
+U023-03: red_observed
+23 red tests run by the driver: red_observed 23. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+37 claims, 37 unique; report: .vmd/REPORT.md, data: .vmd/findings.json
+COVERAGE OK: all 43 planned ranges (6379 lines) have a verdict.
+total: 36951947 tokens, USD 8.804; 5792 tokens and USD 1.38 per 1,000 lines for 6379 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+33 results (confirmed) in <bench>/run-a/.vmd/vmd.sarif. Upload to GitHub code scanning with github/codeql-action/upload-sarif.
+done Sun Nov 29 16:11:33 PST 2026

@@ -1,0 +1,53 @@
+A: run-a/.vmd/findings.json (33)  B: run-b/.vmd/findings.json (38)
+both: 10 (7 by fingerprint, 3 by symbol and category); only A: 23; only B: 28
+  only A: U006-01 medium lib/command.ts:816 A CommandBuilderDefinition without a `builder` property is misdetected as an options object, so its handler never runs and parsing throws
+  only A: U012-01 medium lib/validation.ts:276 limitedChoices rejects a valid numeric-looking value when the choices are strings, e.g. choices ['1','2'] with --level 1
+  only A: U019-01 medium lib/yargs-factory.ts:2228 Async before-validation middleware skips `--` handling and positional-number parsing
+  only A: U021-02 medium lib/platform-shims/esm.mjs:33 mainFilename is a directory path, so pkgUp strips the dot-suffix of a project folder name and searches from its parent
+  only A: U004-01 low lib/command.ts:251 Default command is skipped when a command is named 'null': runCommand(null) looks up handlers['null']
+  only A: U004-02 low lib/command.ts:316 Async builder that returns a different yargs instance leads to a TypeError, while the sync builder path ignores the returned instance
+  only A: U005-01 low lib/command.ts:497 A help-only parse returns before the command context is popped, so the next parse on the same instance sees a stale command name
+  only A: U007-01 low lib/completion.ts:158 Tab completion of an option with non-string choices throws TypeError (c.replace is not a function) and rejects the completion call
+  only A: U007-02 low lib/completion.ts:101 Command descriptions containing a newline are not cleaned for zsh/fish, so one command becomes two broken completion candidates
+  only A: U009-01 low lib/usage.ts:40 showHelpOnFail(false) set inside a subcommand builder is not restored after the subcommand, so later top-level failures lose their help output
+  only A: U011-01 low lib/usage.ts:329 Help output lists an option twice when its group also names one of its aliases
+  only A: U013-02 low lib/validation.ts:425 With strip-dashed enabled, a conflict declared with camelCase names is reported twice
+  only A: U015-01 low lib/yargs-factory.ts:648 An explicit undefined max in demand() or demandCommand() discards the custom message passed after it
+  only A: U016-01 low lib/yargs-factory.ts:966 option(key, null) throws a raw TypeError because a null definition is not replaced by {}
+  only A: U019-02 low lib/yargs-factory.ts:1944 showHiddenOpt is dropped on every reset, so --show-hidden stops revealing hidden options in subcommand help
+  only A: U019-03 low lib/yargs-factory.ts:2177 Completion branch passes the inverted populate-- flag to kPostProcess
+  only A: U021-03 low lib/platform-shims/browser.mjs:35 Browser shim has no path.resolve, so .config({extends: './x.json'}) throws a TypeError from config()
+  only A: U021-04 low lib/platform-shims/deno.ts:76 Deno shim's getCallerFile returns undefined, so commandDir() fails with a raw TypeError from path.dirname
+  only A: U021-07 low lib/platform-shims/browser.mjs:51 Browser shim's nextTick uses window.setTimeout, so promise-based completion fails outside a window
+  only A: U023-02 low lib/utils/apply-extends.ts:21 Nested relative extends inside a module-form base config resolves against a file:// URL string and fails with ENOENT
+  only A: U019-04 info lib/yargs-factory.ts:2164 Completion arguments are wrong when parse() receives a single string
+  only A: U021-08 info lib/platform-shims/deno.ts:6 Deno shim imports asserts and path from unversioned deno.land/std URLs
+  only A: U022-01 info lib/typings/common-types.ts:121 PlatformShim.readdirSync is declared to return an array of arrays, but the Node shim returns a flat string array
+  only B: U004-01 medium lib/command.ts:139 A command registered with several names and a {builder, handler} definition loses its builder and handler
+  only B: U007-01 medium lib/completion.ts:377 Generated completion script prefixes an absolute .js entry path with './', producing a path that does not exist
+  only B: U012-01 medium lib/validation.ts:276 limitedChoices rejects a valid value when the choices are strings and the parser has converted the input to a number
+  only B: U012-02 medium lib/validation.ts:406 conflicts() fires when the other option only has a default value, even though the user did not pass it
+  only B: U013-01 medium lib/validation.ts:406 An option with a default value counts as set, so passing only its conflicting partner fails with 'mutually exclusive'
+  only B: U023-01 medium lib/utils/maybe-async-result.ts:19 Async check() failure skips yargs error handling and surfaces as an unhandled rejection instead of the usage message
+  only B: U003-01 low lib/argsert.ts:65 An explicit undefined in a non-trailing optional argument makes argsert warn, though the public typed signature allows it
+  only B: U004-02 low lib/command.ts:139 An empty array of command names is accepted silently and registers nothing
+  only B: U007-02 low lib/completion.ts:295 Single-letter boolean options get a '-no-<key>' completion, which the parser does not accept as a negation
+  only B: U007-03 low lib/completion.ts:35 indexAfterLastReset is never cleared, so an earlier command-builder completion skews positional choice lookup in later completions
+  only B: U008-02 low lib/middleware.ts:80 Reusing one middleware function as global and command middleware overwrites its applyBeforeValidation flag
+  only B: U008-03 low lib/completion.ts:429 Completion functions with a default parameter are classified as synchronous by Function.length
+  only B: U009-01 low lib/usage.ts:40 showHelpOnFail(false) set inside a subcommand builder stays in effect for later top-level failures on the same yargs instance
+  only B: U010-01 low lib/usage.ts:473 help() rewrites $0 in stored examples in place, so a later scriptName() change is not shown in the examples
+  only B: U010-02 low lib/usage.ts:694 showVersion() prints the text 'undefined' when no version string is set
+  only B: U012-03 low lib/validation.ts:402 conflicting() throws a TypeError for any argument named after an Object.prototype member such as --constructor or --toString
+  only B: U012-04 low lib/validation.ts:362 Multiple failed implications are joined with no line break, so they appear on one line
+  only B: U012-05 low lib/yargs-factory.ts:1149 Validation state is not restored when a command handler throws, so a command's conflicts() leaks into later parses on the same instance
+  only B: U013-02 low lib/validation.ts:415 Under strip-dashed, camelCase-declared conflicting options report the same failure twice
+  only B: U015-01 low lib/yargs-factory.ts:649 demand() silently discards its message when max is passed as undefined
+  only B: U015-02 low lib/yargs-factory.ts:612 demandCommand() throws a YError when max is passed explicitly as undefined
+  only B: U017-03 low lib/yargs-factory.ts:1159 parseAsync() throws synchronously instead of returning a rejected promise on a parse error
+  only B: U018-02 low lib/yargs-factory.ts:1613 With parserConfiguration 'populate--', positional numbers before '--' stay strings while the same positionals are numbers without it
+  only B: U020-01 low lib/yargs-factory.ts:2273 With strictCommands and strictOptions, an unknown option overwrites the unknown-command error handed to the parse callback
+  only B: U021-02 low lib/utils/apply-extends.ts:61 Browser shim's path object has no resolve(), so a config 'extends' path throws a TypeError instead of a clear error
+  only B: U023-03 low lib/utils/apply-extends.ts:47 A circular-extends error leaves module-level state behind, so a later valid extends in the same process is rejected as circular
+  only B: U023-05 low lib/utils/apply-extends.ts:16 A non-string 'extends' value discards every other key in the config
+  only B: U022-01 info lib/typings/common-types.ts:124 PlatformShim.readdirSync is typed as an array of arrays, but every implementation returns a flat list of file names

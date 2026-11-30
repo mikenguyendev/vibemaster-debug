@@ -1,0 +1,51 @@
+{
+  "unit": "U019",
+  "verdicts": [
+    {
+      "id": "U019-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:2214-2236: when a before-validation global middleware is async, applyMiddleware returns a promise, kValidateAsync keeps it a promise, and the .then only applies the after-validation middleware. kPostProcess (lib/yargs-factory.ts:1850) returns a promise unchanged, so kCopyDoubleDash and kParsePositionalNumbers never run. Observed with build (newer than lib): sync gives {_: [5]}, async gives {_: [], '--': ['5']}; with ['5'] alone async gives _: ['5'] and sync gives [5].",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U019/u019_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U019/u019_01.test.mjs",
+        "failing_assertion": "U019-01 async before-validation middleware skipped kPostProcess (-- not copied, positional numbers not parsed)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U019-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "kReset (lib/yargs-factory.ts:1871-1945) builds tmpOptions from local, configObjects, array/object options and envPrefix only; showHiddenOpt (set at :229/:279) is not carried over, so after the command builder's reset getOptions().showHiddenOpt is undefined and filterHiddenOptions (lib/usage.ts:611-616) reads argv[undefined]. Observed with probe .vmd/tmp/verify-U019/probe.mjs: `deploy --help --show-hidden` omits the hidden --token option while top-level `--help --show-hidden` lists it.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U019-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:2175-2180 passes !populateDoubleDash to kPostProcess, whereas every other call passes populateDoubleDash; kPostProcess (:1851) copies '--' into _ only when the flag is false. Observed: yargs(['--get-yargs-completions','deploy','--','x']).completion().exitProcess(false).parse() returns '--': ['x'] with _ lacking 'x', whereas a normal parse of ['deploy','--','x'] returns _: ['deploy','x']. Only visible when the process does not exit after completion.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U019-04",
+      "verdict": "confirmed",
+      "severity": "info",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:2164-2168: args = [].concat(args) wraps a string into a one-element array, so indexOf('--get-yargs-completions') is -1 and completionArgs is the whole string as a single element. Observed: parse('--get-yargs-completions deploy --') prints only --help/--version, while the array form prints --help/--version/--to for the deploy command. Programmatic string input only.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

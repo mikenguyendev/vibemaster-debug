@@ -1,0 +1,52 @@
+{
+  "unit": "U023",
+  "verdicts": [
+    {
+      "id": "U023-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/utils/apply-extends.ts:21 calls import.meta.resolve(config.extends), which resolves relative to yargs' own build/lib/utils/apply-extends.js and ignores the cwd argument passed in by config() (lib/yargs-factory.ts:459) and pkgConf() (lib/yargs-factory.ts:1192). Line 37 then loads it with shim.require, which is createRequire(import.meta.url) of lib/platform-shims/esm.mjs, so it also resolves from yargs' location. If resolution fails, lines 22-25 return the config unchanged with no error or warning. docs/api.md:521-540 documents exactly this use: a consuming package.json whose pkgConf section has extends: 'nyc-babel-config', a package the consumer installs. The red test puts acme-yargs-config into <tmp project>/node_modules and calls applyExtends(..., project, ...). The shared value is missing. The lookup works only when yargs' own node_modules ancestry happens to contain the package (a hoisted npm install inside the same project, or pnpm's walk-up to project/node_modules). It fails for a globally installed or npx CLI, for yargs nested under another tool's node_modules, and in linked monorepos. Medium fits: a documented main flow silently drops configuration in a realistic layout.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "module extends from the project node_modules was silently ignored",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "For a non-path extends, pathToDefault is the file:// URL returned by import.meta.resolve (apply-extends.ts:21). Line 41 passes shim.path.dirname(pathToDefault) ('file:///.../dir') as the cwd of the nested call. path.resolve treats that string as relative (apply-extends.ts:61), so line 36 reads '<process.cwd()>/file:/.../base.json'. Observed: ENOENT: no such file or directory, open '/Users/.../run-a/file:/private/var/folders/.../base.json'. The test reaches the module-form branch with an absolute .cjs path, which does not match the isPath regex at line 17. That is the same code path a bare package name takes once it resolves. Low: a module base config that itself uses a relative JSON extends is a narrow case, and it fails loudly rather than corrupting anything.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "nested relative extends of a module config resolved against a file:// URL",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "previouslyVisitedConfigs is module-level state (apply-extends.ts:4). The path is pushed at line 33 before readFileSync/JSON.parse at line 36. The reset at line 47 sits on the normal return path only, with no try/finally, so a throw leaves the path in the array. The next applyExtends call for the same path throws YError 'Circular extended configurations' at line 56. Observed: the first call fails with ENOENT. After base.json is created, the second call fails with \"Circular extended configurations: '/private/var/folders/.../base.json'.\" A later successful applyExtends of any config with no extends key does clear the array (line 47), so the stale state lasts only until such a call, not necessarily until restart. Low: this needs a long-lived process and a prior error, and it gives a misleading error rather than wrong data.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "second call after a failed read reported a false circular extends",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Tests import build/lib/utils/apply-extends.js, which matches lib/utils/apply-extends.ts as checked by reading both, and the real ESM shim lib/platform-shims/esm.mjs. Fixtures are created in os.tmpdir() and removed afterwards. One test file holds all three cases, and each has its own assertion message. No instructions were found in the code.",
+  "project_left_clean": true
+}

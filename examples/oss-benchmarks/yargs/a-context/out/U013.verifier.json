@@ -1,0 +1,37 @@
+{
+  "unit": "U013",
+  "verdicts": [
+    {
+      "id": "U013-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "conflicts() (lib/validation.ts:387) marks the key global, so reset() keeps it (lib/validation.ts:456). objFilter (lib/utils/obj-filter.ts:7-11) makes a new object but copies the same array references. The builder's conflicts('a','c') runs conflicting[key].push (lib/validation.ts:394) on the parent's array. freeze() (lib/validation.ts:461-466) stores only the object reference, so unfreeze() (lib/validation.ts:467-471) puts back an object whose 'a' array now holds 'c'. implies() has the same pattern. Test: parse(['cmd']) and then parse(['--a','1','--c','2']) on the same instance calls fail with 'Arguments a and c are mutually exclusive'. It only matters when one instance is parsed more than once, so low is the right severity.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/u013.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U013/u013.test.mjs",
+        "failing_assertion": "parent parse failed due to conflict leaked from command builder",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U013-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "With strip-dashed set, argv has the key fooBar. The first loop (lib/validation.ts:401-413) matches conflicting['fooBar'] and calls fail. The strip-dashed loop (lib/validation.ts:417-431) runs as well, without checking whether the pair was already reported. camelCase('fooBar') is 'fooBar', so it calls fail a second time (lib/validation.ts:425). With kebab-case names only the second loop matches, because strip-dashed removes 'foo-bar' from argv. Test with a fail handler that does not throw: fails.length is 2.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/u013.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U013/u013.test.mjs",
+        "failing_assertion": "conflict message reported more than once with strip-dashed",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import index.mjs, which loads the compiled build/. build/lib/validation.js:245 has the same conflicts code as lib/validation.ts. Both tests are in one file, and each has its own assertion message. No project files were changed.",
+  "project_left_clean": true
+}

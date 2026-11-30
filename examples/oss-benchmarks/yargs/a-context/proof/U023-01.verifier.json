@@ -1,0 +1,31 @@
+{
+ "id": "U023-01",
+ "unit": "U023",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+ "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+ "claimed_assertion": "module extends from the project node_modules was silently ignored",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:44-0800",
+ "test_sha256": "1d9d1a84bf16a9e8e52b980c127df4cc441eb3063d7b36db44ad4ecaebd58d54",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: U023-01: module extends installed in the consuming project is resolved\nnot ok 1 - U023-01: module extends installed in the consuming project is resolved\n  ---\n  duration_ms: 1.784917\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:13:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    module extends from the project node_modules was silently ignored\n    \n    undefined !== 'yes'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'yes'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:30:12)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: U023-02: relative nested extends inside a module-form base config\nnot ok 2 - U023-02: relative nested extends inside a module-form base config\n  ---\n  duration_ms: 0.770375\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:40:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    nested relative extends of a module config resolved against a file:// URL\n    + actual - expected\n    \n    + \"ENOENT: no such file or directory, open '<bench>/run-a/file:/private/var/folders/zs/kgr3jcns457dw2w6y5_18gj40000gn/T/u023-qsaHy0/base.json'\"\n    - undefined\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  actual: \"ENOENT: no such file or directory, open '<bench>/run-a/file:/private/var/folders/zs/kgr3jcns457dw2w6y5_18gj40000gn/T/u023-qsaHy0/base.json'\"\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:54:12)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: U023-03: failed read leaves path in previouslyVisitedConfigs\nnot ok 3 - U023-03: failed read leaves path in previouslyVisitedConfigs\n  ---\n  duration_ms: 0.403208\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:65:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    second call after a failed read reported a false circular extends\n    + actual - expected\n    \n    + \"Circular extended configurations: '/private/var/folders/zs/kgr3jcns457dw2w6y5_18gj40000gn/T/u023-hC8C40/base.json'.\"\n    - undefined\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  actual: \"Circular extended configurations: '/private/var/folders/zs/kgr3jcns457dw2w6y5_18gj40000gn/T/u023-hC8C40/base.json'.\"\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U023/u023.test.mjs:78:12)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 0\n# fail 3\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 57.315667\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "module extends from the project node_modules was silently ignored",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

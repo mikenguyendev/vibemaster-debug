@@ -1,0 +1,31 @@
+{
+  "unit": "U018",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 1487, "end": 1877, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U018-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "Option names that match Object.prototype members (e.g. 'constructor', 'toString') make alias/choices throw a TypeError",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 1705, "symbol": "kPopulateParserHintArrayDictionary"}
+      ],
+      "trigger": "Application code declares an option whose name is an Object.prototype property and gives it an alias or choices, e.g. yargs().choices('constructor', ['a', 'b']) or .option('constructor', { alias: 'c' }) (which goes through the alias hint).",
+      "impact": "The yargs setup call throws a TypeError ('... .concat is not a function') while the CLI is being defined, so the program cannot start. Users with such an option name get a crash instead of the intended parser configuration.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 352, "description": "choices(key, value) delegates to kPopulateParserHintArrayDictionary with type 'choices'; alias() does the same with type 'alias' at line 295."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1703, "description": "For a single string key, kPopulateParserHintArrayDictionary's singleKeyHandler runs; kSanitizeKey only rewrites '__proto__', so 'constructor' passes through unchanged."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1705, "description": "this.#options[type][key] is a plain object (objFilter / {} at lib/utils/obj-filter.ts:7), so the lookup returns the inherited Object.prototype member, e.g. the Object function, which is truthy and skips the '|| []' fallback. Calling .concat(value) on it is not a function and throws a TypeError."}
+      ],
+      "hints": [
+        "fix idea: read the dictionary with Object.prototype.hasOwnProperty.call(...) (or a null-prototype object) before using the existing value, in kPopulateParserHintArrayDictionary.",
+        "test idea: yargs([]).choices('constructor', ['a','b']) and yargs([]).alias('toString', 't') must not throw, and parsing --constructor a must return constructor: 'a'."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not executed: running the built code was blocked by the sandbox approval step, so the TypeError is established by reading the code (Function and Object have no concat method; the lookup at line 1705 is not own-property checked). The build output at build/lib may be stale. Reviewed and not reported: kFreeze/kUnfreeze state handling (kReset replaces #options and #groups with new objects, so frozen snapshots are not mutated); kParsePositionalNumbers coercion of numeric-looking positionals (documented behaviour, controlled by parse-positional-numbers); kDeleteFromParserHintObject removes only the first occurrence of a duplicated array entry (minor, no user-visible effect found); kGetDollarZero and kPkgUp (no defect found). No text in the unit asked for any action."
+}

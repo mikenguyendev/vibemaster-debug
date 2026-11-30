@@ -1,0 +1,21 @@
+{
+  "unit": "U016",
+  "verdicts": [
+    {
+      "id": "U016-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:941 replaces opt with {} only when typeof opt !== 'object'. typeof null === 'object', so a null opt stays null. The argsert call at lib/yargs-factory.ts:935 sees the type mismatch but only logs the YError as a warning and does not throw, so execution continues. The version-collision check at :949 uses opt?.alias and is safe. The first unguarded access is opt.alias at :966, which throws TypeError. The object form options({foo: null}) reaches the same path through :937-938. I ran the built code (build/lib/yargs-factory.js through index.mjs): the argsert warning 'Expected object but received null' is logged and then the call throws TypeError: Cannot read properties of null (reading 'alias'). The input is invalid and argsert already flags it, so the impact is a confusing crash, not wrong behaviour on valid input. Low severity is correct.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U016/null_opt.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U016/null_opt.test.mjs",
+        "failing_assertion": "+ \"TypeError: Cannot read properties of null (reading 'alias')\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

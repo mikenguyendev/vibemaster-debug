@@ -1,0 +1,21 @@
+{
+  "unit": "U009",
+  "verdicts": [
+    {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "usage.showHelpOnFail (lib/usage.ts:26-42) writes the closure variable showHelpOnFail (line 40). That variable is not in the frozen snapshot (usage.ts:712-723 saves failMessage, failureOutput, usages, ... but not showHelpOnFail). unfreeze (usage.ts:724-758) therefore restores failMessage and leaves showHelpOnFail alone, and reset (usage.ts:697-709) does not touch it either. A command builder runs on the same instance after reset (command.ts:312/333). So showHelpOnFail(false) set there survives the kUnfreeze at the end of parse() (yargs-factory.ts:1144/1149). On the next parse() of the same instance, a top-level failure skips yargs.showHelp (usage.ts:64). failMessage was restored to the parent's value (null) and globalFailMessage is only set in global context (usage.ts:35), so 'SUB-MSG' is not printed either; only the bare error appears. One refinement of the trigger: within a single parse, a failure after the command has run is handled in the command's own context. The leak only shows up on a later parse() call on the same yargs instance (for example a REPL, a chat bot, or a test suite that reuses the instance). The red test shows exactly that: the baseline on a fresh instance prints help, and after parse(['sub']) a strict --unknown failure prints only 'Unknown argument: unknown'. Severity stays low: it only reduces help output and needs the instance to be reused.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U009/u009_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U009/u009_01.test.mjs",
+        "failing_assertion": "error: 'top-level failure lost its help output after subcommand set showHelpOnFail(false): \"Unknown argument: unknown\"'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

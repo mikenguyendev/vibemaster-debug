@@ -1,0 +1,27 @@
+{
+ "max_unit_lines": 400,
+ "max_file_bytes": 1000000,
+ "tokens_per_line": 640,
+ "include": [
+  "lib/*",
+  "helpers/*",
+  "index.mjs",
+  "browser.mjs",
+  "deno.ts"
+ ],
+ "exclude": [],
+ "skip_markdown": true,
+ "context_items": 0,
+ "syntax": "auto",
+ "proof": "driver",
+ "proof_timeout": 300,
+ "sandbox": {
+  "engine": "none",
+  "image": null,
+  "setup": [],
+  "network": "none",
+  "cpus": null,
+  "memory": "4g",
+  "pids": 512
+ }
+}

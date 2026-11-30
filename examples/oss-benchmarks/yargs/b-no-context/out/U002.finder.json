@@ -1,0 +1,9 @@
+{
+  "unit": "U002",
+  "passes": 2,
+  "coverage": [
+    {"file": "helpers/helpers.mjs", "start": 1, "end": 10, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Static review only. The Bash tool refused my runtime smoke test (node import of helpers/helpers.mjs calling applyExtends and hideBin) because it needed approval, so no behaviour was executed; the verdict rests on reading. Checked: the four import targets exist (build/lib/utils/apply-extends.js, build/lib/utils/process-argv.js, lib/platform-shims/esm.mjs, and the yargs-parser package); the applyExtends wrapper forwards config, cwd and mergeExtends unchanged and passes the ESM shim as the fourth argument, which matches the signature in build/lib/utils/apply-extends.js:4; package.json exports './helpers' to this file; test/helpers.mjs, test/parser.mjs, test/yargs.mjs and test/esm/helpers.mjs import applyExtends, hideBin and Parser from it. Not checked: whether build/ is generated at install or committed (git check-ignore was not allowed to run), and whether the exported functions behave correctly on legacy Node.js versions, which the commit 107deaa targets. No instructions were found in the file's text. Whether a caller can pass a non-default shim is out of scope, because the wrapper deliberately fixes the shim to the ESM one."
+}

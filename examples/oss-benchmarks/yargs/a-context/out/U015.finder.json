@@ -1,0 +1,32 @@
+{
+  "unit": "U015",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 516, "end": 734, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U015-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "An explicit undefined max in demand() or demandCommand() discards the custom message passed after it",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 648, "symbol": "YargsInstance.demand"},
+        {"file": "lib/yargs-factory.ts", "line": 618, "symbol": "YargsInstance.demandCommand"}
+      ],
+      "trigger": "A caller passes undefined as the second argument and a message as the third, e.g. yargs.demand('name', undefined, 'Name is required') or yargs.demandCommand(1, undefined, 'Provide a command'). The signature allows this (max is optional and typed number|string), and a wrapper that forwards optional arguments produces it.",
+      "impact": "The custom message is lost. demand() makes the option required with no message, and demandCommand() stores minMsg as undefined, so the user sees the generic text instead of the one the developer wrote. The option or command is still enforced, so this is a wording and UX fault, not a bypass.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 634, "description": "demand(keys, max, msg) is called with max === undefined and msg === 'Name is required'."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 648, "description": "typeof max !== 'number' is true for undefined, so the branch runs: msg = max overwrites the message with undefined and max = Infinity."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 664, "description": "msg is undefined, so the branch at 665 calls this.demandOption(keys) with no message; the custom text is never used. demandCommand has the same shape at lines 618-630, where minMsg is overwritten by max and stored as undefined."}
+      ],
+      "hints": [
+        "fix idea: only treat the second argument as the message when it is a string, or when it is not undefined and the third argument is absent; keep minMsg and msg when they are passed explicitly.",
+        "test idea: yargs.demandCommand(1, undefined, 'MSG') and yargs.demand('x', undefined, 'MSG') should keep 'MSG' in the validation error text."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: lib/yargs-factory.ts lines 516-734 (command, commands, commandDir, count, default, defaults, demandCommand, demand, demandOption, deprecateOption, describe, detectLocale, env, epilogue, epilog, example). Read every line, then followed the calls to argsert (lib/argsert.ts, which only console.warns and never throws to the caller, so its checks here cannot break a flow), assertSingleKey and assertNotStrictEqual, and the command and usage helpers. The rest of the range's logic (default with a function value, env, example with tuples, commandDir) was checked by reading and found clean. Not checked: I could not run the code. Compiling with node_modules/.bin/tsc and running a node script were both refused for approval in this session, and build/ contains no yargs-factory output, so the finding U015-01 rests on reading the code, not on a run. Observed, not recorded as findings: env(true) is accepted by argsert ('[string|boolean]') and stores true as envPrefix (line 712), which the TypeScript signature does not allow for JS callers; this is an API-misuse edge, not a real-use defect. The commands() alias (line 549) always passes six arguments to command(); argsert then sees the trailing undefined values, which it pops, so this has no effect. No quoted instructions were found in the range. Scratch file .vmd/tmp/U015/check_demand.cjs was written for a run that could not happen (it points at build/index.cjs, which does not exist); it is not used and can be deleted."
+}

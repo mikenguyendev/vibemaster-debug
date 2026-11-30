@@ -1,0 +1,82 @@
+{
+  "unit": "U023",
+  "verdicts": [
+    {
+      "id": "U023-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/utils/maybe-async-result.ts:17-22: when getResult() returns a promise, only result.then(resultHandler) is attached; the errorHandler is reached only via the synchronous try/catch, so a rejected promise never reaches it. check() (lib/yargs-factory.ts:325-344) relies on that errorHandler to call this.#usage.fail(err.message, err). An async check that returns false still fails correctly via resultHandler (covered by test/middleware.mjs:704-716), but an async check that throws/rejects bypasses usage.fail: the custom .fail() handler is not called and the rejection just propagates out of parse() (lib/yargs-factory.ts:1126-1147 rethrows it). docs/api.md:110-113 says 'If fn throws anything ... Yargs will show the thrown error and usage information', so this contradicts documented behaviour. Red test: sync throw calls .fail once with 'boom-sync'; async throw calls it 0 times. I did not run the default-settings stack-trace/exit-code scenario; that part of the impact is not verified by me.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "async check() rejection skipped the .fail() handler (maybeAsyncResult has no rejection handler)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:459-464 passes the caller's object straight to applyExtends, which executes `delete config.extends` on it (lib/utils/apply-extends.ts:38). Reusing the same object for a second .config() call therefore loses the inheritance. Red test: first parse base === true, second parse base === undefined. Low: needs object reuse, but the result is wrong with no error.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "second config(cfg) lost inherited base.json because extends was deleted from caller object",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "previouslyVisitedConfigs is module-level (lib/utils/apply-extends.ts:4) and is reset only at line 47, after the recursion completes. checkForCircularExtends throws (line 56) before the reset, so the visited paths stay in the array. A later valid .config({extends:'./a.json'}) in the same process hits checkForCircularExtends at line 31 and throws 'Circular extended configurations'. Red test reproduced it after a.json was fixed to have no extends.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "valid extends rejected after an earlier circular error (stale previouslyVisitedConfigs)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/utils/apply-extends.ts:21 resolves the module name with import.meta.resolve, which uses the location of yargs's own module, not cwd or the config's directory. The catch at lines 22-25 returns the config unchanged, including the 'extends' key, without a warning. docs/api.md:521-540 shows a module extends declared in the consumer's package.json (nyc-babel-config), so the user expects resolution from the project. The silent ignore is intentional (see the comment at lines 23-24), but the resolution base breaks the documented case whenever the package cannot be reached from yargs's location. Red test: a module placed in <tmpdir>/node_modules is not applied, and argv.extends === 'only-in-project' while own === 1. I did not run the pnpm or global-install layout. With a hoisted npm layout, a dependency of the consumer is usually still resolvable, which limits real-world reach.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "module extends not resolved from project dir; argv.extends=only-in-project",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U023-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/utils/apply-extends.ts:16 returns defaultConfig ({}) for a non-string extends, which discards the whole config object, siblings included, instead of ignoring only the bad key. Red test: config({extends:['./base.json'], foo:1}) gives foo undefined. Low: the documented form is a string (docs/api.md:511).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+        "failing_assertion": "non-string extends discarded every sibling key in the config object",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "All five claims are covered by one test file (node --test). Each test has an assertion message that names its own defect. The tests import ../../../index.mjs, which loads build/lib (built from the current lib at the same timestamp). The temp configs are written under os.tmpdir(). The project tree was not modified: git status is clean apart from the ignored .vmd/ directory.",
+  "project_left_clean": true
+}

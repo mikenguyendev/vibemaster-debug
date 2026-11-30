@@ -1,0 +1,21 @@
+{
+  "unit": "U020",
+  "verdicts": [
+    {
+      "id": "U020-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In lib/yargs-factory.ts kRunValidation (~2262-2274), unknownCommands() result is used to skip unknownArguments only on the `this.#strict` branch; the `else if (this.#strictOptions)` branch runs unknownArguments regardless of failedStrictCommands. With exitProcess(false) and a parse callback, usage.fail (lib/usage.ts:45-83) does not throw; it calls yargs.exit(1, err), which sets #exitError (yargs-factory.ts:738-741) each time, so the second failure ('Unknown argument: nope') overwrites the first. Console output prints only the first failure because of the failureOutput guard (usage.ts:62). The parse callback receives #exitError (yargs-factory.ts:1130/1148). Reproduced by the red test: callback gets 'Unknown argument: nope' instead of 'Unknown command: bogus'. Note: last-error-wins is a general property of validation with exitProcess(false) (any later failing check overwrites #exitError), but here the inconsistency with the `strict` branch's !failedStrictCommands guard and with the printed message makes it a real, if minor, defect. Low severity is right: edge-case configuration, both errors are genuine user mistakes, process exit code and console output are unaffected.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U020/u020_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U020/u020_01.test.mjs",
+        "failing_assertion": "unknown-option error overwrote the unknown-command error passed to the parse callback",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

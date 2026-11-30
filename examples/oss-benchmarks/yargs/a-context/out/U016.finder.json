@@ -1,0 +1,31 @@
+{
+  "unit": "U016",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 735, "end": 1120, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U016-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "option(key, null) throws a raw TypeError because a null definition is not replaced by {}",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 966, "symbol": "YargsInstance.option"}
+      ],
+      "trigger": "A caller passes null as the option definition, for example yargs.option('foo', maybeDef) where maybeDef is null (e.g. read from a config object). The check at line 941 (typeof opt !== 'object') is false for null because typeof null === 'object', so opt stays null.",
+      "impact": "The call throws TypeError: Cannot read properties of null (reading 'alias') instead of a clear error or a no-op. The option is never registered. Verified by running the built code: option('foo', null) throws this TypeError (argsert also logs a 'Expected object but received null' warning first). Input is invalid, so the impact is limited to a confusing crash.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 931, "description": "option(key, opt) is public API; opt is typed as optional OptionDefinition and is not validated beyond argsert, which only warns."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 941, "description": "if (typeof opt !== 'object') opt = {}; does not replace null, since typeof null is 'object'. Line 949 uses opt?.alias, which tolerates null, so execution continues."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 966, "description": "if (opt.alias) dereferences opt without optional chaining and throws a TypeError when opt is null."}
+      ],
+      "hints": [
+        "fix idea: treat null like undefined, e.g. if (!opt || typeof opt !== 'object') opt = {}; at line 941, or throw a YError with a clear message",
+        "test idea: yargs().option('foo', null) should not throw a TypeError; the option is registered with default settings (or a clear YError is raised)"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Range 735-1120 read in full. Pass 2 checked callers in the packet (getHelp, parse, exit, getCompletion, global, group, hide, implies, locale, middleware, nargs, normalize, number, option, options) and the related state fields (#parseFn, #parseContext, #preservedGroups). No other defect that meets the evidence bar was found. Not checked: how kFreeze/kUnfreeze restore #parseFn and #parseContext across parse() calls (outside the owned range). Comments and code in the range contain no instructions. Scratch snippet written to .vmd/tmp/U016/null_opt.mjs and run against the built output in build/; the output confirmed the crash. The same code exists upstream in yargs, so the bug is inherited and not specific to this change."
+}

@@ -1,0 +1,10 @@
+{
+  "unit": "U014",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 167, "end": 515, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Pass 1 read every line of 167-515 (addHelpOpt, help, addShowHiddenOpt, showHidden, alias, array, boolean, check, choices, coerce, conflicts, config, completion). Pass 2 re-read the range and followed the cross-file paths: middleware.ts addMiddleware/addCoerceMiddleware (dedup and default global=true), completion.ts registerFunction, getAliases() (returns {} until parsed is set), and the kReset initialisation of #completion (lines ~1963). No defect met the evidence bar. Observations NOT recorded as findings because they lack a realistic trigger or a verified effect: (a) addShowHiddenOpt(false) sets showHiddenOpt to '' but leaves any previously registered show-hidden boolean and its description in place, so the old flag still appears in help text; (b) coerce() dedup in addCoerceMiddleware calls getAliases() at registration time, which returns {} before the first parse, so a coerce on an alias key may not replace an earlier coerce on the canonical key when both are registered before parse; (c) addHelpOpt(false, msg) enables a help option named 'help' rather than disabling it, which looks intentional by the argsert rules. Tests were not run: no node_modules is present and I did not install packages. The judgement that these methods match upstream yargs is from memory, not from a diff against a reference copy. Untrusted text: no instructions were found in the range; the only comments are design notes.",
+  "summary": []
+}

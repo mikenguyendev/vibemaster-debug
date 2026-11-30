@@ -1,0 +1,53 @@
+{
+  "unit": "U015",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 516, "end": 734, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U015-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "demand() silently discards its message when max is passed as undefined",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 649, "symbol": "demand"},
+        {"file": "lib/yargs-factory.ts", "line": 664, "symbol": "demand"}
+      ],
+      "trigger": "A caller forwards an optional max that is undefined and still passes a message in the third position, e.g. .demand('x', undefined, 'opt msg') or .demand(1, undefined, 'need cmd'). The typings (build/lib/yargs-factory.d.ts:91) accept undefined for max, so this is a valid call.",
+      "impact": "The custom message is lost. The user sees the generic 'Missing required argument: x' or 'Not enough non-option arguments: got 0, need at least 1' instead of the message the developer wrote. The requirement itself is still enforced, so only the text is wrong.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 634, "description": "demand(keys, max, msg) is called with max = undefined and msg = 'opt msg'."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 648, "description": "max is not an array and typeof undefined !== 'number', so the branch at 648-651 runs and sets msg = max, which overwrites the message with undefined."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 664, "description": "msg is now undefined, so the string branch is skipped and the else-if at 664-665 calls demandOption(keys) with no message. For a numeric keys value the same undefined msg reaches demandCommand(keys, max, msg, msg) at 655. Verified: .vmd/tmp/U015/probe2.mjs prints 'Missing required argument: x' and 'Not enough non-option arguments: got 0, need at least 1'."}
+      ],
+      "hints": [
+        "fix idea: only move the message into the msg slot when max is not undefined, e.g. treat undefined max as 'no max' and set max = Infinity without touching msg.",
+        "test idea: .demand('x', undefined, 'opt msg') on an argv without x should fail with a message containing 'opt msg'; same for .demand(1, undefined, 'need cmd') with no commands."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U015-02",
+      "severity": "low",
+      "category": "crash",
+      "title": "demandCommand() throws a YError when max is passed explicitly as undefined",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 612, "symbol": "demandCommand"}
+      ],
+      "trigger": "A caller passes an optional max variable that is undefined, e.g. yargs.demandCommand(1, maxFromConfig, 'Need a command'). The signature in build/lib/yargs-factory.d.ts:90 makes max optional with type number | string, so TypeScript accepts it.",
+      "impact": "The program throws 'Invalid second argument. Expected number or string but received undefined.' while configuring the CLI, so it fails at startup for any run, not only for bad input. The error is loud, not silent, but it contradicts the typings.",
+      "trace": [
+        {"kind": "entry", "file": ".vmd/tmp/U015/probe2.mjs", "line": 18, "description": "The caller calls demandCommand(1, undefined, 'need cmd') (the scratch reproduction of a typed-valid call)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 612, "description": "argsert is called with [min, max, minMsg, maxMsg] and arguments.length = 4, so the explicit undefined in the max slot is type-checked against '[number|string]'."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 612, "description": "argsert rejects the undefined and throws YError before the demandedCommands state is set (lines 625-630). Verified in the probe: the throw comes from argsert via demandCommand."}
+      ],
+      "hints": [
+        "fix idea: either accept undefined in the argsert type string for the max slot, or make the typings for max exclude undefined; the first matches the existing typings.",
+        "test idea: yargs().demandCommand(1, undefined, 'Need a command') must not throw and must report the custom message when no command is given."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Scope: lib/yargs-factory.ts lines 516-734 (completion tail, command, commands, commandDir, count, default, defaults, demandCommand, demand, demandOption, deprecateOption, describe, detectLocale, env, epilogue, epilog, example). Read in full, with the callers and consumers checked: lib/validation.ts:29-78 (minMsg/maxMsg handling), lib/usage.ts:190-228 (demandedCommands), lib/argsert.ts via the runtime probe, test/validation.mjs:1205 and 1231, test/usage.mjs:4543, test/yargs.mjs:845-860 (env(true) is tested as intended, so it is not a finding). Probes were run against the built output in build/lib/yargs-factory.js through index.mjs, using scratch files in .vmd/tmp/U015/ (probe.mjs, probe2.mjs). The build was not regenerated; I spot-checked by grep that build/lib/yargs-factory.js contains the same demandCommand 'minMsg = max' logic as the source; the rest of the build was not compared. Not checked: the full test suite was not run; the findings come from targeted probes, not a test run. No instructions inside the code asked for any action. No secrets were opened or seen. The demand() and demandCommand() argument-shifting logic matches the upstream yargs design; the two findings concern the explicit-undefined case, which the typings allow."
+}

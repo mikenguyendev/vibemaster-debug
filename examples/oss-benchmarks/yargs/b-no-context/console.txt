@@ -1,0 +1,176 @@
+start Sun Nov 29 15:55:01 PST 2026
+running 23 finder packets with agent claude-fast, 4 at a time (18 cores); hard cap USD 25 for the whole sweep (spend so far counts)
+U001: exit 0, 37s, USD 0.018, OK U001 finder: recorded
+U002: exit 0, 31s, USD 0.013, OK U002 finder: recorded
+U003: exit 0, 110s, USD 0.037, OK U003 finder: recorded
+U004: exit 0, 103s, USD 0.032, OK U004 finder: recorded
+U005: exit 0, 40s, USD 0.015, OK U005 finder: recorded
+U006: exit 0, 149s, USD 0.046, OK U006 finder: recorded
+U007: exit 0, 162s, USD 0.043, OK U007 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U008: exit 0, 164s, USD 0.045, OK U008 finder: recorded
+U009: exit 0, 121s, USD 0.041, OK U009 finder: recorded
+U010: exit 0, 165s, USD 0.066, NOT RECORDED <bench>/run-b/.vmd/out/U010.finder.json: not valid JSON (Invalid \escape: line 23 column 139 (char 1775))
+U011: exit 0, 26s, USD 0.012, OK U011 finder: recorded
+U012: exit 0, 160s, USD 0.048, OK U012 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U013: exit 0, 111s, USD 0.059, OK U013 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U014: exit 0, 53s, USD 0.018, OK U014 finder: recorded
+U015: exit 0, 108s, USD 0.037, OK U015 finder: recorded
+U016: exit 0, 66s, USD 0.026, OK U016 finder: recorded
+U017: exit 0, 101s, USD 0.031, OK U017 finder: recorded
+U018: exit 0, 104s, USD 0.035, OK U018 finder: recorded (trailing commas removed; the agent's file is kept as .json.orig)
+U019: exit 0, 44s, USD 0.016, OK U019 finder: recorded
+U020: exit 0, 91s, USD 0.031, OK U020 finder: recorded
+U021: exit 0, 118s, USD 0.033, OK U021 finder: recorded
+U022: exit 0, 47s, USD 0.017, OK U022 finder: recorded
+U023: exit 0, 166s, USD 0.045, OK U023 finder: recorded
+finder rc=0
+<bench>/run-b/.vmd/out/U010.finder.json: not valid JSON (Invalid \escape: line 23 column 139 (char 1775))
+COVERAGE INCOMPLETE: 1 of 43 planned ranges have no verdict, in units: U010
+running 23 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 25 for the whole sweep (spend so far counts)
+U001: no claims, nothing to verify
+U002: no claims, nothing to verify
+U003: exit 0, 78s, USD 0.446, OK U003 verifier: recorded
+U004: exit 0, 58s, USD 0.399, OK U004 verifier: recorded
+U005: no claims, nothing to verify
+U006: exit 0, 104s, USD 0.555, OK U006 verifier: recorded
+U007: exit 0, 198s, USD 1.047, OK U007 verifier: recorded
+U008: exit 0, 75s, USD 0.522, OK U008 verifier: recorded
+U009: exit 0, 62s, USD 0.415, OK U009 verifier: recorded
+Traceback (most recent call last):
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 3294, in <module>
+    main()
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 3290, in main
+    a.fn(a)
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 2179, in cmd_run
+    for line in ex.map(work, ids):
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 2150, in work
+    p = build_packet(root, plan, uid, a.role, machine)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 1711, in build_packet
+    found = load_json(finder_source(v, uid))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 125, in load_json
+    return json.load(f)
+           ^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Invalid \escape: line 23 column 139 (char 1775)
+verifier rc=1
+U003-01: red_observed
+U004-01: red_observed
+U004-02: red_observed
+U006-01: red_observed
+U006-02: red_observed
+U007-01: red_observed
+U007-02: red_observed
+U007-03: red_observed
+U008-01: red_observed
+U008-02: red_observed
+U008-03: red_observed
+U009-01: red_observed
+U012-01: red_observed
+U012-02: red_observed
+U012-03: red_observed
+U012-04: red_observed
+U012-05: red_observed
+U013-01: red_observed
+U013-02: red_observed
+U013-03: red_observed
+U015-01: red_observed
+U015-02: red_observed
+U017-01: red_observed
+U017-02: red_observed
+U017-03: red_observed
+U018-01: red_observed
+U018-02: red_observed
+27 red tests run by the driver: red_observed 27. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+Traceback (most recent call last):
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 3294, in <module>
+    main()
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 3290, in main
+    a.fn(a)
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 2625, in cmd_merge
+    found = load_json(fp) or {}
+            ^^^^^^^^^^^^^
+  File "<bench>/skill-snapshot/scripts/vmd.py", line 125, in load_json
+    return json.load(f)
+           ^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Invalid \escape: line 23 column 139 (char 1775)
+COVERAGE INCOMPLETE: 1 of 43 planned ranges have no verdict, in units: U010
+  U010 lib/usage.ts:411-810
+total: 35195724 tokens, USD 6.666; 5517 tokens and USD 1.05 per 1,000 lines for 6379 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+vmd: no findings; run `vmd merge`
+done Sun Nov 29 16:10:36 PST 2026
+resume Sun Nov 29 16:13:37 PST 2026
+running 12 verifier packets with agent claude, 4 at a time (18 cores), 3 test workers each; hard cap USD 25 for the whole sweep (spend so far counts)
+U001: no claims, nothing to verify
+U002: no claims, nothing to verify
+U005: no claims, nothing to verify
+U010: exit 0, 44s, USD 0.345, OK U010 verifier: recorded
+U011: no claims, nothing to verify
+U014: no claims, nothing to verify
+U016: no claims, nothing to verify
+U019: no claims, nothing to verify
+U020: exit 0, 44s, USD 0.333, OK U020 verifier: recorded
+U021: exit 0, 44s, USD 0.367, OK U021 verifier: recorded
+U022: exit 0, 25s, USD 0.239, OK U022 verifier: recorded
+U023: exit 0, 85s, USD 0.591, OK U023 verifier: recorded
+verifier rc=0
+U010-01: red_observed
+U010-02: red_observed
+U020-01: red_observed
+U023-01: red_observed
+U023-02: red_observed
+U023-03: red_observed
+U023-04: red_observed
+U023-05: red_observed
+8 red tests run by the driver: red_observed 8, kept 27. Proof: .vmd/proof/
+prove rc=0
+nothing to run
+verifier2 rc=0
+39 claims, 38 unique; report: .vmd/REPORT.md, data: .vmd/findings.json
+COVERAGE OK: all 43 planned ranges (6379 lines) have a verdict.
+total: 37079934 tokens, USD 8.541; 5812 tokens and USD 1.34 per 1,000 lines for 6379 planned lines
+Tokens include cache reads and writes, which providers bill at different rates; USD is what the agent reported.
+38 results (confirmed) in <bench>/run-b/.vmd/vmd.sarif. Upload to GitHub code scanning with github/codeql-action/upload-sarif.
+done Sun Nov 29 16:15:29 PST 2026

@@ -1,0 +1,212 @@
+{
+ "unit": "U023",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "lib/utils/apply-extends.ts",
+   "start": 1,
+   "end": 79,
+   "verdict": "findings"
+  },
+  {
+   "file": "lib/utils/is-promise.ts",
+   "start": 1,
+   "end": 9,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/levenshtein.ts",
+   "start": 1,
+   "end": 72,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/maybe-async-result.ts",
+   "start": 1,
+   "end": 28,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/obj-filter.ts",
+   "start": 1,
+   "end": 14,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/process-argv.ts",
+   "start": 1,
+   "end": 36,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/set-blocking.ts",
+   "start": 1,
+   "end": 21,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/utils/which-module.ts",
+   "start": 1,
+   "end": 12,
+   "verdict": "clean"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U023-01",
+   "severity": "medium",
+   "category": "config",
+   "title": "Module-form extends is resolved from yargs' own install location, so a config package the project depends on can be silently ignored",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 23,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 25,
+     "symbol": "applyExtends"
+    }
+   ],
+   "trigger": "The project (cwd) depends on a shared config package, e.g. `extends: 'acme-yargs-config'`, that yargs itself does not depend on, under a strict node_modules layout such as pnpm or a global yargs install. The app calls yargs(...).config({extends: 'acme-yargs-config', ...}).",
+   "impact": "import.meta.resolve() runs relative to yargs' build/lib/utils directory, so the lookup fails. The catch block returns the config unchanged with no error, so the shared settings are never applied and the user gets no warning. Settings such as defaults or required options silently disappear.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 459,
+     "description": "config(object) passes the user's config object, with the project cwd, to applyExtends()."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "description": "The non-path 'extends' value is resolved with import.meta.resolve(config.extends). import.meta.resolve uses the URL of the yargs module itself, not the cwd, so a package installed only in the project's node_modules is not found."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 25,
+     "description": "The resolution error is caught and 'return config;' returns the input unchanged. The extends key stays, the base config is never merged, and no error or warning is reported."
+    }
+   ],
+   "hints": [
+    "fix idea: resolve module specifiers relative to cwd (for example createRequire(cwd + '/') or the parentRequire the factory already receives), and surface a failure as a YError instead of returning silently",
+    "test idea: under a temporary node_modules layout where the config package is installed only next to the project, assert that the extended keys are merged, or that an error is thrown when the package is missing"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "U023-02",
+   "severity": "low",
+   "category": "crash",
+   "title": "Nested relative extends inside a module-form base config resolves against a file:// URL string and fails with ENOENT",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 41,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 61,
+     "symbol": "getPathToDefaultConfig"
+    }
+   ],
+   "trigger": "A project extends a module, e.g. `extends: 'acme-yargs-config'`, and that module's exported object has `extends: './base.json'`. The module is found, but its relative nested extends is still processed.",
+   "impact": "For a module-form extends, pathToDefault holds the result of import.meta.resolve(), which is a file:// URL rather than a filesystem path. The nested call uses shim.path.dirname(pathToDefault) as its cwd, so the cwd is a URL string and path.resolve produces a bogus path such as <process.cwd>/file:/.../base.json. readFileSync then throws ENOENT. The user sees a file-not-found error for a file that exists.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "description": "import.meta.resolve(config.extends) returns a file:// URL string for a module-form extends."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 41,
+     "description": "The URL string is passed to shim.path.dirname(), which yields a 'file:///...' directory string, and that string is used as the cwd of the nested applyExtends call."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 61,
+     "description": "getPathToDefaultConfig() calls shim.path.resolve(cwd, './base.json'), giving a non-existent path. The read at line 36 fails with ENOENT."
+    }
+   ],
+   "hints": [
+    "fix idea: convert the resolved URL with fileURLToPath() before taking dirname, or keep a separate filesystem path for the nested cwd",
+    "test idea: a module whose exported config has a relative extends to a sibling JSON file; assert that the merged result contains the base keys"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "U023-03",
+   "severity": "low",
+   "category": "state",
+   "title": "previouslyVisitedConfigs is not cleared when applyExtends throws, so a later call for the same path reports a false circular-extends error",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 33,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 36,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 47,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 55,
+     "symbol": "checkForCircularExtends"
+    }
+   ],
+   "trigger": "In a long-lived process (a test harness, a watch loop, or a server that builds yargs instances per request), a config `extends: './base.json'` points to a base file that is missing or contains malformed JSON. The first call throws ENOENT or a JSON parse error. The base file is then fixed, or the same call is repeated.",
+   "impact": "The path is pushed at line 33 before the read/parse at line 36. The reset at line 47 is never reached because of the throw. The module-level array keeps the path, so every later applyExtends call for that path throws 'Circular extended configurations' at line 56, even though nothing is circular, until the process restarts. The real error is hidden.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 36,
+     "description": "The first call's readFileSync/JSON.parse throws, e.g. for a missing or malformed base.json."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 33,
+     "description": "previouslyVisitedConfigs.push(pathToDefault) ran before the throw, and the module-level array keeps the entry."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 55,
+     "description": "On the next call for the same path, checkForCircularExtends() finds the stale entry and throws YError 'Circular extended configurations', hiding the real error and the fixed file's content."
+    }
+   ],
+   "hints": [
+    "fix idea: reset previouslyVisitedConfigs in a try/finally around the whole body, or pass the visited list down as a parameter instead of using module state",
+    "test idea: call applyExtends twice on a config whose base file is first malformed and then fixed; assert the second call succeeds"
+   ],
+   "confidence": "high"
+  }
+ ],
+ "notes": "Verification limits: I could not execute any code. A `node` run of a scratch script (.vmd/tmp/U023/t2/run.mjs, with bad.json next to it) was refused by the sandbox approval step, so U023-03 and the URL behaviour in U023-02 rest on static reading of lib/utils/apply-extends.ts, not on a run. U023-01 depends on Node's import.meta.resolve resolving relative to the calling module's URL, which I did not test here. Scratch files remain in .vmd/tmp/U023/t2/ (bad.json, run.mjs); they are not part of the project. Reviewed and not reported: (a) apply-extends.ts:16 returns {} for a non-string extends, which drops the other keys; this looks like inherited upstream behaviour and its intent is unclear, so it is not a finding. (b) maybe-async-result.ts:18-20 sends async rejections past errorHandler; all current callers (command.ts:434,451; yargs-factory.ts:325,418,1787) use the default rethrowing handler, so there is no effect today. (c) mergeDeep (apply-extends.ts:64-78) skips '__proto__' for config2 but not for Object.assign(target, config1) at line 69, and the non-merge branch at line 51 also uses Object.assign; a JSON config file with an own '__proto__' key could set the prototype of the merged object. Input is a local, trusted config file, so this is info only. (d) levenshtein, is-promise, obj-filter, process-argv, set-blocking, which-module: read fully, no defect found."
+}

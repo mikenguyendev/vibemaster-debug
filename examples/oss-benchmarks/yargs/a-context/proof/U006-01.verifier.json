@@ -1,0 +1,31 @@
+{
+ "id": "U006-01",
+ "unit": "U006",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U006/u006_01.test.mjs",
+ "file": ".vmd/tmp/verify-U006/u006_01.test.mjs",
+ "claimed_assertion": "handler of {handler} builder definition (no builder) was never run",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:41-0800",
+ "test_sha256": "7e4723c125720668fdd75dd231b15b61e173bec7f0db76512ce299125d526357",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# YError: Invalid second argument. Expected object but received function.\n#     at argumentTypeError (file://<bench>/run-a/build/lib/argsert.js:61:11)\n#     at file://<bench>/run-a/build/lib/argsert.js:43:17\n#     at Array.forEach (<anonymous>)\n#     at argsert (file://<bench>/run-a/build/lib/argsert.js:36:25)\n#     at YargsInstance.option (file://<bench>/run-a/build/lib/yargs-factory.js:576:9)\n#     at file://<bench>/run-a/build/lib/command.js:186:28\n#     at Array.forEach (<anonymous>)\n#     at CommandInstance.applyBuilderUpdateUsageAndParse (file://<bench>/run-a/build/lib/command.js:185:49)\n#     at CommandInstance.runCommand (file://<bench>/run-a/build/lib/command.js:164:36)\n#     at [runYargsParserAndExecuteCommands] (file://<bench>/run-a/build/lib/yargs-factory.js:1393:105)\n# Subtest: U006-01 CommandBuilderDefinition without builder runs its handler\nnot ok 1 - U006-01 CommandBuilderDefinition without builder runs its handler\n  ---\n  duration_ms: 6.002792\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U006/u006_01.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    handler of {handler} builder definition (no builder) was never run\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U006/u006_01.test.mjs:28:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 63.405709\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "handler of {handler} builder definition (no builder) was never run",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

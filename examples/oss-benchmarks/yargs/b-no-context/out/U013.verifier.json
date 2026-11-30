@@ -1,0 +1,52 @@
+{
+  "unit": "U013",
+  "verdicts": [
+    {
+      "id": "U013-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "conflictingFn (lib/validation.ts:401-413) iterates over the keys of the final argv, which already contains default values filled in by the parser. The only guard is `argv[key] !== undefined && argv[value] !== undefined` (line 406). The comment at 404-405 shows the authors meant to skip keys that were only configured, but it handles only the implicit `undefined` default, not a real default. The strip-dashed branch (lines 420-424) has the same check. docs/api.md:545 says 'Given the key x is set, the key y must not be set', and a default is not set by the user. It is called from kRunValidation (lib/yargs-factory.ts:2278), and no path removes defaulted keys before that call. test/validation.mjs has no test that combines a default with conflicts. Reproduced: option a with default 'x', option b, .conflicts('a','b'), and parsing only --b 2 calls fail with 'Arguments a and b are mutually exclusive'. This is a long-standing behaviour of yargs that its maintainers have discussed, but nothing in this repo documents it as intended.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/u013_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U013/u013_01.test.mjs",
+        "failing_assertion": "defaulted option a counted as set: [\"Arguments a and b are mutually exclusive\"]",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U013-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "With strip-dashed and camelCase keys, the first loop (lib/validation.ts:401-413) finds argv.fooBar and argv.bazQux and calls usage.fail. The strip-dashed loop (417-431) then checks camelCase('fooBar') === 'fooBar' and camelCase('bazQux') === 'bazQux' against the same argv and calls usage.fail again (line 425). Nothing between the two loops returns or remembers the first failure. Reproduced with a custom .fail() handler that collects messages: two identical messages for one invocation. The default fail handler throws or exits on the first call, so normal CLI output is unaffected. Low is correct.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/u013_02.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U013/u013_02.test.mjs",
+        "failing_assertion": "conflict failure reported 2 times",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U013-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "freeze (lib/validation.ts:461-466) stores a reference to the same `conflicting` object, not a copy. conflicts() then changes that object in place (lines 388-394: `conflicting[key] = []` and `push`). unfreeze (467-471) restores the same reference, so anything added during the parse survives. reset() (455-456) builds a new object with objFilter, which is why command builders do not leak. A direct conflicts() call during a parse, for example from middleware, does leak. The parse is wrapped by freeze and unfreeze at lib/yargs-factory.ts:1550-1553 and 1776-1779. Reproduced: middleware adds conflicts('a','b') when --setup is given, and a later parse of the same instance with --a 1 --b 2 fails with 'Arguments a and b are mutually exclusive'. `implied` (line 463) has the same aliasing. It is an unusual use pattern, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U013/u013_03.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U013/u013_03.test.mjs",
+        "failing_assertion": "conflict from earlier parse leaked: [\"Arguments a and b are mutually exclusive\"]",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import ../../../index.mjs, which loads build/. build/lib/validation.js has the same timestamp as lib/validation.ts and contains the same conflicting logic (lines 255 and 266). Only my three test files were run, not the project suite. Test files are in .vmd/tmp/verify-U013/, and git status is clean.",
+  "project_left_clean": true
+}

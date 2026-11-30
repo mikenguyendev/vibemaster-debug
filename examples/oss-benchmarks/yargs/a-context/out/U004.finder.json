@@ -1,0 +1,100 @@
+{
+ "unit": "U004",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "lib/command.ts",
+   "start": 32,
+   "end": 383,
+   "verdict": "findings"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U004-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "Default command is skipped when a command is named 'null': runCommand(null) looks up handlers['null']",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 251,
+     "symbol": "CommandInstance.runCommand"
+    }
+   ],
+   "trigger": "The app registers a command named 'null' (or an alias 'null') and also a default command ('*' or '$0'), then runs with no positional arguments so that the default command is selected.",
+   "impact": "The no-argument run executes the 'null' command handler instead of the default command handler. The default command's handler and builder are not run. The effect is limited to apps that use the literal name 'null' for a command.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2140,
+     "description": "When no positional command matches and a default command exists, the parser calls this.#command.runCommand(null, ...)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 250,
+     "description": "runCommand computes commandHandler = this.handlers[command!] || this.handlers[this.aliasMap[command!]] || this.defaultCommand. With command === null, the property key is the string 'null', so it finds the user's 'null' command before falling back to this.defaultCommand (line 253)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 452,
+     "description": "The selected handler, which is the 'null' command and not the default, is invoked via commandHandler.handler(result). The default command's handler never runs. Reproduced: with commands 'null' and '*' and no arguments, only 'null-cmd' was recorded."
+    }
+   ],
+   "hints": [
+    "fix idea: select the default explicitly when command is null, e.g. `const commandHandler = command === null ? this.defaultCommand : (this.handlers[command] || this.handlers[this.aliasMap[command]] || this.defaultCommand);`",
+    "test idea: register .command('null', ...) and .command('*', ...), parse with no arguments, and assert only the default handler ran"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U004-02",
+   "severity": "low",
+   "category": "crash",
+   "title": "Async builder that returns a different yargs instance leads to a TypeError, while the sync builder path ignores the returned instance",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 316,
+     "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 445,
+     "symbol": "CommandInstance.handleValidationAndGetResult"
+    }
+   ],
+   "trigger": "A command builder returns a Promise that resolves to a yargs instance other than the one it was given (for example yargs([]).option(...)), and the command is run with arguments such as ['serve', '--port', '8080'].",
+   "impact": "With the async builder the command crashes with `TypeError: Cannot read properties of undefined (reading 'populate--')`. The same return value from a sync builder is silently ignored (the builder's chain is discarded and the original instance is used), so the two forms behave differently. The reach of this is narrow: normal builders return the instance they were given.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 311,
+     "description": "The builder is called with yargs.getInternalMethods().reset(aliases). In the sync path (lines 311-313, 327), the return value is never checked, so innerYargs stays the original yargs."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 316,
+     "description": "In the async path, innerYargs = isYargsInstance(output) ? output : yargs (line 318). The foreign instance is then parsed in parseAndUpdateUsage (lines 319-326, 338-345)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 445,
+     "description": "applyMiddlewareAndGetResult / handleValidationAndGetResult runs with the outer yargs, and yargs.getOptions().configuration['populate--'] is read at line 444-445. Reproduced in .vmd/tmp/U004/h2.mjs: the async case throws TypeError at build/lib/command.js:239 (source line 444-445). I did not trace why getOptions() yields no configuration on the outer instance."
+    }
+   ],
+   "hints": [
+    "fix idea: in the async path, treat a foreign instance consistently with the sync path, or reject it with a clear error; make sync and async handle the builder return value the same way",
+    "test idea: builder returns Promise<yargs([])> and asserts either a clear error or the same result as the sync builder returning the given instance"
+   ],
+   "confidence": "low"
+  }
+ ],
+ "notes": "Quoted instructions found in the code: none. Checked but not recorded as findings: (1) addDirectory (lines 84 and 93) calls RegExp.test on user-supplied exclude/include; a regex with the g flag keeps lastIndex between files, which can skip an exclude. This is a caller footgun and not a defect in this code. (2) Line 72 writes opts.extensions = ['js'] into the caller's options object, and line 100 uses file.endsWith(ext), so 'foo.mjs' matches the default 'js' extension. Both are minor and depend on caller behaviour. (3) addDirectory with recurse checks joined paths against requireCache only after visit() has run (line 111). Nothing observed. Scratch scripts are in .vmd/tmp/U004/ (h1.mjs, h2.mjs). They ran against the existing build/ output and were not part of the repository. Lines 413-483 and 519+ are outside this unit and were read only for context. Tests were not run."
+}

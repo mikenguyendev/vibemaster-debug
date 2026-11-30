@@ -1,0 +1,37 @@
+{
+  "unit": "U017",
+  "verdicts": [
+    {
+      "id": "U017-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "parse() calls this[kFreeze]() at lib/yargs-factory.ts:1096, and the matching this[kUnfreeze]() exists only on the normal sync path (1149) and in the promise .finally (1144). There is no try/finally around kRunYargsParserAndExecuteCommands (1121), so a sync throw (strict() with exitProcess(false) and fail(false) throws a YError for 'Unknown argument') leaves the snapshot on #frozens (pushed at 1534) and leaves the usage, validation, command and globalMiddleware freezes (1550-1553) unpopped. The impact is worse than the finder said in one way and wrong in another. (a) It CAN produce a wrong argv. The state that kUnfreeze would restore (1759-1774: #parseContext, #parseFn, #exitProcess, #output, #exitError and so on) stays as the failed call left it. Reproduced: y.parse('--bad', {ctxKey: ...}) throws, then y.parse('--a x') with no context returns argv.ctxKey from the failed call. (b) The claim that 'parsed is left as the failed result instead of the pre-parse value (false)' is not a separate defect. On success, tmpParsed is read after the run (1125) and put back at 1150, so this.parsed also holds the latest parse result after a normal call (checked: typeof parsed is 'object' after a successful parse). Severity stays low: it needs a parse that throws synchronously on a reused instance, and the context only leaks when the next call passes no context of its own. The unbounded #frozens growth across a catch-and-retry loop follows directly from the code.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+        "failing_assertion": "U017-01: parse context of the failed call leaked into the next argv (kUnfreeze skipped)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U017-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "When parse() returns a promise (async handler), the success callback is called inside .then (lib/yargs-factory.ts:1130). The .catch at 1133 is chained after that .then, so it catches an exception thrown by the user's own callback and calls #parseFn a second time with that exception as err (1135-1139), then rethrows (1141). Reproduced: the callback got calls [null, 'user callback failed'] and the promise rejected with 'user callback failed'. The sync path (1148) calls the callback only once. Low is right: it only happens when the callback itself throws, and the result is a duplicate callback call with a misleading err.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+        "failing_assertion": "U017-02: parse callback called twice, second time with its own exception as err",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Tests import the project's index.mjs, which loads build/lib/yargs-factory.js (the compiled build, which has the same parse() structure as lib/yargs-factory.ts). Both tests are in one file, and both fail on the current code. .vmd/tmp/verify-U017/probe.mjs is an exploratory script. The project's own test suite was not run.",
+  "project_left_clean": true
+}

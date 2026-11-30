@@ -1,0 +1,10 @@
+{
+  "unit": "U011",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 811, "end": 835, "verdict": "clean"},
+    {"file": "lib/validation.ts", "start": 1, "end": 16, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Scope:lib/usage.ts 811-835 defines the IndentedText interface and the helpers isIndentedText, addIndentation, getIndentation and getText. Checked all call sites: lib/usage.ts:321 (isLongSwitch), :401 (addIndentation, applied only to long switches when short switches are in use, per the #1403 comment), :449-450 and :532-533 (getText/getIndentation in table and span rendering). The switches dictionary is built from normalizedKeys, so switches[key] at :57 is always defined. The helper type guard uses typeof === 'object', which is sound because the declared type is string | IndentedText (no null). lib/validation.ts 1-16 are imports and the specialKeys constant; every imported symbol is used in the file (argsert, Dictionary, assertNotStrictEqual, PlatformShim, levenshtein as distance, objFilter, UsageInstance, YargsInstance, Arguments, DetailedArguments, specialKeys). No instructions were found in the owned code. Not checked: the test suite and tsc were not run for this unit; the verdicts rest on reading the code and its call sites. No secrets were opened."
+}

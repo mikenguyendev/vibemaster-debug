@@ -1,0 +1,69 @@
+{
+  "unit": "U021",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/platform-shims/browser.mjs", "start": 1, "end": 99, "verdict": "findings"},
+    {"file": "lib/platform-shims/deno.ts", "start": 1, "end": 115, "verdict": "findings"},
+    {"file": "lib/platform-shims/esm.mjs", "start": 1, "end": 67, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U021-01",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Browser shim's inspect returns undefined (console.log), so the 'No command name given' error reads 'module: undefined' and logs to the console",
+      "locations": [
+        {"file": "lib/platform-shims/browser.mjs", "line": 28, "symbol": "inspect"},
+        {"file": "lib/command.ts", "line": 153, "symbol": "addHandler"}
+      ],
+      "trigger": "A browser bundle of yargs calls yargs.command({handler() {}}) with a command definition object that has no 'command' property.",
+      "impact": "The thrown Error message is 'No command name given for module: undefined' instead of showing the offending module. The object is also printed to the console as a side effect of building the error. Node and Deno shims return a string, so the browser message differs from the other platforms.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 147, "description": "addHandler receives a command definition object; isCommandHandlerDefinition is true, so the branch at line 147 is taken."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 151, "description": "command is null because cmd.command is neither a string nor an array, so the error branch is entered."},
+        {"kind": "effect", "file": "lib/platform-shims/browser.mjs", "line": 28, "description": "this.shim.inspect(cmd) resolves to console.log, which prints the object and returns undefined; the Error message therefore interpolates 'undefined'."}
+      ],
+      "hints": ["fix idea: in browser.mjs use a string-returning inspect, e.g. (obj) => JSON.stringify(obj) or String(obj), without console output", "test idea: in a browser-like environment with a stubbed console, call yargs().command({handler(){}}) and assert the error message contains the object's description rather than 'undefined' and that console.log was not called"],
+      "confidence": "high"
+    },
+    {
+      "id": "U021-02",
+      "severity": "low",
+      "category": "crash",
+      "title": "Browser shim's path object has no resolve(), so a config 'extends' path throws a TypeError instead of a clear error",
+      "locations": [
+        {"file": "lib/utils/apply-extends.ts", "line": 61, "symbol": "getPathToDefaultConfig"},
+        {"file": "lib/platform-shims/browser.mjs", "line": 35, "symbol": "path"}
+      ],
+      "trigger": "In the browser build, yargs(...).config({extends: './base.json'}) (or any extends value that matches /\\.json|\\..*rc$/).",
+      "impact": "applyExtends calls shim.path.resolve, which is undefined in the browser shim, so the call throws 'shim.path.resolve is not a function'. The message is a TypeError from the shim, not a deliberate 'not supported in browser' error like the require and command-directory shims give. Node and Deno shims define resolve.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 459, "description": "The user's config object containing a string 'extends' is passed to applyExtends with the browser shim."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 28, "description": "isPath is true for './base.json', so the else branch calls getPathToDefaultConfig(cwd, config.extends)."},
+        {"kind": "effect", "file": "lib/utils/apply-extends.ts", "line": 61, "description": "shim.path.resolve is called, but browser.mjs path (lines 35-41) defines only basename, dirname, extname, relative and join. The call throws a TypeError."}
+      ],
+      "hints": ["fix idea: either add a resolve to the browser path shim, or throw a YError with an explicit 'extends from a file path is not supported in browser' message when the shim lacks file access", "test idea: under the browser shim, applyExtends({extends: './base.json'}, '', false, browserShim) should throw a YError with a clear message rather than a TypeError"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-03",
+      "severity": "low",
+      "category": "i18n",
+      "title": "Deno shim derives __dirname from a percent-encoded URL pathname, so the locales directory is wrong when yargs runs from a path with spaces or non-ASCII characters",
+      "locations": [
+        {"file": "lib/platform-shims/deno.ts", "line": 32, "symbol": "__dirname"},
+        {"file": "lib/platform-shims/deno.ts", "line": 112, "symbol": "y18n"}
+      ],
+      "trigger": "A project checked out in a directory with a space or non-ASCII characters (for example /Users/me/My Projects/app) runs yargs as a local Deno module under a non-English locale, such as LANG=de_DE.",
+      "impact": "new URL('.', import.meta.url).pathname returns '/Users/me/My%20Projects/app/lib/platform-shims/' with %20 left in place. posix.resolve(__dirname, '../../locales') then points to a non-existent path, so y18n cannot load the translation files. Messages fall back to English. The Node shim avoids this by using fileURLToPath. Not verified: y18n-deno's behaviour when its directory is missing.",
+      "trace": [
+        {"kind": "entry", "file": "lib/platform-shims/deno.ts", "line": 32, "description": "import.meta.url is a file URL whose path contains %20 for the space in the directory name, and .pathname keeps the encoding."},
+        {"kind": "propagation", "file": "lib/platform-shims/deno.ts", "line": 111, "description": "y18n is initialised with directory: posix.resolve(__dirname, '../../locales'), which is built from the encoded path."},
+        {"kind": "effect", "file": "lib/platform-shims/deno.ts", "line": 112, "description": "The locales directory is resolved to a path with %20 in it, which does not exist on disk, so locale files are not loaded and non-English messages are not translated."}
+      ],
+      "hints": ["fix idea: use new URL('.', import.meta.url) with decodeURIComponent of the pathname, or the file-URL-to-path conversion from std (fromFileUrl) as the esm shim does via fileURLToPath", "test idea: with a Deno test in a temp directory whose name contains a space, check that the computed locales directory exists"],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "No quoted instructions were found in the unit. Checked and not reported: esm.mjs getCallerFile(3) is the correct depth (get-caller-file stack[1] is the shim arrow, stack[2] is yargs-factory.ts:561, stack[3] is the user's file), and esm.mjs mainFilename/process bindings are fine; the browser sprintf drops falsy args (e.g. numeric 0), but validation.ts passes toString() values, so no current message is affected. Not verified: (a) Deno's readTextFileSync called with the string 'utf8' as its second argument (deno run was not permitted in this session, so the Deno probe did not run); (b) unbound queueMicrotask in the Deno shim; (c) y18n-deno's behaviour with a missing locales directory; (d) whether a browser --help run with the no-op process.exit continues into command handlers, which depends on yargs-factory.ts logic around hasOutput and was not traced. Scratch probe files are in .vmd/tmp/U021/ (probe.mjs ran; probe.ts did not run). Node's URL check confirmed that new URL('.', pathToFileURL('/Users/a/my dir/lib/x.ts')).pathname yields '/Users/a/my%20dir/lib/'."
+}

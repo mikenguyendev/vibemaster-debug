@@ -1,0 +1,4638 @@
+{
+ "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "VibeMaster Debug",
+     "version": "0.5.0",
+     "semanticVersion": "0.5.0",
+     "informationUri": "https://github.com/mikenguyendev/vibemaster-debug",
+     "rules": [
+      {
+       "id": "vmd/concurrency",
+       "name": "concurrency",
+       "shortDescription": {
+        "text": "Race or concurrency error"
+       },
+       "fullDescription": {
+        "text": "Race or concurrency error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "concurrency"
+        ]
+       }
+      },
+      {
+       "id": "vmd/config",
+       "name": "config",
+       "shortDescription": {
+        "text": "Configuration error"
+       },
+       "fullDescription": {
+        "text": "Configuration error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "config"
+        ]
+       }
+      },
+      {
+       "id": "vmd/crash",
+       "name": "crash",
+       "shortDescription": {
+        "text": "Crash"
+       },
+       "fullDescription": {
+        "text": "Crash, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "crash"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_corruption",
+       "name": "data_corruption",
+       "shortDescription": {
+        "text": "Data corruption"
+       },
+       "fullDescription": {
+        "text": "Data corruption, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_corruption"
+        ]
+       }
+      },
+      {
+       "id": "vmd/data_loss",
+       "name": "data_loss",
+       "shortDescription": {
+        "text": "Data loss"
+       },
+       "fullDescription": {
+        "text": "Data loss, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "data_loss"
+        ]
+       }
+      },
+      {
+       "id": "vmd/docs",
+       "name": "docs",
+       "shortDescription": {
+        "text": "Documentation contradicts the code"
+       },
+       "fullDescription": {
+        "text": "Documentation contradicts the code, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "docs"
+        ]
+       }
+      },
+      {
+       "id": "vmd/i18n",
+       "name": "i18n",
+       "shortDescription": {
+        "text": "Internationalisation defect"
+       },
+       "fullDescription": {
+        "text": "Internationalisation defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "i18n"
+        ]
+       }
+      },
+      {
+       "id": "vmd/logic",
+       "name": "logic",
+       "shortDescription": {
+        "text": "Logic error"
+       },
+       "fullDescription": {
+        "text": "Logic error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "logic"
+        ]
+       }
+      },
+      {
+       "id": "vmd/security",
+       "name": "security",
+       "shortDescription": {
+        "text": "Security defect"
+       },
+       "fullDescription": {
+        "text": "Security defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "security"
+        ]
+       }
+      },
+      {
+       "id": "vmd/state",
+       "name": "state",
+       "shortDescription": {
+        "text": "Wrong state handling"
+       },
+       "fullDescription": {
+        "text": "Wrong state handling, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "state"
+        ]
+       }
+      },
+      {
+       "id": "vmd/test_defect",
+       "name": "test_defect",
+       "shortDescription": {
+        "text": "Defect in a test"
+       },
+       "fullDescription": {
+        "text": "Defect in a test, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "test_defect"
+        ]
+       }
+      },
+      {
+       "id": "vmd/timezone",
+       "name": "timezone",
+       "shortDescription": {
+        "text": "Time zone or clock error"
+       },
+       "fullDescription": {
+        "text": "Time zone or clock error, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "timezone"
+        ]
+       }
+      },
+      {
+       "id": "vmd/uiux",
+       "name": "uiux",
+       "shortDescription": {
+        "text": "User interface defect"
+       },
+       "fullDescription": {
+        "text": "User interface defect, found line by line and verified blind by VibeMaster Debug."
+       },
+       "helpUri": "https://github.com/mikenguyendev/vibemaster-debug/blob/main/docs/METHOD.md",
+       "properties": {
+        "tags": [
+         "vibemaster-debug",
+         "uiux"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "automationDetails": {
+    "id": "vibemaster-debug/"
+   },
+   "columnKind": "unicodeCodePoints",
+   "results": [
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "A command registered with several names and a {builder, handler} definition loses its builder and handler. Trigger: The user calls yargs.command(['foo', 'f'], 'desc', {builder: y => y.option('n', {type: 'number'}), handler: argv => {...}}). The names are an array of strings, and the third argument is a CommandBuilderDefinition object.. Impact: The command's handler never runs. The builder is treated as an options dictionary, so yargs throws 'YError: Invalid second argument. Expected object but received function' while the command is being parsed. The same command with a single string name ('foo') works, so the failure only shows up when aliases are used."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/command.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 139
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/command.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 168
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "85abfbfd949986765b5675fbd37eb2c93eb5ee5f"
+     },
+     "properties": {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In addHandler (lib/command.ts:139-179) the branches form one if/else-if chain. When cmd is an array of strings, the Array.isArray branch (line 139) splits it into cmd and aliases at line 141, and the chain then ends. The isCommandBuilderDefinition(builder) branch at line 168 is an else-if of that chain, so it is never checked for array input. Control falls through to the string DSL at line 183, which stores the {builder, handler} object as `builder` (line 223, cast to CommandBuilder) and keeps the default no-op handler from line 135. When the command runs, the object is treated as an options dictionary, so yargs.option('builder', <function>) throws 'YError: Invalid second argument. Expected object but received function.' (seen in the output, coming from build/lib/command.js:186 applyBuilderUpdateUsageAndParse -> yargs-factory option -> argsert), and the user's handler never runs. A control test with the single string name 'foo' and the same definition passes. The build matches the source (build/lib/command.js:81-90). With default settings yargs reports the error and exits, rather than throwing it to the caller; the test uses exitProcess(false).",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 531
+             }
+            },
+            "message": {
+             "text": "entry: command() forwards cmd, description, builder and handler unchanged to CommandInstance.addHandler."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 139
+             }
+            },
+            "message": {
+             "text": "propagation: Array.isArray(cmd) is true and isCommandAndAliases(cmd) is true (all strings), so cmd becomes 'foo' and aliases becomes ['f']. This first branch of the if/else-if chain is taken."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 168
+             }
+            },
+            "message": {
+             "text": "propagation: The else-if branch that unpacks isCommandBuilderDefinition(builder) is skipped because of the chain above. The definition object is not unpacked, and the default no-op handler (line 135) is used instead of the user's handler."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 183
+             }
+            },
+            "message": {
+             "text": "propagation: The string branch runs with builder = {builder, handler} and stores it as the handler's builder (line 223)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 334
+             }
+            },
+            "message": {
+             "text": "effect: At run time applyBuilderUpdateUsageAndParse treats the stored object as an options dictionary. Each key ('builder', 'handler') is passed to innerYargs.option(), which throws, and the user's handler is never called."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/config",
+     "ruleIndex": 1,
+     "level": "warning",
+     "message": {
+      "text": "Generated completion script prefixes an absolute .js entry path with './', producing a path that does not exist. Trigger: A Node CLI whose entry file ends in .js (for example /usr/local/lib/node_modules/mytool/bin/cli.js, reached through an npm bin shim, so process.argv[1] is absolute) runs `mytool completion` from a directory that is not an ancestor of the install directory, e.g. $HOME, and the output is appended to ~/.bashrc. The $0 value stays absolute because rebasing to a relative path is not shorter.. Impact: The sourced completion script invokes `.//usr/local/lib/node_modules/mytool/bin/cli.js`, which the shell resolves relative to the current directory at TAB time. That file does not exist there, so completions silently return nothing for every user of that install. Users get no error and no completions."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 377
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 381
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "178e9ee8eb09c9d9fd14ada8070e17ebffd4743e"
+     },
+     "properties": {
+      "id": "U007-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/completion.ts:377 prefixes './' to any $0 ending in .js, and the comment says this is meant only for apps 'not yet installed as bin', i.e. relative paths. $0 comes from kGetDollarZero (lib/yargs-factory.ts:1568-1572), which keeps an absolute argv[1] whenever path.relative(cwd, x) is not shorter. From $HOME, for /usr/local/lib/node_modules/mytool/bin/cli.js the relative form is '../../usr/local/...', which is longer, so the absolute path is kept. The $_ override (yargs-factory.ts:1576-1578) does not apply through an npm bin shim: $_ is the symlink /usr/local/bin/mytool, while process.argv[1] (process-argv.ts:27-28) is the resolved .js path. showCompletionScript (yargs-factory.ts:1292-1300) passes this.$0 to generateCompletionScript, which writes './/usr/local/...' into every {{app_path}} slot (completion-templates.ts:17,44,66). At TAB time the shell resolves that path against the current directory, where the file does not exist, so completion returns nothing. The red test feeds this $0 to the built library and sees the './/' path in the generated script.",
+      "unit": "U007"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1296
+             }
+            },
+            "message": {
+             "text": "entry: showCompletionScript passes $0 (the script name, which defaults to process.argv[1] rebased against cwd, see yargs-factory.ts:1556-1572) to generateCompletionScript."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 377
+             }
+            },
+            "message": {
+             "text": "propagation: If $0 matches /\\.js$/, it is unconditionally prefixed with './' even when $0 is an absolute path, giving './' + '/usr/local/...' = './/usr/local/...'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 381
+             }
+            },
+            "message": {
+             "text": "effect: The prefixed value is substituted into {{app_path}} in the shell template, so the generated script calls the broken relative path for completions."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "warning",
+     "message": {
+      "text": "Coerce middleware stops running after the first parse of the same yargs instance. Trigger: A yargs instance defines a top-level coerce, for example yargs().option('n', {coerce: v => Number(v) * 10}), and is parsed twice: parse(['--n', '1']) and then parse(['--n', '2']). This is the reuse case, not a single fresh instance per run.. Impact: On the second and later parses the coerce callback is silently skipped and argv.n keeps the raw string '2' instead of 20. No error is raised, so code that depends on the coerced type or value (numbers, dates, custom objects) gets wrong data for every parse after the first."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/middleware.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 98
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "7542bad82428d8bff7a52af34f2c0bba5550fd5c"
+     },
+     "properties": {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "yargs-factory.ts coerce() registers the coerce middleware through addCoerceMiddleware (lib/middleware.ts:47-58), which calls addMiddleware with mutates=true and global=true. applyMiddleware (lib/middleware.ts:97-99) sets middleware.applied=true the first time and returns early when it is already set. Nothing in lib/ ever resets `applied` (grep finds no other writer), and GlobalMiddleware.reset() (middleware.ts:70-72) keeps global middleware, so the same function object with applied=true is used on the next parse. The test parses one instance twice: first parse gives n=10, second gives n='2' (raw) instead of 20. Ran against build/ (compiled from lib/, same applied logic at build/lib/middleware.js:72-74).",
+      "unit": "U008"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2219
+             }
+            },
+            "message": {
+             "text": "entry: Each top-level parse calls applyMiddleware(argv, this, globalMiddleware, true) before validation, so the coerce middleware is reached on every parse."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/middleware.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 58
+             }
+            },
+            "message": {
+             "text": "propagation: The coerce middleware is registered via addCoerceMiddleware -> addMiddleware(callback, true, true, true), which sets mutates = true (middleware.ts:40). On the first parse applyMiddleware sets middleware.applied = true (middleware.ts:99). Nothing ever clears applied: GlobalMiddleware.reset() (middleware.ts:70-72) keeps the object because global is true, and no other code in lib/ writes applied. The same object persists across parses."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/middleware.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 98
+             }
+            },
+            "message": {
+             "text": "effect: On the second parse the check 'if (middleware.applied) return acc;' returns early, so the coerce callback never runs and the raw value is left on argv."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "limitedChoices rejects a valid value when the choices are strings and the parser has converted the input to a number. Trigger: A command defines .option('level', {choices: ['1', '2', '3']}) without type: 'string', and the user runs it with --level 1. The parser yields the number 1, which is not strictly equal to the string '1' in the choices array.. Impact: A valid input is refused with 'Invalid values: Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"'. The command cannot be run with a value it lists as allowed unless the option is also typed as string. Reproduced: with no type set, '--level 1' fails; with type: 'string' it passes; with numeric choices [1, 2, 3] it passes."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 276
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "97b930ce6dd145a59b32e8790fc117136abd780c"
+     },
+     "properties": {
+      "id": "U012-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/validation.ts:275 checks options.choices[key].indexOf(value), a strict comparison. yargs-parser's default parse-numbers turns '1' into the number 1, so a string choice '1' never matches and usage.fail is called (validation.ts:297). Reproduced with the compiled build through index.mjs: .option('level', {choices: ['1','2','3']}) with --level 1 fails with 'Invalid values: ... Given: 1, Choices: \"1\", \"2\", \"3\"'. The docs (docs/api.md:132) promise that values are limited to the listed set and do not say string choices need type: 'string'. Workaround: type: 'string' or numeric choices.",
+      "unit": "U012"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2276
+             }
+            },
+            "message": {
+             "text": "entry: The validation closure calls this.#validation.limitedChoices(argv) on every parse."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 273
+             }
+            },
+            "message": {
+             "text": "propagation: [].concat(argv[key]) iterates the parsed value; for --level 1 the parsed value is the number 1 (yargs-parser coerces numeric-looking input)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 276
+             }
+            },
+            "message": {
+             "text": "propagation: options.choices[key].indexOf(value) uses strict equality, so 1 is not found in ['1', '2', '3'] and the value is treated as invalid."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 279
+             }
+            },
+            "message": {
+             "text": "effect: The value is recorded in invalid[key]; lines 298 then call usage.fail with the 'Invalid values' message."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "conflicts() fires when the other option only has a default value, even though the user did not pass it. Trigger: Options json (boolean, no default) and table (boolean, default: false) are declared with .conflicts('json', 'table'). The user runs the command with only --json.. Impact: The command fails with 'Arguments json and table are mutually exclusive' although the user passed only one of the two options. Reproduced: with no default on table the same invocation succeeds; with default: false it throws. Any boolean or string option with a non-undefined default in a conflicts pair is affected, which is a common pattern."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 406
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "3729ee240c9f8113153109e4ea684bae7891ab83"
+     },
+     "properties": {
+      "id": "U012-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "conflictingFn (lib/validation.ts:402-409) only checks argv[value] !== undefined, and argv already holds applied defaults, so table=false (default) counts as set. The comment at validation.ts:404-405 and docs/api.md:545 ('Given the key x is set, the key y must not be set') show the intent is to react to set values, not defaults. Reproduced: json (boolean) + table (boolean, default false) + .conflicts('json','table') with only --json fails with 'Arguments json and table are mutually exclusive'. No existing test in test/validation.mjs covers conflicts with defaults. The owner could choose to treat defaults as set, but that is not what the docs or the comment describe.",
+      "unit": "U012"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2278
+             }
+            },
+            "message": {
+             "text": "entry: The validation closure calls this.#validation.conflicting(argv) after parsing, and argv already contains the default values of options."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 401
+             }
+            },
+            "message": {
+             "text": "propagation: Object.keys(argv) iterates json and table, since the default puts table into argv."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 404
+             }
+            },
+            "message": {
+             "text": "propagation: The comment says configured keys defaulted to undefined are skipped, but the check only tests !== undefined, so a default of false counts as a value."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 406
+             }
+            },
+            "message": {
+             "text": "effect: argv.json !== undefined and argv.table (false) !== undefined are both true, so usage.fail reports a mutual-exclusion error."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "An option with a default value counts as set, so passing only its conflicting partner fails with 'mutually exclusive'. Trigger: A command or app declares option 'a' with default 'x', option 'b' with no default, and calls .conflicts('a', 'b'). The user runs the program with only --b 2. Under strip-dashed the same happens with kebab-case keys (foo-bar with a default, baz-qux given).. Impact: A valid invocation (the user set only b) is rejected with 'Arguments a and b are mutually exclusive'. Any option that has a default cannot be conflicted with another option unless the user also passes the defaulted option explicitly, so a documented default-plus-conflict setup produces false errors in a normal flow."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 406
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 423
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "3729ee240c9f8113153109e4ea684bae7891ab83"
+     },
+     "properties": {
+      "id": "U013-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "conflictingFn (lib/validation.ts:401-413) iterates over the keys of the final argv, which already contains default values filled in by the parser. The only guard is `argv[key] !== undefined && argv[value] !== undefined` (line 406). The comment at 404-405 shows the authors meant to skip keys that were only configured, but it handles only the implicit `undefined` default, not a real default. The strip-dashed branch (lines 420-424) has the same check. docs/api.md:545 says 'Given the key x is set, the key y must not be set', and a default is not set by the user. It is called from kRunValidation (lib/yargs-factory.ts:2278), and no path removes defaulted keys before that call. test/validation.mjs has no test that combines a default with conflicts. Reproduced: option a with default 'x', option b, .conflicts('a','b'), and parsing only --b 2 calls fail with 'Arguments a and b are mutually exclusive'. This is a long-standing behaviour of yargs that its maintainers have discussed, but nothing in this repo documents it as intended.",
+      "unit": "U013"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2278
+             }
+            },
+            "message": {
+             "text": "entry: After argument parsing, every parse calls this.#validation.conflicting(argv)."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 402
+             }
+            },
+            "message": {
+             "text": "propagation: For conflicting key 'a' with partner 'b', the check is argv[a] !== undefined && argv[b] !== undefined. argv.a already holds the default 'x' that the parser applied, although the user did not pass --a. The strip-dashed branch (lines 420-424) makes the same test on camelCase keys."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 407
+             }
+            },
+            "message": {
+             "text": "effect: usage.fail('Arguments a and b are mutually exclusive') is called for the invocation --b 2. Observed in a probe against build output: argv was {\"b\":\"2\",\"a\":\"x\"} and the fail message was emitted. The strip-dashed variant (foo-bar default, --baz-qux only) emitted the same message."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "warning",
+     "message": {
+      "text": "Async check() failure skips yargs error handling and surfaces as an unhandled rejection instead of the usage message. Trigger: A check function is async and throws or rejects, e.g. yargs(args).check(async argv => { throw new Error('file not readable'); }).parse() with default settings, or with a custom .fail() handler; the caller does not await or catch the result.. Impact: For a synchronous throw yargs prints the message with the usage text and exits 1, and a custom .fail() handler is called. For an async throw the error handler never runs: the custom .fail() handler is skipped and Node prints a raw stack trace from an unhandled rejection. Observed with the built code: the sync case called .fail once with 'boom-sync'; the async case called it zero times and the promise rejected with 'boom-async'; the default-settings run printed a stack trace, not usage output, and exited with code 1."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/maybe-async-result.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 19
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 340
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "3503e71efe54eb2e711f6b2cf912871d102ab647"
+     },
+     "properties": {
+      "id": "U023-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "finder_severity": "medium",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/utils/maybe-async-result.ts:17-22: when getResult() returns a promise, only result.then(resultHandler) is attached; the errorHandler is reached only via the synchronous try/catch, so a rejected promise never reaches it. check() (lib/yargs-factory.ts:325-344) relies on that errorHandler to call this.#usage.fail(err.message, err). An async check that returns false still fails correctly via resultHandler (covered by test/middleware.mjs:704-716), but an async check that throws/rejects bypasses usage.fail: the custom .fail() handler is not called and the rejection just propagates out of parse() (lib/yargs-factory.ts:1126-1147 rethrows it). docs/api.md:110-113 says 'If fn throws anything ... Yargs will show the thrown error and usage information', so this contradicts documented behaviour. Red test: sync throw calls .fail once with 'boom-sync'; async throw calls it 0 times. I did not run the default-settings stack-trace/exit-code scenario; that part of the impact is not verified by me.",
+      "unit": "U023"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 325
+             }
+            },
+            "message": {
+             "text": "entry: check() wraps the user function in maybeAsyncResult, with an errorHandler at lines 340-343 that calls this.#usage.fail."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/maybe-async-result.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 17
+             }
+            },
+            "message": {
+             "text": "propagation: The user function returns a promise, so getResult() yields a Promise and isPromise(result) is true."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/maybe-async-result.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 19
+             }
+            },
+            "message": {
+             "text": "effect: The code returns result.then(resultHandler) with no rejection handler; the try/catch at lines 21-23 only sees synchronous throws, so errorHandler is never called and the rejection escapes to the caller."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "An explicit undefined in a non-trailing optional argument makes argsert warn, though the public typed signature allows it. Trigger: A caller passes undefined for an optional first parameter and a value for the second, e.g. yargs().help(undefined, 'Show help') or yargs().version(undefined, '1.0.0'). Both signatures are typed with optional leading parameters (help(opt?: string, msg?: string) at lib/yargs-factory.ts:259), so this call compiles and is a normal way to forward optional values.. Impact: Every run prints a spurious 'YError: Invalid first argument. Expected string or boolean but received undefined.' warning with a stack trace to the console. The call still takes effect, so no functional break, but users see a misleading error for a valid call. Verified by running the call: the warning appears; help(msg) alone and version(false) do not warn."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/argsert.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 65
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/argsert.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 67
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "f8c104c863916d3347d2dc0578e5ea77aa6b4e3b"
+     },
+     "properties": {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "argsert pops only trailing undefineds (lib/argsert.ts:37). In the optional loop, an undefined in a leading optional slot is shifted (line 66) and typed as 'undefined' by guessType (line 67/86), which matches no declared type such as 'string|boolean', so argumentTypeError throws (line 72) and the catch prints the stack with console.warn (line 76). Callers: addHelpOpt runs argsert('[string|boolean] [string]', [opt, msg], arguments.length) (lib/yargs-factory.ts:239), reached from help(opt?, msg?) (259-260), and version runs argsert('[boolean|string] [string] [string]', ...) (1429-1433). Both signatures have optional leading parameters, so help(undefined, 'Show help') and version(undefined, '1.0.0') compile. The call still works: addHelpOpt falls back to 'help' (251), and version with arguments.length===2 uses msg as ver (1449-1451). So the only effect is a misleading warning with a stack trace, which fits low. The existing test 'should not ignore undefined values that are not trailing' (test/argsert.mjs:162) checks only the argument-count error, not this type case. Reproduced with the compiled build (build/lib, loaded through index.mjs): both calls printed the YError warning, and help() and version(false) printed nothing.",
+      "unit": "U003"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 259
+             }
+            },
+            "message": {
+             "text": "entry: help(opt?, msg?) is called with opt = undefined and msg = 'Show help'; it forwards both to addHelpOpt."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 239
+             }
+            },
+            "message": {
+             "text": "propagation: addHelpOpt runs argsert('[string|boolean] [string]', [opt, msg], arguments.length); arguments.length is 2, so length is 2."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/argsert.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 37
+             }
+            },
+            "message": {
+             "text": "propagation: The trailing-undefined trim only removes undefined at the end of the array, so args stays [undefined, 'Show help'] and the undefined remains at index 0."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/argsert.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 67
+             }
+            },
+            "message": {
+             "text": "effect: The optional loop shifts undefined; guessType returns 'undefined', which matches neither 'string' nor 'boolean', so argumentTypeError throws at line 71-72."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/argsert.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 76
+             }
+            },
+            "message": {
+             "text": "effect: The catch block at lines 75-77 turns the thrown error into console.warn(stack)."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "An empty array of command names is accepted silently and registers nothing. Trigger: The user calls yargs.command([], 'desc', builder, handler), for example with a names list that was built from configuration and is empty.. Impact: No error is raised, and the command is silently not registered. The explicit 'No command name given' check at line 152 is never reached for this input, so the user gets no hint why their command is missing."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/command.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 139
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/command.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 152
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "85abfbfd949986765b5675fbd37eb2c93eb5ee5f"
+     },
+     "properties": {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "isCommandAndAliases (lib/command.ts:844-848) uses cmd.every(...), and every() returns true for an empty array. So for cmd = [], line 141 sets cmd = undefined and aliases = []. The else-if branches, including the 'No command name given' throw at line 152, are not reached, and the typeof cmd === 'string' guard at line 183 skips registration. Nothing is registered and no error is raised. Observed: yargs().command([], 'desc', {}, () => {}) did not throw, and getCommands() returned []. The impact is limited (the command is missing, with no hint why), so low is correct. The test is in the same file, failing line: 'U004-02 empty command names array raised no error; registered: []'.",
+      "unit": "U004"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 531
+             }
+            },
+            "message": {
+             "text": "entry: command() forwards the empty array to addHandler unchanged."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 140
+             }
+            },
+            "message": {
+             "text": "propagation: isCommandAndAliases([]) is true, because Array.prototype.every returns true on an empty array. Destructuring gives cmd = undefined and aliases = []."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 183
+             }
+            },
+            "message": {
+             "text": "effect: typeof cmd is 'undefined', so neither the string branch nor the object branch runs. Nothing is added to this.handlers, and no error is thrown."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/config",
+     "ruleIndex": 1,
+     "level": "note",
+     "message": {
+      "text": "Install path is inserted unquoted into the shell completion templates, so a path containing a space is word-split. Trigger: The CLI's bin file lives under a directory whose name contains a space, for example /opt/My Tools/app/bin/cli.js, and the user generates the completion script with the bash, zsh or fish template.. Impact: The shell splits the command word at the space: `/opt/My` is run with the rest as arguments. It is not found, so the completion list is empty and the shell falls back to filenames. Completion does not work for that install. Nothing else is affected."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion-templates.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 17
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion-templates.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 44
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion-templates.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 66
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "fd3c5a81a7ce33bf39c4a00bdc369338034bd0d2"
+     },
+     "properties": {
+      "id": "U006-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "completion.ts:382 replaces {{app_path}} with the raw $0 and does no quoting or escaping. In the bash template the path is an unquoted command word inside a process substitution (completion-templates.ts:17). In zsh it sits unquoted inside $(...) (completion-templates.ts:44). In fish it is a command inside the (...) substitution (completion-templates.ts:66). In all three, a space in the path splits it into the command '/opt/My' plus extra arguments. The same test file's second case generated a bash script that contains '< <(/opt/My Tools/app/bin/cli --get-yargs-completions' unquoted. I did not run a real shell, so the effect in bash, zsh and fish comes from standard word-splitting rules, not from an observed run. Only completion is affected.",
+      "unit": "U006"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1292
+             }
+            },
+            "message": {
+             "text": "entry: showCompletionScript() passes $0 (the script path from argv, possibly with spaces) to generateCompletionScript."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 381
+             }
+            },
+            "message": {
+             "text": "propagation: `script.replace(/{{app_path}}/g, $0)` inserts the path verbatim. It is not quoted or escaped for the shell."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion-templates.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 17
+             }
+            },
+            "message": {
+             "text": "effect: The bash template runs `< <({{app_path}} --get-yargs-completions ...)` with the path unquoted, so word splitting makes `/opt/My` the command. zsh line 44 and fish line 66 split the same way."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Single-letter boolean options get a '-no-<key>' completion, which the parser does not accept as a negation. Trigger: The option `v` is a boolean, the yargs configuration sets 'boolean-negation': true explicitly, and the user has typed `-` (or nothing with a dash) and presses TAB. The earlier condition at line 118 matches, and completeNegated is true at line 129-131.. Impact: The completion list offers `-no-v`. The parser only recognises negation as `--no-<key>` (node_modules/yargs-parser/build/lib/yargs-parser.js:85), so `-no-v` is read as the short flags -n -o -v. The user gets a misleading suggestion that does not do what it says."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 295
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 289
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "d193b29226528a6a08ea39d1c17a12d003a4c4ba"
+     },
+     "properties": {
+      "id": "U007-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "With parserConfiguration({'boolean-negation': true}) and a boolean option 'v', completeNegated is true (lib/completion.ts:129-131). The dashes value is '-' for a single-letter key (completion.ts:288-289), so completion.ts:295 pushes '-no-v'. Observed output with current '-': [..., '-v:', '-no-v:'] under zsh. yargs-parser only treats '^--no-(.+)' as negation (node_modules/yargs-parser/build/lib/yargs-parser.js:85,211). Parsing ['-no-v'] gives {n: true, o: '-v'}, not v=false. Without the explicit true setting the bug does not happen, because negation is then only offered when current starts with '--no-', and that forces '--'. The impact is limited to a misleading suggestion, so low is right. The test in the same file also fails on this claim, with 'U007-02 completion offered -no-v, which the parser reads as short flags -n -o'.",
+      "unit": "U007"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 352
+             }
+            },
+            "message": {
+             "text": "entry: getCompletion receives current = '-' from the shell words."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 126
+             }
+            },
+            "message": {
+             "text": "propagation: optionCompletions reads boolean-negation; when it is explicitly true, completeNegated is true for boolean keys (lines 127-131)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 295
+             }
+            },
+            "message": {
+             "text": "effect: For a one-character key, dashes is '-' (line 289), so completeOptionKey pushes '-no-v' as well as '-v'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "indexAfterLastReset is never cleared, so an earlier command-builder completion skews positional choice lookup in later completions. Trigger: Within one process, the same yargs instance serves two completion requests (for example a test harness or a long-lived host calling getCompletion repeatedly). The first request passes through a command whose builder is a callback, so the field is set to a larger index. The second request is for a positional that has choices.. Impact: The offset used to find the positional key is Math.max(stale value, ...), so it can pick the wrong positional and offer another positional's choices, or none. Each TAB in a real shell starts a new process, so the effect is limited to repeated in-process completion."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 35
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 63
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 181
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "a0bb88bc1fc1fe4d9883ee3435cff7149fe56751"
+     },
+     "properties": {
+      "id": "U007-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "The Completion instance is created once and kept across resets (lib/yargs-factory.ts:1963-1969). indexAfterLastReset is only ever assigned at completion.ts:63 and is never cleared. choicesFromPositionalsCompletions takes Math.max(stale, commands.length+1) (completion.ts:180-184). Observed on one instance with command 'cmd [fruit] [fruit2]' (callback builder, positional choices): a fresh instance completing 'cmd ''' gives [apple1, banana1]. After an earlier in-process completion of 'x y z cmd ''', the same request gives []. After an earlier 'x cmd ''', the request 'cmd apple1 ''' gives fruit's choices [apple1, banana1] instead of fruit2's [apple2, banana2]. Each TAB in a real shell is a new process, so this only affects repeated in-process completion (tests, long-lived hosts). Low.",
+      "unit": "U007"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 351
+             }
+            },
+            "message": {
+             "text": "entry: A second getCompletion call on the same instance starts after an earlier call that matched a command with a callback builder."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1963
+             }
+            },
+            "message": {
+             "text": "propagation: The Completion instance is created only if none exists (if (!this.#completion)), so it survives reset() and keeps indexAfterLastReset from the earlier call."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 186
+             }
+            },
+            "message": {
+             "text": "effect: positionalKeys[argv._.length - offset - 1] uses the stale offset from Math.max at line 180, so the wrong positional's choices (lines 191-200) are offered."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "Reusing one middleware function as global and command middleware overwrites its applyBeforeValidation flag. Trigger: The same function object is registered as global before-validation middleware and also passed as command middleware, e.g. yargs.middleware(audit, true).command('serve', 'desc', {}, handler, [audit]), or in the reverse order. The flag is stored on the user's function itself, so the last registration wins for both uses.. Impact: If the command registration runs last, the global before-validation middleware no longer runs before validation: it runs only after validation, so defaults or transformations it sets are missing when demandOption/choices checks run, and validation fails or passes on stale values. If the global registration runs last, the command middleware is never run at all, because the command pass only runs middleware whose flag is false. Both failures are silent."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/middleware.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 80
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/middleware.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 38
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "50536c0567a07c32277a6973016d28c59ef26326"
+     },
+     "properties": {
+      "id": "U008-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "addMiddleware writes applyBeforeValidation onto the user's function object (lib/middleware.ts:38) and commandMiddlewareFactory overwrites the same property with false (lib/middleware.ts:80). applyMiddleware filters on that property (middleware.ts:93), so the last registration wins for both uses. Test: yargs().middleware(audit, true).command('serve', ..., {x: demandOption}, handler, [audit]); parse(['serve']) fails with 'Missing required argument: x' because audit no longer runs before validation. I checked only the global-then-command order by test; the reverse order follows from the same property being set to true by line 38 after line 80. Low severity is right: it needs the same function reused in both roles.",
+      "unit": "U008"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 901
+             }
+            },
+            "message": {
+             "text": "entry: yargs.middleware(audit, true) calls GlobalMiddleware.addMiddleware with applyBeforeValidation = true."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/middleware.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 38
+             }
+            },
+            "message": {
+             "text": "propagation: addMiddleware writes applyBeforeValidation = true onto the user's own function object audit. Later, the same object is passed to commandMiddlewareFactory via command.ts:134, which writes applyBeforeValidation = false onto that same object (middleware.ts:80). The two uses share one flag."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/middleware.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 93
+             }
+            },
+            "message": {
+             "text": "effect: applyMiddleware compares middleware.applyBeforeValidation with the pass it is running: the global before-validation pass (yargs-factory.ts:2219) now skips audit, so it only runs after validation. Conversely, if the global registration is last, the command pass (command.ts:450, beforeValidation false) skips it."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Completion functions with a default parameter are classified as synchronous by Function.length. Trigger: A custom completion function uses a default value for its callback parameter, for example yargs.completion('completion', false, (current, argv, done = () => {}) => { setTimeout(() => done(['build', 'test']), 0); }). Function.length counts only the parameters before the first default, so this function has length 2.. Impact: The function is treated as a synchronous completion function. It is called with two arguments, so its done is the no-op default; its return value is undefined; and the shell receives an empty completion list via done(null, undefined). The candidates computed asynchronously are never delivered, so tab completion shows nothing for that command."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/completion.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 429
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "e01351e2d30dc02b6f02aa8ba3b2c66e5bb57b0f"
+     },
+     "properties": {
+      "id": "U008-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "isSyncCompletionFunction (lib/completion.ts:426-430) uses Function.length < 3. A function written as (current, argv, done = () => {}) has length 2, so completion.ts:309-310 calls it with two arguments and treats its undefined return as the result. The test's getCompletion callback receives undefined instead of ['build','test']. Low severity: it needs an unusual but valid signature, and the only effect is that completion shows nothing.",
+      "unit": "U008"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 514
+             }
+            },
+            "message": {
+             "text": "entry: The user's fn is passed to completion(cmd, desc, fn) and stored by registerFunction (completion.ts:387-388)."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 309
+             }
+            },
+            "message": {
+             "text": "propagation: customCompletion checks isSyncCompletionFunction, which returns completionFunction.length < 3 (completion.ts:426-430). The default-valued done is not counted, so length is 2 and the check is true. The function is then called with (current, argv) only, at completion.ts:310."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/completion.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 327
+             }
+            },
+            "message": {
+             "text": "effect: The result is undefined, which is not a promise, so the code calls done(null, undefined) at completion.ts:327. The callback's later done call goes to the no-op default, and the asynchronous candidates are lost."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "showHelpOnFail(false) set inside a subcommand builder stays in effect for later top-level failures on the same yargs instance. Trigger: A command builder calls .showHelpOnFail(false) (for example command('sub', 'desc', y => y.showHelpOnFail(false), handler)). The sub command is parsed successfully. The same yargs instance is then parsed again at top level with a missing required option, and no usage/help text is printed on that failure.. Impact: The top-level failure shows only the error line, without the help text. The user does not see the usage/options they need to fix the call. Limited to reused yargs instances (tests, long-lived wrappers, repeated parse() calls); a single-shot CLI is not affected unless a failure occurs later in the same parse after the subcommand ran."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/usage.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 40
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/usage.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 64
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "88440036b5e541f49981ecd63a149632ce58b579"
+     },
+     "properties": {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In lib/usage.ts the closure variable showHelpOnFail (line 25) is written by showHelpOnFailFn (line 40), but reset() (lines 697-709) clears only failMessage/failureOutput/usages/etc., and freeze()/unfreeze() (lines 712-749) save and restore failMessage but not showHelpOnFail. So a .showHelpOnFail(false) call made inside a command builder (the command runs between freeze and unfreeze) stays set after the command finishes. A later failure on the same instance reads it at line 64 and skips yargs.showHelp('error'). failMessage is restored correctly, which shows that scoping the setting to the command is what the code means to do, and that leaving showHelpOnFail out is an oversight. The red test shows the leak: the second parse([]) fails with 'Missing required argument' but prints no 'Options:' help block. I tried to run a control (the same flow with a builder that does not call showHelpOnFail) to show that help is printed normally, but the command was not approved, so the control was not run. Default showHelpOnFail=true (line 25) with the showHelp call at line 65 implies help would be printed. The severity stays low: only output is affected, and only for reused instances or a failure later in the same process.",
+      "unit": "U009"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 310
+             }
+            },
+            "message": {
+             "text": "entry: When a command has a builder function, usage is frozen and the builder is run on a reset instance; a builder such as y => y.showHelpOnFail(false) is user code that runs here."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 40
+             }
+            },
+            "message": {
+             "text": "propagation: showHelpOnFail sets the module-level variable showHelpOnFail = enabled (false). Freeze (lines 712-722) does not save this variable, unfreeze (lines 724-749) does not restore it, and reset (lines 697-709) does not reset it. The value persists after the command finishes, unlike failMessage, which freeze/unfreeze do save and restore."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 64
+             }
+            },
+            "message": {
+             "text": "effect: On a later top-level failure with no custom fail handler, fail() checks if (showHelpOnFail) and skips yargs.showHelp('error'), so the help text is not printed."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "help() rewrites $0 in stored examples in place, so a later scriptName() change is not shown in the examples. Trigger: A yargs instance has an example such as '$0 run'. help() is rendered once (for example by showHelp, or by a parse that shows help), then the script name is changed with scriptName('second') and help() is rendered again.. Impact: The second help text still shows the old program name in the Examples section ('first run ...'), and the stored example keeps the old name for the rest of the instance's life. Only the examples are affected: commands, usages and epilogs are rebuilt with the current name."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/usage.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 473
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "bb2b3cf54a84f449deabdb316459fb4fd3403946"
+     },
+     "properties": {
+      "id": "U010-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/usage.ts:472-474 assigns example[0] = example[0].replace(/\\$0/g, base$0) back into the stored examples array (lib/usage.ts:111-113), so the '$0' placeholder is gone after the first help() call. Commands and usage lines use base$0 freshly on each render (lib/usage.ts:229-231, 259-264). Test: scriptName('first'), example('$0 run'), showHelp, scriptName('second'), showHelp -> second output still contains 'Examples:\\n  first run  run it'. Low: cosmetic help text in an uncommon sequence of calls.",
+      "unit": "U010"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 112
+             }
+            },
+            "message": {
+             "text": "entry: self.example() stores the raw example text, including the literal '$0', in the shared examples array."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 186
+             }
+            },
+            "message": {
+             "text": "propagation: help() derives base$0 from the current yargs.$0 / scriptName on each call."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 473
+             }
+            },
+            "message": {
+             "text": "effect: examples.forEach assigns example[0] = example[0].replace(/\\$0/g, base$0). This overwrites the stored tuple, so the first call bakes the old name in permanently and later calls cannot see the '$0' placeholder."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "showVersion() prints the text 'undefined' when no version string is set. Trigger: The application calls .version(false) (which clears the stored version) and then calls showVersion('log') or yargs.showVersion() on the same instance.. Impact: The user sees the literal word 'undefined' on stdout or stderr in place of a version number. This is misleading output, but no data or control flow is affected."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/usage.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 694
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "09ebd8c986a97ec773734492b0dc62e6513994a4"
+     },
+     "properties": {
+      "id": "U010-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/usage.ts:689-697: showVersion emits the stored `version` with no check. After .version(false) the stored value is undefined, and showVersion(fn) passes undefined to the emitter, which console.log/error prints as 'undefined'. Test: Yargs([]).version(false).showVersion(cb) -> cb receives undefined. Low: misleading output only, and the app has to call showVersion explicitly after disabling the version.",
+      "unit": "U010"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1439
+             }
+            },
+            "message": {
+             "text": "entry: version(false) path: this.#usage.version(undefined) clears the stored version."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 685
+             }
+            },
+            "message": {
+             "text": "propagation: usage keeps the version in a closure variable, initially null and now undefined; there is no check for an empty value."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 694
+             }
+            },
+            "message": {
+             "text": "effect: showVersion() calls emit(version) unconditionally, so the logger prints 'undefined'. Reproduced: yargs([]).version(false).showVersion('log') printed 'undefined'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "conflicting() throws a TypeError for any argument named after an Object.prototype member such as --constructor or --toString. Trigger: The user passes an argument whose name is an inherited Object.prototype property, for example --constructor x, --toString x or --hasOwnProperty x. No conflicts need to be configured.. Impact: The parse aborts with 'TypeError: conflicting[key].forEach is not a function' instead of a normal result or usage message. Reproduced for constructor, toString and hasOwnProperty with and without a conflicts() call."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 402
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 403
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "09e90bc461941f2234d144cacb8b8e2bcfb86f5c"
+     },
+     "properties": {
+      "id": "U012-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "conflicting is a plain object literal (lib/validation.ts:381). In validation.ts:402 the check `if (conflicting[key])` is truthy for inherited members such as 'constructor' (Object), so line 403 calls Object.forEach and throws. Reproduced: parse(['--constructor','x']) with no conflicts configured throws 'TypeError: conflicting[key].forEach is not a function'. Low because only unusual option names trigger it.",
+      "unit": "U012"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2278
+             }
+            },
+            "message": {
+             "text": "entry: Validation runs this.#validation.conflicting(argv) unconditionally, including when no conflicts are declared."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 401
+             }
+            },
+            "message": {
+             "text": "propagation: Object.keys(argv) includes the user's flag name, for example 'constructor' or 'toString'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 402
+             }
+            },
+            "message": {
+             "text": "propagation: conflicting is a plain object {}, so conflicting['constructor'] resolves to the inherited Object function, which is truthy, and the hasOwnProperty check is never made."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 403
+             }
+            },
+            "message": {
+             "text": "effect: conflicting[key].forEach is undefined on a function, so the call throws a TypeError."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "Multiple failed implications are joined with no line break, so they appear on one line. Trigger: Two implications fail in the same parse, for example .implies('a','b').implies('c','d') with --a 1 --c 1.. Impact: The error reads 'Missing dependent arguments:\n a -> b c -> d'. Each entry starts with a space and no newline, so the list is hard to read. Reproduced with the compiled build."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 362
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 370
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "d4d7e8b7d9527a2deeae197b0635b2d2b62b3d6f"
+     },
+     "properties": {
+      "id": "U012-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/validation.ts:362 pushes ` ${origKey} -> ${origValue}` with no newline and validation.ts:369-371 concatenates entries directly. The en locale maps 'Implications failed:' to 'Missing dependent arguments:' (locales/en.json:43). Reproduced: the message is 'Missing dependent arguments:\\n a -> b c -> d'. Compare limitedChoices (validation.ts:291), which puts each entry on its own line. Only the wording and layout are affected.",
+      "unit": "U012"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 362
+             }
+            },
+            "message": {
+             "text": "entry: Each failing implication is pushed as ' key -> value' with a leading space and no trailing newline."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 370
+             }
+            },
+            "message": {
+             "text": "propagation: implyFail.forEach concatenates the entries into msg without a separator."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 374
+             }
+            },
+            "message": {
+             "text": "effect: usage.fail(msg) prints the joined string, so the entries run together on one line."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "Validation state is not restored when a command handler throws, so a command's conflicts() leaks into later parses on the same instance. Trigger: A long-lived yargs instance runs command 'build', whose builder calls .conflicts('a','b') and whose handler throws. The same instance then parses ['--a', '1', '--b', '1'] with no command.. Impact: The second parse fails with 'Arguments a and b are mutually exclusive', although the conflict was declared only for the build command and that command failed. A fresh instance accepts the same arguments. Reproduced with the compiled build. Only affects code that reuses one instance after a thrown error, for example tests or a server."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1149
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 406
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "d5bdb1d143ec9245e18cc2a3a894f1ea0b97a516"
+     },
+     "properties": {
+      "id": "U012-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In the sync path of parse(), this[kUnfreeze]() runs at lib/yargs-factory.ts:1149 only after a normal return. It is not in a finally block, unlike the promise path (yargs-factory.ts:1143-1146). When a command handler throws synchronously, the frozen pre-command state is never restored, so the command builder's conflicts('a','b') stays in validation and reaches conflictingFn (validation.ts:406). Reproduced: after parse(['build']) throws, the same instance's parse(['--a','1','--b','1']) fails with 'Arguments a and b are mutually exclusive'. Low because it needs instance reuse after a thrown error.",
+      "unit": "U012"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1096
+             }
+            },
+            "message": {
+             "text": "entry: parse() calls this[kFreeze]() to push the validation state onto the stack."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1121
+             }
+            },
+            "message": {
+             "text": "propagation: The synchronous branch runs the command; its builder's conflicts() writes into the reset copy of conflicting."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1149
+             }
+            },
+            "message": {
+             "text": "propagation: this[kUnfreeze]() runs only after a normal return. There is no try/finally, so a thrown handler leaves the stack unbalanced; validation.ts:467-471 never restores the outer conflicting map."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 406
+             }
+            },
+            "message": {
+             "text": "effect: The next parse on the instance still sees the build command's conflict and fails at usage.fail."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Under strip-dashed, camelCase-declared conflicting options report the same failure twice. Trigger: parserConfiguration({'strip-dashed': true}), options declared as fooBar and bazQux, .conflicts('fooBar', 'bazQux'), and the user passes --foo-bar 1 --baz-qux 2 (or the camelCase flags).. Impact: usage.fail is called twice with the same message. The default fail handler normally exits on the first call, so a CLI's output is usually unaffected. An app with a custom .fail() handler that logs, counts or collects errors sees a duplicate entry. This was observed with a custom fail handler (probe: two identical messages)."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 415
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 425
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "8f7b0d2ff7b0b9644d49ffb866520c6c0fe592fd"
+     },
+     "properties": {
+      "id": "U013-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "With strip-dashed and camelCase keys, the first loop (lib/validation.ts:401-413) finds argv.fooBar and argv.bazQux and calls usage.fail. The strip-dashed loop (417-431) then checks camelCase('fooBar') === 'fooBar' and camelCase('bazQux') === 'bazQux' against the same argv and calls usage.fail again (line 425). Nothing between the two loops returns or remembers the first failure. Reproduced with a custom .fail() handler that collects messages: two identical messages for one invocation. The default fail handler throws or exits on the first call, so normal CLI output is unaffected. Low is correct.",
+      "unit": "U013"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2278
+             }
+            },
+            "message": {
+             "text": "entry: Every parse calls this.#validation.conflicting(argv) after argument parsing."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 402
+             }
+            },
+            "message": {
+             "text": "propagation: The first loop finds conflicting key 'fooBar' with partner 'bazQux'. Under strip-dashed the parser keeps the camelCase keys in argv, so argv.fooBar and argv.bazQux are both defined and the first loop calls usage.fail."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 425
+             }
+            },
+            "message": {
+             "text": "effect: The strip-dashed loop (lines 418-431) then matches the same pair by camelCase(key) and calls usage.fail a second time. Nothing removes the duplicate, and the check at lines 420-424 does not skip pairs the first loop already reported."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "conflicts() called during a parse is not undone at the end of that parse because freeze and unfreeze keep the same object. Trigger: A middleware (run during parse) calls the instance's .conflicts('a', 'b') only when argv.setup is set. The same yargs instance is then parsed a second time with --a 1 --b 2 and no setup flag.. Impact: The conflict declared during the first parse stays on the instance. The second parse fails with 'Arguments a and b are mutually exclusive' although the parse that declared it has ended. The freeze/unfreeze pair is meant to restore parser state after a parse, and it does not do so for this case. The effect is limited to code that declares conflicts from inside a parse and then reuses the instance."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 461
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 387
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/validation.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 467
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "fb1cc0f7e8f44d3a2b6f451ef6ddd54830077ba4"
+     },
+     "properties": {
+      "id": "U013-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "freeze (lib/validation.ts:461-466) stores a reference to the same `conflicting` object, not a copy. conflicts() then changes that object in place (lines 388-394: `conflicting[key] = []` and `push`). unfreeze (467-471) restores the same reference, so anything added during the parse survives. reset() (455-456) builds a new object with objFilter, which is why command builders do not leak. A direct conflicts() call during a parse, for example from middleware, does leak. The parse is wrapped by freeze and unfreeze at lib/yargs-factory.ts:1550-1553 and 1776-1779. Reproduced: middleware adds conflicts('a','b') when --setup is given, and a later parse of the same instance with --a 1 --b 2 fails with 'Arguments a and b are mutually exclusive'. `implied` (line 463) has the same aliasing. It is an unusual use pattern, so low.",
+      "unit": "U013"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 461
+             }
+            },
+            "message": {
+             "text": "entry: parse() calls kFreeze (yargs-factory.ts:1533-1553), which calls validation.freeze(). freeze() pushes the current {implied, conflicting} object references onto frozens without copying them."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 387
+             }
+            },
+            "message": {
+             "text": "propagation: The middleware calls conflicts('a', 'b'), which writes into the same conflicting object in place (conflicting[key] = [] and conflicting[key].push). No reset() runs in this parse, so the object referenced by the frozen snapshot is the one changed."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/validation.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 467
+             }
+            },
+            "message": {
+             "text": "effect: unfreeze() restores the same, already-mutated object. Parse two reads conflicting['a'] = ['b'] at line 402 and reports the conflict for --a 1 --b 2 (observed in a probe)."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "demand() silently discards its message when max is passed as undefined. Trigger: A caller forwards an optional max that is undefined and still passes a message in the third position, e.g. .demand('x', undefined, 'opt msg') or .demand(1, undefined, 'need cmd'). The typings (build/lib/yargs-factory.d.ts:91) accept undefined for max, so this is a valid call.. Impact: The custom message is lost. The user sees the generic 'Missing required argument: x' or 'Not enough non-option arguments: got 0, need at least 1' instead of the message the developer wrote. The requirement itself is still enforced, so only the text is wrong."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 649
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 664
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "c4540045357471d5ab1bad5dd326f21cb43f2ad6"
+     },
+     "properties": {
+      "id": "U015-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/yargs-factory.ts:648-651: when max is undefined, `typeof max !== 'number'` is true, so `msg = max` overwrites the caller's third argument with undefined. For string keys, :664 then calls demandOption(keys) with no message. For numeric keys, :655 calls demandCommand(keys, Infinity, undefined, undefined). Ran it against build/lib/yargs-factory.js, which index.mjs loads and whose demand() matches lib (build js:338-349). .demand('x', undefined, 'opt msg') failed with 'Missing required argument: x', and .demand(1, undefined, 'need cmd') failed with 'Not enough non-option arguments: got 0, need at least 1'. The requirement is still enforced and only the message is lost, so low is correct.",
+      "unit": "U015"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 634
+             }
+            },
+            "message": {
+             "text": "entry: demand(keys, max, msg) is called with max = undefined and msg = 'opt msg'."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 648
+             }
+            },
+            "message": {
+             "text": "propagation: max is not an array and typeof undefined !== 'number', so the branch at 648-651 runs and sets msg = max, which overwrites the message with undefined."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 664
+             }
+            },
+            "message": {
+             "text": "effect: msg is now undefined, so the string branch is skipped and the else-if at 664-665 calls demandOption(keys) with no message. For a numeric keys value the same undefined msg reaches demandCommand(keys, max, msg, msg) at 655. Verified: .vmd/tmp/U015/probe2.mjs prints 'Missing required argument: x' and 'Not enough non-option arguments: got 0, need at least 1'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "demandCommand() throws a YError when max is passed explicitly as undefined. Trigger: A caller passes an optional max variable that is undefined, e.g. yargs.demandCommand(1, maxFromConfig, 'Need a command'). The signature in build/lib/yargs-factory.d.ts:90 makes max optional with type number | string, so TypeScript accepts it.. Impact: The program throws 'Invalid second argument. Expected number or string but received undefined.' while configuring the CLI, so it fails at startup for any run, not only for bad input. The error is loud, not silent, but it contradicts the typings."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 612
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "7cae5d33249a7299d5ac894807a1b0ca63c96583"
+     },
+     "properties": {
+      "id": "U015-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "The claimed crash is wrong. argsert (lib/yargs-factory.ts:612) builds the YError 'Invalid second argument. Expected number or string but received undefined.' (trailing undefineds are trimmed only from args, but the explicit arguments.length of 3 makes the optional loop check position 2). argsert.ts:76-78 catches the error and only warns. Configuration continues. Then :618-620 runs `minMsg = max` with max undefined, which drops 'Need a command'. Observed in the test: console.warn got the YError stack, and parsing with no command failed with the generic 'Not enough non-option arguments: got 0, need at least 1' instead of 'Need a command'. So there is a real defect for this trigger, but it is a stderr warning plus a lost message, not a startup failure.",
+      "unit": "U015"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": ".vmd/tmp/U015/probe2.mjs",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 18
+             }
+            },
+            "message": {
+             "text": "entry: The caller calls demandCommand(1, undefined, 'need cmd') (the scratch reproduction of a typed-valid call)."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 612
+             }
+            },
+            "message": {
+             "text": "propagation: argsert is called with [min, max, minMsg, maxMsg] and arguments.length = 4, so the explicit undefined in the max slot is type-checked against '[number|string]'."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 612
+             }
+            },
+            "message": {
+             "text": "effect: argsert rejects the undefined and throws YError before the demandedCommands state is set (lines 625-630). Verified in the probe: the throw comes from argsert via demandCommand."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "parse() does not unwind its frozen state when the parse throws synchronously. Trigger: A yargs instance is configured with exitProcess(false) and no parse callback and no .fail() handler, and parsing fails validation (for example an unknown option under .strict()). The instance is reused for a later parse after the caller catches the error.. Impact: The frozen-state stack is left with an extra frame, and the usage, validation, command and middleware frozen stacks are not popped. Options or commands added by builders during the failed parse can remain visible to the next parse on the same instance, and this.#processArgs keeps the failed args. In a long-running process or a shared singleton instance (for example in a test suite) later parses can see stale configuration."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1121
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1149
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "d1a46e1619183cc55b24290a7aff1bdc6f1b95e4"
+     },
+     "properties": {
+      "id": "U017-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "parse() pushes a frame at lib/yargs-factory.ts:1096 (kFreeze) and pops it only at :1144 (async finally) or :1149 (sync success). There is no try/finally around kRunYargsParserAndExecuteCommands (:1121). With exitProcess(false), no .fail() and no parse callback, usage.fail throws (lib/usage.ts:82, reached from the catch at lib/yargs-factory.ts:2240-2241). That throw skips kUnfreeze, so the options, usage, validation, command and middleware state set up by a command's builder (the instance is reset before the builder runs) stays in place. Red test: after `parse(['a','--bad'])` throws under .strict(), a top-level `parse(['--foo'])` is accepted, although `foo` is defined only in command a's builder. Control script .vmd/tmp/verify-U017/control.mjs shows that a fresh instance, and an instance after a successful `parse(['a'])`, both reject `--foo` with 'Unknown argument: foo'. Low is the right severity: it needs instance reuse after a caught error.",
+      "unit": "U017"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1096
+             }
+            },
+            "message": {
+             "text": "entry: parse() calls this[kFreeze]() to push a snapshot before running the parser."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2239
+             }
+            },
+            "message": {
+             "text": "propagation: Inside kRunYargsParserAndExecuteCommands, a YError is caught and forwarded to this.#usage.fail(err.message, err)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 82
+             }
+            },
+            "message": {
+             "text": "propagation: With exitProcess false, no fail handler and no parse callback, usage.fail rethrows the YError (lib/usage.ts:76-82)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1149
+             }
+            },
+            "message": {
+             "text": "effect: The exception leaves parse() at line 1121 before the kUnfreeze() call at lines 1148-1150 runs, so the pushed frame is never popped and the parsed/parseFn/exitProcess fields are not restored."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "Parse callback is invoked a second time with the error when it throws on the async success path. Trigger: parse() is called with a parse callback and an async command handler or middleware, and the callback throws on the success call (for example an assertion in a test, or a throwing error handler in user code).. Impact: The callback runs twice. The second run receives the thrown error as its first argument and the argv as the second, so side effects in the callback (logging, exit calls, counters, assertions) happen twice and the callback sees an error on a run that was a success."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1130
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1133
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "1e97850b8e7ed34332fe0a838a2846845d211225"
+     },
+     "properties": {
+      "id": "U017-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "At lib/yargs-factory.ts:1128-1142 the chain is `.then(cb-success).catch(cb-error)`, so `.catch` also catches an error thrown by the parse callback inside `.then` (:1130). It then calls #parseFn again with that error (:1135-1139) and rethrows. Red test: with an async command handler and a callback that throws on its first call, the callback runs twice. Nothing in the code or docs says this is intended. A `.then(onOk, onErr)` form would avoid it.",
+      "unit": "U017"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1127
+             }
+            },
+            "message": {
+             "text": "entry: isPromise(parsed) is true for an async handler, so the .then/.catch chain is built."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1130
+             }
+            },
+            "message": {
+             "text": "propagation: The .then callback calls this.#parseFn(this.#exitError, argv, this.#output); the user callback throws here."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1133
+             }
+            },
+            "message": {
+             "text": "effect: The .catch placed after .then also catches errors thrown by the .then callback and calls this.#parseFn(err, ...) a second time before rethrowing."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "parseAsync() throws synchronously instead of returning a rejected promise on a parse error. Trigger: parseAsync() is called on an instance with exitProcess(false), no parse callback and no .fail() handler, and the parse fails (for example an unknown option under .strict(), or a failed argsert). The caller uses .catch() on the returned promise, which is the normal promise style.. Impact: The error escapes as a synchronous throw from parseAsync, before a promise exists, so a promise chain with .catch() does not handle it and the process can crash with an unhandled exception. Callers using try/await are not affected. The function is declared to return Promise<Arguments>."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1159
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "e3301644ba5b34bd6dc160847c426154e86ea609"
+     },
+     "properties": {
+      "id": "U017-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "parseAsync (lib/yargs-factory.ts:1159) calls this.parse() directly, outside any try. A synchronous throw from parse escapes before a promise exists. Two sources: argsert at :1091, and usage.fail at lib/usage.ts:82 under exitProcess(false) with no .fail() and no callback. This breaks the declared Promise<Arguments> return type (:1158). Red test: `Yargs().exitProcess(false).strict().parseAsync(['--unknown'])` throws synchronously. Callers that use await inside try/catch are unaffected, so low stands.",
+      "unit": "U017"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1159
+             }
+            },
+            "message": {
+             "text": "entry: parseAsync() calls this.parse(...) with no try/catch around it."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2240
+             }
+            },
+            "message": {
+             "text": "propagation: A YError from the sync path is caught in kRunYargsParserAndExecuteCommands and passed to this.#usage.fail(...)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 82
+             }
+            },
+            "message": {
+             "text": "effect: usage.fail rethrows the error when exit is disabled and no fail handler or parse callback is set, so parse() throws and parseAsync() throws synchronously instead of resolving to a rejected promise."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "alias() and choices() throw a TypeError for option names that match Object.prototype members such as constructor or toString. Trigger: Application code calls .alias('constructor', 'c') or .alias('toString', 'ts') (or .choices() with such a key). The lookup this.#options.alias['constructor'] returns the inherited Object.prototype.constructor function, which is truthy, so the code calls .concat on a function.. Impact: The CLI fails at setup with an uncaught TypeError, before any command runs. Only option names that collide with Object.prototype properties are affected. Verified: yargs(['--constructor','x']).alias('constructor','c').parse() throws '(...)[type][key] || []).concat is not a function'. The same call with 'apple' works."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1705
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "109db46506d15e4c1b9dd4f4363ea56eb7f7e795"
+     },
+     "properties": {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/yargs-factory.ts:1704-1706 (kPopulateParserHintArrayDictionary single-key handler) does `(this.#options[type][key] || []).concat(value)`. #options.alias / #options.choices are plain objects, so for key 'constructor' or 'toString' the lookup returns the inherited Object.prototype function, which is truthy, and Function has no concat. Ran against the built code (build/lib/yargs-factory.js:1134 matches the source): yargs(['--constructor','x']).alias('constructor','c').parse() and yargs(['--toString','x']).choices('toString',['x']).parse() both throw '(__classPrivateFieldGet(...)[type][key] || []).concat is not a function'. The same call with 'apple' works. The trigger needs the application author to pick an option name that matches an Object.prototype member, which is rare, and the error shows up at once during development. Low is right.",
+      "unit": "U018"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 295
+             }
+            },
+            "message": {
+             "text": "entry: alias(key, value) calls kPopulateParserHintArrayDictionary with type 'alias'."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1704
+             }
+            },
+            "message": {
+             "text": "propagation: The helper reads this.#options[type][key] with a plain-object lookup. For key 'constructor' or 'toString' this yields an inherited function instead of undefined, so the || [] fallback is not taken."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1705
+             }
+            },
+            "message": {
+             "text": "effect: Calling .concat on that function throws a TypeError. The same path is reached from choices() at line 361."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "With parserConfiguration 'populate--', positional numbers before '--' stay strings while the same positionals are numbers without it. Trigger: parserConfiguration({'populate--': true}) is set and the input has a numeric positional before '--', e.g. ['cmd', '1', '--', '2'].. Impact: Positionals before '--' are returned as strings (for example '1'), while the same positional without '--' or with populate-- off is returned as the number 1. Code that relies on numeric positionals gets mixed types. Verified output with populate--: {\"_\":[\"cmd\",\"1\"],\"dd\":[2]} with '1' still a string. Without populate--: ['1','2','--','3'] gives [1,2,3] as numbers."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1613
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "462230e6c6b2b2f87575dee48818c6d0c214ccb7"
+     },
+     "properties": {
+      "id": "U018-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "kRunYargsParserAndExecuteCommands always parses with 'populate--': true and 'parse-positional-numbers': false (lib/yargs-factory.ts:1996-2003). In kPostProcess (lib/yargs-factory.ts:1851-1858), when the user did not ask for populate--, kCopyDoubleDash (1475) first merges argv['--'] into argv._, so kParsePositionalNumbers coerces everything. When the user did set populate--, argv['--'] stays, and kParsePositionalNumbers (1613) picks `argv['--'] ? argv['--'] : argv._`, so it coerces only the '--' array and never argv._. Observed: ['cmd','1','--','2'] with populate-- gives {_:['cmd','1'], '--':[2]} with _[1] a string. Without populate-- it gives _ = ['cmd',1,2]. With populate-- and no '--' in the input it gives _ = ['cmd',1]. So positional types depend on whether the user typed '--'. No test or doc says this is intended (test/yargs.mjs:2585-2600 covers populate-- only with non-numeric values). The impact is limited to apps that turn on populate-- and expect numeric positionals, so low.",
+      "unit": "U018"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1851
+             }
+            },
+            "message": {
+             "text": "entry: kPostProcess skips kCopyDoubleDash when populate-- is set, so '--' stays in argv['--'] and argv._ holds only the arguments before the dash."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1858
+             }
+            },
+            "message": {
+             "text": "propagation: kPostProcess then calls kParsePositionalNumbers, which picks argv['--'] whenever that array is present."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1620
+             }
+            },
+            "message": {
+             "text": "effect: Only the items of argv['--'] are converted to numbers. argv._ items before the dash are never converted, so '1' stays a string."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "With strictCommands and strictOptions, an unknown option overwrites the unknown-command error handed to the parse callback. Trigger: A parser with commands, .strictCommands().strictOptions() and .exitProcess(false) is run with a parse callback on arguments that contain both an unknown command and an unknown option, e.g. ['bogus', '--nope']. The probe in .vmd/tmp/U020/probe.mjs returned 'Unknown argument: nope' to the callback instead of 'Unknown command: bogus'.. Impact: Programmatic callers that use the parse callback receive an error about the wrong problem. The console output is not affected, because usage.fail logs only the first failure (usage.ts:62 failureOutput guard), so the user still sees 'Unknown command: bogus' printed. The error object passed to the callback and stored as exitError is the second one. Limited to the combined strictCommands+strictOptions configuration with a parse callback."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 2273
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "87bb9953e9729995e06fd9432439428305243b92"
+     },
+     "properties": {
+      "id": "U020-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "In lib/yargs-factory.ts kRunValidation (~2262-2274), unknownCommands() result is used to skip unknownArguments only on the `this.#strict` branch; the `else if (this.#strictOptions)` branch runs unknownArguments regardless of failedStrictCommands. With exitProcess(false) and a parse callback, usage.fail (lib/usage.ts:45-83) does not throw; it calls yargs.exit(1, err), which sets #exitError (yargs-factory.ts:738-741) each time, so the second failure ('Unknown argument: nope') overwrites the first. Console output prints only the first failure because of the failureOutput guard (usage.ts:62). The parse callback receives #exitError (yargs-factory.ts:1130/1148). Reproduced by the red test: callback gets 'Unknown argument: nope' instead of 'Unknown command: bogus'. Note: last-error-wins is a general property of validation with exitProcess(false) (any later failing check overwrites #exitError), but here the inconsistency with the `strict` branch's !failedStrictCommands guard and with the printed message makes it a real, if minor, defect. Low severity is right: edge-case configuration, both errors are genuine user mistakes, process exit code and console output are unaffected.",
+      "unit": "U020"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2217
+             }
+            },
+            "message": {
+             "text": "entry: Parse path calls this[kRunValidation](aliases, {}, parsed.error) to build the validation closure."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2264
+             }
+            },
+            "message": {
+             "text": "propagation: With strictCommands set, the closure calls validation.unknownCommands(argv). It finds 'bogus', calls usage.fail('Unknown command: bogus') and returns true, so failedStrictCommands is true."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/usage.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 77
+             }
+            },
+            "message": {
+             "text": "propagation: usage.fail with a parse callback and exitProcess false calls yargs.exit(1, err) (usage.ts:79-80). exit() stores the error at yargs-factory.ts:740 (this.#exitError = err)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2266
+             }
+            },
+            "message": {
+             "text": "propagation: The strict branch is skipped because failedStrictCommands is true, so control reaches the else-if at line 2273 (strictOptions is set)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 2274
+             }
+            },
+            "message": {
+             "text": "effect: unknownArguments(argv, aliases, {}, false, false) finds '--nope' and calls usage.fail('Unknown argument: nope'). The output guard suppresses the second log, but exit(1, err) runs again and replaces #exitError with the new YError. The parse callback is then called with this.#exitError (yargs-factory.ts:1148), so it receives 'Unknown argument: nope'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/uiux",
+     "ruleIndex": 12,
+     "level": "note",
+     "message": {
+      "text": "Browser shim's inspect returns undefined (console.log), so the 'No command name given' error reads 'module: undefined' and logs to the console. Trigger: A browser bundle of yargs calls yargs.command({handler() {}}) with a command definition object that has no 'command' property.. Impact: The thrown Error message is 'No command name given for module: undefined' instead of showing the offending module. The object is also printed to the console as a side effect of building the error. Node and Deno shims return a string, so the browser message differs from the other platforms."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/platform-shims/browser.mjs",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 28
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/command.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 153
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "d5075e7876baab93135e886866eed0c406740240"
+     },
+     "properties": {
+      "id": "U021-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "none",
+      "evidence": null,
+      "second_opinion": null,
+      "verifier_reason": "lib/platform-shims/browser.mjs:28 sets `inspect: console.log`, which returns undefined and prints its argument. The PlatformShim type at lib/typings/common-types.ts:97 declares `inspect: (obj: object) => string`. lib/command.ts:151-154 builds `No command name given for module: ${this.shim.inspect(cmd)}` when a CommandHandlerDefinition has no string or array `command`. So in the browser build the message reads 'module: undefined' and the module is logged to the console. The esm shim (lib/platform-shims/esm.mjs:31) uses util.inspect, which returns a string. browser.mjs is shipped and exported as './browser' (package.json:9-11, 25), so the trigger is reachable in real use. The impact is only the wording of a developer-facing error message, so low is right. Not run: there is no browser runtime here. This is a static check.",
+      "unit": "U021"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 147
+             }
+            },
+            "message": {
+             "text": "entry: addHandler receives a command definition object; isCommandHandlerDefinition is true, so the branch at line 147 is taken."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 151
+             }
+            },
+            "message": {
+             "text": "propagation: command is null because cmd.command is neither a string nor an array, so the error branch is entered."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/platform-shims/browser.mjs",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 28
+             }
+            },
+            "message": {
+             "text": "effect: this.shim.inspect(cmd) resolves to console.log, which prints the object and returns undefined; the Error message therefore interpolates 'undefined'."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "note",
+     "message": {
+      "text": "Browser shim's path object has no resolve(), so a config 'extends' path throws a TypeError instead of a clear error. Trigger: In the browser build, yargs(...).config({extends: './base.json'}) (or any extends value that matches /\\.json|\\..*rc$/).. Impact: applyExtends calls shim.path.resolve, which is undefined in the browser shim, so the call throws 'shim.path.resolve is not a function'. The message is a TypeError from the shim, not a deliberate 'not supported in browser' error like the require and command-directory shims give. Node and Deno shims define resolve."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 61
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/platform-shims/browser.mjs",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 35
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "dfd02361a9a82bebebe2c1f00cd38e55cbb76da1"
+     },
+     "properties": {
+      "id": "U021-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "none",
+      "evidence": null,
+      "second_opinion": null,
+      "verifier_reason": "The browser shim's path object (lib/platform-shims/browser.mjs:35-41) defines basename, dirname, extname, relative and join, but no resolve. PlatformShim requires resolve (lib/typings/common-types.ts:108). yargs-factory.ts:458-464 calls applyExtends for config(object). apply-extends.ts:16-28 sends any extends value that matches /\\.json|\\..*rc$/ to getPathToDefaultConfig, which calls shim.path.resolve (apply-extends.ts:61). The result is the TypeError 'shim.path.resolve is not a function' instead of a YError like the shim's REQUIRE_ERROR and REQUIRE_DIRECTORY_ERROR. The feature can't work in the browser anyway: readFileSync returns '' (browser.mjs:55-57), so JSON.parse would fail next. The impact is therefore only an unclear error, and low is right. Not run: no browser runtime here. This is a static check.",
+      "unit": "U021"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 459
+             }
+            },
+            "message": {
+             "text": "entry: The user's config object containing a string 'extends' is passed to applyExtends with the browser shim."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 28
+             }
+            },
+            "message": {
+             "text": "propagation: isPath is true for './base.json', so the else branch calls getPathToDefaultConfig(cwd, config.extends)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 61
+             }
+            },
+            "message": {
+             "text": "effect: shim.path.resolve is called, but browser.mjs path (lines 35-41) defines only basename, dirname, extname, relative and join. The call throws a TypeError."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/i18n",
+     "ruleIndex": 6,
+     "level": "note",
+     "message": {
+      "text": "Deno shim derives __dirname from a percent-encoded URL pathname, so the locales directory is wrong when yargs runs from a path with spaces or non-ASCII characters. Trigger: A project checked out in a directory with a space or non-ASCII characters (for example /Users/me/My Projects/app) runs yargs as a local Deno module under a non-English locale, such as LANG=de_DE.. Impact: new URL('.', import.meta.url).pathname returns '/Users/me/My%20Projects/app/lib/platform-shims/' with %20 left in place. posix.resolve(__dirname, '../../locales') then points to a non-existent path, so y18n cannot load the translation files. Messages fall back to English. The Node shim avoids this by using fileURLToPath. Not verified: y18n-deno's behaviour when its directory is missing."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/platform-shims/deno.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 32
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/platform-shims/deno.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 112
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "9e3389baaa42ebd3c795a3c47d7ce61d0f594ffc"
+     },
+     "properties": {
+      "id": "U021-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "none",
+      "evidence": null,
+      "second_opinion": null,
+      "verifier_reason": "lib/platform-shims/deno.ts:32 sets `__dirname = new URL('.', import.meta.url).pathname`. Under the WHATWG URL spec, the pathname of a file: URL stays percent-encoded: a space is '%20' and non-ASCII characters are UTF-8 percent-escapes. deno.ts:112-115 passes posix.resolve(__dirname, '../../locales') to y18n as the directory. That literal path does not exist on disk when the checkout path contains such characters, so the locale files can't be read. The esm shim instead decodes with fileURLToPath (lib/platform-shims/esm.mjs:17, 64). Impact: translations fall back to English, or y18n raises an error. The claim also leaves y18n-deno's behaviour for a missing directory unverified, and I did not check it either. Not run: there is no Deno toolchain here, and a `node -e` check of URL.pathname was refused by the sandbox. This is a static check based on the URL spec. Separate from this claim: when yargs is imported from an https: URL, __dirname is a URL path, not a filesystem path, which is also wrong.",
+      "unit": "U021"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/platform-shims/deno.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 32
+             }
+            },
+            "message": {
+             "text": "entry: import.meta.url is a file URL whose path contains %20 for the space in the directory name, and .pathname keeps the encoding."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/platform-shims/deno.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 111
+             }
+            },
+            "message": {
+             "text": "propagation: y18n is initialised with directory: posix.resolve(__dirname, '../../locales'), which is built from the encoded path."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/platform-shims/deno.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 112
+             }
+            },
+            "message": {
+             "text": "effect: The locales directory is resolved to a path with %20 in it, which does not exist on disk, so locale files are not loaded and non-English messages are not translated."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "config(object) deletes 'extends' from the caller's object, so reusing that object silently drops the inherited config. Trigger: The same object with an extends key is passed to .config() twice, e.g. const cfg = {extends: './base.json', own: 1}; yargs([], dir).config(cfg).parse(); then the same again with a second yargs instance (a shared fixture, or two CLIs built from one options object).. Impact: The second instance silently does not inherit base.json values and no error is reported. Observed: the first parse gave base: true; the second gave base: undefined; cfg.extends was undefined after the first call."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 38
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/yargs-factory.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 459
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "8dc683a90929089b17bd8184e5a13f2f10dd0518"
+     },
+     "properties": {
+      "id": "U023-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/yargs-factory.ts:459-464 passes the caller's object straight to applyExtends, which executes `delete config.extends` on it (lib/utils/apply-extends.ts:38). Reusing the same object for a second .config() call therefore loses the inheritance. Red test: first parse base === true, second parse base === undefined. Low: needs object reuse, but the result is wrong with no error.",
+      "unit": "U023"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 457
+             }
+            },
+            "message": {
+             "text": "entry: config(object) passes the caller's own object to applyExtends with no copy."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 15
+             }
+            },
+            "message": {
+             "text": "propagation: applyExtends sees the 'extends' key, reads the base file or module and merges it."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 38
+             }
+            },
+            "message": {
+             "text": "effect: 'delete config.extends' removes the key from the caller's object, so a later call with that object no longer has an extends key."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/state",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "A circular-extends error leaves module-level state behind, so a later valid extends in the same process is rejected as circular. Trigger: A first config chain a.json -> b.json -> a.json throws the circular error and the caller catches it. The user then fixes a.json to have no extends and the same process calls .config({extends: './a.json'}) again.. Impact: The corrected config is rejected with 'Circular extended configurations' for the same path until the process restarts. Observed: the retry failed with the same circular error. Affects long-running hosts that recover from a bad config (watch mode, REPL, test harnesses)."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 47
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 4
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "8efedcdb1d7bcd4e8c86802f90e06ee8f4498791"
+     },
+     "properties": {
+      "id": "U023-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "previouslyVisitedConfigs is module-level (lib/utils/apply-extends.ts:4) and is reset only at line 47, after the recursion completes. checkForCircularExtends throws (line 56) before the reset, so the visited paths stay in the array. A later valid .config({extends:'./a.json'}) in the same process hits checkForCircularExtends at line 31 and throws 'Circular extended configurations'. Red test reproduced it after a.json was fixed to have no extends.",
+      "unit": "U023"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 459
+             }
+            },
+            "message": {
+             "text": "entry: config(object) calls applyExtends for the chain."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 33
+             }
+            },
+            "message": {
+             "text": "propagation: Each visited config is pushed onto the module-level previouslyVisitedConfigs array, so the array holds [a, b] during the chain."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 47
+             }
+            },
+            "message": {
+             "text": "effect: checkForCircularExtends throws (lines 55-56) before the reset at line 47 runs, so the array keeps stale entries. The next call's check at line 31 finds a.json in that array and throws a false positive."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/config",
+     "ruleIndex": 1,
+     "level": "note",
+     "message": {
+      "text": "A module-name 'extends' is resolved from the yargs install location, and a failed lookup is ignored silently. Trigger: A consuming project's package.json sets \"yargs\"/nyc-style config with \"extends\": \"some-shared-config\" (pkgConf or config object) and that package is installed in the project but cannot be resolved from the yargs install directory, for example under a pnpm strict layout or with a globally installed yargs-based tool. Reproduced by placing the module in a project node_modules outside the yargs ancestry; the strict pnpm layout was not run.. Impact: The inherited settings are silently not applied: no error or warning is printed. The unresolved 'extends' key stays in the config and appears in argv (observed: extends: 'only-in-project'). The user's own keys are still applied."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 21
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 25
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "b6ceda7d64bfed5afb2490930943faa93ea7b6e9"
+     },
+     "properties": {
+      "id": "U023-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/utils/apply-extends.ts:21 resolves the module name with import.meta.resolve, which uses the location of yargs's own module, not cwd or the config's directory. The catch at lines 22-25 returns the config unchanged, including the 'extends' key, without a warning. docs/api.md:521-540 shows a module extends declared in the consumer's package.json (nyc-babel-config), so the user expects resolution from the project. The silent ignore is intentional (see the comment at lines 23-24), but the resolution base breaks the documented case whenever the package cannot be reached from yargs's location. Red test: a module placed in <tmpdir>/node_modules is not applied, and argv.extends === 'only-in-project' while own === 1. I did not run the pnpm or global-install layout. With a hoisted npm layout, a dependency of the consumer is usually still resolvable, which limits real-world reach.",
+      "unit": "U023"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 1192
+             }
+            },
+            "message": {
+             "text": "entry: pkgConf() passes the consumer's config section (or config() passes an object) to applyExtends with cwd set to the project."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 21
+             }
+            },
+            "message": {
+             "text": "propagation: A non-path name goes to import.meta.resolve(), which resolves relative to the yargs build file (build/lib/utils), not the consumer's cwd. Lookup fails and throws."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 25
+             }
+            },
+            "message": {
+             "text": "effect: The catch returns the config unchanged, with extends still present and no base values merged. The docs example (docs/api.md, extends section) has a consuming package.json extend a module, which implies lookup from the consumer; the docs do not state the lookup base."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/logic",
+     "ruleIndex": 7,
+     "level": "note",
+     "message": {
+      "text": "A non-string 'extends' value discards every other key in the config. Trigger: A config object has extends set to a non-string, such as an array: yargs([], dir).config({extends: ['./base.json'], foo: 1}).parse().. Impact: All sibling keys are silently dropped; foo is undefined in the parsed argv and no error is reported. Only the odd non-string form reaches this path; the documented form is a string."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/utils/apply-extends.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 16
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "e7d1b56f68078485b8206ea981132ee1ae69d062"
+     },
+     "properties": {
+      "id": "U023-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "finder_severity": "low",
+      "proof": "driver-observed",
+      "evidence": "red_test",
+      "second_opinion": null,
+      "verifier_reason": "lib/utils/apply-extends.ts:16 returns defaultConfig ({}) for a non-string extends, which discards the whole config object, siblings included, instead of ignoring only the bad key. Red test: config({extends:['./base.json'], foo:1}) gives foo undefined. Low: the documented form is a string (docs/api.md:511).",
+      "unit": "U023"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/yargs-factory.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 459
+             }
+            },
+            "message": {
+             "text": "entry: config(object) passes the object to applyExtends."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 15
+             }
+            },
+            "message": {
+             "text": "propagation: hasOwnProperty('extends') is true, so the guard at line 16 runs."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/utils/apply-extends.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 16
+             }
+            },
+            "message": {
+             "text": "effect: The guard returns defaultConfig ({}) instead of config, so the merge at lines 49-51 never sees the caller's keys. Observed: parsed argv lacks foo."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "vmd/crash",
+     "ruleIndex": 2,
+     "level": "none",
+     "message": {
+      "text": "PlatformShim.readdirSync is typed as an array of arrays, but every implementation returns a flat list of file names. Trigger: Any call to yargs' requireDirectory() (command.ts) in a build that type-checks against this interface, for example a consumer compiling with the shim type. The declared return type is Array<string | Buffer>[] (a list of lists), while the real ESM shim returns the flat string[] from node:fs readdirSync, and the browser and Deno shims return [].. Impact: No runtime failure today: command.ts only calls fileb.toString() on each element, which works for both strings and arrays, so the code runs. The defect is that the type does not describe the value. A future change that relies on the declared type (for example reading fileb[0] or indexing it as a string) would compile and then misbehave, and the type checker cannot catch it."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "lib/typings/common-types.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 124
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "vmd/v1": "16850eeea36e576f5ccab4d2c7846ed62aee5e9b"
+     },
+     "properties": {
+      "id": "U022-01",
+      "verdict": "confirmed",
+      "severity": "info",
+      "finder_severity": "info",
+      "proof": "none",
+      "evidence": null,
+      "second_opinion": null,
+      "verifier_reason": "lib/typings/common-types.ts:121-124 declares readdirSync's return as Array<string | Buffer<ArrayBufferLike>>[], which is a list of lists. The real implementations return flat lists: lib/platform-shims/esm.mjs:15,56 re-exports node:fs readdirSync, which returns string[] or Buffer[]; lib/platform-shims/deno.ts:99 and lib/platform-shims/browser.mjs:58 return []. The only consumer is lib/command.ts:68-76, which iterates the result and calls fileb.toString(). That call type-checks on the wrong type and also works at runtime on the real strings, so nothing fails today. The type is wrong, but there is no user impact, so the severity stays info. The category 'crash' overstates it, because no crash is reachable; this is a type-declaration defect. Checked statically only. No test was written, since the mismatch is in the types and has no runtime effect.",
+      "unit": "U022"
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/command.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 68
+             }
+            },
+            "message": {
+             "text": "entry: commandDir/requireDirectory calls this.shim.readdirSync(fullDirPath, {recursive}) and takes the result as the list of files."
+            }
+           },
+           "kinds": [
+            "entry"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/platform-shims/esm.mjs",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 56
+             }
+            },
+            "message": {
+             "text": "propagation: The ESM shim passes node:fs readdirSync straight through, so at runtime it returns string[] (strings, possibly with relative sub-paths when recursive is set)."
+            }
+           },
+           "kinds": [
+            "propagation"
+           ]
+          },
+          {
+           "location": {
+            "physicalLocation": {
+             "artifactLocation": {
+              "uri": "lib/typings/common-types.ts",
+              "uriBaseId": "%SRCROOT%"
+             },
+             "region": {
+              "startLine": 124
+             }
+            },
+            "message": {
+             "text": "effect: The declared return type Array<string | Buffer<ArrayBufferLike>>[] describes a list of arrays. command.ts:75 (fileb.toString()) compiles against it only by accident, because arrays also have toString(). The type and the runtime value disagree."
+            }
+           },
+           "kinds": [
+            "effect"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

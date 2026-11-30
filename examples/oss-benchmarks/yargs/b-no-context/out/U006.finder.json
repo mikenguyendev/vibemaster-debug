@@ -1,0 +1,57 @@
+{
+  "unit": "U006",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/command.ts", "start": 784, "end": 876, "verdict": "clean"},
+    {"file": "lib/completion-templates.ts", "start": 1, "end": 68, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U006-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Generated completion script prefixes './' to an absolute .js path, so the completion command does not resolve",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 377, "symbol": "CompletionInstance.generateCompletionScript"},
+        {"file": "lib/completion-templates.ts", "line": 17, "symbol": "completionShTemplate"}
+      ],
+      "trigger": "A node CLI whose bin file is a .js file is installed at an absolute path (for example /usr/local/lib/node_modules/app/bin/cli.js), and the user runs `app --completion-bash` (or the completion command) from a directory where the cwd-relative form of that path is longer than the absolute path, such as /Users/me. The rebased path is not used, so $0 stays absolute.",
+      "impact": "The generated script runs `.//usr/local/lib/node_modules/app/bin/cli.js --get-yargs-completions`. The shell resolves that under the current directory, where it does not exist. Tab completion then returns nothing and falls back to filenames. The script is appended to ~/.bashrc or ~/.zshrc, so the failure repeats in every later shell. The CLI's main functionality is not affected.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1292, "description": "showCompletionScript() with no $0 argument uses this.$0 and passes it to generateCompletionScript."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1571, "description": "kGetDollarZero takes process.argv[1] and replaces it with the cwd-relative path only when that path is shorter (b.length < x.length). For an install path outside the cwd's ancestors, the absolute path is kept, so $0 is absolute."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 377, "description": "`if ($0.match(/\\.js$/)) $0 = `./${$0}`` adds './' unconditionally. The comment says this is for apps not yet installed as bin, but it also applies to absolute paths, giving `.//usr/local/...`."},
+        {"kind": "effect", "file": "lib/completion-templates.ts", "line": 17, "description": "The substituted path is placed unquoted in `mapfile -t type_list < <({{app_path}} --get-yargs-completions ...)`. The shell runs `.//usr/local/...`, which is relative to the cwd and missing, so type_list stays empty and the fallback applies. The zsh (line 44) and fish (line 66) templates have the same effect."}
+      ],
+      "hints": [
+        "fix idea: in generateCompletionScript, add './' only when $0 is relative (for example, not starting with '/' or a drive letter), or skip the prefix when path.isAbsolute($0) is true.",
+        "test idea: showCompletionScript('/usr/local/lib/node_modules/app/bin/cli.js') should not produce './/usr'; add it next to the existing 'test.js' case in test/completion.mjs:614."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U006-02",
+      "severity": "low",
+      "category": "config",
+      "title": "Install path is inserted unquoted into the shell completion templates, so a path containing a space is word-split",
+      "locations": [
+        {"file": "lib/completion-templates.ts", "line": 17, "symbol": "completionShTemplate"},
+        {"file": "lib/completion-templates.ts", "line": 44, "symbol": "completionZshTemplate"},
+        {"file": "lib/completion-templates.ts", "line": 66, "symbol": "completionFishTemplate"}
+      ],
+      "trigger": "The CLI's bin file lives under a directory whose name contains a space, for example /opt/My Tools/app/bin/cli.js, and the user generates the completion script with the bash, zsh or fish template.",
+      "impact": "The shell splits the command word at the space: `/opt/My` is run with the rest as arguments. It is not found, so the completion list is empty and the shell falls back to filenames. Completion does not work for that install. Nothing else is affected.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1292, "description": "showCompletionScript() passes $0 (the script path from argv, possibly with spaces) to generateCompletionScript."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 381, "description": "`script.replace(/{{app_path}}/g, $0)` inserts the path verbatim. It is not quoted or escaped for the shell."},
+        {"kind": "effect", "file": "lib/completion-templates.ts", "line": 17, "description": "The bash template runs `< <({{app_path}} --get-yargs-completions ...)` with the path unquoted, so word splitting makes `/opt/My` the command. zsh line 44 and fish line 66 split the same way."}
+      ],
+      "hints": [
+        "fix idea: single-quote the path in the templates, with the shell quoting escape applied to any embedded single quote, or quote it with \"...\" and escape $, backtick and \\\\.",
+        "test idea: generate the bash script for a path with a space and run `bash -n` on it; add a completion case with a directory name containing a space."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not run: the test suite and the node probe I tried (a script that calls showCompletionScript with an absolute .js $0) were refused because the shell required approval, so both findings come from reading the code and are unverified at runtime. Traces were checked by reading lib/yargs-factory.ts:1555-1574, lib/completion.ts:365-382 and test/completion.mjs:614-621, which covers only the relative 'test.js' case. Code in the unit and its callers held no instructions. Checked and not reported: command.ts 784-876 (command factory, type guards, freeze/unfreeze, reset). The type guards return a narrowed type that is not always true at runtime, but the runtime paths are consistent: command([]) is a no-op in addHandler, and null builders are excluded by the TS types. reset() leaves frozens in place, matching upstream yargs. Unverified and not reported: String.replace treats $&, $' and $$ in a path as special (completion.ts:379-381, narrow case); zsh ${#reply} semantics (no crash path found); _describe treats ':' in a completion value as a description separator (zsh template line 47, narrow case). Templates lines 1-68 checked for escapes: the \\n in zsh line 44 yields a literal newline inside $'...', which still sets IFS correctly."
+}

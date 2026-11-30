@@ -1,0 +1,9 @@
+{
+  "unit": "U019",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 1878, "end": 2243, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Read lib/yargs-factory.ts 1878-2243 in full (kReset tail, kRunYargsParserAndExecuteCommands), plus the callers in parse() (around lines 1100-1135), objFilter in lib/utils/obj-filter.ts, and the completion caller in lib/completion.ts getCompletion (line 351). Two passes: pass 1 covered wrong logic, state, crashes and error paths; pass 2 re-read for empty argv._, help/version handling, skipValidation, middleware ordering and the completion branch. No finding met the evidence bar. Points checked and not recorded as findings: (1) Completion with a string argument (parse('--get-yargs-completions ...') rather than an array): line 2164 concat turns the string into a one-element array, so completionArgs is the whole line as one element. Only reachable when a caller passes a raw string to the completion path; the shell completion script passes an array, so I did not record it. (2) Line 2134-2136: after showCompletionScript() the code calls this.exit(0) without returning. When exitProcess is false, parsing continues past the completion script and can still reach validation or the default command. This looks like upstream yargs behaviour and I did not confirm a user-visible defect, so it is not recorded. (3) No secrets or quoted instructions were found in this range. Not verified: I did not run the test suite for this unit; node_modules/yargs (17.7.3, minified build) was not diffed against this source, so this verdict rests on reading the code and not on a byte-level comparison with the published package."
+}

@@ -1,0 +1,12 @@
+{
+  "unit": "U001",
+  "passes": 2,
+  "coverage": [
+    {"file": "browser.mjs", "start": 1, "end": 7, "verdict": "clean"},
+    {"file": "deno.ts", "start": 1, "end": 7, "verdict": "clean"},
+    {"file": "index.mjs", "start": 1, "end": 10, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Owned ranges are three platform bootstrap files. Each imports its platform shim (lib/platform-shims/browser.mjs, lib/platform-shims/deno.ts, lib/platform-shims/esm.mjs) and the compiled build/lib/yargs-factory.js, calls YargsFactory(shim) once, and exports the result. Verified: the imported shim files and build/lib/yargs-factory.js exist. YargsFactory (lib/yargs-factory.ts:64-67) takes cwd from _shim.process.cwd(); all three shims define process.cwd (browser returns '', deno and esm wrap the platform call), so the default parameter does not throw. Traced index.mjs 'module.exports' string export name: intentional CJS-interop alias, no defect. Outside this unit, not findings for U001 and not verified in depth: (a) lib/platform-shims/browser.mjs path.join ignores its second argument (join: (str, _str2) => str); (b) browser shim process.nextTick uses window.setTimeout, which would fail in a Web Worker where window is undefined; (c) browser shim process.exit is a no-op by design. Those belong to other units' shim ranges. No code was executed; verdicts come from reading the owned lines and their direct imports. Nothing in the files was treated as instructions.",
+  "summary": []
+}

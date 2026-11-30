@@ -1,0 +1,52 @@
+{
+  "unit": "U017",
+  "verdicts": [
+    {
+      "id": "U017-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "parse() pushes a frame at lib/yargs-factory.ts:1096 (kFreeze) and pops it only at :1144 (async finally) or :1149 (sync success). There is no try/finally around kRunYargsParserAndExecuteCommands (:1121). With exitProcess(false), no .fail() and no parse callback, usage.fail throws (lib/usage.ts:82, reached from the catch at lib/yargs-factory.ts:2240-2241). That throw skips kUnfreeze, so the options, usage, validation, command and middleware state set up by a command's builder (the instance is reset before the builder runs) stays in place. Red test: after `parse(['a','--bad'])` throws under .strict(), a top-level `parse(['--foo'])` is accepted, although `foo` is defined only in command a's builder. Control script .vmd/tmp/verify-U017/control.mjs shows that a fresh instance, and an instance after a successful `parse(['a'])`, both reject `--foo` with 'Unknown argument: foo'. Low is the right severity: it needs instance reuse after a caught error.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+        "failing_assertion": "option foo from failed parse of command a leaked into the next top-level parse",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U017-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "At lib/yargs-factory.ts:1128-1142 the chain is `.then(cb-success).catch(cb-error)`, so `.catch` also catches an error thrown by the parse callback inside `.then` (:1130). It then calls #parseFn again with that error (:1135-1139) and rethrows. Red test: with an async command handler and a callback that throws on its first call, the callback runs twice. Nothing in the code or docs says this is intended. A `.then(onOk, onErr)` form would avoid it.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+        "failing_assertion": "parse callback ran a second time with its own thrown error",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U017-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "parseAsync (lib/yargs-factory.ts:1159) calls this.parse() directly, outside any try. A synchronous throw from parse escapes before a promise exists. Two sources: argsert at :1091, and usage.fail at lib/usage.ts:82 under exitProcess(false) with no .fail() and no callback. This breaks the declared Promise<Arguments> return type (:1158). Red test: `Yargs().exitProcess(false).strict().parseAsync(['--unknown'])` throws synchronously. Callers that use await inside try/catch are unaffected, so low stands.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+        "failing_assertion": "parseAsync threw synchronously instead of returning a rejected promise",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import the repo's index.mjs, which loads build/lib. I checked that build/lib/yargs-factory.js parse/parseAsync (lines 688-745) matches lib/yargs-factory.ts:1086-1163. All three tests are in one file and each has its own assertion message. Only files under .vmd/ were written; git status is clean.",
+  "project_left_clean": true
+}

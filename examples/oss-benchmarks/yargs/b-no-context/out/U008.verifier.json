@@ -1,0 +1,52 @@
+{
+  "unit": "U008",
+  "verdicts": [
+    {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "yargs-factory.ts coerce() registers the coerce middleware through addCoerceMiddleware (lib/middleware.ts:47-58), which calls addMiddleware with mutates=true and global=true. applyMiddleware (lib/middleware.ts:97-99) sets middleware.applied=true the first time and returns early when it is already set. Nothing in lib/ ever resets `applied` (grep finds no other writer), and GlobalMiddleware.reset() (middleware.ts:70-72) keeps global middleware, so the same function object with applied=true is used on the next parse. The test parses one instance twice: first parse gives n=10, second gives n='2' (raw) instead of 20. Ran against build/ (compiled from lib/, same applied logic at build/lib/middleware.js:72-74).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/u008_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U008/u008_01.test.mjs",
+        "failing_assertion": "U008-01: coerce was skipped on second parse of the same yargs instance",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U008-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "addMiddleware writes applyBeforeValidation onto the user's function object (lib/middleware.ts:38) and commandMiddlewareFactory overwrites the same property with false (lib/middleware.ts:80). applyMiddleware filters on that property (middleware.ts:93), so the last registration wins for both uses. Test: yargs().middleware(audit, true).command('serve', ..., {x: demandOption}, handler, [audit]); parse(['serve']) fails with 'Missing required argument: x' because audit no longer runs before validation. I checked only the global-then-command order by test; the reverse order follows from the same property being set to true by line 38 after line 80. Low severity is right: it needs the same function reused in both roles.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/u008_02.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U008/u008_02.test.mjs",
+        "failing_assertion": "U008-02: global before-validation middleware did not run before validation: FAIL:Missing required argument: x",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U008-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "isSyncCompletionFunction (lib/completion.ts:426-430) uses Function.length < 3. A function written as (current, argv, done = () => {}) has length 2, so completion.ts:309-310 calls it with two arguments and treats its undefined return as the result. The test's getCompletion callback receives undefined instead of ['build','test']. Low severity: it needs an unusual but valid signature, and the only effect is that completion shows nothing.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/u008_03.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U008/u008_03.test.mjs",
+        "failing_assertion": "U008-03: async completion with default done was treated as sync",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import index.mjs, which loads the compiled build/ directory. build/lib/middleware.js and build/lib/completion.js contain the same logic as lib/ (checked by grep). I did not rebuild. I only wrote files under .vmd/tmp/verify-U008/ and .vmd/out/. git status is clean.",
+  "project_left_clean": true
+}

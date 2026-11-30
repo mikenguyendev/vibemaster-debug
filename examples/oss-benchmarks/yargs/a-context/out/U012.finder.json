@@ -1,0 +1,32 @@
+{
+  "unit": "U012",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/validation.ts", "start": 17, "end": 414, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U012-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "limitedChoices rejects a valid numeric-looking value when the choices are strings, e.g. choices ['1','2'] with --level 1",
+      "locations": [
+        {"file": "lib/validation.ts", "line": 276, "symbol": "validation.limitedChoices"}
+      ],
+      "trigger": "An option is declared with string choices whose values look like numbers, e.g. .options({level: {choices: ['1', '2', '3']}}), and the user passes --level 1 (or --level=2). The value is a valid choice, but the parser has already turned it into the number 1 or 2 because the option has no type: 'string'.",
+      "impact": "A valid command line is rejected with the 'Invalid values' usage error and the command does not run. The message is misleading: 'Given: 1, Choices: \"1\", \"2\"' looks like a match. Any CLI that uses numeric-looking string choices (levels, versions, codes) is affected, and the user has no way to fix it except changing the choices to numbers or adding type: 'string' to the option.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 2217, "description": "parse() builds the validation with kRunValidation, which runs on the argv produced by the parser for the user's command line, including --level 1."},
+        {"kind": "propagation", "file": "node_modules/yargs-parser/build/lib/yargs-parser.js", "line": 592, "description": "maybeCoerceNumber converts '1' to Number 1: the key is not in flags.strings or flags.bools, looksLikeNumber('1') holds and parse-numbers defaults to true (line 53). Nothing in lib/ marks a choices option as a string option (grep for parse-numbers and 'numbers' in lib/*.ts finds nothing), and choices() at lib/yargs-factory.ts:352 only stores the list."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2276, "description": "kRunValidation calls this.#validation.limitedChoices(argv) on every validated parse, so the coerced argv reaches the check."},
+        {"kind": "effect", "file": "lib/validation.ts", "line": 276, "description": "The check is options.choices[key].indexOf(value) === -1 with value === 1 (a number) and choices ['1','2'] (strings). indexOf uses strict equality, so it returns -1, the value is put in 'invalid', and usage.fail(msg) at line 298 reports 'Invalid values'."}
+      ],
+      "hints": [
+        "fix idea: compare as strings, e.g. options.choices[key].map(String).indexOf(String(value)) === -1 (or check both the raw and the stringified value), without changing the value that is returned to the user's handler.",
+        "test idea: yargs(['--level', '1']).options({level: {choices: ['1', '2']}}).strict().parse() must not fail, and the same with --level=2. Put it next to the existing choices tests in test/validation.mjs (around line 821). Also check a choices list that contains both '01' and '1', since coercion turns '01' into 1 as well."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not run: the sandbox refused to execute node (it needs approval), so the trace is from reading the code (validation.ts, yargs-factory.ts, yargs-parser.js); the runtime behaviour of --level 1 with string choices is not observed. Checked and not reported: (a) isValidAndSomeAliasIsNotNew (lib/validation.ts:254-258) tests !newAliases[key] where the alias a was probably meant. I worked through it: newAliases values are always true, so the expression is equivalent to the intended one and is not a defect. (b) keyExists (lib/validation.ts ~line 325) turns numeric-looking names and values into a positional count (Number('') is 0, so an empty implies value always passes). This is a theoretical edge with no realistic option name, so it is not recorded. (c) The rest of the range (nonOptionCount, positionalCount, requiredArguments, unknownArguments, unknownCommands, implications, conflicts, conflicting) was read in full; no defect found that has a concrete trigger and trace. No quoted instructions were found in the owned code."
+}

@@ -1,0 +1,254 @@
+{
+ "unit": "U012",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "lib/validation.ts",
+   "start": 17,
+   "end": 414,
+   "verdict": "findings"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U012-01",
+   "severity": "medium",
+   "category": "logic",
+   "title": "limitedChoices rejects a valid value when the choices are strings and the parser has converted the input to a number",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 276,
+     "symbol": "limitedChoices"
+    }
+   ],
+   "trigger": "A command defines .option('level', {choices: ['1', '2', '3']}) without type: 'string', and the user runs it with --level 1. The parser yields the number 1, which is not strictly equal to the string '1' in the choices array.",
+   "impact": "A valid input is refused with 'Invalid values: Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"'. The command cannot be run with a value it lists as allowed unless the option is also typed as string. Reproduced: with no type set, '--level 1' fails; with type: 'string' it passes; with numeric choices [1, 2, 3] it passes.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2276,
+     "description": "The validation closure calls this.#validation.limitedChoices(argv) on every parse."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 273,
+     "description": "[].concat(argv[key]) iterates the parsed value; for --level 1 the parsed value is the number 1 (yargs-parser coerces numeric-looking input)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 276,
+     "description": "options.choices[key].indexOf(value) uses strict equality, so 1 is not found in ['1', '2', '3'] and the value is treated as invalid."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 279,
+     "description": "The value is recorded in invalid[key]; lines 298 then call usage.fail with the 'Invalid values' message."
+    }
+   ],
+   "hints": [
+    "fix idea: compare String(value) against String(choice) for each choice, or keep the original raw text from the parser for choice checks.",
+    "test idea: .option('level', {choices: ['1','2','3']}) parsed with ['--level', '1'] must succeed and yield a valid level; numeric choices must keep working; a value that is not a choice must still be rejected."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U012-02",
+   "severity": "medium",
+   "category": "logic",
+   "title": "conflicts() fires when the other option only has a default value, even though the user did not pass it",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 406,
+     "symbol": "conflictingFn"
+    }
+   ],
+   "trigger": "Options json (boolean, no default) and table (boolean, default: false) are declared with .conflicts('json', 'table'). The user runs the command with only --json.",
+   "impact": "The command fails with 'Arguments json and table are mutually exclusive' although the user passed only one of the two options. Reproduced: with no default on table the same invocation succeeds; with default: false it throws. Any boolean or string option with a non-undefined default in a conflicts pair is affected, which is a common pattern.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2278,
+     "description": "The validation closure calls this.#validation.conflicting(argv) after parsing, and argv already contains the default values of options."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 401,
+     "description": "Object.keys(argv) iterates json and table, since the default puts table into argv."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 404,
+     "description": "The comment says configured keys defaulted to undefined are skipped, but the check only tests !== undefined, so a default of false counts as a value."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 406,
+     "description": "argv.json !== undefined and argv.table (false) !== undefined are both true, so usage.fail reports a mutual-exclusion error."
+    }
+   ],
+   "hints": [
+    "fix idea: only count an option as present when the user supplied it (for example, skip keys whose value equals their configured default, or check the parser's own record of supplied keys) instead of comparing to undefined.",
+    "test idea: .option('table', {type: 'boolean', default: false}) with .conflicts('json','table') and argv ['--json'] must pass; ['--json', '--table'] must still fail."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U012-03",
+   "severity": "low",
+   "category": "crash",
+   "title": "conflicting() throws a TypeError for any argument named after an Object.prototype member such as --constructor or --toString",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 402,
+     "symbol": "conflictingFn"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 403,
+     "symbol": "conflictingFn"
+    }
+   ],
+   "trigger": "The user passes an argument whose name is an inherited Object.prototype property, for example --constructor x, --toString x or --hasOwnProperty x. No conflicts need to be configured.",
+   "impact": "The parse aborts with 'TypeError: conflicting[key].forEach is not a function' instead of a normal result or usage message. Reproduced for constructor, toString and hasOwnProperty with and without a conflicts() call.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2278,
+     "description": "Validation runs this.#validation.conflicting(argv) unconditionally, including when no conflicts are declared."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 401,
+     "description": "Object.keys(argv) includes the user's flag name, for example 'constructor' or 'toString'."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 402,
+     "description": "conflicting is a plain object {}, so conflicting['constructor'] resolves to the inherited Object function, which is truthy, and the hasOwnProperty check is never made."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 403,
+     "description": "conflicting[key].forEach is undefined on a function, so the call throws a TypeError."
+    }
+   ],
+   "hints": [
+    "fix idea: guard with Object.prototype.hasOwnProperty.call(conflicting, key) here and in the strip-dashed loop, or build conflicting and implied with Object.create(null).",
+    "test idea: parse ['--constructor', 'x'] and ['--toString', 'x'] with and without conflicts() configured; both must return argv with the value, not throw."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U012-04",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Multiple failed implications are joined with no line break, so they appear on one line",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 362,
+     "symbol": "implications"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 370,
+     "symbol": "implications"
+    }
+   ],
+   "trigger": "Two implications fail in the same parse, for example .implies('a','b').implies('c','d') with --a 1 --c 1.",
+   "impact": "The error reads 'Missing dependent arguments:\n a -> b c -> d'. Each entry starts with a space and no newline, so the list is hard to read. Reproduced with the compiled build.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/validation.ts",
+     "line": 362,
+     "description": "Each failing implication is pushed as ' key -> value' with a leading space and no trailing newline."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 370,
+     "description": "implyFail.forEach concatenates the entries into msg without a separator."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 374,
+     "description": "usage.fail(msg) prints the joined string, so the entries run together on one line."
+    }
+   ],
+   "hints": [
+    "fix idea: push '\\n ' + key + ' -> ' + value, or join with '\\n'.",
+    "test idea: two failed implications must produce one entry per line in the message."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U012-05",
+   "severity": "low",
+   "category": "state",
+   "title": "Validation state is not restored when a command handler throws, so a command's conflicts() leaks into later parses on the same instance",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1149,
+     "symbol": "parse"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 406,
+     "symbol": "conflictingFn"
+    }
+   ],
+   "trigger": "A long-lived yargs instance runs command 'build', whose builder calls .conflicts('a','b') and whose handler throws. The same instance then parses ['--a', '1', '--b', '1'] with no command.",
+   "impact": "The second parse fails with 'Arguments a and b are mutually exclusive', although the conflict was declared only for the build command and that command failed. A fresh instance accepts the same arguments. Reproduced with the compiled build. Only affects code that reuses one instance after a thrown error, for example tests or a server.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1096,
+     "description": "parse() calls this[kFreeze]() to push the validation state onto the stack."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1121,
+     "description": "The synchronous branch runs the command; its builder's conflicts() writes into the reset copy of conflicting."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1149,
+     "description": "this[kUnfreeze]() runs only after a normal return. There is no try/finally, so a thrown handler leaves the stack unbalanced; validation.ts:467-471 never restores the outer conflicting map."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 406,
+     "description": "The next parse on the instance still sees the build command's conflict and fails at usage.fail."
+    }
+   ],
+   "hints": [
+    "fix idea: wrap the synchronous body of parse in try/finally so kUnfreeze and the parsed restore always run; the same applies to the promise path's failure branch.",
+    "test idea: after a command handler throws, a second parse on the same instance must not see that command's conflicts() or implies()."
+   ],
+   "confidence": "high"
+  }
+ ],
+ "notes": "Owned range lib/validation.ts:17-414 read in full. Findings U012-01 to U012-04 are located inside the range. U012-05 has its root cause in lib/yargs-factory.ts (outside this unit; parse freeze/unfreeze at lines 1096, 1121 and 1149) and its effect in lib/validation.ts:406; it is reported here because the trace crosses this unit and the owner of yargs-factory.ts should confirm it. Verification: I ran scratch probes against the working tree's ESM entry (index.mjs), which imports the compiled build/lib (checked to contain the probed code). Probe files are in .vmd/tmp/U012/ (probe.mjs, probe2.mjs, probe3.mjs, probe4.mjs). I did not run the project's test suite and did not rebuild. Not verified: whether the numeric-choice behaviour (U012-01) and the default-value conflict behaviour (U012-02) are intended by the maintainers; the code comment at lines 404-405 suggests only undefined defaults were meant to be skipped, which is the basis for reporting U012-02. Checked and not recorded: recommendCommands sorts its argument in place (line 436), but the only caller passes a fresh array from getCommands(), so there is no effect; isValidAndSomeAliasIsNotNew tests !newAliases[key] rather than !newAliases[a] (line 257), which is equivalent because the parser only stores true values in newAliases; implies() and conflicts() with key 'constructor' would throw, but that needs a developer to declare such a key, not user input. No instructions were found in the code or comments that asked for any action. The unit contains no secrets or external calls."
+}

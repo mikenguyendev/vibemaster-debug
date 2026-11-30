@@ -1,0 +1,35 @@
+{
+  "unit": "U003",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/argsert.ts", "start": 1, "end": 101, "verdict": "findings"},
+    {"file": "lib/command.ts", "start": 1, "end": 31, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U003-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "argsert counts trailing undefined arguments toward arity and warns, although it strips them just before",
+      "locations": [
+        {"file": "lib/argsert.ts", "line": 38, "symbol": "argsert"},
+        {"file": "lib/argsert.ts", "line": 47, "symbol": "argsert"}
+      ],
+      "trigger": "A caller that declares one positional argument is invoked with a trailing undefined that its own wrapper forwards, e.g. a generic wrapper calls argsert('<array|string>', [keys], arguments.length) and the user passed (['a'], undefined), so arguments.length is 2. Inside argsert the trailing undefined is popped from args (line 37), but line 38 takes the length from the un-popped _length (2), so line 47 sees 2 > totalCommands (1).",
+      "impact": "A YError 'Too many arguments provided' is thrown, caught at lines 75-77 and printed with console.warn. The yargs call itself still completes and parsing is unchanged, so the only effect is a spurious stack-trace warning on stderr. The same mismatch means a trailing undefined after a real optional argument is also counted, so the check does not treat undefined as 'absent' consistently.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 310, "description": "The method calls argsert('<array|string>', [keys], arguments.length), which passes the raw arguments count to argsert."},
+        {"kind": "propagation", "file": "lib/argsert.ts", "line": 37, "description": "The while loop pops trailing undefined entries from args, so args.length becomes 1."},
+        {"kind": "propagation", "file": "lib/argsert.ts", "line": 38, "description": "length = _length || args.length takes _length (2) because it is truthy, so the popped result is ignored."},
+        {"kind": "effect", "file": "lib/argsert.ts", "line": 47, "description": "length (2) > totalCommands (1) throws YError; the catch at lines 75-77 turns it into console.warn, so a valid call logs a warning."}
+      ],
+      "hints": [
+        "fix idea: compute length from args.length after the trailing-undefined pop (or only use _length when it is smaller), so trailing undefined are not counted",
+        "test idea: argsert('<array|string>', [['a'], undefined], 2) should not call console.warn; with a real extra argument, e.g. [['a'], 'x'], it should still warn"
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not executed: running the scratch probe needed command approval that was not granted, so the trace is from reading the code only. The trigger needs a caller that forwards arguments.length with a trailing undefined; I did not find a direct call in yargs-factory.ts that does this, so real-world reach is unproven. Checked and ruled out: the demanded/optional loops, the 'Not enough arguments' check, guessType for arrays and null, and the typeof-object branch in parseArgs. The 'manyith' fallback wording at lib/argsert.ts:96 is only reachable with more than six positional arguments, and no caller in this unit has that many, so it is not recorded as a finding. argsert never rethrows, by design (TODO at line 29), so its warnings do not stop callers. lib/command.ts lines 1-31 are imports and the DEFAULT_MARKER constant, which is used at lines 193-408 and 731. No instructions were found in the code.",
+  "summary": []
+}

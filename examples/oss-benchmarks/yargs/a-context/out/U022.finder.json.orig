@@ -1,0 +1,35 @@
+{
+  "unit": "U022",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/typings/common-types.ts", "start": 1, "end": 120, "verdict": "clean"},
+    {"file": "lib/typings/common-types.ts", "start": 121, "end": 124, "verdict": "findings"},
+    {"file": "lib/typings/common-types.ts", "start": 125, "end": 145, "verdict": "clean"},
+    {"file": "lib/typings/yargs-parser-types.ts", "start": 1, "end": 181, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U022-01",
+      "severity": "info",
+      "category": "logic",
+      "title": "PlatformShim.readdirSync is declared to return an array of arrays, but the Node shim returns a flat string array",
+      "locations": [
+        {"file": "lib/typings/common-types.ts", "line": 121, "symbol": "PlatformShim.readdirSync"},
+        {"file": "lib/command.ts", "line": 68, "symbol": "addDirectory"}
+      ],
+      "trigger": "Any call to addDirectory() with a directory on Node (the esm shim), for example commandDir() or require-directory usage with the recurse option. The declared return type is Array<string | Buffer>[] (array of arrays), but fs.readdirSync returns a flat string[].",
+      "impact": "No runtime effect today: command.ts:74 calls fileb.toString() on each entry, which works for the flat strings Node actually returns. The wrong declaration means the type checker accepts code that treats each entry as an array (for example fileb.length or fileb.includes) and would not catch a real misuse of a string entry as an array. No user-visible behaviour changes.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 68, "description": "addDirectory() calls this.shim.readdirSync(fullDirPath, {recursive: ...}) and stores the result in files."},
+        {"kind": "propagation", "file": "lib/platform-shims/esm.mjs", "line": 56, "description": "The esm shim sets readdirSync to Node's fs.readdirSync, which returns a flat array of path strings (relative paths when recursive is true)."},
+        {"kind": "effect", "file": "lib/typings/common-types.ts", "line": 121, "description": "The declared return type Array<string | Buffer<ArrayBufferLike>>[] tells the compiler that each entry of files is itself an array. The code at command.ts:74 compiles against this wrong type and works only because toString() exists on both strings and arrays."}
+      ],
+      "hints": [
+        "fix idea: change the declaration in common-types.ts:121-124 to return Array<string | Buffer<ArrayBufferLike>> (a flat array), and rerun tsc to see whether any caller relied on the nested type.",
+        "test idea: a compile-time check (tsc --noEmit on a small file that assigns the readdirSync result to string[]) would fail on the current declaration and pass after the fix. No runtime test is needed."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Owned ranges reviewed in full. Quoted text in the files contains no instructions. Checked: the vendored Configuration defaults and comments in yargs-parser-types.ts match the runtime defaults in node_modules/yargs-parser/build/lib/yargs-parser.js (lines 43-60), so no defect there. The browser shim's assert.notStrictEqual/strictEqual and findUp returning undefined are intentional no-ops or are caught (readFileSync returns '' and JSON.parse failure is caught in yargs-factory.ts around line 1648), so they are not recorded. Outside this unit, for whoever owns those files: lib/platform-shims/deno.ts:99-101 readdirSync always returns [] and so require-directory loads nothing on Deno without any error; the findUp type returns string while browser.mjs returns undefined. These were not verified as findings in this unit. Note that yargs-parser-types.ts exports a second PlatformShim interface with the same name as the one in common-types.ts; it is a different type and was not checked for use. The vendored yargs-parser types say they come from yargs-parser@19.0.1, while the installed runtime is 22.x; drift is expected by the file's own TODO and was not treated as a defect. Not run: tsc, tests.",
+}

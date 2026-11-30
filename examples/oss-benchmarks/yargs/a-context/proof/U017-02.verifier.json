@@ -1,0 +1,31 @@
+{
+ "id": "U017-02",
+ "unit": "U017",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+ "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+ "claimed_assertion": "U017-02: parse callback called twice, second time with its own exception as err",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:43-0800",
+ "test_sha256": "651bec939cbc1027c5a066f420aa737b73d46325d1a1895ef1fc98957ce2ef38",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: U017-01 state from a parse() that threw does not leak into the next parse\nnot ok 1 - U017-01 state from a parse() that threw does not leak into the next parse\n  ---\n  duration_ms: 3.311917\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U017/u017.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U017-01: parse context of the failed call leaked into the next argv (kUnfreeze skipped)\n    + actual - expected\n    \n    + 'from-failed-call'\n    - undefined\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  actual: 'from-failed-call'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U017/u017.test.mjs:9:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: U017-02 parse callback that throws on success is not called a second time\nnot ok 2 - U017-02 parse callback that throws on success is not called a second time\n  ---\n  duration_ms: 3.098417\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U017/u017.test.mjs:12:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U017-02: parse callback called twice, second time with its own exception as err\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U017/u017.test.mjs:21:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 63.556959\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "U017-02: parse callback called twice, second time with its own exception as err",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

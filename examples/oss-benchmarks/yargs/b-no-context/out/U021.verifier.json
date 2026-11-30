@@ -1,0 +1,36 @@
+{
+  "unit": "U021",
+  "verdicts": [
+    {
+      "id": "U021-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/platform-shims/browser.mjs:28 sets `inspect: console.log`, which returns undefined and prints its argument. The PlatformShim type at lib/typings/common-types.ts:97 declares `inspect: (obj: object) => string`. lib/command.ts:151-154 builds `No command name given for module: ${this.shim.inspect(cmd)}` when a CommandHandlerDefinition has no string or array `command`. So in the browser build the message reads 'module: undefined' and the module is logged to the console. The esm shim (lib/platform-shims/esm.mjs:31) uses util.inspect, which returns a string. browser.mjs is shipped and exported as './browser' (package.json:9-11, 25), so the trigger is reachable in real use. The impact is only the wording of a developer-facing error message, so low is right. Not run: there is no browser runtime here. This is a static check.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The browser shim's path object (lib/platform-shims/browser.mjs:35-41) defines basename, dirname, extname, relative and join, but no resolve. PlatformShim requires resolve (lib/typings/common-types.ts:108). yargs-factory.ts:458-464 calls applyExtends for config(object). apply-extends.ts:16-28 sends any extends value that matches /\\.json|\\..*rc$/ to getPathToDefaultConfig, which calls shim.path.resolve (apply-extends.ts:61). The result is the TypeError 'shim.path.resolve is not a function' instead of a YError like the shim's REQUIRE_ERROR and REQUIRE_DIRECTORY_ERROR. The feature can't work in the browser anyway: readFileSync returns '' (browser.mjs:55-57), so JSON.parse would fail next. The impact is therefore only an unclear error, and low is right. Not run: no browser runtime here. This is a static check.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/platform-shims/deno.ts:32 sets `__dirname = new URL('.', import.meta.url).pathname`. Under the WHATWG URL spec, the pathname of a file: URL stays percent-encoded: a space is '%20' and non-ASCII characters are UTF-8 percent-escapes. deno.ts:112-115 passes posix.resolve(__dirname, '../../locales') to y18n as the directory. That literal path does not exist on disk when the checkout path contains such characters, so the locale files can't be read. The esm shim instead decodes with fileURLToPath (lib/platform-shims/esm.mjs:17, 64). Impact: translations fall back to English, or y18n raises an error. The claim also leaves y18n-deno's behaviour for a missing directory unverified, and I did not check it either. Not run: there is no Deno toolchain here, and a `node -e` check of URL.pathname was refused by the sandbox. This is a static check based on the URL spec. Separate from this claim: when yargs is imported from an https: URL, __dirname is a URL path, not a filesystem path, which is also wrong.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

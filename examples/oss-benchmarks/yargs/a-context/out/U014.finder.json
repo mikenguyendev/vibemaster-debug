@@ -1,0 +1,9 @@
+{
+  "unit": "U014",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 167, "end": 515, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Two passes over lib/yargs-factory.ts lines 167-515 (class YargsInstance fields, constructor, addHelpOpt, help, addShowHiddenOpt, showHidden, alias, array, boolean, check, choices, coerce, conflicts, config, completion). Cross-file checks performed: (1) #completion is created in kReset (lib/yargs-factory.ts:1963-1964), which the constructor calls at line 224, so the non-null assertion at line 514 holds. (2) GlobalMiddleware.addCoerceMiddleware (lib/middleware.ts:47) and middleware() / addMiddleware (lib/yargs-factory.ts:896, lib/middleware.ts:14-17) match the arguments passed from check() and coerce(); an omitted global flag falls back to the default true in addMiddleware. (3) coerce() applies at run time through yargs.getAliases(), so aliases declared after coerce() are honoured. Behaviour that looks surprising but is by design or matches the documented one-coerce-per-option rule (lib/middleware.ts:45-46): a second coerce() on the same option replaces the first; a second completion() call with a different command name leaves the earlier completion command registered. Neither was treated as a finding because the code or its comments state this as intended. Not checked: runtime behaviour of the parser, the shape of Arguments returned by coerce middleware, and the test suite (no tests were run; the review was by reading only). The lines in helpers/helpers.mjs that match 'config' by name were read only as listed in the cross-file context and were not traced further."
+}

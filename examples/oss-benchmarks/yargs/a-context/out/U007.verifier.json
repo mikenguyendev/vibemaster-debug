@@ -1,0 +1,37 @@
+{
+  "unit": "U007",
+  "verdicts": [
+    {
+      "id": "U007-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "options.choices keeps the values as given (yargs-factory.ts:1012-1013 -> choices() at :352). Given getCompletion(['--n','']), getPreviousArgChoices (completion.ts:203-236) sets filter='' and previousArg='--n', so it returns the raw numeric array without calling startsWith. choicesFromOptionsCompletions then calls c.replace at completion.ts:158 for every shell except fish, and that throws. The same failure applies to positional numeric choices at completion.ts:193 (choice.startsWith). A JS test confirmed it: getCompletion rejects with 'TypeError: c.replace is not a function'. The typed API (yargs-factory.ts:2356) only allows strings, but the JS callers in the tests do pass numbers. Low is the right severity because only tab completion for that option breaks.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U007/u007.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U007/u007.test.mjs",
+        "failing_assertion": "U007-01: completion of numeric choices threw instead of listing candidates",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U007-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "commandCompletions adds usageCommand[1] unchanged for fish (completion.ts:99) and zsh (completion.ts:101). Option descriptions, by contrast, have their newlines removed at completion.ts:276-278. Each candidate is printed with logger.log (yargs-factory.ts:2171). The zsh template splits the output on newlines (completion-templates.ts:43-44, IFS=$'\\n'), and fish command substitution (completion-templates.ts:66) also splits on lines, so 'to the server' turns up as a separate candidate. A test with SHELL=/bin/zsh gave the candidate 'deploy:Deploy the app\\nto the server'. I did not run a real zsh or fish shell; the split comes from reading the templates.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U007/u007.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U007/u007.test.mjs",
+        "failing_assertion": "U007-02: zsh command candidate contains a newline and is split in two",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import ./index.mjs, which loads build/lib (already built; build/lib/completion.js:57,93 match the lib source). Both tests are in one file, and each failure message is different. I only added files under .vmd/.",
+  "project_left_clean": true
+}

@@ -1,0 +1,29 @@
+{
+  "unit": "U022",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/typings/common-types.ts", "start": 1, "end": 145, "verdict": "findings"},
+    {"file": "lib/typings/yargs-parser-types.ts", "start": 1, "end": 181, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U022-01",
+      "severity": "info",
+      "category": "crash",
+      "title": "PlatformShim.readdirSync is typed as an array of arrays, but every implementation returns a flat list of file names",
+      "locations": [
+        {"file": "lib/typings/common-types.ts", "line": 124, "symbol": "PlatformShim.readdirSync"}
+      ],
+      "trigger": "Any call to yargs' requireDirectory() (command.ts) in a build that type-checks against this interface, for example a consumer compiling with the shim type. The declared return type is Array<string | Buffer>[] (a list of lists), while the real ESM shim returns the flat string[] from node:fs readdirSync, and the browser and Deno shims return [].",
+      "impact": "No runtime failure today: command.ts only calls fileb.toString() on each element, which works for both strings and arrays, so the code runs. The defect is that the type does not describe the value. A future change that relies on the declared type (for example reading fileb[0] or indexing it as a string) would compile and then misbehave, and the type checker cannot catch it.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 68, "description": "commandDir/requireDirectory calls this.shim.readdirSync(fullDirPath, {recursive}) and takes the result as the list of files."},
+        {"kind": "propagation", "file": "lib/platform-shims/esm.mjs", "line": 56, "description": "The ESM shim passes node:fs readdirSync straight through, so at runtime it returns string[] (strings, possibly with relative sub-paths when recursive is set)."},
+        {"kind": "effect", "file": "lib/typings/common-types.ts", "line": 124, "description": "The declared return type Array<string | Buffer<ArrayBufferLike>>[] describes a list of arrays. command.ts:75 (fileb.toString()) compiles against it only by accident, because arrays also have toString(). The type and the runtime value disagree."}
+      ],
+      "hints": ["fix idea: change the return type to Array<string | Buffer> (or string[] if the shim always returns names) and drop the extra [] wrapper", "test idea: a type-level assertion that the esm shim's readdirSync is assignable to PlatformShim['readdirSync']"],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: the two owned type files only, read in full, with usages checked in lib/command.ts, lib/yargs-factory.ts, lib/parse-command.ts, lib/completion.ts, lib/validation.ts, lib/utils/obj-filter.ts and the platform shims (esm.mjs, browser.mjs, deno.ts). Checked and found sound: assertSingleKey and assertNotStrictEqual narrowing against their call sites in yargs-factory.ts and command.ts; NotEmptyArray casts in parse-command.ts (String.split always returns at least one element); objectKeys and objFilter; the DictionaryKeyof and KeyOf helpers as used by yargs-factory.ts. Types DefaultValuesForType, ArgsInput and OptionsDefault are exported but have no users outside typings/, so nothing was traced for them. Not run: the TypeScript compiler (a tsc invocation was refused by the shell approval step, so no type-check result exists for this unit) and the test suite. No quoted instructions were found in the owned files. The yargs-parser implementation itself (outside this unit) was not reviewed, so the Parser and Options interfaces are checked only by reading."
+}

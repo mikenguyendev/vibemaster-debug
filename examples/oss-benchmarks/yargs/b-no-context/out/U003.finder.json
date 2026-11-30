@@ -1,0 +1,35 @@
+{
+  "unit": "U003",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/argsert.ts", "start": 1, "end": 101, "verdict": "findings"},
+    {"file": "lib/command.ts", "start": 1, "end": 31, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U003-01",
+      "severity": "low",
+      "category": "logic",
+      "title": "An explicit undefined in a non-trailing optional argument makes argsert warn, though the public typed signature allows it",
+      "locations": [
+        {"file": "lib/argsert.ts", "line": 65, "symbol": "argsert"},
+        {"file": "lib/argsert.ts", "line": 67, "symbol": "argsert"}
+      ],
+      "trigger": "A caller passes undefined for an optional first parameter and a value for the second, e.g. yargs().help(undefined, 'Show help') or yargs().version(undefined, '1.0.0'). Both signatures are typed with optional leading parameters (help(opt?: string, msg?: string) at lib/yargs-factory.ts:259), so this call compiles and is a normal way to forward optional values.",
+      "impact": "Every run prints a spurious 'YError: Invalid first argument. Expected string or boolean but received undefined.' warning with a stack trace to the console. The call still takes effect, so no functional break, but users see a misleading error for a valid call. Verified by running the call: the warning appears; help(msg) alone and version(false) do not warn.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 259, "description": "help(opt?, msg?) is called with opt = undefined and msg = 'Show help'; it forwards both to addHelpOpt."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 239, "description": "addHelpOpt runs argsert('[string|boolean] [string]', [opt, msg], arguments.length); arguments.length is 2, so length is 2."},
+        {"kind": "propagation", "file": "lib/argsert.ts", "line": 37, "description": "The trailing-undefined trim only removes undefined at the end of the array, so args stays [undefined, 'Show help'] and the undefined remains at index 0."},
+        {"kind": "effect", "file": "lib/argsert.ts", "line": 67, "description": "The optional loop shifts undefined; guessType returns 'undefined', which matches neither 'string' nor 'boolean', so argumentTypeError throws at line 71-72."},
+        {"kind": "effect", "file": "lib/argsert.ts", "line": 76, "description": "The catch block at lines 75-77 turns the thrown error into console.warn(stack)."}
+      ],
+      "hints": [
+        "fix idea: in the optional loop (lines 64-74), treat an undefined argument as absent (advance position and skip the type check), or add undefined to the accepted types of optional positions. The non-trailing undefined case is not covered by the existing tests, so there is no test that would be broken by either change.",
+        "test idea: argsert('[string] [string]', [undefined, 'x'], 2) produces no console.warn, and yargs().help(undefined, 'Show help') prints no warning while still enabling the help option."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Probe results: the probes were run against the existing build/ output (lib/argsert.js, compiled earlier from this source), not a fresh compile; I did not verify that build/ matches the current source. Probe scripts are in .vmd/tmp/U003/ (probe2.mjs, probe3.mjs). Tested with Node v22.23.0. Checked and found clean: argsert's trailing-undefined handling, the 'Too many' and 'Not enough' length checks, guessType for null and arrays, the array-form and string-form parseArgs tuples (arg2 and arg3 map to the correct slots), and the catch that turns errors into warnings. That catch is marked by the TODO at line 29 as an intended design choice, so the warn-only behaviour is not reported as a finding. Observed but not reported: parse-command.ts sets variadic for '<x..>' but argsert ignores it; I found no argsert spec in the call sites I read that uses '..', but I did not check every multi-line call in yargs-factory.ts, so this is not verified as unreachable. callerArguments undefined would raise a TypeError at line 35, but every caller passes an array, so this is unreachable. command.ts lines 1-31 are imports and one constant; each imported name is referenced in the file body (checked with grep), and no logic lives in this range. The existing test test/argsert.mjs does not cover non-trailing undefined in optional positions, so the behaviour in U003-01 is not an intended, tested contract."
+}

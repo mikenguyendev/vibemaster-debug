@@ -1,0 +1,21 @@
+{
+  "unit": "U009",
+  "verdicts": [
+    {
+      "id": "U009-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In lib/usage.ts the closure variable showHelpOnFail (line 25) is written by showHelpOnFailFn (line 40), but reset() (lines 697-709) clears only failMessage/failureOutput/usages/etc., and freeze()/unfreeze() (lines 712-749) save and restore failMessage but not showHelpOnFail. So a .showHelpOnFail(false) call made inside a command builder (the command runs between freeze and unfreeze) stays set after the command finishes. A later failure on the same instance reads it at line 64 and skips yargs.showHelp('error'). failMessage is restored correctly, which shows that scoping the setting to the command is what the code means to do, and that leaving showHelpOnFail out is an oversight. The red test shows the leak: the second parse([]) fails with 'Missing required argument' but prints no 'Options:' help block. I tried to run a control (the same flow with a builder that does not call showHelpOnFail) to show that help is printed normally, but the command was not approved, so the control was not run. Default showHelpOnFail=true (line 25) with the showHelp call at line 65 implies help would be printed. The severity stays low: only output is affected, and only for reused instances or a failure later in the same process.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U009/u009_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U009/u009_01.test.mjs",
+        "failing_assertion": "error: 'top-level failure printed no help text: showHelpOnFail(false) from sub builder leaked'",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

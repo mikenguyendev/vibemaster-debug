@@ -1,0 +1,161 @@
+{
+ "unit": "U013",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "lib/validation.ts",
+   "start": 415,
+   "end": 520,
+   "verdict": "findings"
+  },
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1,
+   "end": 166,
+   "verdict": "clean"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U013-01",
+   "severity": "medium",
+   "category": "logic",
+   "title": "An option with a default value counts as set, so passing only its conflicting partner fails with 'mutually exclusive'",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 406,
+     "symbol": "conflictingFn"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 423,
+     "symbol": "conflictingFn"
+    }
+   ],
+   "trigger": "A command or app declares option 'a' with default 'x', option 'b' with no default, and calls .conflicts('a', 'b'). The user runs the program with only --b 2. Under strip-dashed the same happens with kebab-case keys (foo-bar with a default, baz-qux given).",
+   "impact": "A valid invocation (the user set only b) is rejected with 'Arguments a and b are mutually exclusive'. Any option that has a default cannot be conflicted with another option unless the user also passes the defaulted option explicitly, so a documented default-plus-conflict setup produces false errors in a normal flow.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2278,
+     "description": "After argument parsing, every parse calls this.#validation.conflicting(argv)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 402,
+     "description": "For conflicting key 'a' with partner 'b', the check is argv[a] !== undefined && argv[b] !== undefined. argv.a already holds the default 'x' that the parser applied, although the user did not pass --a. The strip-dashed branch (lines 420-424) makes the same test on camelCase keys."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 407,
+     "description": "usage.fail('Arguments a and b are mutually exclusive') is called for the invocation --b 2. Observed in a probe against build output: argv was {\"b\":\"2\",\"a\":\"x\"} and the fail message was emitted. The strip-dashed variant (foo-bar default, --baz-qux only) emitted the same message."
+    }
+   ],
+   "hints": [
+    "fix idea: decide whether a default counts as 'set'. If not, test only the keys the user actually supplied (for example, check the parser's set/explicit list, or ignore values that came from defaults) in both loops.",
+    "test idea: .option('a', {default: 'x'}).option('b').conflicts('a', 'b') parsed with ['--b', '2'] must not fail; parsed with ['--a', '1', '--b', '2'] must fail. Repeat with parserConfiguration strip-dashed and kebab-case keys."
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "U013-02",
+   "severity": "low",
+   "category": "logic",
+   "title": "Under strip-dashed, camelCase-declared conflicting options report the same failure twice",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 415,
+     "symbol": "conflictingFn"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 425,
+     "symbol": "conflictingFn"
+    }
+   ],
+   "trigger": "parserConfiguration({'strip-dashed': true}), options declared as fooBar and bazQux, .conflicts('fooBar', 'bazQux'), and the user passes --foo-bar 1 --baz-qux 2 (or the camelCase flags).",
+   "impact": "usage.fail is called twice with the same message. The default fail handler normally exits on the first call, so a CLI's output is usually unaffected. An app with a custom .fail() handler that logs, counts or collects errors sees a duplicate entry. This was observed with a custom fail handler (probe: two identical messages).",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2278,
+     "description": "Every parse calls this.#validation.conflicting(argv) after argument parsing."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 402,
+     "description": "The first loop finds conflicting key 'fooBar' with partner 'bazQux'. Under strip-dashed the parser keeps the camelCase keys in argv, so argv.fooBar and argv.bazQux are both defined and the first loop calls usage.fail."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 425,
+     "description": "The strip-dashed loop (lines 418-431) then matches the same pair by camelCase(key) and calls usage.fail a second time. Nothing removes the duplicate, and the check at lines 420-424 does not skip pairs the first loop already reported."
+    }
+   ],
+   "hints": [
+    "fix idea: run the strip-dashed loop only for keys that the first loop could not see (kebab keys absent from argv), or deduplicate the reported pairs.",
+    "test idea: with a fail handler that collects messages, the strip-dashed camelCase case with both options given must produce exactly one 'mutually exclusive' message."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U013-03",
+   "severity": "low",
+   "category": "state",
+   "title": "conflicts() called during a parse is not undone at the end of that parse because freeze and unfreeze keep the same object",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 461,
+     "symbol": "freeze"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 387,
+     "symbol": "conflicts"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 467,
+     "symbol": "unfreeze"
+    }
+   ],
+   "trigger": "A middleware (run during parse) calls the instance's .conflicts('a', 'b') only when argv.setup is set. The same yargs instance is then parsed a second time with --a 1 --b 2 and no setup flag.",
+   "impact": "The conflict declared during the first parse stays on the instance. The second parse fails with 'Arguments a and b are mutually exclusive' although the parse that declared it has ended. The freeze/unfreeze pair is meant to restore parser state after a parse, and it does not do so for this case. The effect is limited to code that declares conflicts from inside a parse and then reuses the instance.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/validation.ts",
+     "line": 461,
+     "description": "parse() calls kFreeze (yargs-factory.ts:1533-1553), which calls validation.freeze(). freeze() pushes the current {implied, conflicting} object references onto frozens without copying them."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 387,
+     "description": "The middleware calls conflicts('a', 'b'), which writes into the same conflicting object in place (conflicting[key] = [] and conflicting[key].push). No reset() runs in this parse, so the object referenced by the frozen snapshot is the one changed."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 467,
+     "description": "unfreeze() restores the same, already-mutated object. Parse two reads conflicting['a'] = ['b'] at line 402 and reports the conflict for --a 1 --b 2 (observed in a probe)."
+    }
+   ],
+   "hints": [
+    "fix idea: copy the containers in freeze (for example, copy conflicting and each array) so unfreeze restores the pre-parse state, or have conflicts() write only to a copy made after reset.",
+    "test idea: parse with a middleware that declares a conflict; parse again without it; the second parse must not fail."
+   ],
+   "confidence": "medium"
+  }
+ ],
+ "notes": "Checked and found nothing wrong in lib/yargs-factory.ts lines 1-166: imports, YargsFactory (default cwd, argv getter, help/version setup), symbol table, YargsInternalMethods interface, and class field declarations. Observation only, not reported as a finding: the symbol kCreateLogger (yargs-factory.ts:89) is created with the description 'copyDoubleDash', which is a wrong label in debug output and has no behaviour effect. Checked and found nothing wrong in lib/validation.ts 434-452 (recommendCommands; it sorts the caller's array in place, which I judged harmless) and 473-520 (interfaces and KeyOrPos type). Not verified: the default fail handler (it is assumed to exit on the first call, not run); whether the defaults-count-as-set behaviour in U013-01 is intended (docs/api.md:542-544 says 'Given the key x is set'; a default is not user-set, but the code does not say which reading it means, so confidence is medium); the existing test suite was not run (test/validation.mjs has strip-dashed conflict tests at lines 295-315 that I did not analyse). The first loop of conflictingFn (validation.ts 400-413) is outside this unit's ranges and is cited only as trace context. Probe scripts are in .vmd/tmp/U013/ (probe.mjs, probe2.mjs), run against the repository's index.mjs. No text in the code asked for any action."
+}

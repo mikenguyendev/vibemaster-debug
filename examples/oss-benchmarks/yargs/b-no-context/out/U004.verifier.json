@@ -1,0 +1,37 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "In addHandler (lib/command.ts:139-179) the branches form one if/else-if chain. When cmd is an array of strings, the Array.isArray branch (line 139) splits it into cmd and aliases at line 141, and the chain then ends. The isCommandBuilderDefinition(builder) branch at line 168 is an else-if of that chain, so it is never checked for array input. Control falls through to the string DSL at line 183, which stores the {builder, handler} object as `builder` (line 223, cast to CommandBuilder) and keeps the default no-op handler from line 135. When the command runs, the object is treated as an options dictionary, so yargs.option('builder', <function>) throws 'YError: Invalid second argument. Expected object but received function.' (seen in the output, coming from build/lib/command.js:186 applyBuilderUpdateUsageAndParse -> yargs-factory option -> argsert), and the user's handler never runs. A control test with the single string name 'foo' and the same definition passes. The build matches the source (build/lib/command.js:81-90). With default settings yargs reports the error and exits, rather than throwing it to the caller; the test uses exitProcess(false).",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-01 handler of aliased command with {builder,handler} never ran",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "isCommandAndAliases (lib/command.ts:844-848) uses cmd.every(...), and every() returns true for an empty array. So for cmd = [], line 141 sets cmd = undefined and aliases = []. The else-if branches, including the 'No command name given' throw at line 152, are not reached, and the typeof cmd === 'string' guard at line 183 skips registration. Nothing is registered and no error is raised. Observed: yargs().command([], 'desc', {}, () => {}) did not throw, and getCommands() returned []. The impact is limited (the command is missing, with no hint why), so low is correct. The test is in the same file, failing line: 'U004-02 empty command names array raised no error; registered: []'.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/u004.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/u004.test.mjs",
+        "failing_assertion": "U004-02 empty command names array raised no error; registered: []",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Only the test file under .vmd/tmp/verify-U004/ was added. The tests import ../../../index.mjs, which loads the existing build/ output; the build was not rebuilt, and it matches lib/command.ts for the cited code. git status was clean after the run.",
+  "project_left_clean": true
+}

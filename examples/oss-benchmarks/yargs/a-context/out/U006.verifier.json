@@ -1,0 +1,37 @@
+{
+  "unit": "U006",
+  "verdicts": [
+    {
+      "id": "U006-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "CommandBuilderDefinition declares `builder?` optional (lib/command.ts:804-809), but isCommandBuilderDefinition requires `!!builder.builder` (lib/command.ts:811-818). So for .command('foo','desc',{handler}) the check at lib/command.ts:168 is false, and the object is registered as an options dictionary with the default no-op handler. At parse time isCommandBuilderOptionDefinitions (lib/command.ts:856-860, plain typeof==='object') is true at lib/command.ts:329, and lib/command.ts:333-335 calls innerYargs.option('handler', fn), which argsert rejects with 'YError: Invalid second argument. Expected object but received function.' The same mis-detection affects the default-command path at lib/command.ts:742. I reproduced it against build/lib (compiled code matches lib/command.ts, build/lib/command.js:463-467): the YError is raised from applyBuilderUpdateUsageAndParse and the user's handler never runs. One correction to the impact: in my run the YError went through yargs' failure output, and the awaited parse() did not reject to the caller. Either way the command cannot be used. I kept medium because this is a type-valid way to define a command and it fails completely. The workaround is to pass the handler as the 4th argument.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/u006_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U006/u006_01.test.mjs",
+        "failing_assertion": "handler of {handler} builder definition (no builder) was never run",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U006-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "Completion.generateCompletionScript replaces {{app_path}} with $0 verbatim (lib/completion.ts:381) without quoting or escaping. $0 comes from kGetDollarZero (lib/yargs-factory.ts:1555-1574), an absolute or cwd-relative script path, or scriptName(). The templates use it unquoted inside command substitutions: sh at lib/completion-templates.ts:17, zsh at :44, and fish inside a single-quoted -a argument at :66. I checked it with a red test. The test generates the zsh script for a fake CLI under '.../Test User A/cli', sources it in zsh -f with compdef/_describe/_default stubbed, and calls the completion function. With no space in the path (control) it returns 'alpha'. With the space it falls through to _default (output 'NONE'), so completion fails silently. The bash template could not be run here because the system bash is 3.2 and has no mapfile, and I did not run the fish case. Both follow from the same unquoted substitution, which can be seen in the code. Low severity is correct: completion is an optional feature, and it only fails for paths with spaces or quotes.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U006/u006_02.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U006/u006_02.test.mjs",
+        "failing_assertion": "zsh completion produced nothing: program path with a space is inserted unquoted",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Tests import the project's index.mjs, which loads build/lib. The compiled code matches lib/ for the cited functions. Test 02 sets process.env.SHELL=/bin/zsh so that the zsh template is chosen. It writes its temp files under os.tmpdir() and removes them. It uses no network. No instructions were found in the code.",
+  "project_left_clean": true
+}

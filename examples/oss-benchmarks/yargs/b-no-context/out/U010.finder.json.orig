@@ -1,0 +1,52 @@
+{
+  "unit": "U010",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 411, "end": 472, "verdict": "clean"},
+    {"file": "lib/usage.ts", "start": 473, "end": 473, "verdict": "findings"},
+    {"file": "lib/usage.ts", "start": 474, "end": 693, "verdict": "clean"},
+    {"file": "lib/usage.ts", "start": 694, "end": 694, "verdict": "findings"},
+    {"file": "lib/usage.ts", "start": 695, "end": 810, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U010-01",
+      "severity": "low",
+      "category": "state",
+      "title": "help() rewrites $0 in stored examples in place, so a later scriptName() change is not shown in the examples",
+      "locations": [{"file": "lib/usage.ts", "line": 473, "symbol": "help"}],
+      "trigger": "A yargs instance has an example such as '$0 run'. help() is rendered once (for example by showHelp, or by a parse that shows help), then the script name is changed with scriptName('second') and help() is rendered again.",
+      "impact": "The second help text still shows the old program name in the Examples section ('first run ...'), and the stored example keeps the old name for the rest of the instance's life. Only the examples are affected: commands, usages and epilogs are rebuilt with the current name.",
+      "trace": [
+        {"kind": "entry", "file": "lib/usage.ts", "line": 112, "description": "self.example() stores the raw example text, including the literal '$0', in the shared examples array."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 186, "description": "help() derives base$0 from the current yargs.$0 / scriptName on each call."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 473, "description": "examples.forEach assigns example[0] = example[0].replace(/\$0/g, base$0). This overwrites the stored tuple, so the first call bakes the old name in permanently and later calls cannot see the '$0' placeholder."}
+      ],
+      "hints": [
+        "fix idea: build a local array of rendered examples in help() instead of assigning to example[0], or keep the raw example text and replace $0 only when rendering.",
+        "test idea: create yargs with scriptName('first') and an example '$0 run', call parse([]) and render help, then call scriptName('second') and render help again; the Examples line must start with 'second run'."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U010-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "showVersion() prints the text 'undefined' when no version string is set",
+      "locations": [{"file": "lib/usage.ts", "line": 694, "symbol": "showVersion"}],
+      "trigger": "The application calls .version(false) (which clears the stored version) and then calls showVersion('log') or yargs.showVersion() on the same instance.",
+      "impact": "The user sees the literal word 'undefined' on stdout or stderr in place of a version number. This is misleading output, but no data or control flow is affected.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1439, "description": "version(false) path: this.#usage.version(undefined) clears the stored version."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 685, "description": "usage keeps the version in a closure variable, initially null and now undefined; there is no check for an empty value."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 694, "description": "showVersion() calls emit(version) unconditionally, so the logger prints 'undefined'. Reproduced: yargs([]).version(false).showVersion('log') printed 'undefined'."}
+      ],
+      "hints": [
+        "fix idea: in showVersion, emit nothing (or a clear message) when version is null/undefined/false.",
+        "test idea: yargs([]).version(false) then showVersion with a captured logger; assert the captured output is not 'undefined'."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Scratch probes are in .vmd/tmp/U010/ (probe.mjs, probe2.mjs, probe3.mjs). Both findings were reproduced by running the built package (build/lib/usage.js via index.mjs); nothing was changed in the repo. Out-of-range observations, NOT recorded as findings for U010 because they lie outside lines 411-810: (1) lib/usage.ts:307-313 (owned by another unit): an option named 'constructor' (also toString/valueOf/hasOwnProperty) is missing from --help entirely; reproduced with option('constructor', {type:'string', describe:'Ctor name'}). The likely cause is the `!(yargs.parsed.newAliases[key])` lookup on a plain object, which returns Object.prototype members; I did not trace this further. (2) lib/usage.ts:304 (outside range): calling usage.help() before any parse throws a TypeError because yargs.parsed is false. The public getHelp/showHelp parse first, so I could not reach it through the public API. (3) lib/usage.ts:697-709 (in my range): reset() does not clear cachedHelpMessage, and only the top-level parse clears it (yargs-factory.ts:2032). I did not check whether a stale snapshot can reach the user. Within my range I also checked the in-range `key in demandedOptions` / `key in deprecatedOptions` checks: they are shadowed by the filter at 307-313 for prototype-named keys, so they are not separate findings. No quoted instructions were found in the code. Not run: the full test suite (mocha/c8); only targeted probes were run."
+}

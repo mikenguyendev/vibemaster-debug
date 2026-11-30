@@ -1,0 +1,1035 @@
+{
+ "a": "run-a/.vmd/findings.json",
+ "b": "run-b/.vmd/findings.json",
+ "counted": "confirmed",
+ "only_a": [
+  {
+   "id": "U006-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "A CommandBuilderDefinition without a `builder` property is misdetected as an options object, so its handler never runs and parsing throws",
+   "symbol": "isCommandBuilderDefinition",
+   "fingerprint": "edb8357342ca955603acb1be3d7a091f6ce0f5c2",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 816,
+    "symbol": "isCommandBuilderDefinition"
+   }
+  },
+  {
+   "id": "U012-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "limitedChoices rejects a valid numeric-looking value when the choices are strings, e.g. choices ['1','2'] with --level 1",
+   "symbol": "validation.limitedChoices",
+   "fingerprint": "d12414d16c41157eff4c1ef943344f8d9b1fc989",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 276,
+    "symbol": "validation.limitedChoices"
+   }
+  },
+  {
+   "id": "U019-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "Async before-validation middleware skips `--` handling and positional-number parsing",
+   "symbol": "[kRunYargsParserAndExecuteCommands]",
+   "fingerprint": "6542a739e6a910654711650c8ea146d2fec8abc5",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 2228,
+    "symbol": "[kRunYargsParserAndExecuteCommands]"
+   }
+  },
+  {
+   "id": "U021-02",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "mainFilename is a directory path, so pkgUp strips the dot-suffix of a project folder name and searches from its parent",
+   "symbol": "mainFilename",
+   "fingerprint": "ca62b9a4248df9e5cca9faf881de0444b0b23ff8",
+   "location": {
+    "file": "lib/platform-shims/esm.mjs",
+    "line": 33,
+    "symbol": "mainFilename"
+   }
+  },
+  {
+   "id": "U004-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Default command is skipped when a command is named 'null': runCommand(null) looks up handlers['null']",
+   "symbol": "CommandInstance.runCommand",
+   "fingerprint": "c6bf492d19d86d82116c00f8a130ca7bc5c0bf05",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 251,
+    "symbol": "CommandInstance.runCommand"
+   }
+  },
+  {
+   "id": "U004-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Async builder that returns a different yargs instance leads to a TypeError, while the sync builder path ignores the returned instance",
+   "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse",
+   "fingerprint": "9955b1ab4d63522ea19be7354a9e8c89515ec153",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 316,
+    "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"
+   }
+  },
+  {
+   "id": "U005-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "A help-only parse returns before the command context is popped, so the next parse on the same instance sees a stale command name",
+   "symbol": "CommandInstance.applyMiddlewareAndGetResult",
+   "fingerprint": "51156117e26edd51238c4281f52601a8a6af0f17",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 497,
+    "symbol": "CommandInstance.applyMiddlewareAndGetResult"
+   }
+  },
+  {
+   "id": "U007-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Tab completion of an option with non-string choices throws TypeError (c.replace is not a function) and rejects the completion call",
+   "symbol": "Completion.choicesFromOptionsCompletions",
+   "fingerprint": "6438a532b2bc83137e31568d344610c86c39eaf6",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 158,
+    "symbol": "Completion.choicesFromOptionsCompletions"
+   }
+  },
+  {
+   "id": "U007-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Command descriptions containing a newline are not cleaned for zsh/fish, so one command becomes two broken completion candidates",
+   "symbol": "Completion.commandCompletions",
+   "fingerprint": "9999cd48bb2260e3656a8ca25838e72463614d0b",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 101,
+    "symbol": "Completion.commandCompletions"
+   }
+  },
+  {
+   "id": "U009-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "showHelpOnFail(false) set inside a subcommand builder is not restored after the subcommand, so later top-level failures lose their help output",
+   "symbol": "usage",
+   "fingerprint": "ffa5ce494047f1fa3c6f27a4c0f3310cb8346a6e",
+   "location": {
+    "file": "lib/usage.ts",
+    "line": 40,
+    "symbol": "usage"
+   }
+  },
+  {
+   "id": "U011-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Help output lists an option twice when its group also names one of its aliases",
+   "symbol": "help",
+   "fingerprint": "89ad439b2eb6dc36989e40bab4cbb32197585fbc",
+   "location": {
+    "file": "lib/usage.ts",
+    "line": 329,
+    "symbol": "help"
+   }
+  },
+  {
+   "id": "U013-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "With strip-dashed enabled, a conflict declared with camelCase names is reported twice",
+   "symbol": "conflicting",
+   "fingerprint": "1e90821c5acdf200474d1e63ba67c7000b03a206",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 425,
+    "symbol": "conflicting"
+   }
+  },
+  {
+   "id": "U015-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "An explicit undefined max in demand() or demandCommand() discards the custom message passed after it",
+   "symbol": "YargsInstance.demand",
+   "fingerprint": "f3366ddb3b8c9611b9322f22c23ee13372e0b434",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 648,
+    "symbol": "YargsInstance.demand"
+   }
+  },
+  {
+   "id": "U016-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "option(key, null) throws a raw TypeError because a null definition is not replaced by {}",
+   "symbol": "YargsInstance.option",
+   "fingerprint": "86dcd9156dadfc92cf2dabec42f08271dfb01550",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 966,
+    "symbol": "YargsInstance.option"
+   }
+  },
+  {
+   "id": "U019-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "showHiddenOpt is dropped on every reset, so --show-hidden stops revealing hidden options in subcommand help",
+   "symbol": "[kReset]",
+   "fingerprint": "3bfb341dd099aa5615dab0a6f9fc782ac63f269f",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 1944,
+    "symbol": "[kReset]"
+   }
+  },
+  {
+   "id": "U019-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Completion branch passes the inverted populate-- flag to kPostProcess",
+   "symbol": "[kRunYargsParserAndExecuteCommands]",
+   "fingerprint": "1ef2a11bc98b4bdbcb431f81d4867c60ad0828f2",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 2177,
+    "symbol": "[kRunYargsParserAndExecuteCommands]"
+   }
+  },
+  {
+   "id": "U021-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Browser shim has no path.resolve, so .config({extends: './x.json'}) throws a TypeError from config()",
+   "symbol": "path",
+   "fingerprint": "dedc405b274f54b8bc7a6ab616a450310179cd76",
+   "location": {
+    "file": "lib/platform-shims/browser.mjs",
+    "line": 35,
+    "symbol": "path"
+   }
+  },
+  {
+   "id": "U021-04",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Deno shim's getCallerFile returns undefined, so commandDir() fails with a raw TypeError from path.dirname",
+   "symbol": "getCallerFile",
+   "fingerprint": "8ed15729d25f6bb8cff5ffa2413122dd95a8b98a",
+   "location": {
+    "file": "lib/platform-shims/deno.ts",
+    "line": 76,
+    "symbol": "getCallerFile"
+   }
+  },
+  {
+   "id": "U021-07",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Browser shim's nextTick uses window.setTimeout, so promise-based completion fails outside a window",
+   "symbol": "process.nextTick",
+   "fingerprint": "367d50f739b206a49795316e036a0f204a33b0b2",
+   "location": {
+    "file": "lib/platform-shims/browser.mjs",
+    "line": 51,
+    "symbol": "process.nextTick"
+   }
+  },
+  {
+   "id": "U023-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Nested relative extends inside a module-form base config resolves against a file:// URL string and fails with ENOENT",
+   "symbol": "applyExtends",
+   "fingerprint": "139106e95941039ea7b755d366c2e098e477bf95",
+   "location": {
+    "file": "lib/utils/apply-extends.ts",
+    "line": 21,
+    "symbol": "applyExtends"
+   }
+  },
+  {
+   "id": "U019-04",
+   "verdict": "confirmed",
+   "severity": "info",
+   "category": "logic",
+   "title": "Completion arguments are wrong when parse() receives a single string",
+   "symbol": "[kRunYargsParserAndExecuteCommands]",
+   "fingerprint": "526ae3489554ca0e2d2da88a8584d3e626c81e83",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 2164,
+    "symbol": "[kRunYargsParserAndExecuteCommands]"
+   }
+  },
+  {
+   "id": "U021-08",
+   "verdict": "confirmed",
+   "severity": "info",
+   "category": "config",
+   "title": "Deno shim imports asserts and path from unversioned deno.land/std URLs",
+   "symbol": "import",
+   "fingerprint": "5e49bf0c889199a0a2e47075a76e63224d631b00",
+   "location": {
+    "file": "lib/platform-shims/deno.ts",
+    "line": 6,
+    "symbol": "import"
+   }
+  },
+  {
+   "id": "U022-01",
+   "verdict": "confirmed",
+   "severity": "info",
+   "category": "logic",
+   "title": "PlatformShim.readdirSync is declared to return an array of arrays, but the Node shim returns a flat string array",
+   "symbol": "PlatformShim.readdirSync",
+   "fingerprint": "fb9d77fe5ab58f06ff12531a33e3d674338dc5f3",
+   "location": {
+    "file": "lib/typings/common-types.ts",
+    "line": 121,
+    "symbol": "PlatformShim.readdirSync"
+   }
+  }
+ ],
+ "only_b": [
+  {
+   "id": "U004-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "A command registered with several names and a {builder, handler} definition loses its builder and handler",
+   "symbol": "CommandInstance.addHandler",
+   "fingerprint": "85abfbfd949986765b5675fbd37eb2c93eb5ee5f",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 139,
+    "symbol": "CommandInstance.addHandler"
+   }
+  },
+  {
+   "id": "U007-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "config",
+   "title": "Generated completion script prefixes an absolute .js entry path with './', producing a path that does not exist",
+   "symbol": "Completion.generateCompletionScript",
+   "fingerprint": "178e9ee8eb09c9d9fd14ada8070e17ebffd4743e",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 377,
+    "symbol": "Completion.generateCompletionScript"
+   }
+  },
+  {
+   "id": "U012-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "limitedChoices rejects a valid value when the choices are strings and the parser has converted the input to a number",
+   "symbol": "limitedChoices",
+   "fingerprint": "97b930ce6dd145a59b32e8790fc117136abd780c",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 276,
+    "symbol": "limitedChoices"
+   }
+  },
+  {
+   "id": "U012-02",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "conflicts() fires when the other option only has a default value, even though the user did not pass it",
+   "symbol": "conflictingFn",
+   "fingerprint": "3729ee240c9f8113153109e4ea684bae7891ab83",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 406,
+    "symbol": "conflictingFn"
+   }
+  },
+  {
+   "id": "U013-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "An option with a default value counts as set, so passing only its conflicting partner fails with 'mutually exclusive'",
+   "symbol": "conflictingFn",
+   "fingerprint": "3729ee240c9f8113153109e4ea684bae7891ab83",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 406,
+    "symbol": "conflictingFn"
+   }
+  },
+  {
+   "id": "U023-01",
+   "verdict": "confirmed",
+   "severity": "medium",
+   "category": "logic",
+   "title": "Async check() failure skips yargs error handling and surfaces as an unhandled rejection instead of the usage message",
+   "symbol": "maybeAsyncResult",
+   "fingerprint": "3503e71efe54eb2e711f6b2cf912871d102ab647",
+   "location": {
+    "file": "lib/utils/maybe-async-result.ts",
+    "line": 19,
+    "symbol": "maybeAsyncResult"
+   }
+  },
+  {
+   "id": "U003-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "An explicit undefined in a non-trailing optional argument makes argsert warn, though the public typed signature allows it",
+   "symbol": "argsert",
+   "fingerprint": "f8c104c863916d3347d2dc0578e5ea77aa6b4e3b",
+   "location": {
+    "file": "lib/argsert.ts",
+    "line": 65,
+    "symbol": "argsert"
+   }
+  },
+  {
+   "id": "U004-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "An empty array of command names is accepted silently and registers nothing",
+   "symbol": "CommandInstance.addHandler",
+   "fingerprint": "85abfbfd949986765b5675fbd37eb2c93eb5ee5f",
+   "location": {
+    "file": "lib/command.ts",
+    "line": 139,
+    "symbol": "CommandInstance.addHandler"
+   }
+  },
+  {
+   "id": "U007-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Single-letter boolean options get a '-no-<key>' completion, which the parser does not accept as a negation",
+   "symbol": "Completion.completeOptionKey",
+   "fingerprint": "d193b29226528a6a08ea39d1c17a12d003a4c4ba",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 295,
+    "symbol": "Completion.completeOptionKey"
+   }
+  },
+  {
+   "id": "U007-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "indexAfterLastReset is never cleared, so an earlier command-builder completion skews positional choice lookup in later completions",
+   "symbol": "Completion.indexAfterLastReset",
+   "fingerprint": "a0bb88bc1fc1fe4d9883ee3435cff7149fe56751",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 35,
+    "symbol": "Completion.indexAfterLastReset"
+   }
+  },
+  {
+   "id": "U008-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "Reusing one middleware function as global and command middleware overwrites its applyBeforeValidation flag",
+   "symbol": "commandMiddlewareFactory",
+   "fingerprint": "50536c0567a07c32277a6973016d28c59ef26326",
+   "location": {
+    "file": "lib/middleware.ts",
+    "line": 80,
+    "symbol": "commandMiddlewareFactory"
+   }
+  },
+  {
+   "id": "U008-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Completion functions with a default parameter are classified as synchronous by Function.length",
+   "symbol": "isSyncCompletionFunction",
+   "fingerprint": "e01351e2d30dc02b6f02aa8ba3b2c66e5bb57b0f",
+   "location": {
+    "file": "lib/completion.ts",
+    "line": 429,
+    "symbol": "isSyncCompletionFunction"
+   }
+  },
+  {
+   "id": "U009-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "showHelpOnFail(false) set inside a subcommand builder stays in effect for later top-level failures on the same yargs instance",
+   "symbol": "showHelpOnFail",
+   "fingerprint": "88440036b5e541f49981ecd63a149632ce58b579",
+   "location": {
+    "file": "lib/usage.ts",
+    "line": 40,
+    "symbol": "showHelpOnFail"
+   }
+  },
+  {
+   "id": "U010-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "help() rewrites $0 in stored examples in place, so a later scriptName() change is not shown in the examples",
+   "symbol": "help",
+   "fingerprint": "bb2b3cf54a84f449deabdb316459fb4fd3403946",
+   "location": {
+    "file": "lib/usage.ts",
+    "line": 473,
+    "symbol": "help"
+   }
+  },
+  {
+   "id": "U010-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "showVersion() prints the text 'undefined' when no version string is set",
+   "symbol": "showVersion",
+   "fingerprint": "09ebd8c986a97ec773734492b0dc62e6513994a4",
+   "location": {
+    "file": "lib/usage.ts",
+    "line": 694,
+    "symbol": "showVersion"
+   }
+  },
+  {
+   "id": "U012-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "conflicting() throws a TypeError for any argument named after an Object.prototype member such as --constructor or --toString",
+   "symbol": "conflictingFn",
+   "fingerprint": "09e90bc461941f2234d144cacb8b8e2bcfb86f5c",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 402,
+    "symbol": "conflictingFn"
+   }
+  },
+  {
+   "id": "U012-04",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Multiple failed implications are joined with no line break, so they appear on one line",
+   "symbol": "implications",
+   "fingerprint": "d4d7e8b7d9527a2deeae197b0635b2d2b62b3d6f",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 362,
+    "symbol": "implications"
+   }
+  },
+  {
+   "id": "U012-05",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "Validation state is not restored when a command handler throws, so a command's conflicts() leaks into later parses on the same instance",
+   "symbol": "parse",
+   "fingerprint": "d5bdb1d143ec9245e18cc2a3a894f1ea0b97a516",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 1149,
+    "symbol": "parse"
+   }
+  },
+  {
+   "id": "U013-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "Under strip-dashed, camelCase-declared conflicting options report the same failure twice",
+   "symbol": "conflictingFn",
+   "fingerprint": "8f7b0d2ff7b0b9644d49ffb866520c6c0fe592fd",
+   "location": {
+    "file": "lib/validation.ts",
+    "line": 415,
+    "symbol": "conflictingFn"
+   }
+  },
+  {
+   "id": "U015-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "demand() silently discards its message when max is passed as undefined",
+   "symbol": "demand",
+   "fingerprint": "c4540045357471d5ab1bad5dd326f21cb43f2ad6",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 649,
+    "symbol": "demand"
+   }
+  },
+  {
+   "id": "U015-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "demandCommand() throws a YError when max is passed explicitly as undefined",
+   "symbol": "demandCommand",
+   "fingerprint": "7cae5d33249a7299d5ac894807a1b0ca63c96583",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 612,
+    "symbol": "demandCommand"
+   }
+  },
+  {
+   "id": "U017-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "parseAsync() throws synchronously instead of returning a rejected promise on a parse error",
+   "symbol": "parseAsync",
+   "fingerprint": "e3301644ba5b34bd6dc160847c426154e86ea609",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 1159,
+    "symbol": "parseAsync"
+   }
+  },
+  {
+   "id": "U018-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "With parserConfiguration 'populate--', positional numbers before '--' stay strings while the same positionals are numbers without it",
+   "symbol": "kParsePositionalNumbers",
+   "fingerprint": "462230e6c6b2b2f87575dee48818c6d0c214ccb7",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 1613,
+    "symbol": "kParsePositionalNumbers"
+   }
+  },
+  {
+   "id": "U020-01",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "With strictCommands and strictOptions, an unknown option overwrites the unknown-command error handed to the parse callback",
+   "symbol": "YargsInstance[kRunValidation]",
+   "fingerprint": "87bb9953e9729995e06fd9432439428305243b92",
+   "location": {
+    "file": "lib/yargs-factory.ts",
+    "line": 2273,
+    "symbol": "YargsInstance[kRunValidation]"
+   }
+  },
+  {
+   "id": "U021-02",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "crash",
+   "title": "Browser shim's path object has no resolve(), so a config 'extends' path throws a TypeError instead of a clear error",
+   "symbol": "getPathToDefaultConfig",
+   "fingerprint": "dfd02361a9a82bebebe2c1f00cd38e55cbb76da1",
+   "location": {
+    "file": "lib/utils/apply-extends.ts",
+    "line": 61,
+    "symbol": "getPathToDefaultConfig"
+   }
+  },
+  {
+   "id": "U023-03",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "state",
+   "title": "A circular-extends error leaves module-level state behind, so a later valid extends in the same process is rejected as circular",
+   "symbol": "applyExtends",
+   "fingerprint": "8efedcdb1d7bcd4e8c86802f90e06ee8f4498791",
+   "location": {
+    "file": "lib/utils/apply-extends.ts",
+    "line": 47,
+    "symbol": "applyExtends"
+   }
+  },
+  {
+   "id": "U023-05",
+   "verdict": "confirmed",
+   "severity": "low",
+   "category": "logic",
+   "title": "A non-string 'extends' value discards every other key in the config",
+   "symbol": "applyExtends",
+   "fingerprint": "e7d1b56f68078485b8206ea981132ee1ae69d062",
+   "location": {
+    "file": "lib/utils/apply-extends.ts",
+    "line": 16,
+    "symbol": "applyExtends"
+   }
+  },
+  {
+   "id": "U022-01",
+   "verdict": "confirmed",
+   "severity": "info",
+   "category": "crash",
+   "title": "PlatformShim.readdirSync is typed as an array of arrays, but every implementation returns a flat list of file names",
+   "symbol": "PlatformShim.readdirSync",
+   "fingerprint": "16850eeea36e576f5ccab4d2c7846ed62aee5e9b",
+   "location": {
+    "file": "lib/typings/common-types.ts",
+    "line": 124,
+    "symbol": "PlatformShim.readdirSync"
+   }
+  }
+ ],
+ "both": [
+  {
+   "a": {
+    "id": "U023-01",
+    "verdict": "confirmed",
+    "severity": "medium",
+    "category": "config",
+    "title": "Module-form extends is resolved from yargs' own install location, so a config package the project depends on can be silently ignored",
+    "symbol": "applyExtends",
+    "fingerprint": "b6ceda7d64bfed5afb2490930943faa93ea7b6e9",
+    "location": {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    }
+   },
+   "b": {
+    "id": "U023-04",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "config",
+    "title": "A module-name 'extends' is resolved from the yargs install location, and a failed lookup is ignored silently",
+    "symbol": "applyExtends",
+    "fingerprint": "b6ceda7d64bfed5afb2490930943faa93ea7b6e9",
+    "location": {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U006-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "config",
+    "title": "Generated shell completion scripts insert the program path unquoted, so a path containing spaces (or a single quote, for fish) silently breaks completion",
+    "symbol": "completionShTemplate",
+    "fingerprint": "fd3c5a81a7ce33bf39c4a00bdc369338034bd0d2",
+    "location": {
+     "file": "lib/completion-templates.ts",
+     "line": 17,
+     "symbol": "completionShTemplate"
+    }
+   },
+   "b": {
+    "id": "U006-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "config",
+    "title": "Install path is inserted unquoted into the shell completion templates, so a path containing a space is word-split",
+    "symbol": "completionShTemplate",
+    "fingerprint": "fd3c5a81a7ce33bf39c4a00bdc369338034bd0d2",
+    "location": {
+     "file": "lib/completion-templates.ts",
+     "line": 17,
+     "symbol": "completionShTemplate"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U013-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "freeze()/unfreeze() keep references, so a command builder's conflicts() leaks into the parent's validation state",
+    "symbol": "freeze",
+    "fingerprint": "fb1cc0f7e8f44d3a2b6f451ef6ddd54830077ba4",
+    "location": {
+     "file": "lib/validation.ts",
+     "line": 461,
+     "symbol": "freeze"
+    }
+   },
+   "b": {
+    "id": "U013-03",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "conflicts() called during a parse is not undone at the end of that parse because freeze and unfreeze keep the same object",
+    "symbol": "freeze",
+    "fingerprint": "fb1cc0f7e8f44d3a2b6f451ef6ddd54830077ba4",
+    "location": {
+     "file": "lib/validation.ts",
+     "line": 461,
+     "symbol": "freeze"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U017-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "A synchronous parse() that throws skips kUnfreeze and the parsed restore, leaking the frozen snapshot",
+    "symbol": "parse",
+    "fingerprint": "d1a46e1619183cc55b24290a7aff1bdc6f1b95e4",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1121,
+     "symbol": "parse"
+    }
+   },
+   "b": {
+    "id": "U017-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "parse() does not unwind its frozen state when the parse throws synchronously",
+    "symbol": "parse",
+    "fingerprint": "d1a46e1619183cc55b24290a7aff1bdc6f1b95e4",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1121,
+     "symbol": "parse"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U018-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "crash",
+    "title": "Option names that match Object.prototype members (e.g. 'constructor', 'toString') make alias/choices throw a TypeError",
+    "symbol": "kPopulateParserHintArrayDictionary",
+    "fingerprint": "109db46506d15e4c1b9dd4f4363ea56eb7f7e795",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "symbol": "kPopulateParserHintArrayDictionary"
+    }
+   },
+   "b": {
+    "id": "U018-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "crash",
+    "title": "alias() and choices() throw a TypeError for option names that match Object.prototype members such as constructor or toString",
+    "symbol": "kPopulateParserHintArrayDictionary",
+    "fingerprint": "109db46506d15e4c1b9dd4f4363ea56eb7f7e795",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "symbol": "kPopulateParserHintArrayDictionary"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U021-05",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "i18n",
+    "title": "Deno locale directory is built from URL.pathname, which is percent-encoded and not a filesystem path",
+    "symbol": "__dirname",
+    "fingerprint": "9e3389baaa42ebd3c795a3c47d7ce61d0f594ffc",
+    "location": {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 32,
+     "symbol": "__dirname"
+    }
+   },
+   "b": {
+    "id": "U021-03",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "i18n",
+    "title": "Deno shim derives __dirname from a percent-encoded URL pathname, so the locales directory is wrong when yargs runs from a path with spaces or non-ASCII characters",
+    "symbol": "__dirname",
+    "fingerprint": "9e3389baaa42ebd3c795a3c47d7ce61d0f594ffc",
+    "location": {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 32,
+     "symbol": "__dirname"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U021-06",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "Browser shim's inspect is console.log, so the 'No command name given' error reads 'module: undefined'",
+    "symbol": "inspect",
+    "fingerprint": "d5075e7876baab93135e886866eed0c406740240",
+    "location": {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 28,
+     "symbol": "inspect"
+    }
+   },
+   "b": {
+    "id": "U021-01",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "uiux",
+    "title": "Browser shim's inspect returns undefined (console.log), so the 'No command name given' error reads 'module: undefined' and logs to the console",
+    "symbol": "inspect",
+    "fingerprint": "d5075e7876baab93135e886866eed0c406740240",
+    "location": {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 28,
+     "symbol": "inspect"
+    }
+   },
+   "matched_by": "fingerprint"
+  },
+  {
+   "a": {
+    "id": "U008-01",
+    "verdict": "confirmed",
+    "severity": "medium",
+    "category": "state",
+    "title": "Coerce middleware is marked applied once and never runs again on later parses of the same yargs instance",
+    "symbol": "applyMiddleware",
+    "fingerprint": "fbf0e1cc433134a465018e83c618f9fa92ce0e6c",
+    "location": {
+     "file": "lib/middleware.ts",
+     "line": 97,
+     "symbol": "applyMiddleware"
+    }
+   },
+   "b": {
+    "id": "U008-01",
+    "verdict": "confirmed",
+    "severity": "medium",
+    "category": "state",
+    "title": "Coerce middleware stops running after the first parse of the same yargs instance",
+    "symbol": "applyMiddleware",
+    "fingerprint": "7542bad82428d8bff7a52af34f2c0bba5550fd5c",
+    "location": {
+     "file": "lib/middleware.ts",
+     "line": 98,
+     "symbol": "applyMiddleware"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U017-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "An exception thrown by the parse callback on success is passed back to the same callback a second time",
+    "symbol": "parse",
+    "fingerprint": "e1055ea40c838c5351584401fc7c6a5368c54320",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1129,
+     "symbol": "parse"
+    }
+   },
+   "b": {
+    "id": "U017-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "logic",
+    "title": "Parse callback is invoked a second time with the error when it throws on the async success path",
+    "symbol": "parse",
+    "fingerprint": "1e97850b8e7ed34332fe0a838a2846845d211225",
+    "location": {
+     "file": "lib/yargs-factory.ts",
+     "line": 1130,
+     "symbol": "parse"
+    }
+   },
+   "matched_by": "symbol+category"
+  },
+  {
+   "a": {
+    "id": "U023-03",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "previouslyVisitedConfigs is not cleared when applyExtends throws, so a later call for the same path reports a false circular-extends error",
+    "symbol": "applyExtends",
+    "fingerprint": "a1af049267463ee3f11889af0e5cb886e3b4c8ab",
+    "location": {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 33,
+     "symbol": "applyExtends"
+    }
+   },
+   "b": {
+    "id": "U023-02",
+    "verdict": "confirmed",
+    "severity": "low",
+    "category": "state",
+    "title": "config(object) deletes 'extends' from the caller's object, so reusing that object silently drops the inherited config",
+    "symbol": "applyExtends",
+    "fingerprint": "8dc683a90929089b17bd8184e5a13f2f10dd0518",
+    "location": {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 38,
+     "symbol": "applyExtends"
+    }
+   },
+   "matched_by": "symbol+category"
+  }
+ ]
+}

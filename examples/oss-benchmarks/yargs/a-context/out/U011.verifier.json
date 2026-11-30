@@ -1,0 +1,21 @@
+{
+  "unit": "U011",
+  "verdicts": [
+    {
+      "id": "U011-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "group() (lib/yargs-factory.ts:854-867) dedupes only by literal key, so ['verbose','v'] is stored as two entries. In help(), the normalization map at lib/usage.ts:329-341 turns the alias 'v' into its canonical key 'verbose', but nothing dedupes the result, so normalizedKeys becomes ['verbose','verbose']. The row loop at lib/usage.ts:406+ then prints the same switch row twice. Because the indentation pass at lib/usage.ts:398-403 iterates normalizedKeys and reassigns switches[key] each time, a duplicated long-only key gets indented twice when short switches are in use elsewhere (follows from the code; I did not measure the 10-space figure separately). I reproduced it with my own test against the current build (build/lib/usage.js is newer than lib/usage.ts): 'Output:' shows '-v, --verbose  verbose' twice and 'Custom:' shows '--foo, --foobar  foo desc' twice. Only the help text is affected; parsing is not. Low severity is correct: it is a cosmetic help-output fault.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U011/help_dup.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U011/help_dup.test.mjs",
+        "failing_assertion": "option --verbose listed 2 times in help when its group also names alias v",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

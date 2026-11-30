@@ -1,0 +1,111 @@
+{
+  "unit": "U023",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/utils/apply-extends.ts", "start": 1, "end": 79, "verdict": "findings"},
+    {"file": "lib/utils/is-promise.ts", "start": 1, "end": 9, "verdict": "clean"},
+    {"file": "lib/utils/levenshtein.ts", "start": 1, "end": 72, "verdict": "clean"},
+    {"file": "lib/utils/maybe-async-result.ts", "start": 1, "end": 28, "verdict": "findings"},
+    {"file": "lib/utils/obj-filter.ts", "start": 1, "end": 14, "verdict": "clean"},
+    {"file": "lib/utils/process-argv.ts", "start": 1, "end": 36, "verdict": "clean"},
+    {"file": "lib/utils/set-blocking.ts", "start": 1, "end": 21, "verdict": "clean"},
+    {"file": "lib/utils/which-module.ts", "start": 1, "end": 12, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U023-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Async check() failure skips yargs error handling and surfaces as an unhandled rejection instead of the usage message",
+      "locations": [
+        {"file": "lib/utils/maybe-async-result.ts", "line": 19, "symbol": "maybeAsyncResult"},
+        {"file": "lib/yargs-factory.ts", "line": 340, "symbol": "check"}
+      ],
+      "trigger": "A check function is async and throws or rejects, e.g. yargs(args).check(async argv => { throw new Error('file not readable'); }).parse() with default settings, or with a custom .fail() handler; the caller does not await or catch the result.",
+      "impact": "For a synchronous throw yargs prints the message with the usage text and exits 1, and a custom .fail() handler is called. For an async throw the error handler never runs: the custom .fail() handler is skipped and Node prints a raw stack trace from an unhandled rejection. Observed with the built code: the sync case called .fail once with 'boom-sync'; the async case called it zero times and the promise rejected with 'boom-async'; the default-settings run printed a stack trace, not usage output, and exited with code 1.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 325, "description": "check() wraps the user function in maybeAsyncResult, with an errorHandler at lines 340-343 that calls this.#usage.fail."},
+        {"kind": "propagation", "file": "lib/utils/maybe-async-result.ts", "line": 17, "description": "The user function returns a promise, so getResult() yields a Promise and isPromise(result) is true."},
+        {"kind": "effect", "file": "lib/utils/maybe-async-result.ts", "line": 19, "description": "The code returns result.then(resultHandler) with no rejection handler; the try/catch at lines 21-23 only sees synchronous throws, so errorHandler is never called and the rejection escapes to the caller."}
+      ],
+      "hints": ["fix idea: pass errorHandler as the second argument of .then (or chain .catch) for the promise branch, so rejections take the same path as synchronous throws", "test idea: an async check that rejects must call the .fail() handler with the error message, as a sync throw does, and must not produce an unhandled rejection"],
+      "confidence": "high"
+    },
+    {
+      "id": "U023-02",
+      "severity": "low",
+      "category": "state",
+      "title": "config(object) deletes 'extends' from the caller's object, so reusing that object silently drops the inherited config",
+      "locations": [
+        {"file": "lib/utils/apply-extends.ts", "line": 38, "symbol": "applyExtends"},
+        {"file": "lib/yargs-factory.ts", "line": 459, "symbol": "config"}
+      ],
+      "trigger": "The same object with an extends key is passed to .config() twice, e.g. const cfg = {extends: './base.json', own: 1}; yargs([], dir).config(cfg).parse(); then the same again with a second yargs instance (a shared fixture, or two CLIs built from one options object).",
+      "impact": "The second instance silently does not inherit base.json values and no error is reported. Observed: the first parse gave base: true; the second gave base: undefined; cfg.extends was undefined after the first call.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 457, "description": "config(object) passes the caller's own object to applyExtends with no copy."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 15, "description": "applyExtends sees the 'extends' key, reads the base file or module and merges it."},
+        {"kind": "effect", "file": "lib/utils/apply-extends.ts", "line": 38, "description": "'delete config.extends' removes the key from the caller's object, so a later call with that object no longer has an extends key."}
+      ],
+      "hints": ["fix idea: work on a shallow copy (for example config = {...config}) before deleting extends", "test idea: call .config(obj) twice with the same object containing extends and expect the base values both times"],
+      "confidence": "high"
+    },
+    {
+      "id": "U023-03",
+      "severity": "low",
+      "category": "state",
+      "title": "A circular-extends error leaves module-level state behind, so a later valid extends in the same process is rejected as circular",
+      "locations": [
+        {"file": "lib/utils/apply-extends.ts", "line": 47, "symbol": "applyExtends"},
+        {"file": "lib/utils/apply-extends.ts", "line": 4, "symbol": "previouslyVisitedConfigs"}
+      ],
+      "trigger": "A first config chain a.json -> b.json -> a.json throws the circular error and the caller catches it. The user then fixes a.json to have no extends and the same process calls .config({extends: './a.json'}) again.",
+      "impact": "The corrected config is rejected with 'Circular extended configurations' for the same path until the process restarts. Observed: the retry failed with the same circular error. Affects long-running hosts that recover from a bad config (watch mode, REPL, test harnesses).",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 459, "description": "config(object) calls applyExtends for the chain."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 33, "description": "Each visited config is pushed onto the module-level previouslyVisitedConfigs array, so the array holds [a, b] during the chain."},
+        {"kind": "effect", "file": "lib/utils/apply-extends.ts", "line": 47, "description": "checkForCircularExtends throws (lines 55-56) before the reset at line 47 runs, so the array keeps stale entries. The next call's check at line 31 finds a.json in that array and throws a false positive."}
+      ],
+      "hints": ["fix idea: reset the array in a finally block, or pass the visited list down the recursion as a parameter instead of keeping it at module level", "test idea: after a circular error, a valid extends of one of the same paths must parse without error"],
+      "confidence": "high"
+    },
+    {
+      "id": "U023-04",
+      "severity": "low",
+      "category": "config",
+      "title": "A module-name 'extends' is resolved from the yargs install location, and a failed lookup is ignored silently",
+      "locations": [
+        {"file": "lib/utils/apply-extends.ts", "line": 21, "symbol": "applyExtends"},
+        {"file": "lib/utils/apply-extends.ts", "line": 25, "symbol": "applyExtends"}
+      ],
+      "trigger": "A consuming project's package.json sets \"yargs\"/nyc-style config with \"extends\": \"some-shared-config\" (pkgConf or config object) and that package is installed in the project but cannot be resolved from the yargs install directory, for example under a pnpm strict layout or with a globally installed yargs-based tool. Reproduced by placing the module in a project node_modules outside the yargs ancestry; the strict pnpm layout was not run.",
+      "impact": "The inherited settings are silently not applied: no error or warning is printed. The unresolved 'extends' key stays in the config and appears in argv (observed: extends: 'only-in-project'). The user's own keys are still applied.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1192, "description": "pkgConf() passes the consumer's config section (or config() passes an object) to applyExtends with cwd set to the project."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 21, "description": "A non-path name goes to import.meta.resolve(), which resolves relative to the yargs build file (build/lib/utils), not the consumer's cwd. Lookup fails and throws."},
+        {"kind": "effect", "file": "lib/utils/apply-extends.ts", "line": 25, "description": "The catch returns the config unchanged, with extends still present and no base values merged. The docs example (docs/api.md, extends section) has a consuming package.json extend a module, which implies lookup from the consumer; the docs do not state the lookup base."}
+      ],
+      "hints": ["fix idea: resolve module names from the consumer's cwd (for example createRequire from a path inside cwd) and raise a YError naming the module when resolution fails, instead of returning silently", "test idea: a module installed only in the cwd's node_modules must be applied; a missing module must produce an error or warning"],
+      "confidence": "medium"
+    },
+    {
+      "id": "U023-05",
+      "severity": "low",
+      "category": "logic",
+      "title": "A non-string 'extends' value discards every other key in the config",
+      "locations": [
+        {"file": "lib/utils/apply-extends.ts", "line": 16, "symbol": "applyExtends"}
+      ],
+      "trigger": "A config object has extends set to a non-string, such as an array: yargs([], dir).config({extends: ['./base.json'], foo: 1}).parse().",
+      "impact": "All sibling keys are silently dropped; foo is undefined in the parsed argv and no error is reported. Only the odd non-string form reaches this path; the documented form is a string.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 459, "description": "config(object) passes the object to applyExtends."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 15, "description": "hasOwnProperty('extends') is true, so the guard at line 16 runs."},
+        {"kind": "effect", "file": "lib/utils/apply-extends.ts", "line": 16, "description": "The guard returns defaultConfig ({}) instead of config, so the merge at lines 49-51 never sees the caller's keys. Observed: parsed argv lacks foo."}
+      ],
+      "hints": ["fix idea: when extends is not a string, drop only that key (or throw a YError with a clear message) and keep the other keys", "test idea: config({extends: [], foo: 1}) must still produce foo: 1 or raise a clear error"],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "No instructions were found in the owned files or their callers. Not checked: (1) the pnpm strict-layout case in U023-04, which was simulated by placing the module outside the yargs ancestry, not run under a real pnpm install; (2) Electron paths in process-argv.ts (bundled and unbundled), since no Electron runtime was available; (3) the TTY branch in set-blocking.ts; (4) the browser and Deno shims, which do not run these helpers in Node. lib/utils/which-module.ts has no callers under lib/ or test/, so it is dead code; that is not a finding. Probes ran against the existing build/ output (not recompiled from lib/); scratch files are in .vmd/tmp/U023/. The levenshtein results matched expected values on five spot checks (kitten/sitting=3, ab/ba=1, empty=3, identical=0, case-only=1). No secrets were opened or printed. Pass 2 re-read the call sites in yargs-factory.ts (config, pkgConf, check, coerce, validation) and command.ts (handler path), and grepped the other callers (validation.ts, usage.ts, middleware.ts, completion.ts) for how they use each helper, but did not read those files in full."
+}

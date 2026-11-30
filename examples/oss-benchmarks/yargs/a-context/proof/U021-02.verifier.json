@@ -1,0 +1,31 @@
+{
+ "id": "U021-02",
+ "unit": "U021",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+ "file": ".vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+ "claimed_assertion": "--version printed 'unknown': package.json of project dir 'my.app' was skipped",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:44-0800",
+ "test_sha256": "7fbfbfa10707c2dab7b4bde0536f3e575f2d7bb4f5183e3cbfb40b87ad932158",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.17,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.17,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: control: project dir without a dot reads its own package.json\nok 1 - control: project dir without a dot reads its own package.json\n  ---\n  duration_ms: 51.068625\n  type: 'test'\n  ...\n# Subtest: project dir with a dot reads its own package.json\nnot ok 2 - project dir with a dot reads its own package.json\n  ---\n  duration_ms: 58.157458\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U021/pkgup-dotdir.test.mjs:39:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    --version printed 'unknown': package.json of project dir 'my.app' was skipped\n    \n    'unknown' !== '9.9.9'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: '9.9.9'\n  actual: 'unknown'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U021/pkgup-dotdir.test.mjs:41:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 142.060584\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "--version printed 'unknown': package.json of project dir 'my.app' was skipped",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

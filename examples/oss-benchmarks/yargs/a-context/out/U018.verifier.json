@@ -1,0 +1,21 @@
+{
+  "unit": "U018",
+  "verdicts": [
+    {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "kReset (lib/yargs-factory.ts:1872-1930) initialises the 'alias' and 'choices' hint dictionaries as plain {} objects. kPopulateParserHintArrayDictionary (lib/yargs-factory.ts:1704-1708) reads this.#options[type][key] || [] and calls .concat(value). When key is an Object.prototype member such as 'constructor' or 'toString', the lookup returns the inherited function, which is truthy, so the [] fallback is skipped and Function.prototype has no concat, which throws a TypeError. Both routes reach this code: choices() (ts:352-361) and option(key,{alias}) via this.alias at ts:966 (also choices at ts:1013). The compiled build (build/lib/yargs-factory.js:1134) has the same code. A red test reproduced both triggers. Severity stays low: the option name is chosen by the developer and is unusual, the crash happens while the CLI is being defined (not from end-user input), and the workaround is to pick another name.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/proto.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U018/proto.test.mjs",
+        "failing_assertion": "choices('constructor') threw during setup: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

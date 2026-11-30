@@ -1,0 +1,31 @@
+{
+ "id": "U015-01",
+ "unit": "U015",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U015/u015_01.test.mjs",
+ "file": ".vmd/tmp/verify-U015/u015_01.test.mjs",
+ "claimed_assertion": "demand() dropped custom message after undefined max, got: Missing required argument: name",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:43-0800",
+ "test_sha256": "1af91e31754064e122171228b57df6498d145ffd5d66f5e5b3b9cdd10b2661cb",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# YError: Invalid second argument. Expected number or string but received undefined.\n#     at argumentTypeError (file://<bench>/run-a/build/lib/argsert.js:61:11)\n#     at file://<bench>/run-a/build/lib/argsert.js:43:17\n#     at Array.forEach (<anonymous>)\n#     at argsert (file://<bench>/run-a/build/lib/argsert.js:36:25)\n#     at YargsInstance.demandCommand (file://<bench>/run-a/build/lib/yargs-factory.js:324:9)\n#     at file://<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:17:24\n#     at run (file://<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:7:3)\n#     at TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:17:13)\n#     at Test.runInAsyncScope (node:async_hooks:214:14)\n#     at Test.run (node:internal/test_runner/test:1047:25)\n# Subtest: demand(key, undefined, msg) keeps the custom message\nnot ok 1 - demand(key, undefined, msg) keeps the custom message\n  ---\n  duration_ms: 2.853708\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    demand() dropped custom message after undefined max, got: Missing required argument: name\n    + actual - expected\n    \n    + 'Missing required argument: name'\n    - 'Name is required'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'Name is required'\n  actual: 'Missing required argument: name'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:13:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: demandCommand(1, undefined, msg) keeps the custom message\nnot ok 2 - demandCommand(1, undefined, msg) keeps the custom message\n  ---\n  duration_ms: 0.779791\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:16:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    demandCommand() dropped custom message after undefined max, got: Not enough non-option arguments: got 0, need at least 1\n    + actual - expected\n    \n    + 'Not enough non-option arguments: got 0, need at least 1'\n    - 'Provide a command'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'Provide a command'\n  actual: 'Not enough non-option arguments: got 0, need at least 1'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U015/u015_01.test.mjs:18:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 61.248792\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "demand() dropped custom message after undefined max, got: Missing required argument: name",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

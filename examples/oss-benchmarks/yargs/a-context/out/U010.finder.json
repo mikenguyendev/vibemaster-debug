@@ -1,0 +1,9 @@
+{
+  "unit": "U010",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 411, "end": 810, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes":"Read every line of lib/usage.ts 411-810 (help() option/example/epilog rendering tail, maxWidth, normalizeAliases, cacheHelpMessage/clearCachedHelpMessage/hasCachedHelpMessage, addUngroupedKeys, filterHiddenOptions, showHelp, functionDescription, stringifiedValues, defaultString, windowWidth, showVersion, reset, freeze/unfreeze, and the UsageInstance/FailureFunction/FrozenUsageInstance types). Checked callers: reset() gets a defaulted localLookup from yargs-factory.ts (line 1872 default {}), completion.ts:64 calls reset() with no argument and is covered by that default; command.ts:310-333 calls freeze() before reset(), so the in-place mutation of descriptions during a frozen scope does not leak into the outer scope; filterHiddenOptions() dereferences yargs.parsed.argv only for hidden keys, and a quick run of help/showHelp before parse with a hidden option did not throw. Two candidates were examined and rejected: (1) filterHiddenOptions reading .argv from a false parsed value, not reproduced; (2) showVersion() emitting null when no version was set, which is cosmetic and was not recorded. Lines 1-410 were not read as part of this unit; only the callers and definitions named in the cross-file context were consulted. Scratch files written to .vmd/tmp/U010/ (hidden_help.mjs, show_help.mjs). Nothing was run through the test suite. The clean verdict is my reading of this range, not a guarantee that the range is defect-free."
+}

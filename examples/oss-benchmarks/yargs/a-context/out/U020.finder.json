@@ -1,0 +1,10 @@
+{
+  "unit": "U020",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 2244, "end": 2444, "verdict": "clean"},
+    {"file": "lib/yerror.ts", "start": 1, "end": 9, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Pass 1 read every owned line (yargs-factory.ts 2244-2444: the tail of the parse path, [kRunValidation], [kSetHasOutput], [kTrackManuallySetKeys], isYargsInstance, and the Context/Options/Configuration/OptionDefinition/FrozenYargsInstance/Arguments/DetailedArguments types; yerror.ts 1-9: YError). Pass 2 re-checked the validation closure against its callers: the top-level parse path (yargs-factory.ts ~2217, positional map {}, parsed.error) and command.ts handleValidationAndGetResult (~line 428, passes (yargs.parsed as DetailedArguments).error, which is safe when parsed is false). Verified the (method name only) validation calls against lib/validation.ts: unknownArguments accepts (argv, aliases, positionalMap, isDefaultCommand, checkPositionals = true), so the strictOptions call with {}, false, false is well formed; unknownCommands returns boolean as used. Considered and not treated as defects: the demandedOptions snapshot taken when the closure is created (both callers create it after builder options are applied); the strictOptions branch running when strict is on but strictCommands already failed (this looks intentional, since options are still checked); YError replacing an empty message with 'yargs error' (cosmetic, intended by the fallback). Not run: the test suite was not executed for this unit; the verdicts rest on reading the code and the quoted cross-file lines. Parts of the parse path above line 2244 belong to another unit and were only read as context."
+}

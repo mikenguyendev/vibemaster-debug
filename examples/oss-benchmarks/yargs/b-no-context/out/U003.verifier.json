@@ -1,0 +1,22 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "argsert pops only trailing undefineds (lib/argsert.ts:37). In the optional loop, an undefined in a leading optional slot is shifted (line 66) and typed as 'undefined' by guessType (line 67/86), which matches no declared type such as 'string|boolean', so argumentTypeError throws (line 72) and the catch prints the stack with console.warn (line 76). Callers: addHelpOpt runs argsert('[string|boolean] [string]', [opt, msg], arguments.length) (lib/yargs-factory.ts:239), reached from help(opt?, msg?) (259-260), and version runs argsert('[boolean|string] [string] [string]', ...) (1429-1433). Both signatures have optional leading parameters, so help(undefined, 'Show help') and version(undefined, '1.0.0') compile. The call still works: addHelpOpt falls back to 'help' (251), and version with arguments.length===2 uses msg as ver (1449-1451). So the only effect is a misleading warning with a stack trace, which fits low. The existing test 'should not ignore undefined values that are not trailing' (test/argsert.mjs:162) checks only the argument-count error, not this type case. Reproduced with the compiled build (build/lib, loaded through index.mjs): both calls printed the YError warning, and help() and version(false) printed nothing.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U003/help-undefined.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U003/help-undefined.test.mjs",
+        "failing_assertion": "help(undefined, msg) printed argsert warning: YError: Invalid first argument. Expected string or boolean but received undefined.",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The test imports index.mjs, which loads build/lib/yargs-factory.js. That build output is not tracked by git, so it may lag behind lib/*.ts. The relevant logic in build/lib/argsert.js matches lib/argsert.ts. I wrote only .vmd/tmp/verify-U003/help-undefined.test.mjs and this file.",
+  "project_left_clean": true
+}

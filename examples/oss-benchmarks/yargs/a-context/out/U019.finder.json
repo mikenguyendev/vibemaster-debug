@@ -1,0 +1,97 @@
+{
+  "unit": "U019",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 1878, "end": 2243, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U019-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Async before-validation middleware skips `--` handling and positional-number parsing",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 2228, "symbol": "[kRunYargsParserAndExecuteCommands]"},
+        {"file": "lib/yargs-factory.ts", "line": 1850, "symbol": "[kPostProcess]"}
+      ],
+      "trigger": "An app with no matching command and no default command registers an async middleware with applyBeforeValidation true, e.g. yargs(['--', '5']).middleware(async argv => argv, true).parse(). The before-validation middleware returns a promise, so argvPromise is a promise and kPostProcess returns it at once.",
+      "impact": "The resolved argv differs from the synchronous case: positional numbers stay strings (argv._[0] is '5', not 5), and arguments after `--` remain in argv['--'] instead of being moved into argv._. Code that does arithmetic or strict comparison on argv._ misbehaves silently.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 896, "description": "middleware(callback, applyBeforeValidation) registers the async callback as a before-validation middleware."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2219, "description": "applyMiddleware(argv, ..., true) returns a promise; kValidateAsync keeps it a promise at 2226, so the isPromise branch at 2227 is taken."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2228, "description": "The then-branch resolves to the after-validation middleware result only; it does not copy `--` into `_` and does not run number parsing."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1850, "description": "kPostProcess (called at 2244) returns the promise immediately, skipping lines 1851-1859 (kCopyDoubleDash and kParsePositionalNumbers). The parser was told not to convert numbers (line 2003), and parse() at lib/yargs-factory.ts:1127-1131 returns the promise unchanged, so nothing later repairs argv."}
+      ],
+      "hints": [
+        "fix idea: inside the then-branch at 2228-2235, run this[kPostProcess](resolvedArgv, populateDoubleDash, calledFromCommand, false) on the resolved argv, or apply the same copy and number conversion there.",
+        "test idea: async before-validation middleware with args ['--', '5'] and no commands; assert argv._ equals [5] and argv['--'] is undefined, and compare with the synchronous middleware result."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U019-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "showHiddenOpt is dropped on every reset, so --show-hidden stops revealing hidden options in subcommand help",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 1944, "symbol": "[kReset]"},
+        {"file": "lib/usage.ts", "line": 613, "symbol": "filterHiddenOptions"}
+      ],
+      "trigger": "A top-level .addShowHiddenOpt() is set, and a subcommand with a builder function has a hidden option: yargs(['deploy', '--help', '--show-hidden']).addShowHiddenOpt().command('deploy', 'Deploy', y => y.option('token', {hidden: true}), () => {}).parse(). The builder runs first, so the reset has already happened.",
+      "impact": "The subcommand help never lists its hidden options, even when --show-hidden is passed, so users cannot discover them. Top-level help without commands still works, so the failure looks inconsistent.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 312, "description": "For a function builder, runCommand's applyBuilderUpdateUsageAndParse calls yargs.getInternalMethods().reset(aliases) on the same instance (line 333 does the same for object builders)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1944, "description": "kReset rebuilds this.#options from a whitelist (arrayOptions 1907-1916, objectOptions 1918-1929, plus local, configObjects and envPrefix). showHiddenOpt is not copied, so the new options object has no showHiddenOpt. It was set only once in the constructor at line 229."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 613, "description": "filterHiddenOptions reads yargs.getOptions().showHiddenOpt, which is now undefined; argv[undefined] is falsy, so hidden keys stay filtered out of help."}
+      ],
+      "hints": [
+        "fix idea: copy showHiddenOpt into tmpOptions in kReset, next to envPrefix at line 1944.",
+        "test idea: subcommand with a hidden option, addShowHiddenOpt() on the top level, and --help --show-hidden; assert the hidden option appears in the subcommand help."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U019-03",
+      "severity": "low",
+      "category": "logic",
+      "title": "Completion branch passes the inverted populate-- flag to kPostProcess",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 2177, "symbol": "[kRunYargsParserAndExecuteCommands]"}
+      ],
+      "trigger": "A completion request reaches the requestCompletions branch with exitProcess(false) (or a parse callback) and the args include `--`, e.g. yargs(['--get-yargs-completions', 'deploy', '--', 'x']).exitProcess(false).parse(). With the default populate-- off, the argv returned after completion still has 'x' in argv['--'].",
+      "impact": "The argv returned for a completion request differs from a normal parse: arguments after `--` are not moved into argv._. The difference is visible only to callers that keep running after the completion request. In a normal CLI run, exit(0) is called first.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 2159, "description": "requestCompletions is true, so the completion branch is taken."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2175, "description": "The return passes !populateDoubleDash as kPostProcess's populateDoubleDash argument. Every other call site (2044, 2099, 2149, 2244) passes populateDoubleDash unchanged."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1851, "description": "With the default populate-- (false), the inverted value is true, so kCopyDoubleDash at 1852 is skipped and `--` items stay out of argv._."}
+      ],
+      "hints": [
+        "fix idea: pass populateDoubleDash unchanged at line 2177.",
+        "test idea: exitProcess(false) completion request with a `--` argument; assert argv._ contains the trailing item, as it does for a normal parse."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U019-04",
+      "severity": "info",
+      "category": "logic",
+      "title": "Completion arguments are wrong when parse() receives a single string",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 2164, "symbol": "[kRunYargsParserAndExecuteCommands]"}
+      ],
+      "trigger": "Programmatic call with the string form that parse() accepts: yargs.exitProcess(false).parse('--get-yargs-completions deploy --to'). The requestCompletions check still matches, because the parser tokenizes the string.",
+      "impact": "The completion engine receives one argument holding the whole string, so suggestions are computed for the wrong word or none. Only programmatic string input is affected; the process.argv array form works.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1087, "description": "parse() accepts args as string | string[] and passes it through unchanged (1121-1124)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2164, "description": "args = ([] as string[]).concat(args) turns a string into a one-element array, without splitting it."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 2166, "description": "args.indexOf('--get-yargs-completions') returns -1, so completionArgs (2165-2167) is the whole string, which is passed to getCompletion at 2168."}
+      ],
+      "hints": [
+        "fix idea: tokenize string args with the same tokenizer the parser uses before line 2164, or locate the completion key in the parsed argv.",
+        "test idea: parse('--get-yargs-completions deploy --to') should give the same completions as the array form."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Bash was not permitted (approval required), so no tests or snippets were run. All findings rest on reading the code paths and are unexecuted. Read-only: I wrote only this output file. No instructions were found in the code, comments or fixtures I read. Not checked: whether completion.ts splits a single string element itself (finding U019-04 assumes it does not); whether the yargs test suite covers async before-validation middleware (U019-01); the interaction with command.ts applyMiddlewareAndGetResult on the promise path. Ruled out after reading: the kReset preservedGroups Object.assign (1889-1903) cannot overwrite live data, because group() always consumes a preserved entry before the same name can reach #groups; objFilter and maybeAsyncResult handle the undefined and promise inputs as used; the sync validation path runs the after-validation middleware through kPostProcess correctly. Cosmetic only, not a finding: kCreateLogger's Symbol is described as 'copyDoubleDash' (line 89)."
+}

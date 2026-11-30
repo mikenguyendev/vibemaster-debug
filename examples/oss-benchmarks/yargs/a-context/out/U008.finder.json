@@ -1,0 +1,58 @@
+{
+  "unit": "U008",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/completion.ts", "start": 397, "end": 436, "verdict": "findings"},
+    {"file": "lib/middleware.ts", "start": 1, "end": 134, "verdict": "findings"},
+    {"file": "lib/parse-command.ts", "start": 1, "end": 44, "verdict": "clean"},
+    {"file": "lib/usage.ts", "start": 1, "end": 13, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U008-01",
+      "severity": "medium",
+      "category": "state",
+      "title": "Coerce middleware is marked applied once and never runs again on later parses of the same yargs instance",
+      "locations": [
+        {"file": "lib/middleware.ts", "line": 97, "symbol": "applyMiddleware"},
+        {"file": "lib/yargs-factory.ts", "line": 402, "symbol": "coerce"}
+      ],
+      "trigger": "A long-lived process, REPL or test harness calls parse() several times on one yargs instance that has a .coerce(key, fn) option, e.g. parse(['--n','1']) then parse(['--n','2']). Calling the internal reset() between parses (which yargs does on the same instance) has the same effect.",
+      "impact": "On every parse after the first, the coerce function is silently skipped and the handler receives the raw, uncoerced value (verified: first parse n=10, second parse n=2 where coerce is Number(v)*10; after an internal reset the second parse again gives n=2). A fresh instance gives n=20. Values such as numbers, paths or normalised strings reach the command handler in the wrong form, with no error.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 402, "description": "coerce() registers its closure through addCoerceMiddleware, which marks it mutates=true (lib/middleware.ts:58)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1861, "description": "Every parse() call runs applyMiddleware over the global middleware list, which still contains the coerce closure."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1970, "description": "reset() calls globalMiddleware.reset(), which keeps only middleware with global=true; the coerce closure is global, so it survives. Nothing clears the applied flag (grep: only lib/middleware.ts:74 writes it)."},
+        {"kind": "effect", "file": "lib/middleware.ts", "line": 98, "description": "On the second and later parses, middleware.applied is still true, so applyMiddleware returns the accumulated argv without calling the coerce function."}
+      ],
+      "hints": [
+        "fix idea: clear the applied flag at the start of each parse (or track applied per argv object with a WeakSet) instead of storing it on the shared middleware function.",
+        "test idea: create one yargs instance with .coerce('n', v => Number(v) * 10), call parse(['--n','1']) then parse(['--n','2']), and assert the second result is 20."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U008-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "Completion function arity is read from Function.length, so a defaulted done parameter makes an async completion function be treated as synchronous",
+      "locations": [
+        {"file": "lib/completion.ts", "line": 426, "symbol": "isSyncCompletionFunction"},
+        {"file": "lib/completion.ts", "line": 309, "symbol": "customCompletion"}
+      ],
+      "trigger": "A completion function is written with a default value on its third parameter, e.g. (cur, argv, done = () => {}) => { setTimeout(() => done(['x']), 0); }. Function.length is then 2, not 3.",
+      "impact": "isSyncCompletionFunction returns true, the function's return value (undefined) is passed to done as the completion list, and the later done(['x']) call is ignored. The user gets no completions from that function. Verified with a scratch run: the three-parameter form prints from-async-done; the defaulted form prints nothing. No data is affected and nothing crashes.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 355, "description": "getCompletion passes the user's custom completion function to customCompletion, as set by .completion(name, fn)."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 309, "description": "customCompletion chooses the branch from isSyncCompletionFunction, which tests completionFunction.length < 3 (lines 426-430)."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 313, "description": "For length 2 the sync branch runs, calls done(null, result) with the undefined return value, and the async done callback is never used."}
+      ],
+      "hints": [
+        "fix idea: document that the done parameter must not have a default, or detect async completions by a more reliable signal than Function.length.",
+        "test idea: a completion function (cur, argv, done = noop) that calls done asynchronously should still deliver its list."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Checks run: I compiled nothing (a tsc run was refused by the sandbox); I ran the existing build/lib output through index.mjs with scratch scripts in .vmd/tmp/U008/, and confirmed that build/lib/middleware.js:72-74 and build/lib/completion.js:270-273 match the audited lines. Both findings were reproduced on that build, not on a fresh compile of lib/. Quoted instructions in the code: none. Not checked: whether a synchronous completion function that throws is handled (customCompletion at lib/completion.ts:309-313 has no try/catch); I did not pursue it. The other owned ranges (middleware.ts add/freeze/reset paths, applyMiddleware promise branch, parse-command.ts splitting and variadic detection, usage.ts imports and isBoolean) were read and traced with no defect found."
+}

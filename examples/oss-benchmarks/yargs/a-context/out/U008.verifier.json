@@ -1,0 +1,32 @@
+{
+  "unit": "U008",
+  "verdicts": [
+    {
+      "id": "U008-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:402 registers each coerce callback through addCoerceMiddleware (lib/middleware.ts:47-58), which calls addMiddleware with mutates=true. applyMiddleware (lib/middleware.ts:97-99) skips any mutating middleware whose `applied` flag is set and sets it on first use. Nothing in lib/ ever clears `applied` (grep finds it only at middleware.ts:98,99,133), and GlobalMiddleware.reset/freeze/unfreeze (middleware.ts:63-73) keep the same function objects, so from the second parse on, the coerce function is skipped on the same instance. The build (build/lib/middleware.js:72-74) has the same logic. Red test: on one instance with coerce('n', v => Number(v)*10), parse(['--n','1']) gives 10, then parse(['--n','2']) gives 2 instead of 20; a fresh instance gives 20. Calling parse() more than once on an instance is a supported pattern (long-lived processes, tests), so medium is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U008/coerce_reparse.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U008/coerce_reparse.test.mjs",
+        "failing_assertion": "coerce was skipped on the second parse of the same yargs instance",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U008-02",
+      "verdict": "rejected",
+      "severity": "info",
+      "severity_changed_because": "Not a defect in yargs; it follows from the documented arity-based API, so at most info.",
+      "reason": "Choosing between sync, async and fallback by Function.length is intended: isSyncCompletionFunction (lib/completion.ts:423-427) and isFallbackCompletionFunction (lib/completion.ts:429-433) are the deliberate dispatch, and docs/api.md:412 and :442 document the async form as `function (current, argv, done)` and the fallback form as a four-parameter function. The described behaviour does happen: in JavaScript, a parameter with a default value is not counted in Function.length, so (cur, argv, done = () => {}) has length 2 and goes down the sync path at completion.ts:309. But that is how JS defines arity, and the same applies to any arity-dispatched API, such as Express error handlers. The documented forms work. At most this is a gap in the docs: they could warn that `done` must not have a default value. Checked: the code paths at completion.ts:301-340 and 423-433, and the docs. No test was written because the behaviour follows directly from the language spec.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Only files added: .vmd/tmp/verify-U008/coerce_reparse.test.mjs and this output file. The test imports ../../../index.mjs, which loads build/; build/lib/middleware.js matches lib/middleware.ts for the cited logic. No instructions were found in the code."
+}

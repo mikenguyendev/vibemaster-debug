@@ -1,0 +1,31 @@
+{
+ "id": "U020-01",
+ "unit": "U020",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U020/u020_01.test.mjs",
+ "file": ".vmd/tmp/verify-U020/u020_01.test.mjs",
+ "claimed_assertion": "unknown-option error overwrote the unknown-command error passed to the parse callback",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:50-0800",
+ "test_sha256": "efb817fbeac6f714c49b1993710cd5854fbfabfe172c9b39057d0ff99b1cc803",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: strictCommands+strictOptions: parse callback gets the unknown-command error\nnot ok 1 - strictCommands+strictOptions: parse callback gets the unknown-command error\n  ---\n  duration_ms: 5.940583\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U020/u020_01.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    unknown-option error overwrote the unknown-command error passed to the parse callback\n    + actual - expected\n    \n    + 'Unknown argument: nope'\n    - 'Unknown command: bogus'\n               ^\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'Unknown command: bogus'\n  actual: 'Unknown argument: nope'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U020/u020_01.test.mjs:14:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 65.784084\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "unknown-option error overwrote the unknown-command error passed to the parse callback",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

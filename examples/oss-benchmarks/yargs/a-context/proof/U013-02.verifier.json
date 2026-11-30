@@ -1,0 +1,31 @@
+{
+ "id": "U013-02",
+ "unit": "U013",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U013/u013.test.mjs",
+ "file": ".vmd/tmp/verify-U013/u013.test.mjs",
+ "claimed_assertion": "conflict message reported more than once with strip-dashed",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:43-0800",
+ "test_sha256": "d0816aebe3d607d64c1567b70494706af9f8a5bb891c43f206b0c072ca8ed062",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: U013-01 command builder conflicts leak into parent\nnot ok 1 - U013-01 command builder conflicts leak into parent\n  ---\n  duration_ms: 6.216916\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U013/u013.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    parent parse failed due to conflict leaked from command builder\n    + actual - expected\n    \n    + [\n    +   'Arguments a and c are mutually exclusive'\n    + ]\n    - []\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n    0: 'Arguments a and c are mutually exclusive'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U013/u013.test.mjs:20:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: U013-02 strip-dashed camelCase conflict reported twice\nnot ok 2 - U013-02 strip-dashed camelCase conflict reported twice\n  ---\n  duration_ms: 0.594541\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U013/u013.test.mjs:27:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    conflict message reported more than once with strip-dashed\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U013/u013.test.mjs:39:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 64.423209\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "conflict message reported more than once with strip-dashed",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

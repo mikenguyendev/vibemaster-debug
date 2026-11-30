@@ -1,0 +1,16 @@
+{
+  "unit": "U003",
+  "verdicts": [
+    {
+      "id": "U003-01",
+      "verdict": "rejected",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The explicit length argument is meant to override the stripped array. Every caller in lib/yargs-factory.ts (e.g. :239, :304, :319) and lib/validation.ts:380 packs its named parameters into a fixed-size array such as [opt, msg]. That array always holds undefined in the slots the user left out, so argsert pops trailing undefined (lib/argsert.ts:37) for the array form only. It then takes the caller's real arguments.length as the authoritative count (lib/argsert.ts:38) when one is given. If a user writes .array(['a'], undefined), they have passed two arguments to a one-parameter method, and the 'Too many arguments' warning (lib/argsert.ts:47-50) is the check doing its job. The trailing-undefined tolerance is tested only for the no-length form (test/argsert.mjs:150-160, argsert('<*>', args) with no length), and that form behaves as documented. No internal yargs call forwards a trailing undefined into a method that is checked with arguments.length: a grep for self./this. calls passing undefined in lib/*.ts found none, so the finder's 'generic wrapper' trigger only comes from user code that really does pass an extra argument. The only effect is a console.warn on stderr; parsing is unchanged. Whether an explicit trailing undefined should count as absent is at most a product choice, not a logic defect. I did not run a test, because the behaviour is clear from the code and the existing tests.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

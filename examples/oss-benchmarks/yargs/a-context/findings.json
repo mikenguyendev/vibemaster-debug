@@ -1,0 +1,2283 @@
+{
+ "findings": [
+  {
+   "id": "U006-01",
+   "severity": "medium",
+   "category": "logic",
+   "title": "A CommandBuilderDefinition without a `builder` property is misdetected as an options object, so its handler never runs and parsing throws",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 816,
+     "symbol": "isCommandBuilderDefinition"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 329,
+     "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"
+    }
+   ],
+   "trigger": "A caller passes a builder object that has a handler but no builder property, e.g. yargs(['foo']).command('foo', 'desc', {handler: () => {...}}). The TypeScript type CommandBuilderDefinition (lib/command.ts:804-807) makes `builder` optional, so this is a type-valid call. Reproduced at runtime with the project's index.mjs: the command's handler is not run and parse() throws.",
+   "impact": "Any command defined with the documented-as-optional form {handler} fails at parse time with 'YError: Invalid second argument. Expected object but received function', and the user's handler is silently replaced by a no-op at registration. The command cannot be used at all, and the error message points at yargs internals rather than the cause.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 805,
+     "description": "CommandBuilderDefinition declares `builder?: CommandBuilder` as optional and `handler` as required, so {handler} is a valid builder argument to yargs.command(cmd, desc, builder) (public overload at lib/yargs-factory.ts:1396-1398)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 816,
+     "description": "addHandler checks isCommandBuilderDefinition(builder) (command.ts:168). That guard requires `!!builder.builder` (command.ts:816), which is falsy for {handler}, so the guard returns false and the object is not unwrapped. The string-command path then runs, and command.ts:135 replaces the handler with () => {} because the object's handler was never read."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 223,
+     "description": "The string-command path stores `builder: builder || {}`, i.e. the raw {handler} object, as the handler's builder."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 329,
+     "description": "At parse time, isCommandBuilderOptionDefinitions (typeof 'object') is true for {handler}, so applyBuilderUpdateUsageAndParse calls innerYargs.option('handler', fn) (command.ts:329-333). yargs' argsert rejects the function value and throws YError 'Invalid second argument. Expected object but received function'. The handler never runs."
+    }
+   ],
+   "hints": [
+    "fix idea: detect a definition by its shape the way the type declares it, e.g. treat a non-null object with a function `handler` as a CommandBuilderDefinition (builder optional), or add a runtime check that rejects objects whose values are functions.",
+    "test idea: yargs(['foo']).command('foo', 'desc', {handler: fn}).parse() must call fn; and yargs(['foo']).command('foo', 'desc', {builder: y => y, handler: fn}) must keep working (already passes)."
+   ],
+   "confidence": "high",
+   "unit": "U006",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "CommandBuilderDefinition declares `builder?` optional (lib/command.ts:804-809), but isCommandBuilderDefinition requires `!!builder.builder` (lib/command.ts:811-818). So for .command('foo','desc',{handler}) the check at lib/command.ts:168 is false, and the object is registered as an options dictionary with the default no-op handler. At parse time isCommandBuilderOptionDefinitions (lib/command.ts:856-860, plain typeof==='object') is true at lib/command.ts:329, and lib/command.ts:333-335 calls innerYargs.option('handler', fn), which argsert rejects with 'YError: Invalid second argument. Expected object but received function.' The same mis-detection affects the default-command path at lib/command.ts:742. I reproduced it against build/lib (compiled code matches lib/command.ts, build/lib/command.js:463-467): the YError is raised from applyBuilderUpdateUsageAndParse and the user's handler never runs. One correction to the impact: in my run the YError went through yargs' failure output, and the awaited parse() did not reject to the caller. Either way the command cannot be used. I kept medium because this is a type-valid way to define a command and it fails completely. The workaround is to pass the handler as the 4th argument.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U006/u006_01.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U006/u006_01.test.mjs",
+    "failing_assertion": "handler of {handler} builder definition (no builder) was never run",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "edb8357342ca955603acb1be3d7a091f6ce0f5c2",
+   "symbol": "isCommandBuilderDefinition"
+  },
+  {
+   "id": "U008-01",
+   "severity": "medium",
+   "category": "state",
+   "title": "Coerce middleware is marked applied once and never runs again on later parses of the same yargs instance",
+   "locations": [
+    {
+     "file": "lib/middleware.ts",
+     "line": 97,
+     "symbol": "applyMiddleware"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 402,
+     "symbol": "coerce"
+    }
+   ],
+   "trigger": "A long-lived process, REPL or test harness calls parse() several times on one yargs instance that has a .coerce(key, fn) option, e.g. parse(['--n','1']) then parse(['--n','2']). Calling the internal reset() between parses (which yargs does on the same instance) has the same effect.",
+   "impact": "On every parse after the first, the coerce function is silently skipped and the handler receives the raw, uncoerced value (verified: first parse n=10, second parse n=2 where coerce is Number(v)*10; after an internal reset the second parse again gives n=2). A fresh instance gives n=20. Values such as numbers, paths or normalised strings reach the command handler in the wrong form, with no error.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 402,
+     "description": "coerce() registers its closure through addCoerceMiddleware, which marks it mutates=true (lib/middleware.ts:58)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1861,
+     "description": "Every parse() call runs applyMiddleware over the global middleware list, which still contains the coerce closure."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1970,
+     "description": "reset() calls globalMiddleware.reset(), which keeps only middleware with global=true; the coerce closure is global, so it survives. Nothing clears the applied flag (grep: only lib/middleware.ts:74 writes it)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/middleware.ts",
+     "line": 98,
+     "description": "On the second and later parses, middleware.applied is still true, so applyMiddleware returns the accumulated argv without calling the coerce function."
+    }
+   ],
+   "hints": [
+    "fix idea: clear the applied flag at the start of each parse (or track applied per argv object with a WeakSet) instead of storing it on the shared middleware function.",
+    "test idea: create one yargs instance with .coerce('n', v => Number(v) * 10), call parse(['--n','1']) then parse(['--n','2']), and assert the second result is 20."
+   ],
+   "confidence": "high",
+   "unit": "U008",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:402 registers each coerce callback through addCoerceMiddleware (lib/middleware.ts:47-58), which calls addMiddleware with mutates=true. applyMiddleware (lib/middleware.ts:97-99) skips any mutating middleware whose `applied` flag is set and sets it on first use. Nothing in lib/ ever clears `applied` (grep finds it only at middleware.ts:98,99,133), and GlobalMiddleware.reset/freeze/unfreeze (middleware.ts:63-73) keep the same function objects, so from the second parse on, the coerce function is skipped on the same instance. The build (build/lib/middleware.js:72-74) has the same logic. Red test: on one instance with coerce('n', v => Number(v)*10), parse(['--n','1']) gives 10, then parse(['--n','2']) gives 2 instead of 20; a fresh instance gives 20. Calling parse() more than once on an instance is a supported pattern (long-lived processes, tests), so medium is right.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U008/coerce_reparse.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U008/coerce_reparse.test.mjs",
+    "failing_assertion": "coerce was skipped on the second parse of the same yargs instance",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "fbf0e1cc433134a465018e83c618f9fa92ce0e6c",
+   "symbol": "applyMiddleware"
+  },
+  {
+   "id": "U012-01",
+   "severity": "medium",
+   "category": "logic",
+   "title": "limitedChoices rejects a valid numeric-looking value when the choices are strings, e.g. choices ['1','2'] with --level 1",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 276,
+     "symbol": "validation.limitedChoices"
+    }
+   ],
+   "trigger": "An option is declared with string choices whose values look like numbers, e.g. .options({level: {choices: ['1', '2', '3']}}), and the user passes --level 1 (or --level=2). The value is a valid choice, but the parser has already turned it into the number 1 or 2 because the option has no type: 'string'.",
+   "impact": "A valid command line is rejected with the 'Invalid values' usage error and the command does not run. The message is misleading: 'Given: 1, Choices: \"1\", \"2\"' looks like a match. Any CLI that uses numeric-looking string choices (levels, versions, codes) is affected, and the user has no way to fix it except changing the choices to numbers or adding type: 'string' to the option.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2217,
+     "description": "parse() builds the validation with kRunValidation, which runs on the argv produced by the parser for the user's command line, including --level 1."
+    },
+    {
+     "kind": "propagation",
+     "file": "node_modules/yargs-parser/build/lib/yargs-parser.js",
+     "line": 592,
+     "description": "maybeCoerceNumber converts '1' to Number 1: the key is not in flags.strings or flags.bools, looksLikeNumber('1') holds and parse-numbers defaults to true (line 53). Nothing in lib/ marks a choices option as a string option (grep for parse-numbers and 'numbers' in lib/*.ts finds nothing), and choices() at lib/yargs-factory.ts:352 only stores the list."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 2276,
+     "description": "kRunValidation calls this.#validation.limitedChoices(argv) on every validated parse, so the coerced argv reaches the check."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 276,
+     "description": "The check is options.choices[key].indexOf(value) === -1 with value === 1 (a number) and choices ['1','2'] (strings). indexOf uses strict equality, so it returns -1, the value is put in 'invalid', and usage.fail(msg) at line 298 reports 'Invalid values'."
+    }
+   ],
+   "hints": [
+    "fix idea: compare as strings, e.g. options.choices[key].map(String).indexOf(String(value)) === -1 (or check both the raw and the stringified value), without changing the value that is returned to the user's handler.",
+    "test idea: yargs(['--level', '1']).options({level: {choices: ['1', '2']}}).strict().parse() must not fail, and the same with --level=2. Put it next to the existing choices tests in test/validation.mjs (around line 821). Also check a choices list that contains both '01' and '1', since coercion turns '01' into 1 as well."
+   ],
+   "confidence": "medium",
+   "unit": "U012",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/validation.ts:276 compares with options.choices[key].indexOf(value), which uses strict equality. yargs-parser turns '--level 1' into the number 1 when the option has no type, so 1 is never found in ['1','2','3'] and the value goes into invalid[key] (line 279). usage.fail runs at line 298 with 'Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"'. docs/api.md:149-150 says choices are 'generally strings or numbers' and that matching is case-sensitive. It does not say that the type must match or that string choices need type: 'string', so the docs do not mark this as intended. The red test runs through index.mjs, which loads build/lib/validation.js. That build file is newer than lib/validation.ts (mtime 1795996451 vs 1795996448), so the test exercises the current source. Medium is kept: a valid command line is rejected in a realistic case. Adding type: 'string' works around it, but users are not told to do so and the error message hides the cause.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U012/choices.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U012/choices.test.mjs",
+    "failing_assertion": "valid string choice '1' rejected by limitedChoices: Invalid values: |   Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "d12414d16c41157eff4c1ef943344f8d9b1fc989",
+   "symbol": "validation.limitedChoices"
+  },
+  {
+   "id": "U019-01",
+   "severity": "medium",
+   "category": "logic",
+   "title": "Async before-validation middleware skips `--` handling and positional-number parsing",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 2228,
+     "symbol": "[kRunYargsParserAndExecuteCommands]"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1850,
+     "symbol": "[kPostProcess]"
+    }
+   ],
+   "trigger": "An app with no matching command and no default command registers an async middleware with applyBeforeValidation true, e.g. yargs(['--', '5']).middleware(async argv => argv, true).parse(). The before-validation middleware returns a promise, so argvPromise is a promise and kPostProcess returns it at once.",
+   "impact": "The resolved argv differs from the synchronous case: positional numbers stay strings (argv._[0] is '5', not 5), and arguments after `--` remain in argv['--'] instead of being moved into argv._. Code that does arithmetic or strict comparison on argv._ misbehaves silently.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 896,
+     "description": "middleware(callback, applyBeforeValidation) registers the async callback as a before-validation middleware."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 2219,
+     "description": "applyMiddleware(argv, ..., true) returns a promise; kValidateAsync keeps it a promise at 2226, so the isPromise branch at 2227 is taken."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 2228,
+     "description": "The then-branch resolves to the after-validation middleware result only; it does not copy `--` into `_` and does not run number parsing."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1850,
+     "description": "kPostProcess (called at 2244) returns the promise immediately, skipping lines 1851-1859 (kCopyDoubleDash and kParsePositionalNumbers). The parser was told not to convert numbers (line 2003), and parse() at lib/yargs-factory.ts:1127-1131 returns the promise unchanged, so nothing later repairs argv."
+    }
+   ],
+   "hints": [
+    "fix idea: inside the then-branch at 2228-2235, run this[kPostProcess](resolvedArgv, populateDoubleDash, calledFromCommand, false) on the resolved argv, or apply the same copy and number conversion there.",
+    "test idea: async before-validation middleware with args ['--', '5'] and no commands; assert argv._ equals [5] and argv['--'] is undefined, and compare with the synchronous middleware result."
+   ],
+   "confidence": "medium",
+   "unit": "U019",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:2214-2236: when a before-validation global middleware is async, applyMiddleware returns a promise, kValidateAsync keeps it a promise, and the .then only applies the after-validation middleware. kPostProcess (lib/yargs-factory.ts:1850) returns a promise unchanged, so kCopyDoubleDash and kParsePositionalNumbers never run. Observed with build (newer than lib): sync gives {_: [5]}, async gives {_: [], '--': ['5']}; with ['5'] alone async gives _: ['5'] and sync gives [5].",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U019/u019_01.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U019/u019_01.test.mjs",
+    "failing_assertion": "U019-01 async before-validation middleware skipped kPostProcess (-- not copied, positional numbers not parsed)",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "6542a739e6a910654711650c8ea146d2fec8abc5",
+   "symbol": "[kRunYargsParserAndExecuteCommands]"
+  },
+  {
+   "id": "U021-02",
+   "severity": "medium",
+   "category": "logic",
+   "title": "mainFilename is a directory path, so pkgUp strips the dot-suffix of a project folder name and searches from its parent",
+   "locations": [
+    {
+     "file": "lib/platform-shims/esm.mjs",
+     "line": 33,
+     "symbol": "mainFilename"
+    },
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 80,
+     "symbol": "mainFilename"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1633,
+     "symbol": "kPkgUp"
+    }
+   ],
+   "trigger": "A project whose root directory name contains a dot (for example /home/u/my.app). Node ESM build of yargs (installed under node_modules, so mainFilename is the project root with a trailing slash, '/home/u/my.app/'). The app calls yargs(['--version']).version().parse(), with package.json in /home/u/my.app setting version 9.9.9.",
+   "impact": "--version and pkgConf read the wrong package.json. The version printed belongs to a parent directory's package.json, or nothing is printed when no ancestor has one. Configuration keyed in the project's package.json is silently ignored. The failure needs a dot in the project directory name.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/platform-shims/esm.mjs",
+     "line": 33,
+     "description": "mainFilename = __dirname.substring(0, lastIndexOf('node_modules')) gives the project root directory with a trailing slash, e.g. '/home/u/my.app/'. The shim contract (CJS: the main script file) is not met, because a directory is given."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1633,
+     "description": "kPkgUp treats the value as a file: path.extname('/home/u/my.app/') returns '.app' (Node ignores trailing separators), so the branch is taken."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1634,
+     "description": "startDir = path.dirname(startDir) gives '/home/u', so the project directory itself is never searched."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1648,
+     "description": "findUp from '/home/u' reads whatever package.json it reaches first, or none (the catch at ~1650 leaves obj = {}). The version and pkgConf are wrong. deno.ts:80 (mainFilename: cwd) has the same problem for a cwd such as /home/u/my.app."
+    }
+   ],
+   "hints": [
+    "fix idea: pass a file path (for example the project root plus a placeholder file name) or make kPkgUp accept a directory explicitly instead of using extname as a file test.",
+    "test idea: create a fixture directory with a dot in its name and a package.json with a unique version, chdir into it, and assert that --version prints that version."
+   ],
+   "confidence": "medium",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "kPkgUp (yargs-factory.ts:1625-1631) starts from shim.mainFilename, and if path.extname(startDir) is non-empty it takes dirname. mainFilename is a directory: esm.mjs:18/33 gives the project root (the prefix before 'node_modules', with a trailing slash) or process.cwd(), and deno.ts:80 gives cwd. For a directory named 'my.app', extname returns '.app' (Node ignores trailing separators), so the search starts at the parent and skips the project's package.json. This affects --version (guessVersion) and pkgConf. The red test runs index.mjs (the ESM build) in a child process whose cwd is a temp dir 'my.app' holding package.json version 9.9.9. It prints 'unknown' because no ancestor has a package.json. The control dir 'myapp' prints 9.9.9. The test exercises the process.cwd() fallback. The node_modules path yields '/.../my.app/', which goes through the same extname/dirname branch.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+    "failing_assertion": "--version printed 'unknown': package.json of project dir 'my.app' was skipped",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "ca62b9a4248df9e5cca9faf881de0444b0b23ff8",
+   "symbol": "mainFilename"
+  },
+  {
+   "id": "U023-01",
+   "severity": "medium",
+   "category": "config",
+   "title": "Module-form extends is resolved from yargs' own install location, so a config package the project depends on can be silently ignored",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 23,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 25,
+     "symbol": "applyExtends"
+    }
+   ],
+   "trigger": "The project (cwd) depends on a shared config package, e.g. `extends: 'acme-yargs-config'`, that yargs itself does not depend on, under a strict node_modules layout such as pnpm or a global yargs install. The app calls yargs(...).config({extends: 'acme-yargs-config', ...}).",
+   "impact": "import.meta.resolve() runs relative to yargs' build/lib/utils directory, so the lookup fails. The catch block returns the config unchanged with no error, so the shared settings are never applied and the user gets no warning. Settings such as defaults or required options silently disappear.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 459,
+     "description": "config(object) passes the user's config object, with the project cwd, to applyExtends()."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "description": "The non-path 'extends' value is resolved with import.meta.resolve(config.extends). import.meta.resolve uses the URL of the yargs module itself, not the cwd, so a package installed only in the project's node_modules is not found."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 25,
+     "description": "The resolution error is caught and 'return config;' returns the input unchanged. The extends key stays, the base config is never merged, and no error or warning is reported."
+    }
+   ],
+   "hints": [
+    "fix idea: resolve module specifiers relative to cwd (for example createRequire(cwd + '/') or the parentRequire the factory already receives), and surface a failure as a YError instead of returning silently",
+    "test idea: under a temporary node_modules layout where the config package is installed only next to the project, assert that the extended keys are merged, or that an error is thrown when the package is missing"
+   ],
+   "confidence": "medium",
+   "unit": "U023",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/utils/apply-extends.ts:21 calls import.meta.resolve(config.extends), which resolves relative to yargs' own build/lib/utils/apply-extends.js and ignores the cwd argument passed in by config() (lib/yargs-factory.ts:459) and pkgConf() (lib/yargs-factory.ts:1192). Line 37 then loads it with shim.require, which is createRequire(import.meta.url) of lib/platform-shims/esm.mjs, so it also resolves from yargs' location. If resolution fails, lines 22-25 return the config unchanged with no error or warning. docs/api.md:521-540 documents exactly this use: a consuming package.json whose pkgConf section has extends: 'nyc-babel-config', a package the consumer installs. The red test puts acme-yargs-config into <tmp project>/node_modules and calls applyExtends(..., project, ...). The shared value is missing. The lookup works only when yargs' own node_modules ancestry happens to contain the package (a hoisted npm install inside the same project, or pnpm's walk-up to project/node_modules). It fails for a globally installed or npx CLI, for yargs nested under another tool's node_modules, and in linked monorepos. Medium fits: a documented main flow silently drops configuration in a realistic layout.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+    "failing_assertion": "module extends from the project node_modules was silently ignored",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "b6ceda7d64bfed5afb2490930943faa93ea7b6e9",
+   "symbol": "applyExtends"
+  },
+  {
+   "id": "U003-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "argsert counts trailing undefined arguments toward arity and warns, although it strips them just before",
+   "locations": [
+    {
+     "file": "lib/argsert.ts",
+     "line": 38,
+     "symbol": "argsert"
+    },
+    {
+     "file": "lib/argsert.ts",
+     "line": 47,
+     "symbol": "argsert"
+    }
+   ],
+   "trigger": "A caller that declares one positional argument is invoked with a trailing undefined that its own wrapper forwards, e.g. a generic wrapper calls argsert('<array|string>', [keys], arguments.length) and the user passed (['a'], undefined), so arguments.length is 2. Inside argsert the trailing undefined is popped from args (line 37), but line 38 takes the length from the un-popped _length (2), so line 47 sees 2 > totalCommands (1).",
+   "impact": "A YError 'Too many arguments provided' is thrown, caught at lines 75-77 and printed with console.warn. The yargs call itself still completes and parsing is unchanged, so the only effect is a spurious stack-trace warning on stderr. The same mismatch means a trailing undefined after a real optional argument is also counted, so the check does not treat undefined as 'absent' consistently.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 310,
+     "description": "The method calls argsert('<array|string>', [keys], arguments.length), which passes the raw arguments count to argsert."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/argsert.ts",
+     "line": 37,
+     "description": "The while loop pops trailing undefined entries from args, so args.length becomes 1."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/argsert.ts",
+     "line": 38,
+     "description": "length = _length || args.length takes _length (2) because it is truthy, so the popped result is ignored."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/argsert.ts",
+     "line": 47,
+     "description": "length (2) > totalCommands (1) throws YError; the catch at lines 75-77 turns it into console.warn, so a valid call logs a warning."
+    }
+   ],
+   "hints": [
+    "fix idea: compute length from args.length after the trailing-undefined pop (or only use _length when it is smaller), so trailing undefined are not counted",
+    "test idea: argsert('<array|string>', [['a'], undefined], 2) should not call console.warn; with a real extra argument, e.g. [['a'], 'x'], it should still warn"
+   ],
+   "confidence": "medium",
+   "unit": "U003",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "rejected",
+   "verifier_reason": "The explicit length argument is meant to override the stripped array. Every caller in lib/yargs-factory.ts (e.g. :239, :304, :319) and lib/validation.ts:380 packs its named parameters into a fixed-size array such as [opt, msg]. That array always holds undefined in the slots the user left out, so argsert pops trailing undefined (lib/argsert.ts:37) for the array form only. It then takes the caller's real arguments.length as the authoritative count (lib/argsert.ts:38) when one is given. If a user writes .array(['a'], undefined), they have passed two arguments to a one-parameter method, and the 'Too many arguments' warning (lib/argsert.ts:47-50) is the check doing its job. The trailing-undefined tolerance is tested only for the no-length form (test/argsert.mjs:150-160, argsert('<*>', args) with no length), and that form behaves as documented. No internal yargs call forwards a trailing undefined into a method that is checked with arguments.length: a grep for self./this. calls passing undefined in lib/*.ts found none, so the finder's 'generic wrapper' trigger only comes from user code that really does pass an extra argument. The only effect is a console.warn on stderr; parsing is unchanged. Whether an explicit trailing undefined should count as absent is at most a product choice, not a logic defect. I did not run a test, because the behaviour is clear from the code and the existing tests.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "474e7fac6c7b390da092ab3d52cbc9c2d89326b7",
+   "symbol": "argsert"
+  },
+  {
+   "id": "U004-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "Default command is skipped when a command is named 'null': runCommand(null) looks up handlers['null']",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 251,
+     "symbol": "CommandInstance.runCommand"
+    }
+   ],
+   "trigger": "The app registers a command named 'null' (or an alias 'null') and also a default command ('*' or '$0'), then runs with no positional arguments so that the default command is selected.",
+   "impact": "The no-argument run executes the 'null' command handler instead of the default command handler. The default command's handler and builder are not run. The effect is limited to apps that use the literal name 'null' for a command.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2140,
+     "description": "When no positional command matches and a default command exists, the parser calls this.#command.runCommand(null, ...)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 250,
+     "description": "runCommand computes commandHandler = this.handlers[command!] || this.handlers[this.aliasMap[command!]] || this.defaultCommand. With command === null, the property key is the string 'null', so it finds the user's 'null' command before falling back to this.defaultCommand (line 253)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 452,
+     "description": "The selected handler, which is the 'null' command and not the default, is invoked via commandHandler.handler(result). The default command's handler never runs. Reproduced: with commands 'null' and '*' and no arguments, only 'null-cmd' was recorded."
+    }
+   ],
+   "hints": [
+    "fix idea: select the default explicitly when command is null, e.g. `const commandHandler = command === null ? this.defaultCommand : (this.handlers[command] || this.handlers[this.aliasMap[command]] || this.defaultCommand);`",
+    "test idea: register .command('null', ...) and .command('*', ...), parse with no arguments, and assert only the default handler ran"
+   ],
+   "confidence": "high",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "runCommand (lib/command.ts:250-253) looks up this.handlers[command!] with command === null when the default command is selected; JS coerces the key to the string 'null', so a command registered as 'null' (or alias 'null' via aliasMap) wins over this.defaultCommand. isDefaultCommand (line 256) is still true, so the 'null' handler runs under default-command semantics. Reproduced against the current build: yargs([]).command('null',...).command('*',...).parse() ran only the 'null' handler. Limited to apps with a command literally named 'null', so low.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/probe.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U004/probe.test.mjs",
+    "failing_assertion": "ran [\"null\"]: default command was skipped in favour of the 'null' command",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "c6bf492d19d86d82116c00f8a130ca7bc5c0bf05",
+   "symbol": "CommandInstance.runCommand"
+  },
+  {
+   "id": "U004-02",
+   "severity": "low",
+   "category": "crash",
+   "title": "Async builder that returns a different yargs instance leads to a TypeError, while the sync builder path ignores the returned instance",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 316,
+     "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 445,
+     "symbol": "CommandInstance.handleValidationAndGetResult"
+    }
+   ],
+   "trigger": "A command builder returns a Promise that resolves to a yargs instance other than the one it was given (for example yargs([]).option(...)), and the command is run with arguments such as ['serve', '--port', '8080'].",
+   "impact": "With the async builder the command crashes with `TypeError: Cannot read properties of undefined (reading 'populate--')`. The same return value from a sync builder is silently ignored (the builder's chain is discarded and the original instance is used), so the two forms behave differently. The reach of this is narrow: normal builders return the instance they were given.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 311,
+     "description": "The builder is called with yargs.getInternalMethods().reset(aliases). In the sync path (lines 311-313, 327), the return value is never checked, so innerYargs stays the original yargs."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 316,
+     "description": "In the async path, innerYargs = isYargsInstance(output) ? output : yargs (line 318). The foreign instance is then parsed in parseAndUpdateUsage (lines 319-326, 338-345)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 445,
+     "description": "applyMiddlewareAndGetResult / handleValidationAndGetResult runs with the outer yargs, and yargs.getOptions().configuration['populate--'] is read at line 444-445. Reproduced in .vmd/tmp/U004/h2.mjs: the async case throws TypeError at build/lib/command.js:239 (source line 444-445). I did not trace why getOptions() yields no configuration on the outer instance."
+    }
+   ],
+   "hints": [
+    "fix idea: in the async path, treat a foreign instance consistently with the sync path, or reject it with a clear error; make sync and async handle the builder return value the same way",
+    "test idea: builder returns Promise<yargs([])> and asserts either a clear error or the same result as the sync builder returning the given instance"
+   ],
+   "confidence": "low",
+   "unit": "U004",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "In applyBuilderUpdateUsageAndParse the async branch (lib/command.ts:313-316) adopts a returned yargs instance as innerYargs, while the sync branch never assigns builderOutput to innerYargs (it stays the original yargs, line 302), so a sync builder's returned instance is ignored. The async path then continues in handleValidationAndGetResult with the outer yargs, whose state does not match, and yargs.getOptions().configuration is undefined at line 445. Reproduced against the current build: async builder returning yargs([]).option('port') with ['serve','--port','8080'] rejects with TypeError: Cannot read properties of undefined (reading 'populate--') (build/lib/command.js:239); the same sync builder returns {_: ['serve'], port: 8080}. Narrow trigger (builders normally return the instance given), so low.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U004/probe.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U004/probe.test.mjs",
+    "failing_assertion": "async builder returning another yargs instance crashed: Cannot read properties of undefined (reading 'populate--')",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "9955b1ab4d63522ea19be7354a9e8c89515ec153",
+   "symbol": "CommandInstance.applyBuilderUpdateUsageAndParse"
+  },
+  {
+   "id": "U005-01",
+   "severity": "low",
+   "category": "state",
+   "title": "A help-only parse returns before the command context is popped, so the next parse on the same instance sees a stale command name",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 497,
+     "symbol": "CommandInstance.applyMiddlewareAndGetResult"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 258,
+     "symbol": "CommandInstance.runCommand"
+    }
+   ],
+   "trigger": "A caller on one yargs instance calls showHelp() or getHelp() while argv names a subcommand, then calls parse() on the same instance with the same arguments. Example: y = yargs(['deploy','prod']).command('deploy <env>', 'deploy', () => {}, handler); y.showHelp(() => {}); y.parseSync(['deploy','prod']).",
+   "impact": "The second parse returns argv._ = ['deploy','prod'] and argv.env undefined, although the user passed prod as env. No error is reported. The stale entry also shifts strict-mode unknown-argument checks, which slice argv._ by the same context length. The problem only shows when the same instance is parsed again after a help call, so the realistic exposure is small.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1306,
+     "description": "showHelp() runs the parser with helpOnly=true when no parse has happened yet (getHelp() at line 800 does the same)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 258,
+     "description": "runCommand pushes the command name onto the instance-wide context (#context in yargs-factory.ts:177, returned by getContext at yargs-factory.ts:1820); the push is not undone on this path."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 497,
+     "description": "applyMiddlewareAndGetResult returns early when helpOnly is set, so handleValidationAndGetResult never runs its pop at lines 477-480. The stale entry stays in context.commands; the next parse pushes the name again and populatePositionals at line 550 slices argv._ by the wrong length, so env is never bound."
+    }
+   ],
+   "hints": [
+    "fix idea: pop the context in the helpOnly branch too (or pop in a finally around runCommand), so every push has a matching pop.",
+    "test idea: yargs(['deploy','prod']).command('deploy <env>', ...); showHelp(() => {}); then parse the same args and assert argv.env === 'prod' and argv._ equals ['deploy']."
+   ],
+   "confidence": "medium",
+   "unit": "U005",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "runCommand pushes the command onto the shared context (lib/command.ts:257-259). applyMiddlewareAndGetResult returns early when helpOnly is true (lib/command.ts:497). The only pop is at the end of handleValidationAndGetResult (lib/command.ts:476-479), so a showHelp()/getHelp() parse leaves 'deploy' on yargs' #context (lib/yargs-factory.ts:177). freeze() and unfreeze() (yargs-factory.ts:1550-1553 and 1776-1779) do not restore that context. On the next parse, populatePositionals slices argv._ by context.commands.length, which is now 2 (lib/command.ts:555), so it removes both 'deploy' and 'prod' and the positional is left unset. The bundled build (build/lib/command.js:272) has the same early return. The red test reproduces this: argv._ is ['deploy','prod'] and env is undefined. Low severity is right, because the bug only shows when the same instance is parsed again after a help call.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U005/u005_01.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U005/u005_01.test.mjs",
+    "failing_assertion": "env not bound after showHelp(); argv._=[\"deploy\",\"prod\"]",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "51156117e26edd51238c4281f52601a8a6af0f17",
+   "symbol": "CommandInstance.applyMiddlewareAndGetResult"
+  },
+  {
+   "id": "U006-02",
+   "severity": "low",
+   "category": "config",
+   "title": "Generated shell completion scripts insert the program path unquoted, so a path containing spaces (or a single quote, for fish) silently breaks completion",
+   "locations": [
+    {
+     "file": "lib/completion-templates.ts",
+     "line": 17,
+     "symbol": "completionShTemplate"
+    },
+    {
+     "file": "lib/completion-templates.ts",
+     "line": 44,
+     "symbol": "completionZshTemplate"
+    },
+    {
+     "file": "lib/completion-templates.ts",
+     "line": 66,
+     "symbol": "completionFishTemplate"
+    },
+    {
+     "file": "lib/completion.ts",
+     "line": 381,
+     "symbol": "Completion.generateCompletionScript"
+    }
+   ],
+   "trigger": "The CLI is run from a path that contains a space (e.g. /Users/John Smith/project/node_modules/.bin/cli), so $0 contains a space. Running `cli completion` emits a script with that path inserted verbatim into the body.",
+   "impact": "When the user sources the generated bash or zsh script, the command substitution runs a truncated word such as /Users/John, which fails. No completions are produced and the shell falls back to default completion, with no error shown. For fish, a single quote in the path ends the quoted -a argument and breaks the script. This is a silent failure in a feature that is otherwise working.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/completion.ts",
+     "line": 381,
+     "description": "generateCompletionScript replaces {{app_path}} with the raw $0 value, with no shell quoting (and the placeholder is substituted in every template)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/completion-templates.ts",
+     "line": 17,
+     "description": "completionShTemplate uses {{app_path}} as an unquoted command word inside a process substitution: `mapfile -t type_list < <({{app_path}} --get-yargs-completions ...)`."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/completion-templates.ts",
+     "line": 44,
+     "description": "zsh template uses the same unquoted {{app_path}} inside $(...) on line 44, and fish quotes it with single quotes on line 66; for a space the word splits, and for a quote the string terminates. The generated function then gets an empty or wrong candidate list and yields no completions without reporting an error."
+    }
+   ],
+   "hints": [
+    "fix idea: shell-quote $0 in generateCompletionScript (for example single-quote it with embedded ' escaped as '\\'') and let the templates use the quoted value, or quote {{app_path}} in the templates; for fish, escape single quotes.",
+    "test idea: generate the script with a path containing a space and check the bash/zsh function invokes the full path; a test that runs the emitted line through the shell is enough."
+   ],
+   "confidence": "medium",
+   "unit": "U006",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "Completion.generateCompletionScript replaces {{app_path}} with $0 verbatim (lib/completion.ts:381) without quoting or escaping. $0 comes from kGetDollarZero (lib/yargs-factory.ts:1555-1574), an absolute or cwd-relative script path, or scriptName(). The templates use it unquoted inside command substitutions: sh at lib/completion-templates.ts:17, zsh at :44, and fish inside a single-quoted -a argument at :66. I checked it with a red test. The test generates the zsh script for a fake CLI under '.../Test User A/cli', sources it in zsh -f with compdef/_describe/_default stubbed, and calls the completion function. With no space in the path (control) it returns 'alpha'. With the space it falls through to _default (output 'NONE'), so completion fails silently. The bash template could not be run here because the system bash is 3.2 and has no mapfile, and I did not run the fish case. Both follow from the same unquoted substitution, which can be seen in the code. Low severity is correct: completion is an optional feature, and it only fails for paths with spaces or quotes.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U006/u006_02.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U006/u006_02.test.mjs",
+    "failing_assertion": "zsh completion produced nothing: program path with a space is inserted unquoted",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "fd3c5a81a7ce33bf39c4a00bdc369338034bd0d2",
+   "symbol": "completionShTemplate"
+  },
+  {
+   "id": "U007-01",
+   "severity": "low",
+   "category": "crash",
+   "title": "Tab completion of an option with non-string choices throws TypeError (c.replace is not a function) and rejects the completion call",
+   "locations": [
+    {
+     "file": "lib/completion.ts",
+     "line": 158,
+     "symbol": "Completion.choicesFromOptionsCompletions"
+    }
+   ],
+   "trigger": "A JavaScript app declares an option with numeric choices, e.g. yargs().option('n', {choices: [1, 2, 3]}), and the user presses TAB after '--n' so the shell calls getCompletion(['--n', '']). The existing tests (test/usage.mjs:3526, test/middleware.mjs:837) show numeric choices are used in JS callers; the TypeScript signature (lib/yargs-factory.ts:2356, choices(): string | string[]) does not allow them.",
+   "impact": "The completion call fails with an unhandled promise rejection; in a real completion run Node exits with the TypeError instead of printing candidates. Only tab completion for that option is affected; normal parsing and help output still work.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/completion.ts",
+     "line": 351,
+     "description": "getCompletion(args=['--n', '']) parses the line and calls defaultCompletion (line 357) since no custom completion function is registered."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/completion.ts",
+     "line": 152,
+     "description": "choicesFromOptionsCompletions calls previousArgHasChoices -> getPreviousArgChoices, which returns options.choices['n'] unchanged (line 226-228): the numbers [1, 2, 3]."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/completion.ts",
+     "line": 158,
+     "description": "choices.map(c => c.replace(/:/g, '\\\\:')) calls .replace on a number, throws TypeError; the promise returned by getCompletion rejects and nothing calls done()."
+    }
+   ],
+   "hints": [
+    "fix idea: coerce choices to strings where they are read (String(c)) in getPreviousArgChoices or in the three places that call startsWith/replace (lines 158, 193-197, 234), or validate choices at .choices() time",
+    "test idea: yargs().option('n', {choices: [1, 2, 3]}).getCompletion(['--n', ''], cb) must call cb(null, ['1', '2', '3']) and not throw"
+   ],
+   "confidence": "high",
+   "unit": "U007",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "options.choices keeps the values as given (yargs-factory.ts:1012-1013 -> choices() at :352). Given getCompletion(['--n','']), getPreviousArgChoices (completion.ts:203-236) sets filter='' and previousArg='--n', so it returns the raw numeric array without calling startsWith. choicesFromOptionsCompletions then calls c.replace at completion.ts:158 for every shell except fish, and that throws. The same failure applies to positional numeric choices at completion.ts:193 (choice.startsWith). A JS test confirmed it: getCompletion rejects with 'TypeError: c.replace is not a function'. The typed API (yargs-factory.ts:2356) only allows strings, but the JS callers in the tests do pass numbers. Low is the right severity because only tab completion for that option breaks.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U007/u007.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U007/u007.test.mjs",
+    "failing_assertion": "U007-01: completion of numeric choices threw instead of listing candidates",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "6438a532b2bc83137e31568d344610c86c39eaf6",
+   "symbol": "Completion.choicesFromOptionsCompletions"
+  },
+  {
+   "id": "U007-02",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Command descriptions containing a newline are not cleaned for zsh/fish, so one command becomes two broken completion candidates",
+   "locations": [
+    {
+     "file": "lib/completion.ts",
+     "line": 101,
+     "symbol": "Completion.commandCompletions"
+    }
+   ],
+   "trigger": "A command is declared with a multi-line description, e.g. .command('deploy', 'Deploy the app\\nto the server', ...), and the user uses zsh or fish and presses TAB where commands are offered.",
+   "impact": "The completion script reads candidates one per line, so the newline splits the candidate: 'deploy:Deploy the app' plus a stray candidate 'to the server'. Option descriptions are cleaned of newlines (lines 276-278), so the behaviour is inconsistent. Limited to zsh and fish, and only for multi-line command descriptions.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/completion.ts",
+     "line": 351,
+     "description": "getCompletion(['']) on a zsh or fish shell (SHELL env var, lines 45-49) reaches defaultCompletion."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/completion.ts",
+     "line": 94,
+     "description": "commandCompletions reads this.usage.getCommands() and takes usageCommand[1] as desc (line 97) without any newline cleanup."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/completion.ts",
+     "line": 101,
+     "description": "completions.push(commandName.replace(...) + ':' + desc) pushes a candidate containing '\\n'; compare the cleanup in completeOptionKey at lines 276-278 that is missing here. Fish branch at line 99 has the same issue."
+    }
+   ],
+   "hints": [
+    "fix idea: apply the same .replace(/(\\r\\n|\\n|\\r)/gm, ' ') cleanup and the '__yargsString__:' strip used for options to the desc in commandCompletions (lines 97-101) and for fish (line 99)",
+    "test idea: a zsh-env getCompletion(['']) with a command description containing '\\n' must return one candidate with the description on one line"
+   ],
+   "confidence": "medium",
+   "unit": "U007",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "commandCompletions adds usageCommand[1] unchanged for fish (completion.ts:99) and zsh (completion.ts:101). Option descriptions, by contrast, have their newlines removed at completion.ts:276-278. Each candidate is printed with logger.log (yargs-factory.ts:2171). The zsh template splits the output on newlines (completion-templates.ts:43-44, IFS=$'\\n'), and fish command substitution (completion-templates.ts:66) also splits on lines, so 'to the server' turns up as a separate candidate. A test with SHELL=/bin/zsh gave the candidate 'deploy:Deploy the app\\nto the server'. I did not run a real zsh or fish shell; the split comes from reading the templates.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U007/u007.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U007/u007.test.mjs",
+    "failing_assertion": "U007-02: zsh command candidate contains a newline and is split in two",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "9999cd48bb2260e3656a8ca25838e72463614d0b",
+   "symbol": "Completion.commandCompletions"
+  },
+  {
+   "id": "U009-01",
+   "severity": "low",
+   "category": "state",
+   "title": "showHelpOnFail(false) set inside a subcommand builder is not restored after the subcommand, so later top-level failures lose their help output",
+   "locations": [
+    {
+     "file": "lib/usage.ts",
+     "line": 40,
+     "symbol": "usage"
+    },
+    {
+     "file": "lib/usage.ts",
+     "line": 64,
+     "symbol": "usage"
+    }
+   ],
+   "trigger": "A command's builder calls showHelpOnFail(false, 'SUB-MSG') (for example, to suppress help for that command's own validation errors). The command runs, and then the parent parse hits a failure outside that command, such as a strict() unknown-argument error or a missing top-level required option.",
+   "impact": "The top-level failure is printed without the usage/help block (usage.ts:64 is false), and the failure message from the subcommand is not shown either. The user gets less guidance than the parent context is configured to give. No data is affected.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1343,
+     "description": "The public YargsInstance.showHelpOnFail delegates to the usage instance, so a builder calling yy.showHelpOnFail(false, msg) sets the closure state of the shared usage instance."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/usage.ts",
+     "line": 40,
+     "description": "showHelpOnFail sets the closure variable showHelpOnFail = false (and failMessage = msg). The state lives in the usage closure, shared by parent and child."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/usage.ts",
+     "line": 712,
+     "description": "usage.freeze() snapshots failMessage, failureOutput, usages, usageDisabled, epilogs, examples, commands and descriptions. showHelpOnFail is not in the snapshot. unfreeze() at usage.ts:738-747 restores everything except showHelpOnFail, which is also not reset by self.reset() at usage.ts:697-709. command.ts:310/332 freeze and command.ts:361 unfreeze(true) bracket the subcommand run, so the restore runs after the builder and the flag survives."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/usage.ts",
+     "line": 64,
+     "description": "In fail(), 'if (showHelpOnFail)' is now false for the parent's failure, so yargs.showHelp('error') and the following logger.error() are skipped. failMessage has been restored to the parent value, so the subcommand's message is not printed either."
+    }
+   ],
+   "hints": [
+    "fix idea: add showHelpOnFail (and probably globalFailMessage, if it should be scoped) to the freeze/unfreeze snapshot in usage.ts:712-747, and reset it in self.reset() at usage.ts:697.",
+    "test idea: yargs().command('sub', '', y => y.showHelpOnFail(false, 'SUB-MSG'), () => {}).option('need', {demandOption: true}).parse(['sub']) with a spy on the error logger; then a second parse with a top-level failure should still print the help block."
+   ],
+   "confidence": "medium",
+   "unit": "U009",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "usage.showHelpOnFail (lib/usage.ts:26-42) writes the closure variable showHelpOnFail (line 40). That variable is not in the frozen snapshot (usage.ts:712-723 saves failMessage, failureOutput, usages, ... but not showHelpOnFail). unfreeze (usage.ts:724-758) therefore restores failMessage and leaves showHelpOnFail alone, and reset (usage.ts:697-709) does not touch it either. A command builder runs on the same instance after reset (command.ts:312/333). So showHelpOnFail(false) set there survives the kUnfreeze at the end of parse() (yargs-factory.ts:1144/1149). On the next parse() of the same instance, a top-level failure skips yargs.showHelp (usage.ts:64). failMessage was restored to the parent's value (null) and globalFailMessage is only set in global context (usage.ts:35), so 'SUB-MSG' is not printed either; only the bare error appears. One refinement of the trigger: within a single parse, a failure after the command has run is handled in the command's own context. The leak only shows up on a later parse() call on the same yargs instance (for example a REPL, a chat bot, or a test suite that reuses the instance). The red test shows exactly that: the baseline on a fresh instance prints help, and after parse(['sub']) a strict --unknown failure prints only 'Unknown argument: unknown'. Severity stays low: it only reduces help output and needs the instance to be reused.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U009/u009_01.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U009/u009_01.test.mjs",
+    "failing_assertion": "error: 'top-level failure lost its help output after subcommand set showHelpOnFail(false): \"Unknown argument: unknown\"'",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "ffa5ce494047f1fa3c6f27a4c0f3310cb8346a6e",
+   "symbol": "usage"
+  },
+  {
+   "id": "U011-01",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Help output lists an option twice when its group also names one of its aliases",
+   "locations": [
+    {
+     "file": "lib/usage.ts",
+     "line": 329,
+     "symbol": "help"
+    },
+    {
+     "file": "lib/usage.ts",
+     "line": 399,
+     "symbol": "help"
+    }
+   ],
+   "trigger": "A program calls .option('verbose', {alias: 'v', type: 'boolean', describe: 'verbose'}) and then .group(['verbose', 'v'], 'Output:'), and the user runs --help. The same happens with a long alias, e.g. .option('foo', {alias: 'foobar'}) with .group(['foo', 'foobar'], 'Custom:'). Verified by running build/ output with .vmd/tmp/U011/help_dup2.mjs and help_dup.mjs: the 'Output:' group shows '-v, --verbose  verbose' twice.",
+   "impact": "The option appears twice in the help text, a visible cosmetic fault in the most-read output of the CLI. When another option in the help has a short switch, the indentation pass (lib/usage.ts:398-403) also runs on the duplicated key, so the repeated row is indented further (measured: 10 spaces instead of 6 for '--foo, --foobar'), and the help column width is computed from the indented value. Parsing, validation and the option's behaviour are not affected.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 863,
+     "description": "group() stores the names given by the user, ['verbose', 'v']. It de-duplicates the raw names only, so both stay (the alias is not yet mapped to its canonical key)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/usage.ts",
+     "line": 329,
+     "description": "In help(), each grouped name is mapped to its canonical key through aliasKeys (lines 331-341): 'v' maps to 'verbose'. The result is ['verbose', 'verbose'] and there is no de-duplication after the mapping."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/usage.ts",
+     "line": 399,
+     "description": "The indentation pass iterates normalizedKeys, so the same key gets addIndentation (lib/usage.ts:820-827) once per duplicate when its switch string starts with '--'. Lines 408-412 then iterate the same list."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/usage.ts",
+     "line": 408,
+     "description": "The display loop in lines 408-454 calls ui.span once per normalizedKeys entry, so the 'Output:' row is printed twice (lines 447-454 use the doubled indentation from line 450)."
+    }
+   ],
+   "hints": [
+    "fix idea: de-duplicate normalizedKeys after the alias-to-canonical mapping in lines 329-342, e.g. keep the first occurrence with a seen-set, the same way group() does at lib/yargs-factory.ts:862-866",
+    "test idea: for .option('verbose', {alias: 'v'}) plus .group(['verbose', 'v'], 'Output:'), the help text contains the '--verbose' row exactly once; also check a long alias case with another short switch present, so the column stays aligned"
+   ],
+   "confidence": "high",
+   "unit": "U011",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "group() (lib/yargs-factory.ts:854-867) dedupes only by literal key, so ['verbose','v'] is stored as two entries. In help(), the normalization map at lib/usage.ts:329-341 turns the alias 'v' into its canonical key 'verbose', but nothing dedupes the result, so normalizedKeys becomes ['verbose','verbose']. The row loop at lib/usage.ts:406+ then prints the same switch row twice. Because the indentation pass at lib/usage.ts:398-403 iterates normalizedKeys and reassigns switches[key] each time, a duplicated long-only key gets indented twice when short switches are in use elsewhere (follows from the code; I did not measure the 10-space figure separately). I reproduced it with my own test against the current build (build/lib/usage.js is newer than lib/usage.ts): 'Output:' shows '-v, --verbose  verbose' twice and 'Custom:' shows '--foo, --foobar  foo desc' twice. Only the help text is affected; parsing is not. Low severity is correct: it is a cosmetic help-output fault.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U011/help_dup.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U011/help_dup.test.mjs",
+    "failing_assertion": "option --verbose listed 2 times in help when its group also names alias v",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "89ad439b2eb6dc36989e40bab4cbb32197585fbc",
+   "symbol": "help"
+  },
+  {
+   "id": "U013-01",
+   "severity": "low",
+   "category": "state",
+   "title": "freeze()/unfreeze() keep references, so a command builder's conflicts() leaks into the parent's validation state",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 461,
+     "symbol": "freeze"
+    },
+    {
+     "file": "lib/validation.ts",
+     "line": 394,
+     "symbol": "conflicts"
+    }
+   ],
+   "trigger": "A parent declares conflicts('a', 'b'). A command builder calls conflicts('a', 'c') on the same key 'a' (the key already exists in the parent's map). The command runs, the builder mutates the shared array, and after unfreeze() the parent keeps 'c' as a conflict. A later parse() on the same yargs instance with --a and --c (no command) then fails with 'Arguments a and c are mutually exclusive'. Reproduced: after cmd, getConflicting() returns {\"a\":[\"b\",\"c\"]}, and the second parse(['--a','1','--c','2']) calls fail('Arguments a and c are mutually exclusive') and returns argv with a and c set.",
+   "impact": "Constraints declared inside one command's builder remain active for the parent scope on the same instance. Parent-level parses that should succeed report a false mutual-exclusion or implication failure. Only an instance that is parsed more than once (or reused) is affected in the probe. No data loss.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1550,
+     "description": "Running a command with a builder calls this.#validation.freeze() (via the parent's freeze path), which pushes {implied, conflicting} as references to the live objects."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 461,
+     "description": "freeze() stores the same object references in frozens[]; it does not copy the dictionaries or their arrays."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 388,
+     "description": "conflicts('a','c') inside the builder finds conflicting['a'] already present and calls push on the existing shared array (line 394), so the frozen snapshot changes too."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 467,
+     "description": "unfreeze() restores the already mutated objects (line 470), so the builder's constraint stays in the parent. The next parse() on the instance runs conflicting() with a/c and fails. The same pattern applies to implies() (line 184, implied[key].push)."
+    }
+   ],
+   "hints": [
+    "fix idea: copy the dictionaries and arrays in freeze() (deep enough for the arrays), or copy-on-write in conflicts()/implies() so the frozen snapshot is never mutated.",
+    "test idea: parent .conflicts('a','b'); command builder .conflicts('a','c'); parse(['cmd']); then parse(['--a','1','--c','2']) must not fail. Same test for implies()."
+   ],
+   "confidence": "high",
+   "unit": "U013",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "conflicts() (lib/validation.ts:387) marks the key global, so reset() keeps it (lib/validation.ts:456). objFilter (lib/utils/obj-filter.ts:7-11) makes a new object but copies the same array references. The builder's conflicts('a','c') runs conflicting[key].push (lib/validation.ts:394) on the parent's array. freeze() (lib/validation.ts:461-466) stores only the object reference, so unfreeze() (lib/validation.ts:467-471) puts back an object whose 'a' array now holds 'c'. implies() has the same pattern. Test: parse(['cmd']) and then parse(['--a','1','--c','2']) on the same instance calls fail with 'Arguments a and c are mutually exclusive'. It only matters when one instance is parsed more than once, so low is the right severity.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U013/u013.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U013/u013.test.mjs",
+    "failing_assertion": "parent parse failed due to conflict leaked from command builder",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "fb1cc0f7e8f44d3a2b6f451ef6ddd54830077ba4",
+   "symbol": "freeze"
+  },
+  {
+   "id": "U013-02",
+   "severity": "low",
+   "category": "uiux",
+   "title": "With strip-dashed enabled, a conflict declared with camelCase names is reported twice",
+   "locations": [
+    {
+     "file": "lib/validation.ts",
+     "line": 425,
+     "symbol": "conflicting"
+    }
+   ],
+   "trigger": "parserConfiguration({'strip-dashed': true}) with options fooBar and bazQux, .conflicts('fooBar','bazQux'), and argv --fooBar 1 --bazQux 2. Reproduced: fail() is called twice with 'Arguments fooBar and bazQux are mutually exclusive'.",
+   "impact": "With the default fail handler the process exits on the first call, so the user sees one message. With a custom fail handler that does not throw or exit (or with exitProcess(false)), the handler receives the same message twice. The kebab-case form (foo-bar / baz-qux) is reported once, so behaviour depends on the spelling of the option names.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/validation.ts",
+     "line": 400,
+     "description": "conflictingFn(argv) runs after parsing; argv contains fooBar and bazQux."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/validation.ts",
+     "line": 406,
+     "description": "The first loop matches key 'fooBar' with value 'bazQux' in argv (no strip-dashed check) and calls usage.fail."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/validation.ts",
+     "line": 425,
+     "description": "The strip-dashed loop camelCases the same names (camelCase('fooBar') is 'fooBar'), matches again, and calls usage.fail a second time for the same conflict."
+    }
+   ],
+   "hints": [
+    "fix idea: in the strip-dashed loop, skip pairs already reported by the first loop, or only run it when the key contains a dash.",
+    "test idea: strip-dashed with camelCase conflicts; a custom fail handler must be called exactly once."
+   ],
+   "confidence": "high",
+   "unit": "U013",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "With strip-dashed set, argv has the key fooBar. The first loop (lib/validation.ts:401-413) matches conflicting['fooBar'] and calls fail. The strip-dashed loop (lib/validation.ts:417-431) runs as well, without checking whether the pair was already reported. camelCase('fooBar') is 'fooBar', so it calls fail a second time (lib/validation.ts:425). With kebab-case names only the second loop matches, because strip-dashed removes 'foo-bar' from argv. Test with a fail handler that does not throw: fails.length is 2.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U013/u013.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U013/u013.test.mjs",
+    "failing_assertion": "conflict message reported more than once with strip-dashed",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "1e90821c5acdf200474d1e63ba67c7000b03a206",
+   "symbol": "conflicting"
+  },
+  {
+   "id": "U015-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "An explicit undefined max in demand() or demandCommand() discards the custom message passed after it",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 648,
+     "symbol": "YargsInstance.demand"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 618,
+     "symbol": "YargsInstance.demandCommand"
+    }
+   ],
+   "trigger": "A caller passes undefined as the second argument and a message as the third, e.g. yargs.demand('name', undefined, 'Name is required') or yargs.demandCommand(1, undefined, 'Provide a command'). The signature allows this (max is optional and typed number|string), and a wrapper that forwards optional arguments produces it.",
+   "impact": "The custom message is lost. demand() makes the option required with no message, and demandCommand() stores minMsg as undefined, so the user sees the generic text instead of the one the developer wrote. The option or command is still enforced, so this is a wording and UX fault, not a bypass.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 634,
+     "description": "demand(keys, max, msg) is called with max === undefined and msg === 'Name is required'."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 648,
+     "description": "typeof max !== 'number' is true for undefined, so the branch runs: msg = max overwrites the message with undefined and max = Infinity."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 664,
+     "description": "msg is undefined, so the branch at 665 calls this.demandOption(keys) with no message; the custom text is never used. demandCommand has the same shape at lines 618-630, where minMsg is overwritten by max and stored as undefined."
+    }
+   ],
+   "hints": [
+    "fix idea: only treat the second argument as the message when it is a string, or when it is not undefined and the third argument is absent; keep minMsg and msg when they are passed explicitly.",
+    "test idea: yargs.demandCommand(1, undefined, 'MSG') and yargs.demand('x', undefined, 'MSG') should keep 'MSG' in the validation error text."
+   ],
+   "confidence": "medium",
+   "unit": "U015",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:648-651: in demand(), when max is undefined, `typeof max !== 'number'` is true, so `msg = max` overwrites the caller's message with undefined. Line 664 then calls demandOption(keys) with no message. lib/yargs-factory.ts:618-621: demandCommand() does the same with `minMsg = max`, so the stored minMsg is undefined (line 625). argsert (lib/argsert.ts:64-73) only prints a console.warn ('Invalid second argument ... received undefined') and does not throw, so the call goes ahead and the message is dropped. The option or command is still enforced; only the wording is lost, so low severity is correct. Red test seen failing for both methods: the demand() test got 'Missing required argument: name' and the demandCommand() test got 'Not enough non-option arguments: got 0, need at least 1' instead of the custom messages.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U015/u015_01.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U015/u015_01.test.mjs",
+    "failing_assertion": "demand() dropped custom message after undefined max, got: Missing required argument: name",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "f3366ddb3b8c9611b9322f22c23ee13372e0b434",
+   "symbol": "YargsInstance.demand"
+  },
+  {
+   "id": "U016-01",
+   "severity": "low",
+   "category": "crash",
+   "title": "option(key, null) throws a raw TypeError because a null definition is not replaced by {}",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 966,
+     "symbol": "YargsInstance.option"
+    }
+   ],
+   "trigger": "A caller passes null as the option definition, for example yargs.option('foo', maybeDef) where maybeDef is null (e.g. read from a config object). The check at line 941 (typeof opt !== 'object') is false for null because typeof null === 'object', so opt stays null.",
+   "impact": "The call throws TypeError: Cannot read properties of null (reading 'alias') instead of a clear error or a no-op. The option is never registered. Verified by running the built code: option('foo', null) throws this TypeError (argsert also logs a 'Expected object but received null' warning first). Input is invalid, so the impact is limited to a confusing crash.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 931,
+     "description": "option(key, opt) is public API; opt is typed as optional OptionDefinition and is not validated beyond argsert, which only warns."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 941,
+     "description": "if (typeof opt !== 'object') opt = {}; does not replace null, since typeof null is 'object'. Line 949 uses opt?.alias, which tolerates null, so execution continues."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 966,
+     "description": "if (opt.alias) dereferences opt without optional chaining and throws a TypeError when opt is null."
+    }
+   ],
+   "hints": [
+    "fix idea: treat null like undefined, e.g. if (!opt || typeof opt !== 'object') opt = {}; at line 941, or throw a YError with a clear message",
+    "test idea: yargs().option('foo', null) should not throw a TypeError; the option is registered with default settings (or a clear YError is raised)"
+   ],
+   "confidence": "high",
+   "unit": "U016",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:941 replaces opt with {} only when typeof opt !== 'object'. typeof null === 'object', so a null opt stays null. The argsert call at lib/yargs-factory.ts:935 sees the type mismatch but only logs the YError as a warning and does not throw, so execution continues. The version-collision check at :949 uses opt?.alias and is safe. The first unguarded access is opt.alias at :966, which throws TypeError. The object form options({foo: null}) reaches the same path through :937-938. I ran the built code (build/lib/yargs-factory.js through index.mjs): the argsert warning 'Expected object but received null' is logged and then the call throws TypeError: Cannot read properties of null (reading 'alias'). The input is invalid and argsert already flags it, so the impact is a confusing crash, not wrong behaviour on valid input. Low severity is correct.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U016/null_opt.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U016/null_opt.test.mjs",
+    "failing_assertion": "+ \"TypeError: Cannot read properties of null (reading 'alias')\"",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "86dcd9156dadfc92cf2dabec42f08271dfb01550",
+   "symbol": "YargsInstance.option"
+  },
+  {
+   "id": "U017-01",
+   "severity": "low",
+   "category": "state",
+   "title": "A synchronous parse() that throws skips kUnfreeze and the parsed restore, leaking the frozen snapshot",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1121,
+     "symbol": "parse"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1149,
+     "symbol": "parse"
+    }
+   ],
+   "trigger": "A long-lived process builds a yargs instance with exitProcess(false) and calls parse() on user-supplied input in a loop, catching the YError thrown for invalid input (e.g. an unknown argument under strict()). Each failing call throws from kRunYargsParserAndExecuteCommands at line 1121.",
+   "impact": "Each failing call pushes a snapshot in kFreeze (line 1096, which also pushes a usage freeze) and never pops it, so the frozen stack grows without bound and holds copies of options and configObjects. The instance's parsed property is left as the failed parse's result object instead of the pre-parse value (false). Later calls that depend on this.parsed, such as showHelp()'s check at line 1309, see a stale value. Parsing still works for subsequent calls, so the impact is a slow memory leak and stale state, not a wrong argv.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1096,
+     "description": "parse() calls kFreeze to push the current parser state, including this.parsed, onto #frozens."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1121,
+     "description": "The synchronous call to kRunYargsParserAndExecuteCommands has no try/finally. Under exitProcess(false) an invalid argument makes validation throw a YError, which propagates out of parse()."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1149,
+     "description": "kUnfreeze and the this.parsed = tmpParsed restore (lines 1149-1150) are skipped, so the snapshot stays on the stack and this.parsed keeps the failed parse's object."
+    }
+   ],
+   "hints": [
+    "fix idea: wrap the synchronous path in try/finally so kUnfreeze and the parsed restore always run, matching the promise path's .finally at lines 1143-1146.",
+    "test idea: exitProcess(false) instance, parse(['--nope']) inside try/catch, then assert that typeof parsed is 'boolean' again and that the frozen depth is unchanged (for example via a second parse returning the same result as a fresh instance)."
+   ],
+   "confidence": "high",
+   "unit": "U017",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "parse() calls this[kFreeze]() at lib/yargs-factory.ts:1096, and the matching this[kUnfreeze]() exists only on the normal sync path (1149) and in the promise .finally (1144). There is no try/finally around kRunYargsParserAndExecuteCommands (1121), so a sync throw (strict() with exitProcess(false) and fail(false) throws a YError for 'Unknown argument') leaves the snapshot on #frozens (pushed at 1534) and leaves the usage, validation, command and globalMiddleware freezes (1550-1553) unpopped. The impact is worse than the finder said in one way and wrong in another. (a) It CAN produce a wrong argv. The state that kUnfreeze would restore (1759-1774: #parseContext, #parseFn, #exitProcess, #output, #exitError and so on) stays as the failed call left it. Reproduced: y.parse('--bad', {ctxKey: ...}) throws, then y.parse('--a x') with no context returns argv.ctxKey from the failed call. (b) The claim that 'parsed is left as the failed result instead of the pre-parse value (false)' is not a separate defect. On success, tmpParsed is read after the run (1125) and put back at 1150, so this.parsed also holds the latest parse result after a normal call (checked: typeof parsed is 'object' after a successful parse). Severity stays low: it needs a parse that throws synchronously on a reused instance, and the context only leaks when the next call passes no context of its own. The unbounded #frozens growth across a catch-and-retry loop follows directly from the code.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+    "failing_assertion": "U017-01: parse context of the failed call leaked into the next argv (kUnfreeze skipped)",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "d1a46e1619183cc55b24290a7aff1bdc6f1b95e4",
+   "symbol": "parse"
+  },
+  {
+   "id": "U017-02",
+   "severity": "low",
+   "category": "logic",
+   "title": "An exception thrown by the parse callback on success is passed back to the same callback a second time",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1129,
+     "symbol": "parse"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1133,
+     "symbol": "parse"
+    }
+   ],
+   "trigger": "A caller passes a parse callback to parse() whose success path throws, for example a callback that asserts on argv, and the command handler is async (so parse() returns a promise).",
+   "impact": "The callback runs a second time with the user's own exception as err, and the promise then rejects. Callbacks that do not expect an error argument, or that have side effects such as logging or sending a response, run twice. This was reproduced: the callback was called first with no error, then with err 'user callback failed', and the promise rejected with that message.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1129,
+     "description": "For an async parse, the .then callback invokes this.#parseFn(this.#exitError, argv, this.#output); the user callback throws on this success call."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1133,
+     "description": "The .catch placed after .then also catches that exception, because .catch is chained on the whole then-chain, not only on the parsed promise."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1134,
+     "description": "The .catch handler calls this.#parseFn a second time with the error and the parsed argv, then rethrows, so the callback runs twice for one parse."
+    }
+   ],
+   "hints": [
+    "fix idea: attach the parseFn error path with .then(onSuccess, onError) or call the callback outside the chain, so exceptions from the success callback are not routed back into it.",
+    "test idea: async command handler plus a parse callback that throws on success; assert the callback is invoked exactly once and the promise rejects with the callback's error."
+   ],
+   "confidence": "high",
+   "unit": "U017",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "When parse() returns a promise (async handler), the success callback is called inside .then (lib/yargs-factory.ts:1130). The .catch at 1133 is chained after that .then, so it catches an exception thrown by the user's own callback and calls #parseFn a second time with that exception as err (1135-1139), then rethrows (1141). Reproduced: the callback got calls [null, 'user callback failed'] and the promise rejected with 'user callback failed'. The sync path (1148) calls the callback only once. Low is right: it only happens when the callback itself throws, and the result is a duplicate callback call with a misleading err.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U017/u017.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U017/u017.test.mjs",
+    "failing_assertion": "U017-02: parse callback called twice, second time with its own exception as err",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "e1055ea40c838c5351584401fc7c6a5368c54320",
+   "symbol": "parse"
+  },
+  {
+   "id": "U018-01",
+   "severity": "low",
+   "category": "crash",
+   "title": "Option names that match Object.prototype members (e.g. 'constructor', 'toString') make alias/choices throw a TypeError",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "symbol": "kPopulateParserHintArrayDictionary"
+    }
+   ],
+   "trigger": "Application code declares an option whose name is an Object.prototype property and gives it an alias or choices, e.g. yargs().choices('constructor', ['a', 'b']) or .option('constructor', { alias: 'c' }) (which goes through the alias hint).",
+   "impact": "The yargs setup call throws a TypeError ('... .concat is not a function') while the CLI is being defined, so the program cannot start. Users with such an option name get a crash instead of the intended parser configuration.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 352,
+     "description": "choices(key, value) delegates to kPopulateParserHintArrayDictionary with type 'choices'; alias() does the same with type 'alias' at line 295."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1703,
+     "description": "For a single string key, kPopulateParserHintArrayDictionary's singleKeyHandler runs; kSanitizeKey only rewrites '__proto__', so 'constructor' passes through unchanged."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "description": "this.#options[type][key] is a plain object (objFilter / {} at lib/utils/obj-filter.ts:7), so the lookup returns the inherited Object.prototype member, e.g. the Object function, which is truthy and skips the '|| []' fallback. Calling .concat(value) on it is not a function and throws a TypeError."
+    }
+   ],
+   "hints": [
+    "fix idea: read the dictionary with Object.prototype.hasOwnProperty.call(...) (or a null-prototype object) before using the existing value, in kPopulateParserHintArrayDictionary.",
+    "test idea: yargs([]).choices('constructor', ['a','b']) and yargs([]).alias('toString', 't') must not throw, and parsing --constructor a must return constructor: 'a'."
+   ],
+   "confidence": "medium",
+   "unit": "U018",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "kReset (lib/yargs-factory.ts:1872-1930) initialises the 'alias' and 'choices' hint dictionaries as plain {} objects. kPopulateParserHintArrayDictionary (lib/yargs-factory.ts:1704-1708) reads this.#options[type][key] || [] and calls .concat(value). When key is an Object.prototype member such as 'constructor' or 'toString', the lookup returns the inherited function, which is truthy, so the [] fallback is skipped and Function.prototype has no concat, which throws a TypeError. Both routes reach this code: choices() (ts:352-361) and option(key,{alias}) via this.alias at ts:966 (also choices at ts:1013). The compiled build (build/lib/yargs-factory.js:1134) has the same code. A red test reproduced both triggers. Severity stays low: the option name is chosen by the developer and is unusual, the crash happens while the CLI is being defined (not from end-user input), and the workaround is to pick another name.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U018/proto.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U018/proto.test.mjs",
+    "failing_assertion": "choices('constructor') threw during setup: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "109db46506d15e4c1b9dd4f4363ea56eb7f7e795",
+   "symbol": "kPopulateParserHintArrayDictionary"
+  },
+  {
+   "id": "U019-02",
+   "severity": "low",
+   "category": "uiux",
+   "title": "showHiddenOpt is dropped on every reset, so --show-hidden stops revealing hidden options in subcommand help",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1944,
+     "symbol": "[kReset]"
+    },
+    {
+     "file": "lib/usage.ts",
+     "line": 613,
+     "symbol": "filterHiddenOptions"
+    }
+   ],
+   "trigger": "A top-level .addShowHiddenOpt() is set, and a subcommand with a builder function has a hidden option: yargs(['deploy', '--help', '--show-hidden']).addShowHiddenOpt().command('deploy', 'Deploy', y => y.option('token', {hidden: true}), () => {}).parse(). The builder runs first, so the reset has already happened.",
+   "impact": "The subcommand help never lists its hidden options, even when --show-hidden is passed, so users cannot discover them. Top-level help without commands still works, so the failure looks inconsistent.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 312,
+     "description": "For a function builder, runCommand's applyBuilderUpdateUsageAndParse calls yargs.getInternalMethods().reset(aliases) on the same instance (line 333 does the same for object builders)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1944,
+     "description": "kReset rebuilds this.#options from a whitelist (arrayOptions 1907-1916, objectOptions 1918-1929, plus local, configObjects and envPrefix). showHiddenOpt is not copied, so the new options object has no showHiddenOpt. It was set only once in the constructor at line 229."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/usage.ts",
+     "line": 613,
+     "description": "filterHiddenOptions reads yargs.getOptions().showHiddenOpt, which is now undefined; argv[undefined] is falsy, so hidden keys stay filtered out of help."
+    }
+   ],
+   "hints": [
+    "fix idea: copy showHiddenOpt into tmpOptions in kReset, next to envPrefix at line 1944.",
+    "test idea: subcommand with a hidden option, addShowHiddenOpt() on the top level, and --help --show-hidden; assert the hidden option appears in the subcommand help."
+   ],
+   "confidence": "high",
+   "unit": "U019",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "kReset (lib/yargs-factory.ts:1871-1945) builds tmpOptions from local, configObjects, array/object options and envPrefix only; showHiddenOpt (set at :229/:279) is not carried over, so after the command builder's reset getOptions().showHiddenOpt is undefined and filterHiddenOptions (lib/usage.ts:611-616) reads argv[undefined]. Observed with probe .vmd/tmp/verify-U019/probe.mjs: `deploy --help --show-hidden` omits the hidden --token option while top-level `--help --show-hidden` lists it.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "3bfb341dd099aa5615dab0a6f9fc782ac63f269f",
+   "symbol": "[kReset]"
+  },
+  {
+   "id": "U019-03",
+   "severity": "low",
+   "category": "logic",
+   "title": "Completion branch passes the inverted populate-- flag to kPostProcess",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 2177,
+     "symbol": "[kRunYargsParserAndExecuteCommands]"
+    }
+   ],
+   "trigger": "A completion request reaches the requestCompletions branch with exitProcess(false) (or a parse callback) and the args include `--`, e.g. yargs(['--get-yargs-completions', 'deploy', '--', 'x']).exitProcess(false).parse(). With the default populate-- off, the argv returned after completion still has 'x' in argv['--'].",
+   "impact": "The argv returned for a completion request differs from a normal parse: arguments after `--` are not moved into argv._. The difference is visible only to callers that keep running after the completion request. In a normal CLI run, exit(0) is called first.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2159,
+     "description": "requestCompletions is true, so the completion branch is taken."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 2175,
+     "description": "The return passes !populateDoubleDash as kPostProcess's populateDoubleDash argument. Every other call site (2044, 2099, 2149, 2244) passes populateDoubleDash unchanged."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1851,
+     "description": "With the default populate-- (false), the inverted value is true, so kCopyDoubleDash at 1852 is skipped and `--` items stay out of argv._."
+    }
+   ],
+   "hints": [
+    "fix idea: pass populateDoubleDash unchanged at line 2177.",
+    "test idea: exitProcess(false) completion request with a `--` argument; assert argv._ contains the trailing item, as it does for a normal parse."
+   ],
+   "confidence": "medium",
+   "unit": "U019",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:2175-2180 passes !populateDoubleDash to kPostProcess, whereas every other call passes populateDoubleDash; kPostProcess (:1851) copies '--' into _ only when the flag is false. Observed: yargs(['--get-yargs-completions','deploy','--','x']).completion().exitProcess(false).parse() returns '--': ['x'] with _ lacking 'x', whereas a normal parse of ['deploy','--','x'] returns _: ['deploy','x']. Only visible when the process does not exit after completion.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "1ef2a11bc98b4bdbcb431f81d4867c60ad0828f2",
+   "symbol": "[kRunYargsParserAndExecuteCommands]"
+  },
+  {
+   "id": "U021-01",
+   "severity": "low",
+   "category": "logic",
+   "title": "Browser shim's no-op exit() lets parse() return argv after a failed demanded-option or validation check",
+   "locations": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 48,
+     "symbol": "process.exit"
+    },
+    {
+     "file": "lib/usage.ts",
+     "line": 78,
+     "symbol": "fail"
+    }
+   ],
+   "trigger": "Browser build (yargs/browser, default exitProcess=true): a page calls Yargs(['--other']).option('name', {demandOption: true}).parse(). The required 'name' is missing, so validation fails.",
+   "impact": "No exception is raised and the error is only printed. parse() returns an argv object without 'name', and the page's code continues as if the input were valid. In Node the same failure ends the process with exit code 1, and with exitProcess(false) it throws a YError, so the caller always learns of the failure. Command handlers are skipped in this case (command.ts:440 checks hasOutput, which exit() sets), so the damage is in top-level parse() callers that go on using argv.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 2217,
+     "description": "Top-level parse runs kRunValidation on the parsed argv; requiredArguments detects the missing demanded option."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/usage.ts",
+     "line": 77,
+     "description": "usage.fail() reaches 'if (yargs.getExitProcess()) return yargs.exit(1);'. exitProcess defaults to true, so this takes the exit branch instead of throwing (the throw is at usage.ts:79-82, for the non-exit branches)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 739,
+     "description": "exit() sets #hasOutput = true and #exitError, then calls this.#shim.process.exit(code)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 48,
+     "description": "The browser shim's exit is 'exit: () => {}' (comment 'exit is noop browser'), so nothing stops or throws. kPostProcess returns argv to the caller, which continues with an invalid argv."
+    }
+   ],
+   "hints": [
+    "fix idea: in browser.mjs make exit() throw a YError when it is a no-op (or make the browser entry default to exitProcess(false)), so validation failures reach the caller.",
+    "test idea: load browser.mjs under Node, run a parse with a demandOption key missing, and assert that parse() throws or reports the failure through the parse callback instead of returning argv."
+   ],
+   "confidence": "medium",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "medium",
+   "verdict": "needs_owner",
+   "verifier_reason": "The mechanics are as claimed. usage.ts:78-79 calls yargs.exit(1) when getExitProcess() is true. exit() (yargs-factory.ts:738-741) sets hasOutput and calls shim.process.exit, which is a no-op in the browser (browser.mjs:48). No error is thrown, and parse() returns argv. But a browser page has no process to end, and the shim author chose a no-op on purpose. Whether the browser build should default to exitProcess(false), so that it throws a YError, or make exit() throw, or keep printing only, is a product choice. Options: (a) keep it and document that browser callers must use a parse callback or exitProcess(false); (b) default #exitProcess to false in the browser shim/factory; (c) make the browser exit() throw a YError carrying the exit code. Not run: browser.mjs imports cliui and yargs-parser from unpkg URLs (browser.mjs:4-5), and network is not allowed here.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "6b14f3e2f78b510c4b109b30b39d55cd4b5450af",
+   "symbol": "process.exit"
+  },
+  {
+   "id": "U021-03",
+   "severity": "low",
+   "category": "crash",
+   "title": "Browser shim has no path.resolve, so .config({extends: './x.json'}) throws a TypeError from config()",
+   "locations": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 35,
+     "symbol": "path"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 28,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 61,
+     "symbol": "getPathToDefaultConfig"
+    }
+   ],
+   "trigger": "Browser build: a page calls yargs.config({extends: './base.json'}). The key is a path, so isPath is true.",
+   "impact": "config() throws 'shim.path.resolve is not a function', a raw TypeError, with no message saying the feature is unsupported in the browser. Even if resolve existed, readFileSync returns '' (browser.mjs:55-57), so JSON.parse('') at apply-extends.ts:36 would throw a SyntaxError.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 459,
+     "description": "config(object) calls applyExtends(key, this.#cwd, ..., this.#shim) with no try around it."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 28,
+     "description": "For a path-like extends value (isPath), the else branch calls getPathToDefaultConfig(cwd, config.extends)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 35,
+     "description": "apply-extends.ts:61 calls shim.path.resolve, but the browser path object (browser.mjs:35-41) only defines basename, dirname, extname, relative and join. The call throws a TypeError."
+    }
+   ],
+   "hints": [
+    "fix idea: in browser.mjs add a resolve stub that returns its last argument, and make readFileSync or applyExtends throw a YError saying file-based extends is unsupported in the browser.",
+    "test idea: import browser.mjs under Node and assert that .config({extends: './x.json'}) throws a YError, not a TypeError."
+   ],
+   "confidence": "high",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "config(object) calls applyExtends directly (yargs-factory.ts:458-464). With extends './base.json', isPath is true (apply-extends.ts:17), so getPathToDefaultConfig calls shim.path.resolve (apply-extends.ts:61). The browser shim's path object (browser.mjs:35-41) has no resolve, so a TypeError 'shim.path.resolve is not a function' is thrown from config(). If resolve existed, readFileSync returns '' (browser.mjs:55-57) and JSON.parse('') at apply-extends.ts:36 would throw a SyntaxError. Checked statically; not run, because the browser shim needs network imports.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "dedc405b274f54b8bc7a6ab616a450310179cd76",
+   "symbol": "path"
+  },
+  {
+   "id": "U021-04",
+   "severity": "low",
+   "category": "crash",
+   "title": "Deno shim's getCallerFile returns undefined, so commandDir() fails with a raw TypeError from path.dirname",
+   "locations": [
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 76,
+     "symbol": "getCallerFile"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 64,
+     "symbol": "addDirectory"
+    }
+   ],
+   "trigger": "Deno program: yargs(Deno.args).commandDir('commands') with a commands directory next to the script.",
+   "impact": "A TypeError ('Path must be a string') escapes, not a YError. The intended message in deno.ts:22-23 ('loading a directory of commands is not supported yet for ESM') is never shown. The browser shim fails at the same point with a clear YError (browser.mjs:29-31). The deno readdirSync stub (deno.ts:99-101) is never reached.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 561,
+     "description": "commandDir() passes this.#shim.getCallerFile() to addDirectory."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 76,
+     "description": "getCallerFile: () => undefined, so callerFile is undefined."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 64,
+     "description": "addDirectory calls this.shim.path.resolve(this.shim.path.dirname(callerFile), dir). The Deno std dirname rejects undefined with a TypeError, which is not wrapped."
+    }
+   ],
+   "hints": [
+    "fix idea: have the Deno getCallerFile throw YError(REQUIRE_DIRECTORY_ERROR), as browser.mjs does.",
+    "test idea: in a Deno test, call commandDir and assert that a YError with the 'not supported' message is thrown."
+   ],
+   "confidence": "medium",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "commandDir (yargs-factory.ts:561) passes shim.getCallerFile() to addDirectory. In Deno that is undefined (deno.ts:76). addDirectory then calls shim.path.dirname(undefined) (command.ts:64-67), which is Deno std's dirname, and std's assertPath throws a TypeError for a non-string. The intended YError text (deno.ts:22-23) is used only by requireDirectory (deno.ts:105-107), which lib/*.ts never calls. The browser shim instead throws YError from getCallerFile (browser.mjs:29-31). Checked statically. Not run: the Deno shim imports from deno.land URLs.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "8ed15729d25f6bb8cff5ffa2413122dd95a8b98a",
+   "symbol": "getCallerFile"
+  },
+  {
+   "id": "U021-05",
+   "severity": "low",
+   "category": "i18n",
+   "title": "Deno locale directory is built from URL.pathname, which is percent-encoded and not a filesystem path",
+   "locations": [
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 32,
+     "symbol": "__dirname"
+    },
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 112,
+     "symbol": "y18n"
+    }
+   ],
+   "trigger": "(a) A Deno project under a path with a space or non-ASCII character, e.g. file:///Users/Jane%20Doe/app, where yargs is local. (b) yargs imported from a remote https URL (deno.land/x), where import.meta.url is https.",
+   "impact": "The y18n directory is wrong, so locale files are not loaded. Messages stay in English for users with LANG=de or similar. No error is shown. The esm shim (esm.mjs:17) uses fileURLToPath, which decodes the path, so the two shims behave differently.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 32,
+     "description": "__dirname = new URL('.', import.meta.url).pathname keeps %20 (case a) or gives a URL path with no local meaning (case b)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 112,
+     "description": "y18n directory = posix.resolve(__dirname, '../../locales'), which is not an existing local directory in those cases."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 111,
+     "description": "y18n finds no locale files, so every __() call returns the English source text. Whether y18n-deno throws or falls back silently when the directory is missing is not verified here."
+    }
+   ],
+   "hints": [
+    "fix idea: use the file path (as esm.mjs does with fileURLToPath) for local modules, and document or disable locale loading for remote imports.",
+    "test idea: run a Deno test with a locale directory whose path contains a space and assert the translated message."
+   ],
+   "confidence": "medium",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "deno.ts:32 uses new URL('.', import.meta.url).pathname. That path keeps percent-encoding ('%20' for a space), and for an https import it is a URL path, not a filesystem path. The result is passed to posix.resolve for the y18n directory (deno.ts:112). The locales path is therefore wrong in both cases, and messages fall back to English. The esm shim decodes with fileURLToPath (esm.mjs:17). Checked statically. y18n-deno's behaviour on a missing directory (silent fallback) was not run here.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "9e3389baaa42ebd3c795a3c47d7ce61d0f594ffc",
+   "symbol": "__dirname"
+  },
+  {
+   "id": "U021-06",
+   "severity": "low",
+   "category": "uiux",
+   "title": "Browser shim's inspect is console.log, so the 'No command name given' error reads 'module: undefined'",
+   "locations": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 28,
+     "symbol": "inspect"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 154,
+     "symbol": "addHandler"
+    }
+   ],
+   "trigger": "Browser build: yargs().command({handler() {}}) with no command name.",
+   "impact": "The thrown Error reads 'No command name given for module: undefined' and does not identify the module. The module object is printed to the console as a side effect. Node and Deno print the object text.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 150,
+     "description": "addHandler receives a definition object whose command is missing or null."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 154,
+     "description": "The message template calls this.shim.inspect(cmd)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 28,
+     "description": "inspect is console.log, which returns undefined, so the message ends in 'undefined'."
+    }
+   ],
+   "hints": [
+    "fix idea: set browser inspect to a function that returns a string, for example (o) => JSON.stringify or String(o), and keep the console output out of it.",
+    "test idea: in a browser-shim test, assert that the thrown message contains the object's description."
+   ],
+   "confidence": "high",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "command.ts:153-155 builds the error with this.shim.inspect(cmd). In the browser, inspect is console.log (browser.mjs:28). console.log logs the object and returns undefined, so the message reads 'No command name given for module: undefined'. The trigger is reachable: any non-array object counts as isCommandHandlerDefinition (command.ts:862-866), and command must be a string or array, otherwise it is null (command.ts:148-152). Checked statically.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "d5075e7876baab93135e886866eed0c406740240",
+   "symbol": "inspect"
+  },
+  {
+   "id": "U021-07",
+   "severity": "low",
+   "category": "crash",
+   "title": "Browser shim's nextTick uses window.setTimeout, so promise-based completion fails outside a window",
+   "locations": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 51,
+     "symbol": "process.nextTick"
+    },
+    {
+     "file": "lib/completion.ts",
+     "line": 316,
+     "symbol": "customCompletion"
+    }
+   ],
+   "trigger": "yargs/browser loaded in a Web Worker (or any global without window), with completion() using an async custom completion function, and a completion request.",
+   "impact": "The ReferenceError is thrown from the then-callback. The catch at completion.ts:320-322 calls nextTick again, which throws again, so done() is never called and the shell completion gets no answer. The failure is an unhandled rejection.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/completion.ts",
+     "line": 306,
+     "description": "customCompletion gets a promise from the user's async completion function."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/completion.ts",
+     "line": 316,
+     "description": "The then-callback calls this.shim.process.nextTick(() => done(null, list))."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/platform-shims/browser.mjs",
+     "line": 51,
+     "description": "nextTick calls window.setTimeout; with no window the callback throws ReferenceError, which the catch at completion.ts:320-322 also fails to handle."
+    }
+   ],
+   "hints": [
+    "fix idea: use globalThis.setTimeout in browser.mjs (it exists in both windows and workers).",
+    "test idea: run the browser shim with window undefined and assert that nextTick still runs its callback."
+   ],
+   "confidence": "medium",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "browser.mjs:49-52 calls window.setTimeout. In a Web Worker, window is undefined, so a ReferenceError is thrown. completion.ts:315-324 calls nextTick inside .then. The throw goes to .catch, which calls nextTick again and throws again. done() is never called, and the returned promise rejects with nothing handling it. A completion request in the browser needs explicit '--get-yargs-completions' args, which makes this a narrow edge case. Checked statically.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "367d50f739b206a49795316e036a0f204a33b0b2",
+   "symbol": "process.nextTick"
+  },
+  {
+   "id": "U023-02",
+   "severity": "low",
+   "category": "crash",
+   "title": "Nested relative extends inside a module-form base config resolves against a file:// URL string and fails with ENOENT",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 41,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 61,
+     "symbol": "getPathToDefaultConfig"
+    }
+   ],
+   "trigger": "A project extends a module, e.g. `extends: 'acme-yargs-config'`, and that module's exported object has `extends: './base.json'`. The module is found, but its relative nested extends is still processed.",
+   "impact": "For a module-form extends, pathToDefault holds the result of import.meta.resolve(), which is a file:// URL rather than a filesystem path. The nested call uses shim.path.dirname(pathToDefault) as its cwd, so the cwd is a URL string and path.resolve produces a bogus path such as <process.cwd>/file:/.../base.json. readFileSync then throws ENOENT. The user sees a file-not-found error for a file that exists.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 21,
+     "description": "import.meta.resolve(config.extends) returns a file:// URL string for a module-form extends."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 41,
+     "description": "The URL string is passed to shim.path.dirname(), which yields a 'file:///...' directory string, and that string is used as the cwd of the nested applyExtends call."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 61,
+     "description": "getPathToDefaultConfig() calls shim.path.resolve(cwd, './base.json'), giving a non-existent path. The read at line 36 fails with ENOENT."
+    }
+   ],
+   "hints": [
+    "fix idea: convert the resolved URL with fileURLToPath() before taking dirname, or keep a separate filesystem path for the nested cwd",
+    "test idea: a module whose exported config has a relative extends to a sibling JSON file; assert that the merged result contains the base keys"
+   ],
+   "confidence": "medium",
+   "unit": "U023",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "For a non-path extends, pathToDefault is the file:// URL returned by import.meta.resolve (apply-extends.ts:21). Line 41 passes shim.path.dirname(pathToDefault) ('file:///.../dir') as the cwd of the nested call. path.resolve treats that string as relative (apply-extends.ts:61), so line 36 reads '<process.cwd()>/file:/.../base.json'. Observed: ENOENT: no such file or directory, open '/Users/.../run-a/file:/private/var/folders/.../base.json'. The test reaches the module-form branch with an absolute .cjs path, which does not match the isPath regex at line 17. That is the same code path a bare package name takes once it resolves. Low: a module base config that itself uses a relative JSON extends is a narrow case, and it fails loudly rather than corrupting anything.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+    "failing_assertion": "nested relative extends of a module config resolved against a file:// URL",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "139106e95941039ea7b755d366c2e098e477bf95",
+   "symbol": "applyExtends"
+  },
+  {
+   "id": "U023-03",
+   "severity": "low",
+   "category": "state",
+   "title": "previouslyVisitedConfigs is not cleared when applyExtends throws, so a later call for the same path reports a false circular-extends error",
+   "locations": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 33,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 36,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 47,
+     "symbol": "applyExtends"
+    },
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "line": 55,
+     "symbol": "checkForCircularExtends"
+    }
+   ],
+   "trigger": "In a long-lived process (a test harness, a watch loop, or a server that builds yargs instances per request), a config `extends: './base.json'` points to a base file that is missing or contains malformed JSON. The first call throws ENOENT or a JSON parse error. The base file is then fixed, or the same call is repeated.",
+   "impact": "The path is pushed at line 33 before the read/parse at line 36. The reset at line 47 is never reached because of the throw. The module-level array keeps the path, so every later applyExtends call for that path throws 'Circular extended configurations' at line 56, even though nothing is circular, until the process restarts. The real error is hidden.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 36,
+     "description": "The first call's readFileSync/JSON.parse throws, e.g. for a missing or malformed base.json."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 33,
+     "description": "previouslyVisitedConfigs.push(pathToDefault) ran before the throw, and the module-level array keeps the entry."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/utils/apply-extends.ts",
+     "line": 55,
+     "description": "On the next call for the same path, checkForCircularExtends() finds the stale entry and throws YError 'Circular extended configurations', hiding the real error and the fixed file's content."
+    }
+   ],
+   "hints": [
+    "fix idea: reset previouslyVisitedConfigs in a try/finally around the whole body, or pass the visited list down as a parameter instead of using module state",
+    "test idea: call applyExtends twice on a config whose base file is first malformed and then fixed; assert the second call succeeds"
+   ],
+   "confidence": "high",
+   "unit": "U023",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "confirmed",
+   "verifier_reason": "previouslyVisitedConfigs is module-level state (apply-extends.ts:4). The path is pushed at line 33 before readFileSync/JSON.parse at line 36. The reset at line 47 sits on the normal return path only, with no try/finally, so a throw leaves the path in the array. The next applyExtends call for the same path throws YError 'Circular extended configurations' at line 56. Observed: the first call fails with ENOENT. After base.json is created, the second call fails with \"Circular extended configurations: '/private/var/folders/.../base.json'.\" A later successful applyExtends of any config with no extends key does clear the array (line 47), so the stale state lasts only until such a call, not necessarily until restart. Low: this needs a long-lived process and a prior error, and it gives a misleading error rather than wrong data.",
+   "red_test": {
+    "file": ".vmd/tmp/verify-U023/u023.test.mjs",
+    "command": "node --test .vmd/tmp/verify-U023/u023.test.mjs",
+    "failing_assertion": "second call after a failed read reported a false circular extends",
+    "ran": true
+   },
+   "evidence": "red_test",
+   "proof": "driver-observed",
+   "proof_status": "red_observed",
+   "second_opinion": null,
+   "fingerprint": "a1af049267463ee3f11889af0e5cb886e3b4c8ab",
+   "symbol": "applyExtends"
+  },
+  {
+   "id": "U005-02",
+   "severity": "info",
+   "category": "logic",
+   "title": "Positional values written after -- are not bound to command positionals, so 'deploy -- prod' reports a missing required argument",
+   "locations": [
+    {
+     "file": "lib/command.ts",
+     "line": 555,
+     "symbol": "CommandInstance.populatePositionals"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 448,
+     "symbol": "CommandInstance.handleValidationAndGetResult"
+    }
+   ],
+   "trigger": "A command with a required positional is invoked with its value after the -- terminator: yargs(['deploy','--','prod']).command('deploy <env>', 'deploy', () => {}, handler).parse(). Reproduced: the output is 'Not enough non-option arguments: got 0, need at least 1'. With a custom fail handler that does not exit, the handler still runs with env undefined. The same value before -- works: ['deploy','prod','--','x'] binds env to 'prod'.",
+   "impact": "A required positional given after -- is rejected or left unset, even though -- only ends option parsing under the usual convention. The default fail behaviour reports the error loudly. A custom fail handler that does not exit gets a handler call with the positional missing. The docs and tests I read do not say whether positionals after -- are meant to be dropped, so this may be a design choice rather than a bug.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 499,
+     "description": "applyMiddlewareAndGetResult calls populatePositionals before the -- section is restored; the parser keeps the arguments after -- out of argv._ at this point."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/command.ts",
+     "line": 448,
+     "description": "The trailing arguments are only added back into argv._ by postProcess in handleValidationAndGetResult, which runs after populatePositionals and the validation step that counts positionals."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/command.ts",
+     "line": 555,
+     "description": "validation.positionalCount(1, 0) sees no positional, reports the missing argument, and the populatePositional call at line 588 never sets env."
+    }
+   ],
+   "hints": [
+    "fix idea: when populate-- is false, include the arguments after -- in the positional list passed to populatePositionals, or document that positionals must precede --.",
+    "test idea: yargs(['deploy','--','prod']).command('deploy <env>', ...) should bind env to 'prod' (or be documented as an error and asserted as one)."
+   ],
+   "confidence": "medium",
+   "unit": "U005",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "rejected",
+   "verifier_reason": "The behaviour reproduces: ['deploy','--','prod'] gives 'Not enough non-option arguments: got 0, need at least 1' (probe at .vmd/tmp/verify-U005/u005_02_probe.mjs). It is deliberate, though. The comment at lib/command.ts:441-442 says positionals are parsed from _ while the arguments after -- are kept in '--'. The regression tests for issue #1457 (commit 12c82e6, 'stop-parse was not being respected by commands') pin this down in test/command.mjs:162-182 and 184-209. With 'foo <bar> [awesome...]' and input 'foo hello world series -- apple banana', the variadic positional 'awesome' must be ['world','series'], so the values after -- must NOT be bound to positionals. They go to argv._ or argv['--'] as passthrough. Binding them to positionals would break that tested contract, which keeps -- as a hard stop for command parsing so arguments can be forwarded.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "01f0047ae01f3a4febab1411075d15966cfa139e",
+   "symbol": "CommandInstance.populatePositionals"
+  },
+  {
+   "id": "U008-02",
+   "severity": "info",
+   "category": "logic",
+   "title": "Completion function arity is read from Function.length, so a defaulted done parameter makes an async completion function be treated as synchronous",
+   "locations": [
+    {
+     "file": "lib/completion.ts",
+     "line": 426,
+     "symbol": "isSyncCompletionFunction"
+    },
+    {
+     "file": "lib/completion.ts",
+     "line": 309,
+     "symbol": "customCompletion"
+    }
+   ],
+   "trigger": "A completion function is written with a default value on its third parameter, e.g. (cur, argv, done = () => {}) => { setTimeout(() => done(['x']), 0); }. Function.length is then 2, not 3.",
+   "impact": "isSyncCompletionFunction returns true, the function's return value (undefined) is passed to done as the completion list, and the later done(['x']) call is ignored. The user gets no completions from that function. Verified with a scratch run: the three-parameter form prints from-async-done; the defaulted form prints nothing. No data is affected and nothing crashes.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/completion.ts",
+     "line": 355,
+     "description": "getCompletion passes the user's custom completion function to customCompletion, as set by .completion(name, fn)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/completion.ts",
+     "line": 309,
+     "description": "customCompletion chooses the branch from isSyncCompletionFunction, which tests completionFunction.length < 3 (lines 426-430)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/completion.ts",
+     "line": 313,
+     "description": "For length 2 the sync branch runs, calls done(null, result) with the undefined return value, and the async done callback is never used."
+    }
+   ],
+   "hints": [
+    "fix idea: document that the done parameter must not have a default, or detect async completions by a more reliable signal than Function.length.",
+    "test idea: a completion function (cur, argv, done = noop) that calls done asynchronously should still deliver its list."
+   ],
+   "confidence": "medium",
+   "unit": "U008",
+   "source": "finder",
+   "finder_severity": "low",
+   "verdict": "rejected",
+   "verifier_reason": "Choosing between sync, async and fallback by Function.length is intended: isSyncCompletionFunction (lib/completion.ts:423-427) and isFallbackCompletionFunction (lib/completion.ts:429-433) are the deliberate dispatch, and docs/api.md:412 and :442 document the async form as `function (current, argv, done)` and the fallback form as a four-parameter function. The described behaviour does happen: in JavaScript, a parameter with a default value is not counted in Function.length, so (cur, argv, done = () => {}) has length 2 and goes down the sync path at completion.ts:309. But that is how JS defines arity, and the same applies to any arity-dispatched API, such as Express error handlers. The documented forms work. At most this is a gap in the docs: they could warn that `done` must not have a default value. Checked: the code paths at completion.ts:301-340 and 423-433, and the docs. No test was written because the behaviour follows directly from the language spec.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "9a117ec90fbabe4cd4c5a9bc12b0407619fc1735",
+   "symbol": "isSyncCompletionFunction"
+  },
+  {
+   "id": "U019-04",
+   "severity": "info",
+   "category": "logic",
+   "title": "Completion arguments are wrong when parse() receives a single string",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 2164,
+     "symbol": "[kRunYargsParserAndExecuteCommands]"
+    }
+   ],
+   "trigger": "Programmatic call with the string form that parse() accepts: yargs.exitProcess(false).parse('--get-yargs-completions deploy --to'). The requestCompletions check still matches, because the parser tokenizes the string.",
+   "impact": "The completion engine receives one argument holding the whole string, so suggestions are computed for the wrong word or none. Only programmatic string input is affected; the process.argv array form works.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1087,
+     "description": "parse() accepts args as string | string[] and passes it through unchanged (1121-1124)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 2164,
+     "description": "args = ([] as string[]).concat(args) turns a string into a one-element array, without splitting it."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 2166,
+     "description": "args.indexOf('--get-yargs-completions') returns -1, so completionArgs (2165-2167) is the whole string, which is passed to getCompletion at 2168."
+    }
+   ],
+   "hints": [
+    "fix idea: tokenize string args with the same tokenizer the parser uses before line 2164, or locate the completion key in the parsed argv.",
+    "test idea: parse('--get-yargs-completions deploy --to') should give the same completions as the array form."
+   ],
+   "confidence": "medium",
+   "unit": "U019",
+   "source": "finder",
+   "finder_severity": "info",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/yargs-factory.ts:2164-2168: args = [].concat(args) wraps a string into a one-element array, so indexOf('--get-yargs-completions') is -1 and completionArgs is the whole string as a single element. Observed: parse('--get-yargs-completions deploy --') prints only --help/--version, while the array form prints --help/--version/--to for the deploy command. Programmatic string input only.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "526ae3489554ca0e2d2da88a8584d3e626c81e83",
+   "symbol": "[kRunYargsParserAndExecuteCommands]"
+  },
+  {
+   "id": "U021-08",
+   "severity": "info",
+   "category": "config",
+   "title": "Deno shim imports asserts and path from unversioned deno.land/std URLs",
+   "locations": [
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 6,
+     "symbol": "import"
+    },
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "line": 13,
+     "symbol": "import"
+    }
+   ],
+   "trigger": "Any Deno user who imports this package, which resolves https://deno.land/std/... with no version pin.",
+   "impact": "What the unversioned URL serves can change over time, which changes the code yargs runs at import time, including the assertion helpers used on production paths (kPkgUp, completion). Other imports in the same file are pinned, which makes this inconsistent. Not verified: the current content of deno.land/std could not be checked here.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 3,
+     "description": "The module imports assertNotEquals and assertStrictEquals from https://deno.land/std/testing/asserts.ts (line 6), and basename/dirname/extname/posix/join from https://deno.land/std/path/mod.ts (line 13)."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/platform-shims/deno.ts",
+     "line": 67,
+     "description": "The asserts are wired into the shim (assert.notStrictEqual / strictEqual)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1637,
+     "description": "kPkgUp uses assertNotStrictEqual through the shim during a normal version or pkgConf lookup, so the unpinned code runs on production paths."
+    }
+   ],
+   "hints": [
+    "fix idea: pin both imports to a dated or versioned JSR/std release, as the other Deno imports already are.",
+    "test idea: none needed; a lock or pin check in CI would catch drift."
+   ],
+   "confidence": "low",
+   "unit": "U021",
+   "source": "finder",
+   "finder_severity": "info",
+   "verdict": "confirmed",
+   "verifier_reason": "deno.ts:6 and deno.ts:13 import https://deno.land/std/testing/asserts.ts and https://deno.land/std/path/mod.ts without a version. The other remote imports in the same file are pinned (deno.ts:15-18). What the unversioned URLs serve now was not checked, because network is not allowed.",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "5e49bf0c889199a0a2e47075a76e63224d631b00",
+   "symbol": "import"
+  },
+  {
+   "id": "U022-01",
+   "severity": "info",
+   "category": "logic",
+   "title": "PlatformShim.readdirSync is declared to return an array of arrays, but the Node shim returns a flat string array",
+   "locations": [
+    {
+     "file": "lib/typings/common-types.ts",
+     "line": 121,
+     "symbol": "PlatformShim.readdirSync"
+    },
+    {
+     "file": "lib/command.ts",
+     "line": 68,
+     "symbol": "addDirectory"
+    }
+   ],
+   "trigger": "Any call to addDirectory() with a directory on Node (the esm shim), for example commandDir() or require-directory usage with the recurse option. The declared return type is Array<string | Buffer>[] (array of arrays), but fs.readdirSync returns a flat string[].",
+   "impact": "No runtime effect today: command.ts:74 calls fileb.toString() on each entry, which works for the flat strings Node actually returns. The wrong declaration means the type checker accepts code that treats each entry as an array (for example fileb.length or fileb.includes) and would not catch a real misuse of a string entry as an array. No user-visible behaviour changes.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/command.ts",
+     "line": 68,
+     "description": "addDirectory() calls this.shim.readdirSync(fullDirPath, {recursive: ...}) and stores the result in files."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/platform-shims/esm.mjs",
+     "line": 56,
+     "description": "The esm shim sets readdirSync to Node's fs.readdirSync, which returns a flat array of path strings (relative paths when recursive is true)."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/typings/common-types.ts",
+     "line": 121,
+     "description": "The declared return type Array<string | Buffer<ArrayBufferLike>>[] tells the compiler that each entry of files is itself an array. The code at command.ts:74 compiles against this wrong type and works only because toString() exists on both strings and arrays."
+    }
+   ],
+   "hints": [
+    "fix idea: change the declaration in common-types.ts:121-124 to return Array<string | Buffer<ArrayBufferLike>> (a flat array), and rerun tsc to see whether any caller relied on the nested type.",
+    "test idea: a compile-time check (tsc --noEmit on a small file that assigns the readdirSync result to string[]) would fail on the current declaration and pass after the fix. No runtime test is needed."
+   ],
+   "confidence": "high",
+   "unit": "U022",
+   "source": "finder",
+   "finder_severity": "info",
+   "verdict": "confirmed",
+   "verifier_reason": "lib/typings/common-types.ts:121-124 declares readdirSync as returning Array<string | Buffer<ArrayBufferLike>>[] (an array of arrays). The Node shim lib/platform-shims/esm.mjs:15,56 passes node:fs readdirSync straight through, which returns a flat string[] (also with {recursive: true}, as used at lib/command.ts:68-70). The Deno (deno.ts:99) and browser (browser.mjs:58) shims return []. The only consumer, lib/command.ts:74, calls fileb.toString() on each entry, which gives the right path for a string, so there is no runtime effect; the type checker would type fileb as an array and would not flag array-only misuse. esm.mjs is plain JS, so tsc never checks the shim against the interface, which is how the mismatch survives. Declaration-only defect, no user impact: info is correct. Checked by reading the code; no test written (proof optional at info, and the defect is in a type annotation, not runtime behaviour).",
+   "red_test": null,
+   "evidence": null,
+   "proof": null,
+   "proof_status": null,
+   "second_opinion": null,
+   "fingerprint": "fb9d77fe5ab58f06ff12531a33e3d674338dc5f3",
+   "symbol": "PlatformShim.readdirSync"
+  }
+ ]
+}

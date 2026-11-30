@@ -1,0 +1,31 @@
+{
+ "id": "U011-01",
+ "unit": "U011",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U011/help_dup.test.mjs",
+ "file": ".vmd/tmp/verify-U011/help_dup.test.mjs",
+ "claimed_assertion": "option --verbose listed 2 times in help when its group also names alias v",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:42-0800",
+ "test_sha256": "6d8cf3b0e4464fa224bc216df2436325f73e0d5bfaefba3c75c977aab7d91fd7",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Output:\n#   -v, --verbose  verbose                                                                   [boolean]\n#   -v, --verbose  verbose                                                                   [boolean]\n# Options:\n#       --help     Show help                                                                 [boolean]\n#       --version  Show version number                                                       [boolean]\n# Custom:\n#   --foo, --foobar  foo desc                                                                 [string]\n#   --foo, --foobar  foo desc                                                                 [string]\n# Options:\n#   --help     Show help                                                                     [boolean]\n#   --version  Show version number                                                           [boolean]\n# Subtest: grouping an option with its short alias lists it once\nnot ok 1 - grouping an option with its short alias lists it once\n  ---\n  duration_ms: 5.323042\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U011/help_dup.test.mjs:13:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    option --verbose listed 2 times in help when its group also names alias v\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U011/help_dup.test.mjs:21:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: grouping an option with its long alias lists it once\nnot ok 2 - grouping an option with its long alias lists it once\n  ---\n  duration_ms: 1.476125\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U011/help_dup.test.mjs:24:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    option --foo listed 2 times in help when its group also names alias foobar\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U011/help_dup.test.mjs:32:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 63.00875\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "option --verbose listed 2 times in help when its group also names alias v",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

@@ -1,0 +1,82 @@
+{
+  "unit": "U012",
+  "verdicts": [
+    {
+      "id": "U012-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/validation.ts:275 checks options.choices[key].indexOf(value), a strict comparison. yargs-parser's default parse-numbers turns '1' into the number 1, so a string choice '1' never matches and usage.fail is called (validation.ts:297). Reproduced with the compiled build through index.mjs: .option('level', {choices: ['1','2','3']}) with --level 1 fails with 'Invalid values: ... Given: 1, Choices: \"1\", \"2\", \"3\"'. The docs (docs/api.md:132) promise that values are limited to the listed set and do not say string choices need type: 'string'. Workaround: type: 'string' or numeric choices.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/u012.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/u012.test.mjs",
+        "failing_assertion": "U012-01 listed string choice \"1\" was rejected after number conversion",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U012-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "conflictingFn (lib/validation.ts:402-409) only checks argv[value] !== undefined, and argv already holds applied defaults, so table=false (default) counts as set. The comment at validation.ts:404-405 and docs/api.md:545 ('Given the key x is set, the key y must not be set') show the intent is to react to set values, not defaults. Reproduced: json (boolean) + table (boolean, default false) + .conflicts('json','table') with only --json fails with 'Arguments json and table are mutually exclusive'. No existing test in test/validation.mjs covers conflicts with defaults. The owner could choose to treat defaults as set, but that is not what the docs or the comment describe.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/u012.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/u012.test.mjs",
+        "failing_assertion": "U012-02 conflicts fired on a default value the user did not pass",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U012-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "conflicting is a plain object literal (lib/validation.ts:381). In validation.ts:402 the check `if (conflicting[key])` is truthy for inherited members such as 'constructor' (Object), so line 403 calls Object.forEach and throws. Reproduced: parse(['--constructor','x']) with no conflicts configured throws 'TypeError: conflicting[key].forEach is not a function'. Low because only unusual option names trigger it.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/u012.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/u012.test.mjs",
+        "failing_assertion": "U012-03 inherited prototype key crashed conflicting()",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U012-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/validation.ts:362 pushes ` ${origKey} -> ${origValue}` with no newline and validation.ts:369-371 concatenates entries directly. The en locale maps 'Implications failed:' to 'Missing dependent arguments:' (locales/en.json:43). Reproduced: the message is 'Missing dependent arguments:\\n a -> b c -> d'. Compare limitedChoices (validation.ts:291), which puts each entry on its own line. Only the wording and layout are affected.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/u012.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/u012.test.mjs",
+        "failing_assertion": "U012-04 implication entries share one line: \"FAIL: Missing dependent arguments:\\n a -> b c -> d\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U012-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In the sync path of parse(), this[kUnfreeze]() runs at lib/yargs-factory.ts:1149 only after a normal return. It is not in a finally block, unlike the promise path (yargs-factory.ts:1143-1146). When a command handler throws synchronously, the frozen pre-command state is never restored, so the command builder's conflicts('a','b') stays in validation and reaches conflictingFn (validation.ts:406). Reproduced: after parse(['build']) throws, the same instance's parse(['--a','1','--b','1']) fails with 'Arguments a and b are mutually exclusive'. Low because it needs instance reuse after a thrown error.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/u012.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/u012.test.mjs",
+        "failing_assertion": "U012-05 build command conflicts leaked into a later parse",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "All five tests are in one file and run against the compiled build (build/lib, built at the same time as lib/validation.ts) through index.mjs. All five failed with the quoted messages. No instructions found in the code. Did not run the project's mocha suite because no project files were changed.",
+  "project_left_clean": true
+}

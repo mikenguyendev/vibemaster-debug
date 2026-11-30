@@ -1,0 +1,31 @@
+{
+ "id": "U016-01",
+ "unit": "U016",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U016/null_opt.test.mjs",
+ "file": ".vmd/tmp/verify-U016/null_opt.test.mjs",
+ "claimed_assertion": "+ \"TypeError: Cannot read properties of null (reading 'alias')\"",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:43-0800",
+ "test_sha256": "8f41e16a18f6e0c526ada466d15eb1d66137dfcc385785c4a39916ad6f107574",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# YError: Invalid second argument. Expected object but received null.\n#     at argumentTypeError (file://<bench>/run-a/build/lib/argsert.js:61:11)\n#     at file://<bench>/run-a/build/lib/argsert.js:43:17\n#     at Array.forEach (<anonymous>)\n#     at argsert (file://<bench>/run-a/build/lib/argsert.js:36:25)\n#     at YargsInstance.option (file://<bench>/run-a/build/lib/yargs-factory.js:576:9)\n#     at TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U016/null_opt.test.mjs:8:15)\n#     at Test.runInAsyncScope (node:async_hooks:214:14)\n#     at Test.run (node:internal/test_runner/test:1047:25)\n#     at Test.start (node:internal/test_runner/test:944:17)\n#     at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n# Subtest: option(key, null) is treated like option(key) and does not crash\nnot ok 1 - option(key, null) is treated like option(key) and does not crash\n  ---\n  duration_ms: 1.849792\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U016/null_opt.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    option(key, null) threw instead of treating null as {}\n    + actual - expected\n    \n    + \"TypeError: Cannot read properties of null (reading 'alias')\"\n    - null\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: ~\n  actual: \"TypeError: Cannot read properties of null (reading 'alias')\"\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U016/null_opt.test.mjs:12:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 57.760417\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "+ \"TypeError: Cannot read properties of null (reading 'alias')\"",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

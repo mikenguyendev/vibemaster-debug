@@ -1,0 +1,119 @@
+{
+ "unit": "U018",
+ "passes": 2,
+ "coverage": [
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1487,
+   "end": 1611,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1612,
+   "end": 1624,
+   "verdict": "findings"
+  },
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1625,
+   "end": 1704,
+   "verdict": "clean"
+  },
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1705,
+   "end": 1711,
+   "verdict": "findings"
+  },
+  {
+   "file": "lib/yargs-factory.ts",
+   "start": 1712,
+   "end": 1877,
+   "verdict": "clean"
+  }
+ ],
+ "findings": [
+  {
+   "id": "U018-01",
+   "severity": "low",
+   "category": "crash",
+   "title": "alias() and choices() throw a TypeError for option names that match Object.prototype members such as constructor or toString",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "symbol": "kPopulateParserHintArrayDictionary"
+    }
+   ],
+   "trigger": "Application code calls .alias('constructor', 'c') or .alias('toString', 'ts') (or .choices() with such a key). The lookup this.#options.alias['constructor'] returns the inherited Object.prototype.constructor function, which is truthy, so the code calls .concat on a function.",
+   "impact": "The CLI fails at setup with an uncaught TypeError, before any command runs. Only option names that collide with Object.prototype properties are affected. Verified: yargs(['--constructor','x']).alias('constructor','c').parse() throws '(...)[type][key] || []).concat is not a function'. The same call with 'apple' works.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 295,
+     "description": "alias(key, value) calls kPopulateParserHintArrayDictionary with type 'alias'."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1704,
+     "description": "The helper reads this.#options[type][key] with a plain-object lookup. For key 'constructor' or 'toString' this yields an inherited function instead of undefined, so the || [] fallback is not taken."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1705,
+     "description": "Calling .concat on that function throws a TypeError. The same path is reached from choices() at line 361."
+    }
+   ],
+   "hints": [
+    "fix idea: use Object.hasOwn(this.#options[type], key) (or a null-prototype object for the hint dictionaries) before reading the existing value; the same applies to the other plain-object lookups in this range (1894, 1933, 1940).",
+    "test idea: yargs([]).alias('constructor', 'c') and yargs([]).choices('toString', ['a']) must not throw and must record the alias or choice."
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "U018-02",
+   "severity": "low",
+   "category": "logic",
+   "title": "With parserConfiguration 'populate--', positional numbers before '--' stay strings while the same positionals are numbers without it",
+   "locations": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "line": 1613,
+     "symbol": "kParsePositionalNumbers"
+    }
+   ],
+   "trigger": "parserConfiguration({'populate--': true}) is set and the input has a numeric positional before '--', e.g. ['cmd', '1', '--', '2'].",
+   "impact": "Positionals before '--' are returned as strings (for example '1'), while the same positional without '--' or with populate-- off is returned as the number 1. Code that relies on numeric positionals gets mixed types. Verified output with populate--: {\"_\":[\"cmd\",\"1\"],\"dd\":[2]} with '1' still a string. Without populate--: ['1','2','--','3'] gives [1,2,3] as numbers.",
+   "trace": [
+    {
+     "kind": "entry",
+     "file": "lib/yargs-factory.ts",
+     "line": 1851,
+     "description": "kPostProcess skips kCopyDoubleDash when populate-- is set, so '--' stays in argv['--'] and argv._ holds only the arguments before the dash."
+    },
+    {
+     "kind": "propagation",
+     "file": "lib/yargs-factory.ts",
+     "line": 1858,
+     "description": "kPostProcess then calls kParsePositionalNumbers, which picks argv['--'] whenever that array is present."
+    },
+    {
+     "kind": "effect",
+     "file": "lib/yargs-factory.ts",
+     "line": 1620,
+     "description": "Only the items of argv['--'] are converted to numbers. argv._ items before the dash are never converted, so '1' stays a string."
+    }
+   ],
+   "hints": [
+    "fix idea: convert both argv._ and argv['--'] when populate-- is set, e.g. run the same loop over each array instead of choosing one with a ternary.",
+    "test idea: yargs(['cmd','1','--','2']).parserConfiguration({'populate--': true}).parse() should give a number for the '1' positional and for the '2' in '--'."
+   ],
+   "confidence": "high"
+  }
+ ],
+ "notes": "Scratch probes are in .vmd/tmp/U018/ (probe.mjs, probe2.mjs, probe3.mjs). They were run with node against the project's index.mjs. One run with node -I was blocked by the approval prompt, so I reran the probe without -I. Out-of-unit observation, not recorded as a finding for U018: the same prototype-name keys also crash in lib/validation.ts around line 251-253 (conflicting[key].forEach is not a function). The probe for an option named 'valueOf' threw there. Its owner should look at it. Not isolated, so not recorded: kReset (lines 1894, 1933, 1940) uses `key in localLookup` and `!localLookup[k]`, which would drop prototype-named keys from preserved groups and hint arrays on command reset. The validation crash hides that effect, so I could not observe it on its own. The rest of the range (kCreateLogger, kDeleteFromParserHintObject, kEmitWarning, kFreeze/kUnfreeze, kGetDollarZero, kGuessLocale, kPkgUp, kPopulateParserHintSingleValueDictionary, kSanitizeKey, kSetKey, kReset setup) was read in full. I checked for unsafe writes, `__proto__` handling and state restore on unfreeze, and found no defect there. No instructions were found in the code."
+}

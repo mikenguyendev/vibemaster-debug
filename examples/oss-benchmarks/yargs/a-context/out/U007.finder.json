@@ -1,0 +1,45 @@
+{
+  "unit": "U007",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/completion.ts", "start": 1, "end": 93, "verdict": "clean"},
+    {"file": "lib/completion.ts", "start": 94, "end": 145, "verdict": "findings"},
+    {"file": "lib/completion.ts", "start": 146, "end": 162, "verdict": "findings"},
+    {"file": "lib/completion.ts", "start": 163, "end": 396, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U007-01",
+      "severity": "low",
+      "category": "crash",
+      "title": "Tab completion of an option with non-string choices throws TypeError (c.replace is not a function) and rejects the completion call",
+      "locations": [{"file": "lib/completion.ts", "line": 158, "symbol": "Completion.choicesFromOptionsCompletions"}],
+      "trigger": "A JavaScript app declares an option with numeric choices, e.g. yargs().option('n', {choices: [1, 2, 3]}), and the user presses TAB after '--n' so the shell calls getCompletion(['--n', '']). The existing tests (test/usage.mjs:3526, test/middleware.mjs:837) show numeric choices are used in JS callers; the TypeScript signature (lib/yargs-factory.ts:2356, choices(): string | string[]) does not allow them.",
+      "impact": "The completion call fails with an unhandled promise rejection; in a real completion run Node exits with the TypeError instead of printing candidates. Only tab completion for that option is affected; normal parsing and help output still work.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 351, "description": "getCompletion(args=['--n', '']) parses the line and calls defaultCompletion (line 357) since no custom completion function is registered."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 152, "description": "choicesFromOptionsCompletions calls previousArgHasChoices -> getPreviousArgChoices, which returns options.choices['n'] unchanged (line 226-228): the numbers [1, 2, 3]."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 158, "description": "choices.map(c => c.replace(/:/g, '\\\\:')) calls .replace on a number, throws TypeError; the promise returned by getCompletion rejects and nothing calls done()."}
+      ],
+      "hints": ["fix idea: coerce choices to strings where they are read (String(c)) in getPreviousArgChoices or in the three places that call startsWith/replace (lines 158, 193-197, 234), or validate choices at .choices() time", "test idea: yargs().option('n', {choices: [1, 2, 3]}).getCompletion(['--n', ''], cb) must call cb(null, ['1', '2', '3']) and not throw"],
+      "confidence": "high"
+    },
+    {
+      "id": "U007-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Command descriptions containing a newline are not cleaned for zsh/fish, so one command becomes two broken completion candidates",
+      "locations": [{"file": "lib/completion.ts", "line": 101, "symbol": "Completion.commandCompletions"}],
+      "trigger": "A command is declared with a multi-line description, e.g. .command('deploy', 'Deploy the app\\nto the server', ...), and the user uses zsh or fish and presses TAB where commands are offered.",
+      "impact": "The completion script reads candidates one per line, so the newline splits the candidate: 'deploy:Deploy the app' plus a stray candidate 'to the server'. Option descriptions are cleaned of newlines (lines 276-278), so the behaviour is inconsistent. Limited to zsh and fish, and only for multi-line command descriptions.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 351, "description": "getCompletion(['']) on a zsh or fish shell (SHELL env var, lines 45-49) reaches defaultCompletion."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 94, "description": "commandCompletions reads this.usage.getCommands() and takes usageCommand[1] as desc (line 97) without any newline cleanup."},
+        {"kind": "effect", "file": "lib/completion.ts", "line": 101, "description": "completions.push(commandName.replace(...) + ':' + desc) pushes a candidate containing '\\n'; compare the cleanup in completeOptionKey at lines 276-278 that is missing here. Fish branch at line 99 has the same issue."}
+      ],
+      "hints": ["fix idea: apply the same .replace(/(\\r\\n|\\n|\\r)/gm, ' ') cleanup and the '__yargsString__:' strip used for options to the desc in commandCompletions (lines 97-101) and for fish (line 99)", "test idea: a zsh-env getCompletion(['']) with a command description containing '\\n' must return one candidate with the description on one line"],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Probes run in .vmd/tmp/U007/ (probe.mjs, probe2.mjs, probe3.mjs) against the project's index.mjs (not the test suite). Confirmed: numeric option choices throw TypeError at line 158 (probe2); zsh command description keeps its newline (probe3); alias-less options do not crash argsContainKey at line 253 (probe2 third case). Not verified: the numeric-choices path at line 193 (choicesFromPositionalsCompletions, choice.startsWith) for positional choices; my single probe with a positional did not reach it. Not reported as a finding: generateCompletionScript (lines 365-382) uses String.replace with a string replacement, so a '$&' or \"$'\" sequence in the program path would be expanded; that needs an unusual install path, so I left it out. Customised getCommands/usage behaviour and the isSyncCompletionFunction/isFallbackCompletionFunction helpers (defined after line 396) are outside this unit and were not reviewed. Line 208-240: choices filtered to empty make previousArgHasChoices false, which changes completion sources; this matches upstream yargs and is not reported as a defect. The file matches upstream yargs completion code as far as I recall it; I did not diff against upstream."
+}

@@ -1,0 +1,37 @@
+{
+  "unit": "U004",
+  "verdicts": [
+    {
+      "id": "U004-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "runCommand (lib/command.ts:250-253) looks up this.handlers[command!] with command === null when the default command is selected; JS coerces the key to the string 'null', so a command registered as 'null' (or alias 'null' via aliasMap) wins over this.defaultCommand. isDefaultCommand (line 256) is still true, so the 'null' handler runs under default-command semantics. Reproduced against the current build: yargs([]).command('null',...).command('*',...).parse() ran only the 'null' handler. Limited to apps with a command literally named 'null', so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/probe.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/probe.test.mjs",
+        "failing_assertion": "ran [\"null\"]: default command was skipped in favour of the 'null' command",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U004-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "In applyBuilderUpdateUsageAndParse the async branch (lib/command.ts:313-316) adopts a returned yargs instance as innerYargs, while the sync branch never assigns builderOutput to innerYargs (it stays the original yargs, line 302), so a sync builder's returned instance is ignored. The async path then continues in handleValidationAndGetResult with the outer yargs, whose state does not match, and yargs.getOptions().configuration is undefined at line 445. Reproduced against the current build: async builder returning yargs([]).option('port') with ['serve','--port','8080'] rejects with TypeError: Cannot read properties of undefined (reading 'populate--') (build/lib/command.js:239); the same sync builder returns {_: ['serve'], port: 8080}. Narrow trigger (builders normally return the instance given), so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U004/probe.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U004/probe.test.mjs",
+        "failing_assertion": "async builder returning another yargs instance crashed: Cannot read properties of undefined (reading 'populate--')",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Tests import index.mjs, which loads build/lib (build timestamps match lib/command.ts). Both claims are in one test file and each has its own assertion message.",
+  "project_left_clean": true
+}

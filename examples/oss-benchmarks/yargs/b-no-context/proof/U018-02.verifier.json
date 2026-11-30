@@ -1,0 +1,31 @@
+{
+ "id": "U018-02",
+ "unit": "U018",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U018/u018.test.mjs",
+ "file": ".vmd/tmp/verify-U018/u018.test.mjs",
+ "claimed_assertion": "U018-02 positional before -- left as string with populate--",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:50-0800",
+ "test_sha256": "419733ea1b40146a551abc164f6a5fc0ff367e42ba24ef8c6c58f60d14fa2a1d",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.09,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "TAP version 13\n# Subtest: U018-01 alias() on an Object.prototype name\nnot ok 1 - U018-01 alias() on an Object.prototype name\n  ---\n  duration_ms: 2.007833\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U018/u018.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U018-01 alias(constructor) threw at setup\n    + actual - expected\n    \n    + '(__classPrivateFieldGet(...)[type][key] || []).concat is not a function'\n    - null\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: ~\n  actual: '(__classPrivateFieldGet(...)[type][key] || []).concat is not a function'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U018/u018.test.mjs:12:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: U018-02 positional numbers before -- with populate--\nnot ok 2 - U018-02 positional numbers before -- with populate--\n  ---\n  duration_ms: 1.46275\n  type: 'test'\n  location: '<bench>/run-b/.vmd/tmp/verify-U018/u018.test.mjs:15:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    U018-02 positional before -- left as string with populate--\n    \n    'string' !== 'number'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'number'\n  actual: 'string'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-b/.vmd/tmp/verify-U018/u018.test.mjs:19:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 62.527042\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "U018-02 positional before -- left as string with populate--",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

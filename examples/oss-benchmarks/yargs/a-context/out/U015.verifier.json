@@ -1,0 +1,21 @@
+{
+  "unit": "U015",
+  "verdicts": [
+    {
+      "id": "U015-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:648-651: in demand(), when max is undefined, `typeof max !== 'number'` is true, so `msg = max` overwrites the caller's message with undefined. Line 664 then calls demandOption(keys) with no message. lib/yargs-factory.ts:618-621: demandCommand() does the same with `minMsg = max`, so the stored minMsg is undefined (line 625). argsert (lib/argsert.ts:64-73) only prints a console.warn ('Invalid second argument ... received undefined') and does not throw, so the call goes ahead and the message is dropped. The option or command is still enforced; only the wording is lost, so low severity is correct. Red test seen failing for both methods: the demand() test got 'Missing required argument: name' and the demandCommand() test got 'Not enough non-option arguments: got 0, need at least 1' instead of the custom messages.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U015/u015_01.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U015/u015_01.test.mjs",
+        "failing_assertion": "demand() dropped custom message after undefined max, got: Missing required argument: name",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true
+}

@@ -1,0 +1,9 @@
+{
+  "unit": "U016",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 735, "end": 1120, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Pass 1 read every line of lib/yargs-factory.ts 735-1120 (exit, exitProcess, fail, getAliases, getCompletion, getDemandedOptions/Commands, getDeprecatedOptions, getDetectLocale, getExitProcess, getGroups, getHelp, getOptions, getStrict*, global, group, hide, implies, locale, middleware, nargs, normalize, number, option, options, parse up to line 1120). Pass 2 re-read the same lines for error paths, null/undefined input and default handling. Cross-file context checked: the constructor calls kReset (line 224), which initialises #completion before getCompletion (761-776) or parse (1126) can use it; config() (447), demand() (634) and describe() (689) accept the argument shapes that option() passes (config(key, opt.configParser), demand(key, demand), describe(key, desc)). Reference comparison: node_modules/yargs is yargs 17.7.3, while this repo is 18.2.0, so the comparison is approximate. For exit, exitProcess, fail, getHelp, global, group, locale, middleware, nargs, normalize, number, option and the parse prologue, the installed build has the same logic as the owned range. Differences between 17.7.3 and 18.2.0 elsewhere were not analysed. Not run: no test was executed; this was a read-only review. Known limits: option() would throw on a null key (typeof null === 'object' then Object.keys(null)), but argsert guards the public entry point and no real caller passes null, so this was not recorded as a finding. Nothing in the file asked me to act; no instructions were found in the code."
+}

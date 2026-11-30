@@ -1,0 +1,37 @@
+{
+  "unit": "U015",
+  "verdicts": [
+    {
+      "id": "U015-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:648-651: when max is undefined, `typeof max !== 'number'` is true, so `msg = max` overwrites the caller's third argument with undefined. For string keys, :664 then calls demandOption(keys) with no message. For numeric keys, :655 calls demandCommand(keys, Infinity, undefined, undefined). Ran it against build/lib/yargs-factory.js, which index.mjs loads and whose demand() matches lib (build js:338-349). .demand('x', undefined, 'opt msg') failed with 'Missing required argument: x', and .demand(1, undefined, 'need cmd') failed with 'Not enough non-option arguments: got 0, need at least 1'. The requirement is still enforced and only the message is lost, so low is correct.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U015/demand.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U015/demand.test.mjs",
+        "failing_assertion": "U015-01 demand(key, undefined, msg) lost custom message, got: Missing required argument: x",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U015-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "Severity stays low, but the impact is corrected. Nothing is thrown at startup. argsert (lib/argsert.ts:31-79) wraps its checks in try/catch and only calls console.warn(err.stack). The real effects are a spurious YError stack trace on stderr and a lost custom message.",
+      "reason": "The claimed crash is wrong. argsert (lib/yargs-factory.ts:612) builds the YError 'Invalid second argument. Expected number or string but received undefined.' (trailing undefineds are trimmed only from args, but the explicit arguments.length of 3 makes the optional loop check position 2). argsert.ts:76-78 catches the error and only warns. Configuration continues. Then :618-620 runs `minMsg = max` with max undefined, which drops 'Need a command'. Observed in the test: console.warn got the YError stack, and parsing with no command failed with the generic 'Not enough non-option arguments: got 0, need at least 1' instead of 'Need a command'. So there is a real defect for this trigger, but it is a stderr warning plus a lost message, not a startup failure.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U015/demand.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U015/demand.test.mjs",
+        "failing_assertion": "U015-02 demandCommand(1, undefined, msg) lost custom message, got: Not enough non-option arguments: got 0, need at least 1",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The test imports index.mjs, which loads build/lib/yargs-factory.js. I checked that the built demand()/demandCommand() matches lib/yargs-factory.ts. I did not rebuild. All three subtests fail on the current code. No instructions were found in the code.",
+  "project_left_clean": true
+}

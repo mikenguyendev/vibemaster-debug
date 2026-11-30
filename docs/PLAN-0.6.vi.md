@@ -11,7 +11,8 @@ Bản 0.6 cố ý hẹp. Nó trả lời hai phản hồi của nhà đầu tư 
 - **W4 xong phần code:** `vmd init --sandbox`, `vmd sandbox build`, `vmd exec`, `vmd prove --sandbox`; đã thử thật với Colima trên macOS. Chưa thử trên Linux.
 - **W5 xong phần code:** `vmd export --format sarif`, hợp lệ theo schema SARIF 2.1.0 chính thức. Chưa upload thử lên GitHub code scanning.
 - **W3:** benchmark pallets/click, xem `examples/oss-benchmarks/click/`. **Không thể gửi báo cáo lên click:** Pallets đóng ngay mọi issue/PR do AI tạo. 2 trong 6 ứng viên mạnh nhất đã có người báo và bị từ chối. Ghi chú review cho người dùng: `examples/oss-benchmarks/click/review/`. Tiêu chí 3 cần một dự án khác, chọn sau khi đã đọc chính sách AI của dự án đó.
-- **W6:** tài liệu đã cập nhật. Benchmark #2 (JS/TS) và phát hành 0.6.0 chưa làm: tiêu chí 3, 4 (Linux), 5 chưa đạt.
+- **Benchmark yargs (W3 cho tiêu chí 3, kiêm benchmark #2 JS/TS của W6):** đã đăng ký trước và chạy xong, xem `examples/oss-benchmarks/yargs/`. 10 lỗi medium khác nhau, đều tái hiện trên 18.2.0; 8 lỗi chưa ai báo. Chính sách AI của yargs cho phép người dùng tự kiểm tra, tự viết và gửi issue. Chưa gửi.
+- **W6:** tài liệu đã cập nhật. Phát hành 0.6.0 chưa làm: tiêu chí 3 (chờ người dùng gửi ít nhất 3 issue), 4 (Linux), 5 (upload SARIF) chưa đạt.
 
 ## 0. Phát hiện khi đọc code: lời hứa "Every bug proven" hiện dựa vào lời khai của model
 

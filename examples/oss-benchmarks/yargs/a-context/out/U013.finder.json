@@ -1,0 +1,55 @@
+{
+  "unit": "U013",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/validation.ts", "start": 415, "end": 520, "verdict": "findings"},
+    {"file": "lib/yargs-factory.ts", "start": 1, "end": 166, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U013-01",
+      "severity": "low",
+      "category": "state",
+      "title": "freeze()/unfreeze() keep references, so a command builder's conflicts() leaks into the parent's validation state",
+      "locations": [
+        {"file": "lib/validation.ts", "line": 461, "symbol": "freeze"},
+        {"file": "lib/validation.ts", "line": 394, "symbol": "conflicts"}
+      ],
+      "trigger": "A parent declares conflicts('a', 'b'). A command builder calls conflicts('a', 'c') on the same key 'a' (the key already exists in the parent's map). The command runs, the builder mutates the shared array, and after unfreeze() the parent keeps 'c' as a conflict. A later parse() on the same yargs instance with --a and --c (no command) then fails with 'Arguments a and c are mutually exclusive'. Reproduced: after cmd, getConflicting() returns {\"a\":[\"b\",\"c\"]}, and the second parse(['--a','1','--c','2']) calls fail('Arguments a and c are mutually exclusive') and returns argv with a and c set.",
+      "impact": "Constraints declared inside one command's builder remain active for the parent scope on the same instance. Parent-level parses that should succeed report a false mutual-exclusion or implication failure. Only an instance that is parsed more than once (or reused) is affected in the probe. No data loss.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1550, "description": "Running a command with a builder calls this.#validation.freeze() (via the parent's freeze path), which pushes {implied, conflicting} as references to the live objects."},
+        {"kind": "propagation", "file": "lib/validation.ts", "line": 461, "description": "freeze() stores the same object references in frozens[]; it does not copy the dictionaries or their arrays."},
+        {"kind": "propagation", "file": "lib/validation.ts", "line": 388, "description": "conflicts('a','c') inside the builder finds conflicting['a'] already present and calls push on the existing shared array (line 394), so the frozen snapshot changes too."},
+        {"kind": "effect", "file": "lib/validation.ts", "line": 467, "description": "unfreeze() restores the already mutated objects (line 470), so the builder's constraint stays in the parent. The next parse() on the instance runs conflicting() with a/c and fails. The same pattern applies to implies() (line 184, implied[key].push)."}
+      ],
+      "hints": [
+        "fix idea: copy the dictionaries and arrays in freeze() (deep enough for the arrays), or copy-on-write in conflicts()/implies() so the frozen snapshot is never mutated.",
+        "test idea: parent .conflicts('a','b'); command builder .conflicts('a','c'); parse(['cmd']); then parse(['--a','1','--c','2']) must not fail. Same test for implies()."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U013-02",
+      "severity": "low",
+      "category": "uiux",
+      "title": "With strip-dashed enabled, a conflict declared with camelCase names is reported twice",
+      "locations": [
+        {"file": "lib/validation.ts", "line": 425, "symbol": "conflicting"}
+      ],
+      "trigger": "parserConfiguration({'strip-dashed': true}) with options fooBar and bazQux, .conflicts('fooBar','bazQux'), and argv --fooBar 1 --bazQux 2. Reproduced: fail() is called twice with 'Arguments fooBar and bazQux are mutually exclusive'.",
+      "impact": "With the default fail handler the process exits on the first call, so the user sees one message. With a custom fail handler that does not throw or exit (or with exitProcess(false)), the handler receives the same message twice. The kebab-case form (foo-bar / baz-qux) is reported once, so behaviour depends on the spelling of the option names.",
+      "trace": [
+        {"kind": "entry", "file": "lib/validation.ts", "line": 400, "description": "conflictingFn(argv) runs after parsing; argv contains fooBar and bazQux."},
+        {"kind": "propagation", "file": "lib/validation.ts", "line": 406, "description": "The first loop matches key 'fooBar' with value 'bazQux' in argv (no strip-dashed check) and calls usage.fail."},
+        {"kind": "effect", "file": "lib/validation.ts", "line": 425, "description": "The strip-dashed loop camelCases the same names (camelCase('fooBar') is 'fooBar'), matches again, and calls usage.fail a second time for the same conflict."}
+      ],
+      "hints": [
+        "fix idea: in the strip-dashed loop, skip pairs already reported by the first loop, or only run it when the key contains a dash.",
+        "test idea: strip-dashed with camelCase conflicts; a custom fail handler must be called exactly once."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Probe scripts are in .vmd/tmp/U013/ (freeze_probe.mjs, freeze_probe2.mjs, strip_dashed_probe.mjs); they were run with node against the existing index.mjs and build, no build was regenerated. Checked and found clean: recommendCommands (validation.ts:434-452); the sort mutates its argument, but the caller passes this.#command.getCommands() which returns a fresh array, so the mutation is harmless. The kCreateLogger symbol in yargs-factory.ts:89 has the description 'copyDoubleDash', a copy-paste slip with no runtime effect; not recorded as a finding. Not checked: the full runCommand path in command.ts for every builder variant (only the shorthand-object branch was read), and implies() leakage was inferred from the same push-on-shared-array pattern but not run."
+}

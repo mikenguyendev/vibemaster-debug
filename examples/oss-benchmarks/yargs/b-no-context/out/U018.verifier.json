@@ -1,0 +1,37 @@
+{
+  "unit": "U018",
+  "verdicts": [
+    {
+      "id": "U018-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/yargs-factory.ts:1704-1706 (kPopulateParserHintArrayDictionary single-key handler) does `(this.#options[type][key] || []).concat(value)`. #options.alias / #options.choices are plain objects, so for key 'constructor' or 'toString' the lookup returns the inherited Object.prototype function, which is truthy, and Function has no concat. Ran against the built code (build/lib/yargs-factory.js:1134 matches the source): yargs(['--constructor','x']).alias('constructor','c').parse() and yargs(['--toString','x']).choices('toString',['x']).parse() both throw '(__classPrivateFieldGet(...)[type][key] || []).concat is not a function'. The same call with 'apple' works. The trigger needs the application author to pick an option name that matches an Object.prototype member, which is rare, and the error shows up at once during development. Low is right.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/u018.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U018/u018.test.mjs",
+        "failing_assertion": "U018-01 alias(constructor) threw at setup",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U018-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "kRunYargsParserAndExecuteCommands always parses with 'populate--': true and 'parse-positional-numbers': false (lib/yargs-factory.ts:1996-2003). In kPostProcess (lib/yargs-factory.ts:1851-1858), when the user did not ask for populate--, kCopyDoubleDash (1475) first merges argv['--'] into argv._, so kParsePositionalNumbers coerces everything. When the user did set populate--, argv['--'] stays, and kParsePositionalNumbers (1613) picks `argv['--'] ? argv['--'] : argv._`, so it coerces only the '--' array and never argv._. Observed: ['cmd','1','--','2'] with populate-- gives {_:['cmd','1'], '--':[2]} with _[1] a string. Without populate-- it gives _ = ['cmd',1,2]. With populate-- and no '--' in the input it gives _ = ['cmd',1]. So positional types depend on whether the user typed '--'. No test or doc says this is intended (test/yargs.mjs:2585-2600 covers populate-- only with non-numeric values). The impact is limited to apps that turn on populate-- and expect numeric positionals, so low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U018/u018.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U018/u018.test.mjs",
+        "failing_assertion": "U018-02 positional before -- left as string with populate--",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Ran against build/lib, whose code matches lib/yargs-factory.ts at the cited lines (same mtime). Both tests are in one file, and each failing_assertion is the assertion message of its own subtest. I wrote only under .vmd/; git status is clean.",
+  "project_left_clean": true
+}

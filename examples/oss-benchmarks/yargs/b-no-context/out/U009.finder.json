@@ -1,0 +1,34 @@
+{
+  "unit": "U009",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 14, "end": 25, "verdict": "clean"},
+    {"file": "lib/usage.ts", "start": 26, "end": 42, "verdict": "findings"},
+    {"file": "lib/usage.ts", "start": 43, "end": 410, "verdict": "clean"}
+  ],
+  "findings": [
+    {
+      "id": "U009-01",
+      "severity": "low",
+      "category": "state",
+      "title": "showHelpOnFail(false) set inside a subcommand builder stays in effect for later top-level failures on the same yargs instance",
+      "locations": [
+        {"file": "lib/usage.ts", "line": 40, "symbol": "showHelpOnFail"},
+        {"file": "lib/usage.ts", "line": 64, "symbol": "fail"}
+      ],
+      "trigger": "A command builder calls .showHelpOnFail(false) (for example command('sub', 'desc', y => y.showHelpOnFail(false), handler)). The sub command is parsed successfully. The same yargs instance is then parsed again at top level with a missing required option, and no usage/help text is printed on that failure.",
+      "impact": "The top-level failure shows only the error line, without the help text. The user does not see the usage/options they need to fix the call. Limited to reused yargs instances (tests, long-lived wrappers, repeated parse() calls); a single-shot CLI is not affected unless a failure occurs later in the same parse after the subcommand ran.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 310, "description": "When a command has a builder function, usage is frozen and the builder is run on a reset instance; a builder such as y => y.showHelpOnFail(false) is user code that runs here."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 40, "description": "showHelpOnFail sets the module-level variable showHelpOnFail = enabled (false). Freeze (lines 712-722) does not save this variable, unfreeze (lines 724-749) does not restore it, and reset (lines 697-709) does not reset it. The value persists after the command finishes, unlike failMessage, which freeze/unfreeze do save and restore."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 64, "description": "On a later top-level failure with no custom fail handler, fail() checks if (showHelpOnFail) and skips yargs.showHelp('error'), so the help text is not printed."}
+      ],
+      "hints": [
+        "fix idea: add showHelpOnFail to the frozen snapshot in freeze() and restore it in unfreeze() (both branches), so the setting is scoped the same way as failMessage.",
+        "test idea: parse(['sub', '--req', 'x']) then parse([]) on one instance with a required top-level option; assert that the second parse prints the help text. Control: a fresh instance prints help. Repro script: .vmd/tmp/U009/leak.mjs (run as: node .vmd/tmp/U009/leak.mjs <abs path to index.mjs>). Observed: the second parse printed only 'Missing required argument: req' with no options block; the control printed the options block."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Scope: lib/usage.ts lines 14-410 read in full, plus the callers that matter for state: lib/command.ts 300-365 (freeze/reset/unfreeze flow) and lib/yargs-factory.ts 1300-1335 (showHelp only parses when !parsed, so the help() path with parsed===false is guarded in the main route), 1966-1980 (reset). Repro ran against the prebuilt build/lib/*.js that index.mjs loads, not a fresh compile of lib/*.ts; the built usage.js lines I checked (showHelpOnFail, freeze) match the source. Not checked: the full test suite was not run. Looked at and dismissed as cosmetic or not user-visible: the maxWidth modifier for default commands (over-estimates the command column width by a few characters); help() mutating examples[i][0] and sorting commands in place (idempotent for a fixed $0); help() adding ungrouped keys to the persistent 'Options:' group. No instructions were found in the code or comments of this unit. No secrets encountered."
+}

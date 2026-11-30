@@ -1,0 +1,52 @@
+{
+  "unit": "U007",
+  "verdicts": [
+    {
+      "id": "U007-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/completion.ts:377 prefixes './' to any $0 ending in .js, and the comment says this is meant only for apps 'not yet installed as bin', i.e. relative paths. $0 comes from kGetDollarZero (lib/yargs-factory.ts:1568-1572), which keeps an absolute argv[1] whenever path.relative(cwd, x) is not shorter. From $HOME, for /usr/local/lib/node_modules/mytool/bin/cli.js the relative form is '../../usr/local/...', which is longer, so the absolute path is kept. The $_ override (yargs-factory.ts:1576-1578) does not apply through an npm bin shim: $_ is the symlink /usr/local/bin/mytool, while process.argv[1] (process-argv.ts:27-28) is the resolved .js path. showCompletionScript (yargs-factory.ts:1292-1300) passes this.$0 to generateCompletionScript, which writes './/usr/local/...' into every {{app_path}} slot (completion-templates.ts:17,44,66). At TAB time the shell resolves that path against the current directory, where the file does not exist, so completion returns nothing. The red test feeds this $0 to the built library and sees the './/' path in the generated script.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U007/completion.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U007/completion.test.mjs",
+        "failing_assertion": "U007-01 completion script invokes .//usr/local/lib/node_modules/mytool/bin/cli.js (cwd-relative, does not exist)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U007-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "With parserConfiguration({'boolean-negation': true}) and a boolean option 'v', completeNegated is true (lib/completion.ts:129-131). The dashes value is '-' for a single-letter key (completion.ts:288-289), so completion.ts:295 pushes '-no-v'. Observed output with current '-': [..., '-v:', '-no-v:'] under zsh. yargs-parser only treats '^--no-(.+)' as negation (node_modules/yargs-parser/build/lib/yargs-parser.js:85,211). Parsing ['-no-v'] gives {n: true, o: '-v'}, not v=false. Without the explicit true setting the bug does not happen, because negation is then only offered when current starts with '--no-', and that forces '--'. The impact is limited to a misleading suggestion, so low is right. The test in the same file also fails on this claim, with 'U007-02 completion offered -no-v, which the parser reads as short flags -n -o'.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U007/completion.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U007/completion.test.mjs",
+        "failing_assertion": "U007-02 completion offered -no-v, which the parser reads as short flags -n -o",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U007-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "The Completion instance is created once and kept across resets (lib/yargs-factory.ts:1963-1969). indexAfterLastReset is only ever assigned at completion.ts:63 and is never cleared. choicesFromPositionalsCompletions takes Math.max(stale, commands.length+1) (completion.ts:180-184). Observed on one instance with command 'cmd [fruit] [fruit2]' (callback builder, positional choices): a fresh instance completing 'cmd ''' gives [apple1, banana1]. After an earlier in-process completion of 'x y z cmd ''', the same request gives []. After an earlier 'x cmd ''', the request 'cmd apple1 ''' gives fruit's choices [apple1, banana1] instead of fruit2's [apple2, banana2]. Each TAB in a real shell is a new process, so this only affects repeated in-process completion (tests, long-lived hosts). Low.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U007/completion.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U007/completion.test.mjs",
+        "failing_assertion": "U007-03 reused instance lost positional choices after an earlier completion",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "The tests import the repository's built output (index.mjs -> build/lib). build/lib/completion.js matches lib/completion.ts at the relevant lines (indexAfterLastReset, the 'no-' push). The tests set SHELL=/bin/bash so the output does not depend on the shell. I created and deleted a temporary probe file, .vmd/tmp/verify-U007/probe.mjs. The only file left in .vmd/tmp is completion.test.mjs. I could not run git status because the command needed approval, but I wrote nothing outside .vmd/tmp/verify-U007 and .vmd/out.",
+  "project_left_clean": true
+}

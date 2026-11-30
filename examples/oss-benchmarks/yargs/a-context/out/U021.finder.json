@@ -1,0 +1,192 @@
+{
+  "unit": "U021",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/platform-shims/browser.mjs", "start": 1, "end": 99, "verdict": "findings"},
+    {"file": "lib/platform-shims/deno.ts", "start": 1, "end": 115, "verdict": "findings"},
+    {"file": "lib/platform-shims/esm.mjs", "start": 1, "end": 67, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U021-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "Browser shim's no-op exit() lets parse() return argv after a failed demanded-option or validation check",
+      "locations": [
+        {"file": "lib/platform-shims/browser.mjs", "line": 48, "symbol": "process.exit"},
+        {"file": "lib/usage.ts", "line": 78, "symbol": "fail"}
+      ],
+      "trigger": "Browser build (yargs/browser, default exitProcess=true): a page calls Yargs(['--other']).option('name', {demandOption: true}).parse(). The required 'name' is missing, so validation fails.",
+      "impact": "No exception is raised and the error is only printed. parse() returns an argv object without 'name', and the page's code continues as if the input were valid. In Node the same failure ends the process with exit code 1, and with exitProcess(false) it throws a YError, so the caller always learns of the failure. Command handlers are skipped in this case (command.ts:440 checks hasOutput, which exit() sets), so the damage is in top-level parse() callers that go on using argv.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 2217, "description": "Top-level parse runs kRunValidation on the parsed argv; requiredArguments detects the missing demanded option."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 77, "description": "usage.fail() reaches 'if (yargs.getExitProcess()) return yargs.exit(1);'. exitProcess defaults to true, so this takes the exit branch instead of throwing (the throw is at usage.ts:79-82, for the non-exit branches)."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 739, "description": "exit() sets #hasOutput = true and #exitError, then calls this.#shim.process.exit(code)."},
+        {"kind": "effect", "file": "lib/platform-shims/browser.mjs", "line": 48, "description": "The browser shim's exit is 'exit: () => {}' (comment 'exit is noop browser'), so nothing stops or throws. kPostProcess returns argv to the caller, which continues with an invalid argv."}
+      ],
+      "hints": [
+        "fix idea: in browser.mjs make exit() throw a YError when it is a no-op (or make the browser entry default to exitProcess(false)), so validation failures reach the caller.",
+        "test idea: load browser.mjs under Node, run a parse with a demandOption key missing, and assert that parse() throws or reports the failure through the parse callback instead of returning argv."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-02",
+      "severity": "medium",
+      "category": "logic",
+      "title": "mainFilename is a directory path, so pkgUp strips the dot-suffix of a project folder name and searches from its parent",
+      "locations": [
+        {"file": "lib/platform-shims/esm.mjs", "line": 33, "symbol": "mainFilename"},
+        {"file": "lib/platform-shims/deno.ts", "line": 80, "symbol": "mainFilename"},
+        {"file": "lib/yargs-factory.ts", "line": 1633, "symbol": "kPkgUp"}
+      ],
+      "trigger": "A project whose root directory name contains a dot (for example /home/u/my.app). Node ESM build of yargs (installed under node_modules, so mainFilename is the project root with a trailing slash, '/home/u/my.app/'). The app calls yargs(['--version']).version().parse(), with package.json in /home/u/my.app setting version 9.9.9.",
+      "impact": "--version and pkgConf read the wrong package.json. The version printed belongs to a parent directory's package.json, or nothing is printed when no ancestor has one. Configuration keyed in the project's package.json is silently ignored. The failure needs a dot in the project directory name.",
+      "trace": [
+        {"kind": "entry", "file": "lib/platform-shims/esm.mjs", "line": 33, "description": "mainFilename = __dirname.substring(0, lastIndexOf('node_modules')) gives the project root directory with a trailing slash, e.g. '/home/u/my.app/'. The shim contract (CJS: the main script file) is not met, because a directory is given."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1633, "description": "kPkgUp treats the value as a file: path.extname('/home/u/my.app/') returns '.app' (Node ignores trailing separators), so the branch is taken."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1634, "description": "startDir = path.dirname(startDir) gives '/home/u', so the project directory itself is never searched."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1648, "description": "findUp from '/home/u' reads whatever package.json it reaches first, or none (the catch at ~1650 leaves obj = {}). The version and pkgConf are wrong. deno.ts:80 (mainFilename: cwd) has the same problem for a cwd such as /home/u/my.app."}
+      ],
+      "hints": [
+        "fix idea: pass a file path (for example the project root plus a placeholder file name) or make kPkgUp accept a directory explicitly instead of using extname as a file test.",
+        "test idea: create a fixture directory with a dot in its name and a package.json with a unique version, chdir into it, and assert that --version prints that version."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-03",
+      "severity": "low",
+      "category": "crash",
+      "title": "Browser shim has no path.resolve, so .config({extends: './x.json'}) throws a TypeError from config()",
+      "locations": [
+        {"file": "lib/platform-shims/browser.mjs", "line": 35, "symbol": "path"},
+        {"file": "lib/utils/apply-extends.ts", "line": 28, "symbol": "applyExtends"},
+        {"file": "lib/utils/apply-extends.ts", "line": 61, "symbol": "getPathToDefaultConfig"}
+      ],
+      "trigger": "Browser build: a page calls yargs.config({extends: './base.json'}). The key is a path, so isPath is true.",
+      "impact": "config() throws 'shim.path.resolve is not a function', a raw TypeError, with no message saying the feature is unsupported in the browser. Even if resolve existed, readFileSync returns '' (browser.mjs:55-57), so JSON.parse('') at apply-extends.ts:36 would throw a SyntaxError.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 459, "description": "config(object) calls applyExtends(key, this.#cwd, ..., this.#shim) with no try around it."},
+        {"kind": "propagation", "file": "lib/utils/apply-extends.ts", "line": 28, "description": "For a path-like extends value (isPath), the else branch calls getPathToDefaultConfig(cwd, config.extends)."},
+        {"kind": "effect", "file": "lib/platform-shims/browser.mjs", "line": 35, "description": "apply-extends.ts:61 calls shim.path.resolve, but the browser path object (browser.mjs:35-41) only defines basename, dirname, extname, relative and join. The call throws a TypeError."}
+      ],
+      "hints": [
+        "fix idea: in browser.mjs add a resolve stub that returns its last argument, and make readFileSync or applyExtends throw a YError saying file-based extends is unsupported in the browser.",
+        "test idea: import browser.mjs under Node and assert that .config({extends: './x.json'}) throws a YError, not a TypeError."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U021-04",
+      "severity": "low",
+      "category": "crash",
+      "title": "Deno shim's getCallerFile returns undefined, so commandDir() fails with a raw TypeError from path.dirname",
+      "locations": [
+        {"file": "lib/platform-shims/deno.ts", "line": 76, "symbol": "getCallerFile"},
+        {"file": "lib/command.ts", "line": 64, "symbol": "addDirectory"}
+      ],
+      "trigger": "Deno program: yargs(Deno.args).commandDir('commands') with a commands directory next to the script.",
+      "impact": "A TypeError ('Path must be a string') escapes, not a YError. The intended message in deno.ts:22-23 ('loading a directory of commands is not supported yet for ESM') is never shown. The browser shim fails at the same point with a clear YError (browser.mjs:29-31). The deno readdirSync stub (deno.ts:99-101) is never reached.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 561, "description": "commandDir() passes this.#shim.getCallerFile() to addDirectory."},
+        {"kind": "propagation", "file": "lib/platform-shims/deno.ts", "line": 76, "description": "getCallerFile: () => undefined, so callerFile is undefined."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 64, "description": "addDirectory calls this.shim.path.resolve(this.shim.path.dirname(callerFile), dir). The Deno std dirname rejects undefined with a TypeError, which is not wrapped."}
+      ],
+      "hints": [
+        "fix idea: have the Deno getCallerFile throw YError(REQUIRE_DIRECTORY_ERROR), as browser.mjs does.",
+        "test idea: in a Deno test, call commandDir and assert that a YError with the 'not supported' message is thrown."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-05",
+      "severity": "low",
+      "category": "i18n",
+      "title": "Deno locale directory is built from URL.pathname, which is percent-encoded and not a filesystem path",
+      "locations": [
+        {"file": "lib/platform-shims/deno.ts", "line": 32, "symbol": "__dirname"},
+        {"file": "lib/platform-shims/deno.ts", "line": 112, "symbol": "y18n"}
+      ],
+      "trigger": "(a) A Deno project under a path with a space or non-ASCII character, e.g. file:///Users/Jane%20Doe/app, where yargs is local. (b) yargs imported from a remote https URL (deno.land/x), where import.meta.url is https.",
+      "impact": "The y18n directory is wrong, so locale files are not loaded. Messages stay in English for users with LANG=de or similar. No error is shown. The esm shim (esm.mjs:17) uses fileURLToPath, which decodes the path, so the two shims behave differently.",
+      "trace": [
+        {"kind": "entry", "file": "lib/platform-shims/deno.ts", "line": 32, "description": "__dirname = new URL('.', import.meta.url).pathname keeps %20 (case a) or gives a URL path with no local meaning (case b)."},
+        {"kind": "propagation", "file": "lib/platform-shims/deno.ts", "line": 112, "description": "y18n directory = posix.resolve(__dirname, '../../locales'), which is not an existing local directory in those cases."},
+        {"kind": "effect", "file": "lib/platform-shims/deno.ts", "line": 111, "description": "y18n finds no locale files, so every __() call returns the English source text. Whether y18n-deno throws or falls back silently when the directory is missing is not verified here."}
+      ],
+      "hints": [
+        "fix idea: use the file path (as esm.mjs does with fileURLToPath) for local modules, and document or disable locale loading for remote imports.",
+        "test idea: run a Deno test with a locale directory whose path contains a space and assert the translated message."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-06",
+      "severity": "low",
+      "category": "uiux",
+      "title": "Browser shim's inspect is console.log, so the 'No command name given' error reads 'module: undefined'",
+      "locations": [
+        {"file": "lib/platform-shims/browser.mjs", "line": 28, "symbol": "inspect"},
+        {"file": "lib/command.ts", "line": 154, "symbol": "addHandler"}
+      ],
+      "trigger": "Browser build: yargs().command({handler() {}}) with no command name.",
+      "impact": "The thrown Error reads 'No command name given for module: undefined' and does not identify the module. The module object is printed to the console as a side effect. Node and Deno print the object text.",
+      "trace": [
+        {"kind": "entry", "file": "lib/command.ts", "line": 150, "description": "addHandler receives a definition object whose command is missing or null."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 154, "description": "The message template calls this.shim.inspect(cmd)."},
+        {"kind": "effect", "file": "lib/platform-shims/browser.mjs", "line": 28, "description": "inspect is console.log, which returns undefined, so the message ends in 'undefined'."}
+      ],
+      "hints": [
+        "fix idea: set browser inspect to a function that returns a string, for example (o) => JSON.stringify or String(o), and keep the console output out of it.",
+        "test idea: in a browser-shim test, assert that the thrown message contains the object's description."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U021-07",
+      "severity": "low",
+      "category": "crash",
+      "title": "Browser shim's nextTick uses window.setTimeout, so promise-based completion fails outside a window",
+      "locations": [
+        {"file": "lib/platform-shims/browser.mjs", "line": 51, "symbol": "process.nextTick"},
+        {"file": "lib/completion.ts", "line": 316, "symbol": "customCompletion"}
+      ],
+      "trigger": "yargs/browser loaded in a Web Worker (or any global without window), with completion() using an async custom completion function, and a completion request.",
+      "impact": "The ReferenceError is thrown from the then-callback. The catch at completion.ts:320-322 calls nextTick again, which throws again, so done() is never called and the shell completion gets no answer. The failure is an unhandled rejection.",
+      "trace": [
+        {"kind": "entry", "file": "lib/completion.ts", "line": 306, "description": "customCompletion gets a promise from the user's async completion function."},
+        {"kind": "propagation", "file": "lib/completion.ts", "line": 316, "description": "The then-callback calls this.shim.process.nextTick(() => done(null, list))."},
+        {"kind": "effect", "file": "lib/platform-shims/browser.mjs", "line": 51, "description": "nextTick calls window.setTimeout; with no window the callback throws ReferenceError, which the catch at completion.ts:320-322 also fails to handle."}
+      ],
+      "hints": [
+        "fix idea: use globalThis.setTimeout in browser.mjs (it exists in both windows and workers).",
+        "test idea: run the browser shim with window undefined and assert that nextTick still runs its callback."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U021-08",
+      "severity": "info",
+      "category": "config",
+      "title": "Deno shim imports asserts and path from unversioned deno.land/std URLs",
+      "locations": [
+        {"file": "lib/platform-shims/deno.ts", "line": 6, "symbol": "import"},
+        {"file": "lib/platform-shims/deno.ts", "line": 13, "symbol": "import"}
+      ],
+      "trigger": "Any Deno user who imports this package, which resolves https://deno.land/std/... with no version pin.",
+      "impact": "What the unversioned URL serves can change over time, which changes the code yargs runs at import time, including the assertion helpers used on production paths (kPkgUp, completion). Other imports in the same file are pinned, which makes this inconsistent. Not verified: the current content of deno.land/std could not be checked here.",
+      "trace": [
+        {"kind": "entry", "file": "lib/platform-shims/deno.ts", "line": 3, "description": "The module imports assertNotEquals and assertStrictEquals from https://deno.land/std/testing/asserts.ts (line 6), and basename/dirname/extname/posix/join from https://deno.land/std/path/mod.ts (line 13)."},
+        {"kind": "propagation", "file": "lib/platform-shims/deno.ts", "line": 67, "description": "The asserts are wired into the shim (assert.notStrictEqual / strictEqual)."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1637, "description": "kPkgUp uses assertNotStrictEqual through the shim during a normal version or pkgConf lookup, so the unpinned code runs on production paths."}
+      ],
+      "hints": [
+        "fix idea: pin both imports to a dated or versioned JSR/std release, as the other Deno imports already are.",
+        "test idea: none needed; a lock or pin check in CI would catch drift."
+      ],
+      "confidence": "low"
+    }
+  ],
+  "notes": "No instructions were found in the unit's files or comments. Checked but not reported: (1) browser sprintf (browser.mjs:92-99) drops falsy args such as 0; the only y18n call sites with formatted numbers (validation.ts:52-60, 85-92) pass strings, so this is not reachable today. (2) Deno env is snapshotted at module load (deno.ts:36-39); it only affects '_' and locale detection in yargs-factory.ts:1577-1601, because .env() reads through yargs-parser, so it was not filed. (3) esm.mjs:17 names the file path __dirname, but the value is used correctly: resolve(file, '../../../locales') gives the package root. (4) esm getCallerFile(3) (esm.mjs:58-61) gives the right frame for a direct commandDir() call. Not verified: whether y18n-deno throws or falls back silently when the locale directory is missing (U021-05); whether Deno std dirname(undefined) throws in the version in use (U021-04); the current content of deno.land/std (U021-08). Running node was refused by the approval gate, so U021-02 was checked by reading path.extname semantics and yargs-factory.ts:1631-1648 only, and no test was run. Assumption: the browser entry is used with default exitProcess (true), as the docs example suggests. The summary field is omitted because the plan was not made with --map."
+}

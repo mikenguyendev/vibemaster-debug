@@ -1,0 +1,56 @@
+{
+  "unit": "U004",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/command.ts", "start": 32, "end": 383, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U004-01",
+      "severity": "medium",
+      "category": "logic",
+      "title": "A command registered with several names and a {builder, handler} definition loses its builder and handler",
+      "locations": [
+        {"file": "lib/command.ts", "line": 139, "symbol": "CommandInstance.addHandler"},
+        {"file": "lib/command.ts", "line": 168, "symbol": "CommandInstance.addHandler"}
+      ],
+      "trigger": "The user calls yargs.command(['foo', 'f'], 'desc', {builder: y => y.option('n', {type: 'number'}), handler: argv => {...}}). The names are an array of strings, and the third argument is a CommandBuilderDefinition object.",
+      "impact": "The command's handler never runs. The builder is treated as an options dictionary, so yargs throws 'YError: Invalid second argument. Expected object but received function' while the command is being parsed. The same command with a single string name ('foo') works, so the failure only shows up when aliases are used.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 531, "description": "command() forwards cmd, description, builder and handler unchanged to CommandInstance.addHandler."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 139, "description": "Array.isArray(cmd) is true and isCommandAndAliases(cmd) is true (all strings), so cmd becomes 'foo' and aliases becomes ['f']. This first branch of the if/else-if chain is taken."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 168, "description": "The else-if branch that unpacks isCommandBuilderDefinition(builder) is skipped because of the chain above. The definition object is not unpacked, and the default no-op handler (line 135) is used instead of the user's handler."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 183, "description": "The string branch runs with builder = {builder, handler} and stores it as the handler's builder (line 223)."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 334, "description": "At run time applyBuilderUpdateUsageAndParse treats the stored object as an options dictionary. Each key ('builder', 'handler') is passed to innerYargs.option(), which throws, and the user's handler is never called."}
+      ],
+      "hints": [
+        "fix idea: in addHandler, check isCommandBuilderDefinition(builder) before the array branch, or forward builder.builder, builder.handler, builder.middlewares and builder.deprecated when the array-of-strings case is taken.",
+        "test idea: in test/command.mjs, register .command(['foo', 'f'], 'desc', {builder, handler}) and assert the handler runs with the builder's option for both 'foo' and 'f'."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U004-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "An empty array of command names is accepted silently and registers nothing",
+      "locations": [
+        {"file": "lib/command.ts", "line": 139, "symbol": "CommandInstance.addHandler"},
+        {"file": "lib/command.ts", "line": 152, "symbol": "CommandInstance.addHandler"}
+      ],
+      "trigger": "The user calls yargs.command([], 'desc', builder, handler), for example with a names list that was built from configuration and is empty.",
+      "impact": "No error is raised, and the command is silently not registered. The explicit 'No command name given' check at line 152 is never reached for this input, so the user gets no hint why their command is missing.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 531, "description": "command() forwards the empty array to addHandler unchanged."},
+        {"kind": "propagation", "file": "lib/command.ts", "line": 140, "description": "isCommandAndAliases([]) is true, because Array.prototype.every returns true on an empty array. Destructuring gives cmd = undefined and aliases = []."},
+        {"kind": "effect", "file": "lib/command.ts", "line": 183, "description": "typeof cmd is 'undefined', so neither the string branch nor the object branch runs. Nothing is added to this.handlers, and no error is thrown."}
+      ],
+      "hints": [
+        "fix idea: treat an empty array as a missing command name and throw the same 'No command name given' error used at line 152.",
+        "test idea: assert that yargs().command([], ...) throws, instead of silently accepting it."
+      ],
+      "confidence": "high"
+    }
+  ],
+  "notes": "Verification: I ran both cases against the compiled build (build/lib/command.js), which matches lib/command.ts at addHandler (lines 80-89 of the build correspond to lib/command.ts 139-146). Scratch scripts are in .vmd/tmp/U004/. For U004-01 the array form with the definition gave no handler output and printed the YError; the single-string form printed handler n=3. For U004-02, command([]) registered nothing and threw nothing. Checked and not reported: a possible leak of positional aliases into the parent options (postProcessPositionals, lines 635-641), tested with a root instance and found no leak; a sync builder that returns a different yargs instance is ignored (lines 311-315), which matches upstream behaviour and needs a deliberate choice of builder return, so it was not reported; the handler-definition regex and default-marker handling (lines 29, 192-208, 404-411, 731-733) read correctly. Not run: the full mocha suite (npm test needs a compile step); I did not run it because my scope was one unit. No quoted instructions were found in the unit's text."
+}

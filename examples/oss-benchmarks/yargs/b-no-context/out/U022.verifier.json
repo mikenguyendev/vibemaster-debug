@@ -1,0 +1,18 @@
+{
+  "unit": "U022",
+  "verdicts": [
+    {
+      "id": "U022-01",
+      "verdict": "confirmed",
+      "severity": "info",
+      "severity_changed_because": null,
+      "reason": "lib/typings/common-types.ts:121-124 declares readdirSync's return as Array<string | Buffer<ArrayBufferLike>>[], which is a list of lists. The real implementations return flat lists: lib/platform-shims/esm.mjs:15,56 re-exports node:fs readdirSync, which returns string[] or Buffer[]; lib/platform-shims/deno.ts:99 and lib/platform-shims/browser.mjs:58 return []. The only consumer is lib/command.ts:68-76, which iterates the result and calls fileb.toString(). That call type-checks on the wrong type and also works at runtime on the real strings, so nothing fails today. The type is wrong, but there is no user impact, so the severity stays info. The category 'crash' overstates it, because no crash is reachable; this is a type-declaration defect. Checked statically only. No test was written, since the mismatch is in the types and has no runtime effect."
+      ,
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Static review only. No tests run. The project files were not modified.",
+  "project_left_clean": true
+}

@@ -1,0 +1,33 @@
+{
+  "unit": "U009",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/usage.ts", "start": 14, "end": 410, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U009-01",
+      "severity": "low",
+      "category": "state",
+      "title": "showHelpOnFail(false) set inside a subcommand builder is not restored after the subcommand, so later top-level failures lose their help output",
+      "locations": [
+        {"file": "lib/usage.ts", "line": 40, "symbol": "usage"},
+        {"file": "lib/usage.ts", "line": 64, "symbol": "usage"}
+      ],
+      "trigger": "A command's builder calls showHelpOnFail(false, 'SUB-MSG') (for example, to suppress help for that command's own validation errors). The command runs, and then the parent parse hits a failure outside that command, such as a strict() unknown-argument error or a missing top-level required option.",
+      "impact": "The top-level failure is printed without the usage/help block (usage.ts:64 is false), and the failure message from the subcommand is not shown either. The user gets less guidance than the parent context is configured to give. No data is affected.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1343, "description": "The public YargsInstance.showHelpOnFail delegates to the usage instance, so a builder calling yy.showHelpOnFail(false, msg) sets the closure state of the shared usage instance."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 40, "description": "showHelpOnFail sets the closure variable showHelpOnFail = false (and failMessage = msg). The state lives in the usage closure, shared by parent and child."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 712, "description": "usage.freeze() snapshots failMessage, failureOutput, usages, usageDisabled, epilogs, examples, commands and descriptions. showHelpOnFail is not in the snapshot. unfreeze() at usage.ts:738-747 restores everything except showHelpOnFail, which is also not reset by self.reset() at usage.ts:697-709. command.ts:310/332 freeze and command.ts:361 unfreeze(true) bracket the subcommand run, so the restore runs after the builder and the flag survives."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 64, "description": "In fail(), 'if (showHelpOnFail)' is now false for the parent's failure, so yargs.showHelp('error') and the following logger.error() are skipped. failMessage has been restored to the parent value, so the subcommand's message is not printed either."}
+      ],
+      "hints": [
+        "fix idea: add showHelpOnFail (and probably globalFailMessage, if it should be scoped) to the freeze/unfreeze snapshot in usage.ts:712-747, and reset it in self.reset() at usage.ts:697.",
+        "test idea: yargs().command('sub', '', y => y.showHelpOnFail(false, 'SUB-MSG'), () => {}).option('need', {demandOption: true}).parse(['sub']) with a spy on the error logger; then a second parse with a top-level failure should still print the help block."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Not executed: running node against the repo was refused by the sandbox (approval required), so the trigger in U009-01 is established by reading lib/usage.ts:26-41, 712-747 and lib/command.ts:310-361 only. Its confidence is medium until a run confirms it. Checked and not raised: help() reads yargs.parsed (usage.ts:304, 309, 615) while parsed can be false; the public getHelp/showHelp (yargs-factory.ts:796-826, 1303-1335) run the parser first when parsed is false and when no cached help exists, and cachedHelpMessage (usage.ts:182) short-circuits before filterHiddenOptions, so no reachable path was found. The base$0 replacement at usage.ts:219 uses a string replacement, so a '$' in the script name would be interpreted; this is not realistic and was not raised. The globalFailMessage not being reset by reset() looks intentional (issue 2085). No secrets were opened. Scratch file written: .vmd/tmp/U009/repro.mjs (not run)."
+}

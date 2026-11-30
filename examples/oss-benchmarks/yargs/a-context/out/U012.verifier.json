@@ -1,0 +1,22 @@
+{
+  "unit": "U012",
+  "verdicts": [
+    {
+      "id": "U012-01",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "lib/validation.ts:276 compares with options.choices[key].indexOf(value), which uses strict equality. yargs-parser turns '--level 1' into the number 1 when the option has no type, so 1 is never found in ['1','2','3'] and the value goes into invalid[key] (line 279). usage.fail runs at line 298 with 'Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"'. docs/api.md:149-150 says choices are 'generally strings or numbers' and that matching is case-sensitive. It does not say that the type must match or that string choices need type: 'string', so the docs do not mark this as intended. The red test runs through index.mjs, which loads build/lib/validation.js. That build file is newer than lib/validation.ts (mtime 1795996451 vs 1795996448), so the test exercises the current source. Medium is kept: a valid command line is rejected in a realistic case. Adding type: 'string' works around it, but users are not told to do so and the error message hides the cause.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U012/choices.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U012/choices.test.mjs",
+        "failing_assertion": "valid string choice '1' rejected by limitedChoices: Invalid values: |   Argument: level, Given: 1, Choices: \"1\", \"2\", \"3\"",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "I ran only the single red test, not the project's test suite. I did not check other paths with the same mismatch, such as positional choices or numeric choices given as strings through config or env.",
+  "project_left_clean": true
+}

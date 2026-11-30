@@ -1,0 +1,1145 @@
+{
+ "version": "0.5.0",
+ "map": false,
+ "level": "full",
+ "base": null,
+ "head": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "created": "2026-11-29T23:54:31Z",
+ "max_unit_lines": 400,
+ "budget_lines": null,
+ "analysis": {
+  "engines": {
+   "tree-sitter": 27
+  },
+  "unparsed": [],
+  "dynamic": [],
+  "tree_sitter_missing": []
+ },
+ "units": [
+  {
+   "id": "U001",
+   "folder": ".",
+   "ranges": [
+    {
+     "file": "browser.mjs",
+     "start": 1,
+     "end": 7,
+     "lang": "javascript"
+    },
+    {
+     "file": "deno.ts",
+     "start": 1,
+     "end": 7,
+     "lang": "typescript"
+    },
+    {
+     "file": "index.mjs",
+     "start": 1,
+     "end": 10,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 24,
+   "risk": 13.76,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U002",
+   "folder": "helpers",
+   "ranges": [
+    {
+     "file": "helpers/helpers.mjs",
+     "start": 1,
+     "end": 10,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 10,
+   "risk": 5.0,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U003",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/argsert.ts",
+     "start": 1,
+     "end": 101,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/command.ts",
+     "start": 1,
+     "end": 31,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 132,
+   "risk": 27.84,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U004",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 32,
+     "end": 383,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 352,
+   "risk": 15.75,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U005",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 384,
+     "end": 783,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 400,
+   "risk": 17.2,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U006",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/command.ts",
+     "start": 784,
+     "end": 876,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/completion-templates.ts",
+     "start": 1,
+     "end": 68,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 161,
+   "risk": 18.63,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U007",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/completion.ts",
+     "start": 1,
+     "end": 396,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 396,
+   "risk": 11.8,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U008",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/completion.ts",
+     "start": 397,
+     "end": 436,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/middleware.ts",
+     "start": 1,
+     "end": 134,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/parse-command.ts",
+     "start": 1,
+     "end": 44,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/usage.ts",
+     "start": 1,
+     "end": 13,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 231,
+   "risk": 43.25,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U009",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 14,
+     "end": 410,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 397,
+   "risk": 11.0,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U010",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 411,
+     "end": 810,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 400,
+   "risk": 11.7,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U011",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/usage.ts",
+     "start": 811,
+     "end": 835,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/validation.ts",
+     "start": 1,
+     "end": 16,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 41,
+   "risk": 20.14,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U012",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/validation.ts",
+     "start": 17,
+     "end": 414,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 398,
+   "risk": 9.25,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U013",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/validation.ts",
+     "start": 415,
+     "end": 520,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1,
+     "end": 166,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 272,
+   "risk": 33.52,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U014",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 167,
+     "end": 515,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 349,
+   "risk": 15.74,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U015",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 516,
+     "end": 734,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 219,
+   "risk": 14.66,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U016",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 735,
+     "end": 1120,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 386,
+   "risk": 16.36,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U017",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1121,
+     "end": 1486,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 366,
+   "risk": 20.67,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U018",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1487,
+     "end": 1877,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 391,
+   "risk": 19.6,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U019",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 1878,
+     "end": 2243,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 366,
+   "risk": 16.95,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U020",
+   "folder": "lib",
+   "ranges": [
+    {
+     "file": "lib/yargs-factory.ts",
+     "start": 2244,
+     "end": 2444,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/yerror.ts",
+     "start": 1,
+     "end": 9,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 210,
+   "risk": 21.95,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U021",
+   "folder": "lib/platform-shims",
+   "ranges": [
+    {
+     "file": "lib/platform-shims/browser.mjs",
+     "start": 1,
+     "end": 99,
+     "lang": "javascript"
+    },
+    {
+     "file": "lib/platform-shims/deno.ts",
+     "start": 1,
+     "end": 115,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/platform-shims/esm.mjs",
+     "start": 1,
+     "end": 67,
+     "lang": "javascript"
+    }
+   ],
+   "lines": 281,
+   "risk": 27.26,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U022",
+   "folder": "lib/typings",
+   "ranges": [
+    {
+     "file": "lib/typings/common-types.ts",
+     "start": 1,
+     "end": 145,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/typings/yargs-parser-types.ts",
+     "start": 1,
+     "end": 181,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 326,
+   "risk": 15.87,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  },
+  {
+   "id": "U023",
+   "folder": "lib/utils",
+   "ranges": [
+    {
+     "file": "lib/utils/apply-extends.ts",
+     "start": 1,
+     "end": 79,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/is-promise.ts",
+     "start": 1,
+     "end": 9,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/levenshtein.ts",
+     "start": 1,
+     "end": 72,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/maybe-async-result.ts",
+     "start": 1,
+     "end": 28,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/obj-filter.ts",
+     "start": 1,
+     "end": 14,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/process-argv.ts",
+     "start": 1,
+     "end": 36,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/set-blocking.ts",
+     "start": 1,
+     "end": 21,
+     "lang": "typescript"
+    },
+    {
+     "file": "lib/utils/which-module.ts",
+     "start": 1,
+     "end": 12,
+     "lang": "typescript"
+    }
+   ],
+   "lines": 271,
+   "risk": 42.58,
+   "context": {
+    "uses": [],
+    "used_by": []
+   }
+  }
+ ],
+ "contracts": [],
+ "skipped": [
+  {
+   "file": ".gitattributes",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/FUNDING.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/ci.yaml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".github/workflows/release-please.yml",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".gitignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".nycrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".prettierignore",
+   "reason": "not in config include list"
+  },
+  {
+   "file": ".prettierrc.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "AI_POLICY.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CHANGELOG.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "CODE_OF_CONDUCT.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "LICENSE",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "README.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "SECURITY.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "browser.d.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "contributing.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "deno-types.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/advanced.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/api.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/browser.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/examples.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/release-policy.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/tricks.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "docs/typescript.md",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "eslint.config.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/bool.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/boolean_double.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/boolean_single.cjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/init.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote_cmds/add.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/cmds/remote_cmds/prune.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/command_hierarchy.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/complex.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/default_hash.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/default_singles.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/demand_count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/divide.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/help.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/implies.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/implies_hash.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count_options.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/line_count_wrap.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/nested.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/nonopt.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/requires_arg.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/short.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/string.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/usage-options.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/xup.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "example/yargs.html",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/be.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/cs.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/de.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/en.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/es.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/fi.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/fr.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/he.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/hi.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/hu.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/id.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/it.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ja.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ka.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ko.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nb.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nl.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/nn.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pirate.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pl.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pt.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/pt_BR.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/ru.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/th.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/tr.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/uk_UA.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/uz.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/zh_CN.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "locales/zh_TW.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "package-lock.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "renovate.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/argsert.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/before.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/command.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/completion.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/deno/platform-shim.test.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/deno/yargs.test.ts",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/a.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/b.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/index.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/c.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/d.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/fixtures/commands/subcommands/index.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/helpers.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/platform-shim-test.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/esm/yargs-test.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/broken-json/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/deeper/deeper_still/limbo.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/deeper/inception.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/of-memory.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/deep/within-a-dream.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir/dream.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir_cyclic/cyclic.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/cmddir_noname/nameless.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/command-module.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/command.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/config.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/init.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote_cmds/add.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/esm-command/remote_cmds/prune.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/.myotherrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/.myrc",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/circular_1.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/circular_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_1.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_deep.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/config_deep_2.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/packageA/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/extends/packageB/index.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/issue-497.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/no-extension",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/no-require-main.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/normal-bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/opt-assignment-and-positional-command-arg.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/package.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/fixtures/symlink-bin.js",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/helpers.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/helpers/utils.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/integration.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/is-promise.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/middleware.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/obj-filter.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/parse-command.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/parser.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/usage.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/validation.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "test/yargs.mjs",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tsconfig.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "tsconfig.test.json",
+   "reason": "not in config include list"
+  },
+  {
+   "file": "yargs-logo.png",
+   "reason": "not in config include list"
+  }
+ ]
+}

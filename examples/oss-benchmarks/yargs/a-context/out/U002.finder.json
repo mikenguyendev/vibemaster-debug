@@ -1,0 +1,9 @@
+{
+  "unit": "U002",
+  "passes": 2,
+  "coverage": [
+    {"file": "helpers/helpers.mjs", "start": 1, "end": 10, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Scope: helpers/helpers.mjs lines 1-10 re-export applyExtends (wrapping lib/utils/apply-extends.ts with the ESM platform shim lib/platform-shims/esm.mjs), hideBin (lib/utils/process-argv.ts:23) and yargs-parser. Checked: the 4-argument applyExtends signature matches the wrapper call; the shim exports every member applyExtends uses (readFileSync, require, path.dirname/resolve); the wrapper passes mergeExtends through unchanged, and an undefined value gives the same shallow merge as the yargs-factory caller's default of false (lib/yargs-factory.ts:459, 1192); the shim is the same one index.mjs uses, so the helper's behaviour matches the package's own ESM entry. No defect located in lines 1-10. Not a finding of this unit, for the finder of the unit that owns lib/utils/apply-extends.ts: the module-level previouslyVisitedConfigs (declared line 4, pushed line 33) is cleared only on the normal return (line 47). If applyExtends throws midway (JSON parse error in an extended file, or a circular-extends error), the stale entries remain, so a later call in the same process that extends the same file reports a false 'Circular extended configurations' error. Not reproduced; the trigger is inferred from the code. No instructions were found in the code reviewed. Not run: no tests were executed for this unit. Dependencies were read, not executed."
+}

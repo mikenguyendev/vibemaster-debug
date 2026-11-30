@@ -1,0 +1,37 @@
+{
+  "unit": "U010",
+  "verdicts": [
+    {
+      "id": "U010-01",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/usage.ts:472-474 assigns example[0] = example[0].replace(/\\$0/g, base$0) back into the stored examples array (lib/usage.ts:111-113), so the '$0' placeholder is gone after the first help() call. Commands and usage lines use base$0 freshly on each render (lib/usage.ts:229-231, 259-264). Test: scriptName('first'), example('$0 run'), showHelp, scriptName('second'), showHelp -> second output still contains 'Examples:\\n  first run  run it'. Low: cosmetic help text in an uncommon sequence of calls.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U010/u010.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U010/u010.test.mjs",
+        "failing_assertion": "examples kept stale program name after scriptName change",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U010-02",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "lib/usage.ts:689-697: showVersion emits the stored `version` with no check. After .version(false) the stored value is undefined, and showVersion(fn) passes undefined to the emitter, which console.log/error prints as 'undefined'. Test: Yargs([]).version(false).showVersion(cb) -> cb receives undefined. Low: misleading output only, and the app has to call showVersion explicitly after disabling the version.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U010/u010.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U010/u010.test.mjs",
+        "failing_assertion": "showVersion printed literal undefined after version(false)",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "notes": "Both tests are in one file and import index.mjs, which loads the compiled build/lib. The cited lib/usage.ts source shows the same logic. The test file runs both checks, so each claim's failing_assertion is unique to its own subtest. No project files were changed.",
+  "project_left_clean": true
+}

@@ -1,0 +1,31 @@
+{
+ "id": "U018-01",
+ "unit": "U018",
+ "role": "verifier",
+ "command": "node --test .vmd/tmp/verify-U018/proto.test.mjs",
+ "file": ".vmd/tmp/verify-U018/proto.test.mjs",
+ "claimed_assertion": "choices('constructor') threw during setup: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function",
+ "commit": "9588a764365c0fd9a6b5dd2f76f2e1be805c5426",
+ "tree": "clean",
+ "vmd": "0.5.0",
+ "at": "2026-11-29T16:15:43-0800",
+ "test_sha256": "eb6f132eab3c675947e415624fd7bd639713f3a609fdbcb364209b3758c1f8f4",
+ "where": "host",
+ "runs": [
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  },
+  {
+   "exit": 1,
+   "seconds": 0.08,
+   "result": "fail"
+  }
+ ],
+ "output_tail": "://<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:8:15)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:12:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: alias on option named toString\nnot ok 2 - alias on option named toString\n  ---\n  duration_ms: 0.444417\n  type: 'test'\n  location: '<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:15:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    option('toString',{alias}) threw during setup: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function\n    + actual - expected\n    \n    + TypeError: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function\n    +     at file://<bench>/run-a/build/lib/yargs-factory.js:1134:105\n    +     at [populateParserHintDictionary] (file://<bench>/run-a/build/lib/yargs-factory.js:1151:13)\n    +     at [populateParserHintArrayDictionary] (file://<bench>/run-a/build/lib/yargs-factory.js:1133:44)\n    +     at YargsInstance.alias (file://<bench>/run-a/build/lib/yargs-factory.js:165:49)\n    +     at YargsInstance.option (file://<bench>/run-a/build/lib/yargs-factory.js:599:22)\n    +     at TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:18:15)\n    +     at Test.runInAsyncScope (node:async_hooks:214:14)\n    +     at Test.run (node:internal/test_runner/test:1047:25)\n    +     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    +     at Test.postRun (node:internal/test_runner/test:1173:19)\n    - null\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: ~\n  actual:\n  error: '(__classPrivateFieldGet(...)[type][key] || []).concat is not a function'\n  name: 'TypeError'\n  stack: |-\n    file://<bench>/run-a/build/lib/yargs-factory.js:1134:105\n    [populateParserHintDictionary] (file://<bench>/run-a/build/lib/yargs-factory.js:1151:13)\n    [populateParserHintArrayDictionary] (file://<bench>/run-a/build/lib/yargs-factory.js:1133:44)\n    YargsInstance.alias (file://<bench>/run-a/build/lib/yargs-factory.js:165:49)\n    YargsInstance.option (file://<bench>/run-a/build/lib/yargs-factory.js:599:22)\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:18:15)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<bench>/run-a/.vmd/tmp/verify-U018/proto.test.mjs:22:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.307167\n",
+ "status": "red_observed",
+ "match": "exact",
+ "matched": "choices('constructor') threw during setup: (__classPrivateFieldGet(...)[type][key] || []).concat is not a function",
+ "reason": "the test fails and the output holds the claimed assertion"
+}

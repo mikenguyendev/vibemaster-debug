@@ -1,0 +1,11 @@
+{
+  "unit": "U001",
+  "passes": 2,
+  "coverage": [
+    {"file": "browser.mjs", "start": 1, "end": 7, "verdict": "clean"},
+    {"file": "deno.ts", "start": 1, "end": 7, "verdict": "clean"},
+    {"file": "index.mjs", "start": 1, "end": 10, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Owned ranges are the full files: browser.mjs (7 lines), deno.ts (7 lines), index.mjs (10 lines). Each is a bootstrap that imports one platform shim and build/lib/yargs-factory.js, then calls YargsFactory(shim) and exports the result. Cross-file context read: lib/platform-shims/browser.mjs, lib/platform-shims/deno.ts, lib/platform-shims/esm.mjs, build/lib/yargs-factory.js (YargsFactory is exported at line 26 and defaults cwd to _shim.process.cwd()), package.json (exports map: './browser' -> browser.mjs, '.' and './yargs' -> index.mjs, type module). The import paths in the owned lines resolve to existing files. The browser shim's default cwd is '' and its findUp returns undefined, so the factory's package lookup gets no path and does not crash. Not checked and outside this unit: the browser shim loads cliui@8.0.1 and yargs-parser@21.1.1 from unpkg while package.json declares cliui ^9.0.1 and yargs-parser ^22.0.0. That version drift is in lines 4-5 of lib/platform-shims/browser.mjs, not in my ranges, so I did not record it as a finding. Nothing was run: no tests, no network. The deno shim uses top-level await and Deno APIs, also outside my ranges."
+}

@@ -1,0 +1,76 @@
+{
+  "unit": "U017",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/yargs-factory.ts", "start": 1121, "end": 1486, "verdict": "findings"}
+  ],
+  "findings": [
+    {
+      "id": "U017-01",
+      "severity": "low",
+      "category": "state",
+      "title": "parse() does not unwind its frozen state when the parse throws synchronously",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 1121, "symbol": "parse"},
+        {"file": "lib/yargs-factory.ts", "line": 1149, "symbol": "parse"}
+      ],
+      "trigger": "A yargs instance is configured with exitProcess(false) and no parse callback and no .fail() handler, and parsing fails validation (for example an unknown option under .strict()). The instance is reused for a later parse after the caller catches the error.",
+      "impact": "The frozen-state stack is left with an extra frame, and the usage, validation, command and middleware frozen stacks are not popped. Options or commands added by builders during the failed parse can remain visible to the next parse on the same instance, and this.#processArgs keeps the failed args. In a long-running process or a shared singleton instance (for example in a test suite) later parses can see stale configuration.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1096, "description": "parse() calls this[kFreeze]() to push a snapshot before running the parser."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2239, "description": "Inside kRunYargsParserAndExecuteCommands, a YError is caught and forwarded to this.#usage.fail(err.message, err)."},
+        {"kind": "propagation", "file": "lib/usage.ts", "line": 82, "description": "With exitProcess false, no fail handler and no parse callback, usage.fail rethrows the YError (lib/usage.ts:76-82)."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1149, "description": "The exception leaves parse() at line 1121 before the kUnfreeze() call at lines 1148-1150 runs, so the pushed frame is never popped and the parsed/parseFn/exitProcess fields are not restored."}
+      ],
+      "hints": [
+        "fix idea: wrap the body of parse() from the kRunYargsParserAndExecuteCommands call through the sync parseFn call in try/finally, and call kUnfreeze() in the finally for the sync path.",
+        "test idea: exitProcess(false) with .strict() and an unknown option, catch the thrown error, then parse a valid argv on the same instance and assert no leaked option or callback is used."
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "U017-02",
+      "severity": "low",
+      "category": "logic",
+      "title": "Parse callback is invoked a second time with the error when it throws on the async success path",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 1130, "symbol": "parse"},
+        {"file": "lib/yargs-factory.ts", "line": 1133, "symbol": "parse"}
+      ],
+      "trigger": "parse() is called with a parse callback and an async command handler or middleware, and the callback throws on the success call (for example an assertion in a test, or a throwing error handler in user code).",
+      "impact": "The callback runs twice. The second run receives the thrown error as its first argument and the argv as the second, so side effects in the callback (logging, exit calls, counters, assertions) happen twice and the callback sees an error on a run that was a success.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1127, "description": "isPromise(parsed) is true for an async handler, so the .then/.catch chain is built."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 1130, "description": "The .then callback calls this.#parseFn(this.#exitError, argv, this.#output); the user callback throws here."},
+        {"kind": "effect", "file": "lib/yargs-factory.ts", "line": 1133, "description": "The .catch placed after .then also catches errors thrown by the .then callback and calls this.#parseFn(err, ...) a second time before rethrowing."}
+      ],
+      "hints": [
+        "fix idea: call the parse callback in a separate .then(onFulfilled, onRejected) form, or move it out of the chain, so that a throw from the success call is not routed back into the error call.",
+        "test idea: async handler plus a parse callback that throws on its first call; assert the callback was called exactly once."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "U017-03",
+      "severity": "low",
+      "category": "logic",
+      "title": "parseAsync() throws synchronously instead of returning a rejected promise on a parse error",
+      "locations": [
+        {"file": "lib/yargs-factory.ts", "line": 1159, "symbol": "parseAsync"}
+      ],
+      "trigger": "parseAsync() is called on an instance with exitProcess(false), no parse callback and no .fail() handler, and the parse fails (for example an unknown option under .strict(), or a failed argsert). The caller uses .catch() on the returned promise, which is the normal promise style.",
+      "impact": "The error escapes as a synchronous throw from parseAsync, before a promise exists, so a promise chain with .catch() does not handle it and the process can crash with an unhandled exception. Callers using try/await are not affected. The function is declared to return Promise<Arguments>.",
+      "trace": [
+        {"kind": "entry", "file": "lib/yargs-factory.ts", "line": 1159, "description": "parseAsync() calls this.parse(...) with no try/catch around it."},
+        {"kind": "propagation", "file": "lib/yargs-factory.ts", "line": 2240, "description": "A YError from the sync path is caught in kRunYargsParserAndExecuteCommands and passed to this.#usage.fail(...)."},
+        {"kind": "effect", "file": "lib/usage.ts", "line": 82, "description": "usage.fail rethrows the error when exit is disabled and no fail handler or parse callback is set, so parse() throws and parseAsync() throws synchronously instead of resolving to a rejected promise."}
+      ],
+      "hints": [
+        "fix idea: in parseAsync, catch the synchronous throw from this.parse and return Promise.reject(err), so the function always returns a promise.",
+        "test idea: yargs().exitProcess(false).strict().parseAsync(['--unknown']) should return a promise that rejects, not throw synchronously."
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Passes: (1) read every line of 1121-1486 and the parse() entry at 1086-1120; (2) re-read for error paths, callback paths and the sync/async split, and checked the callers in lib/usage.ts (fail, lines 45-85) and the catch in kRunYargsParserAndExecuteCommands (lib/yargs-factory.ts:2239-2242). Tests read: test/yargs.mjs:3252-3296 (parseAsync/parseSync; no test for a synchronous throw from parseAsync). The parse-callback tests in test/command.mjs and test/validation.mjs use callbacks that do not throw. Not run: I tried to execute a short probe script against index.mjs to confirm U017-01 and U017-02 at runtime, but the shell command was refused for approval, so all three findings are based on reading the code only and no red test was run. Not a finding: showHelp() (lines 1303-1337) calls parse.then(...) without a catch on the help-only path; a rejection there would be an unhandled rejection, but I did not find a realistic trigger, so I did not record it. version() with a false option plus extra arguments (lines 1427-1465) ignores the disable request; this is a rare call form and I did not record it. No secrets were opened. Scratch file: .vmd/tmp/U017/probe.mjs (not executed)."
+}

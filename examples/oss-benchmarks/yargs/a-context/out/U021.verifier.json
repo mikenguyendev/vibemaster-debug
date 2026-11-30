@@ -1,0 +1,92 @@
+{
+  "unit": "U021",
+  "verdicts": [
+    {
+      "id": "U021-01",
+      "verdict": "needs_owner",
+      "severity": "low",
+      "severity_changed_because": "The no-op exit is deliberate (browser.mjs:47 comment 'exit is noop browser'), and the documented browser usage avoids it: example/yargs.html:39 calls parse(input, callback), which forces exitProcess=false (yargs-factory.ts:1119), so errors reach the callback. Only a top-level parse() without a callback, fail() handler or exitProcess(false) is affected, and the error is still printed. That is an edge case, not a main flow.",
+      "reason": "The mechanics are as claimed. usage.ts:78-79 calls yargs.exit(1) when getExitProcess() is true. exit() (yargs-factory.ts:738-741) sets hasOutput and calls shim.process.exit, which is a no-op in the browser (browser.mjs:48). No error is thrown, and parse() returns argv. But a browser page has no process to end, and the shim author chose a no-op on purpose. Whether the browser build should default to exitProcess(false), so that it throws a YError, or make exit() throw, or keep printing only, is a product choice. Options: (a) keep it and document that browser callers must use a parse callback or exitProcess(false); (b) default #exitProcess to false in the browser shim/factory; (c) make the browser exit() throw a YError carrying the exit code. Not run: browser.mjs imports cliui and yargs-parser from unpkg URLs (browser.mjs:4-5), and network is not allowed here.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-02",
+      "verdict": "confirmed",
+      "severity": "medium",
+      "severity_changed_because": null,
+      "reason": "kPkgUp (yargs-factory.ts:1625-1631) starts from shim.mainFilename, and if path.extname(startDir) is non-empty it takes dirname. mainFilename is a directory: esm.mjs:18/33 gives the project root (the prefix before 'node_modules', with a trailing slash) or process.cwd(), and deno.ts:80 gives cwd. For a directory named 'my.app', extname returns '.app' (Node ignores trailing separators), so the search starts at the parent and skips the project's package.json. This affects --version (guessVersion) and pkgConf. The red test runs index.mjs (the ESM build) in a child process whose cwd is a temp dir 'my.app' holding package.json version 9.9.9. It prints 'unknown' because no ancestor has a package.json. The control dir 'myapp' prints 9.9.9. The test exercises the process.cwd() fallback. The node_modules path yields '/.../my.app/', which goes through the same extname/dirname branch.",
+      "red_test": {
+        "file": ".vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+        "command": "node --test .vmd/tmp/verify-U021/pkgup-dotdir.test.mjs",
+        "failing_assertion": "--version printed 'unknown': package.json of project dir 'my.app' was skipped",
+        "ran": true
+      },
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-03",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "config(object) calls applyExtends directly (yargs-factory.ts:458-464). With extends './base.json', isPath is true (apply-extends.ts:17), so getPathToDefaultConfig calls shim.path.resolve (apply-extends.ts:61). The browser shim's path object (browser.mjs:35-41) has no resolve, so a TypeError 'shim.path.resolve is not a function' is thrown from config(). If resolve existed, readFileSync returns '' (browser.mjs:55-57) and JSON.parse('') at apply-extends.ts:36 would throw a SyntaxError. Checked statically; not run, because the browser shim needs network imports.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-04",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "commandDir (yargs-factory.ts:561) passes shim.getCallerFile() to addDirectory. In Deno that is undefined (deno.ts:76). addDirectory then calls shim.path.dirname(undefined) (command.ts:64-67), which is Deno std's dirname, and std's assertPath throws a TypeError for a non-string. The intended YError text (deno.ts:22-23) is used only by requireDirectory (deno.ts:105-107), which lib/*.ts never calls. The browser shim instead throws YError from getCallerFile (browser.mjs:29-31). Checked statically. Not run: the Deno shim imports from deno.land URLs.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-05",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "deno.ts:32 uses new URL('.', import.meta.url).pathname. That path keeps percent-encoding ('%20' for a space), and for an https import it is a URL path, not a filesystem path. The result is passed to posix.resolve for the y18n directory (deno.ts:112). The locales path is therefore wrong in both cases, and messages fall back to English. The esm shim decodes with fileURLToPath (esm.mjs:17). Checked statically. y18n-deno's behaviour on a missing directory (silent fallback) was not run here.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-06",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": null,
+      "reason": "command.ts:153-155 builds the error with this.shim.inspect(cmd). In the browser, inspect is console.log (browser.mjs:28). console.log logs the object and returns undefined, so the message reads 'No command name given for module: undefined'. The trigger is reachable: any non-array object counts as isCommandHandlerDefinition (command.ts:862-866), and command must be a string or array, otherwise it is null (command.ts:148-152). Checked statically.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-07",
+      "verdict": "confirmed",
+      "severity": "low",
+      "severity_changed_because": "Same severity. The impact is restated: in the browser there is no shell. The completion callback is never invoked, and the promise chain ends in an unhandled rejection.",
+      "reason": "browser.mjs:49-52 calls window.setTimeout. In a Web Worker, window is undefined, so a ReferenceError is thrown. completion.ts:315-324 calls nextTick inside .then. The throw goes to .catch, which calls nextTick again and throws again. done() is never called, and the returned promise rejects with nothing handling it. A completion request in the browser needs explicit '--get-yargs-completions' args, which makes this a narrow edge case. Checked statically.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    },
+    {
+      "id": "U021-08",
+      "verdict": "confirmed",
+      "severity": "info",
+      "severity_changed_because": null,
+      "reason": "deno.ts:6 and deno.ts:13 import https://deno.land/std/testing/asserts.ts and https://deno.land/std/path/mod.ts without a version. The other remote imports in the same file are pinned (deno.ts:15-18). What the unversioned URLs serve now was not checked, because network is not allowed.",
+      "red_test": null,
+      "evidence": null,
+      "duplicate_of": null
+    }
+  ],
+  "project_left_clean": true,
+  "notes": "Only U021-02 was run (node v22, child process with cwd in os.tmpdir(); the temp dirs are removed). The browser and Deno shims could not be run, because they import from unpkg.com and deno.land and network is not allowed. git status is clean; the only files written are under .vmd/."
+}

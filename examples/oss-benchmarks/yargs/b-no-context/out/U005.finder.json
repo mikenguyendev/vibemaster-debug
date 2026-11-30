@@ -1,0 +1,10 @@
+{
+  "unit": "U005",
+  "passes": 2,
+  "coverage": [
+    {"file": "lib/command.ts", "start": 384, "end": 783, "verdict": "clean"}
+  ],
+  "findings": [],
+  "notes": "Owned range lib/command.ts 384-783 read in full (handleValidationAndGetResult tail, applyMiddlewareAndGetResult, populatePositionals, populatePositional, cmdToParseOptions, postProcessPositionals, isDefaulted, isInConfigs, runDefaultBuilderOn, extractDesc, freeze/unfreeze/reset). Helpers checked: DEFAULT_MARKER (line 29), isPromise, maybeAsyncResult, applyMiddleware exist with the expected signatures. Cross-check: node_modules/yargs is 17.7.3 while this repo is 18.2.0, so it is not an exact baseline; grep of the installed compiled command.js shows the same key branches (unknown-options-as-args, #1637 array-combine branch, isDefaulted/isInConfigs guards, frozens pop, reset). No test was run and no snippet was executed. Observation not recorded as a finding: postProcessPositionals (line 635) uses Object.assign({}, yargs.getOptions()), a shallow copy, so options.alias[key] (line 638) and options.key[key] (line 649) write into the live yargs options object. Positional aliases and the unknown-options-as-args key flag can therefore persist on the instance. The same pattern exists in the installed yargs 17.7.3, I found no concrete user-visible trigger, so I left it out. Lines outside the owned range (for example 1-383) were read only where a helper needed them and are owned by other units.",
+  "summary": []
+}
